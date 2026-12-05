@@ -56,10 +56,11 @@ export function neededRenders(p: Project, withOriginals = false): { assetId: str
   const add = (assetId: string, spec: RenderSpec) => { if (!isIdentity(spec)) out.set(bufKey(assetId, spec), { assetId, spec }); };
   for (const c of p.clips) {
     if (c.type !== 'audio') continue;
-    const ids = [c.assetId, ...(c.takes ?? []).map((t) => t.assetId)];
-    for (const id of ids) {
-      add(id, clipSpec(c, p.bpm));
-      if (withOriginals) add(id, clipSpec(c, p.bpm, true));
+    add(c.assetId, clipSpec(c, p.bpm));
+    if (withOriginals) add(c.assetId, clipSpec(c, p.bpm, true));
+    for (const t of c.takes ?? []) {
+      add(t.assetId, clipSpec(c, p.bpm, false, t));
+      if (withOriginals) add(t.assetId, clipSpec(c, p.bpm, true, t));
     }
   }
   for (const t of p.tracks) {

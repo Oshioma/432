@@ -62,3 +62,48 @@ Unverified: a physical MIDI controller being unplugged (simulated through the sa
 `statechange` event calls); slicing accuracy on dense real-world loops (synthetic loop only).
 
 Next: Stage 3 — recording controls, take lanes and comping, tuning view, region cents and note correction.
+
+## Stage 3 — Recording, takes and tuning view · ✅ complete
+
+Already built (kept): arming, microphone capture through an AudioWorklet (sample-accurate start), live input meter,
+metronome, denied/unsupported/busy input messages, live tuner at 432, Tuning View with per-track/clip status, one-click
+440 → 432 (−31.77 ¢) with duration preserved and original-vs-adjusted audition, 432 sources untouched, unknown-source
+pitch estimate with confirm/correct, manual cents per clip, unpitched sounds unchanged, 808/tom root notes.
+
+Added in this stage:
+- **Recording setup** (⚙ next to Record, `ui/RecordDialog.tsx`): input selection (falls back to the default input with a
+  notice if the chosen one is gone), live input test meter, count-in (off / 1 / 2 bars, clicks even with the metronome
+  off, countdown shown in the top bar), metronome, optional input monitoring through the armed track's channel
+  (headphone warning), loop-recording toggle.
+- **Latency** — placement uses browser-reported output + input latency, or a **measured** round trip (“Measure latency”
+  plays clicks and listens for them; `clickDelays`), plus a manual offset in ms.
+- **Disconnected input** — if the input device disappears mid-take, recording stops, the captured audio is kept as a
+  take, and the user is told. A new take waits for the previous one to finish saving.
+- **Takes** — loop recording splits one continuous capture into one take lane per pass (passes < 75 % / last < 50 %
+  dropped); recording over an earlier recorded clip (overdub) adds a take lane to it. Takes are offsets into the original
+  files — nothing is cut or copied.
+- **Comping** (`ui/TakeLanes.tsx`) — drag across any lane to use that section; highlighted areas show what plays;
+  8 ms crossfades between sections; audition a single take or the comp; “Main” take fills uncomped parts; clear comp.
+  Comps play and export through the same segment code (`audioSegments`).
+- **Tuning View** — project key (tonic + major/minor) with reference buttons: tonic, tonic chord, A4 = 432.
+- **Region cents** — shift-drag a region on the waveform and apply cents to just that region (duration preserved,
+  crossfaded); list/remove regions.
+- **Monophonic correction** — off by default; “Analyse notes” finds notes per take; each note gets one constant shift
+  toward the 432 grid (trimmed-mean centre), so bends and vibrato inside a note are preserved; adjustable strength.
+- **Ambiguous material stays unknown** — estimates whose fundamental region has almost no energy (chords) are rejected.
+
+Checks run:
+- `npm test` 37/37 (new: latency from clicks, null without clicks, correction with ±15 ¢ vibrato, chord → no estimate)
+- `scripts/stages.cjs 3` 23/23 in Chromium with a fake microphone: denied permission message; inputs listed + meter;
+  input + count-in saved; count-in 4-3-2-1; **3 loop takes exactly 2.000 s apart in one comp clip; phrase comped from
+  take 2 in beats 1–2 with aligned source times**; take and comp audition; comp renders in export; overdub → 2 take
+  lanes; monitoring on is heard / off is silent; simulated unplug keeps the take and tells the user; D4 reference =
+  288.33 Hz; **440 test tone → 432.00 Hz with 132300 = 132300 samples, export 3.000 s**; region −100 ¢ only inside the
+  region; 3 sharp notes corrected to within 3 ¢ with vibrato kept; chord stays unknown.
+- Regression: Stages 1–2 28/28, `scripts/e2e.cjs` 20/20.
+
+Unverified (needs real hardware): latency measurement with real speakers/mic or a loopback cable (headless has no
+acoustic path); physically unplugging a USB interface (simulated by the same `ended` event the browser fires); real
+vocal takes for correction quality.
+
+Next: Stage 4 — revision manifests in Postgres, preview isolation, backup/restore checks.

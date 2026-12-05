@@ -42,7 +42,7 @@ export function BackupPill() {
 export function TopBar() {
   const project = useStore(projectStore, (s) => s.project);
   const { canUndo, canRedo } = useStore(projectStore, (s) => ({ canUndo: s.canUndo, canRedo: s.canRedo }));
-  const s = useStore(ui, (x) => ({ playing: x.playing, recording: x.recording, metronome: x.metronome, typing: x.typing, exporting: x.exporting, inputLevel: x.inputLevel, octave: x.octave }));
+  const s = useStore(ui, (x) => ({ playing: x.playing, recording: x.recording, metronome: x.metronome, typing: x.typing, exporting: x.exporting, inputLevel: x.inputLevel, octave: x.octave, countIn: x.countIn }));
   const user = useStore(syncStore, (x) => x.user);
   const fileMenu = useMenu();
   if (!project) return <div className="topbar" />;
@@ -76,7 +76,9 @@ export function TopBar() {
         <button className={`play ${s.playing && !s.recording ? 'on' : ''}`} title="Play / pause (Space)" onClick={() => void C.togglePlay()} data-testid="play">{s.playing ? '❚❚' : '▶'}</button>
         <button title="Stop (press twice to return to start)" onClick={() => C.stopTransport()} data-testid="stop">■</button>
         <button className={`rec ${s.recording ? 'on' : ''}`} title="Record onto armed tracks (R)" onClick={() => void C.toggleRecord()} data-testid="record">●</button>
-        {s.recording && <div className="levelmeter" title="Input level"><div style={{ width: `${Math.min(100, s.inputLevel * 100)}%` }} /></div>}
+        <button className="ghost" title="Recording setup: input, count-in, monitoring, latency" onClick={() => ui.set({ dialog: 'record' })} data-testid="rec-settings">⚙</button>
+        {s.recording && s.countIn != null && <span className="countin" data-testid="countin">Count-in {s.countIn}</span>}
+        {s.recording && <div className="levelmeter" title="Input level"><div style={{ width: `${Math.min(100, s.inputLevel * 100)}%`, background: s.inputLevel > 0.98 ? 'var(--red)' : undefined }} /></div>}
       </div>
       <Position />
       <label className="row small dim">BPM

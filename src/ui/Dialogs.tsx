@@ -1,6 +1,7 @@
+import { getEngine } from '../audio/engine';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
-import { projectStore } from '../store/projectStore';
+import { projectStore, commit } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
 import { idb, type SyncMeta } from '../store/db';
 import { projectStatusSummary } from '../core/tuningStatus';
@@ -15,6 +16,34 @@ import { cloudConfigured } from '../cloud/supabase';
 import { useDraft } from '../lib/draft';
 import { Dialog, FilePick, StatusChip, fmtCents } from './common';
 
+const NOTE_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+function KeyReference() {
+  const p = useStore(projectStore, (s) => s.project)!;
+  const key = p.key ?? { tonic: 9, mode: 'minor' as const };
+  const tonic = 60 + key.tonic;
+  const third = tonic + (key.mode === 'major' ? 4 : 3);
+  const hz = (n: number) => (432 * Math.pow(2, (n - 69) / 12)).toFixed(2);
+  return (
+    <div className="box">
+      <h4>Key & reference</h4>
+      <div className="row small" style={{ flexWrap: 'wrap' }}>
+        <label className="row">Key
+          <select value={key.tonic} data-testid="key-tonic" onChange={(e) => commit((d) => { d.key = { ...key, tonic: parseInt(e.target.value) }; })}>
+            {NOTE_NAMES.map((n, i) => <option key={n} value={i}>{n}</option>)}
+          </select>
+          <select value={key.mode} onChange={(e) => commit((d) => { d.key = { ...key, mode: e.target.value as 'major' | 'minor' }; })}>
+            <option value="major">major</option><option value="minor">minor</option>
+          </select>
+        </label>
+        <button data-testid="ref-tonic" onClick={() => void getEngine().playReference([tonic])}>▶ {NOTE_NAMES[key.tonic]}4 · {hz(tonic)} Hz</button>
+        <button onClick={() => void getEngine().playReference([tonic, third, tonic + 7])}>▶ {NOTE_NAMES[key.tonic]} {key.mode} chord</button>
+        <button onClick={() => void getEngine().playReference([69])}>▶ A4 · 432.00 Hz</button>
+      </div>
+      <span className="small faint">Tune instruments and voices to these references before recording; the live tuner (Tuner tab) reads against the same 432 grid.</span>
+    </div>
+  );
+}
+
 export function TuningDialog() {
   const p = useStore(projectStore, (s) => s.project)!;
   const [check, setCheck] = useState<{ exportHz: number; playbackHz: number } | null>(null);
@@ -26,6 +55,7 @@ export function TuningDialog() {
         Reference fixed at <b>A4 = 432 Hz</b>, 12-tone equal temperament: f(n) = 432 × 2<sup>(n − 69)/12</sup>. MIDI notes stay standard note numbers;
         the tuning is applied when sound is generated. 440 → 432 conversion = {fmtCents(CENTS_440_TO_432)}.
       </div>
+      <KeyReference />
       <table>
         <thead><tr><th>Track</th><th>Status</th><th>Details</th></tr></thead>
         <tbody>

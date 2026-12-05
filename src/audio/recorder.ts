@@ -32,7 +32,7 @@ export async function listInputs(): Promise<MediaDeviceInfo[]> {
 
 const loaded = new WeakSet<BaseAudioContext>();
 
-export interface Take { wav: Blob; startTime: number; sampleRate: number; duration: number; channels: number }
+export interface Take { wav: Blob; startTime: number; sampleRate: number; duration: number; channels: number; pcm: Float32Array[] }
 
 /** Sample-accurate capture through an AudioWorklet in the engine's own AudioContext. */
 export class Recorder {
@@ -41,7 +41,10 @@ export class Recorder {
   private chunks: Float32Array[][] = [];
   private firstFrame = -1;
   private sink: GainNode | null = null;
+  private monitor: GainNode | null = null;
   analyser: AnalyserNode | null = null;
+  /** called once if the input device disappears mid-recording (unplugged / revoked) */
+  onInputLost: (() => void) | null = null;
 
   constructor(private ctx: AudioContext, private stream: MediaStream) {}
 
@@ -60,13 +63,29 @@ export class Recorder {
     this.sink.gain.value = 0; // keep the node pulled without monitoring (no feedback)
     this.src.connect(this.node).connect(this.sink).connect(this.ctx.destination);
     this.src.connect(this.analyser);
+    const track = this.stream.getAudioTracks()[0];
+    track?.addEventListener('ended', () => { const f = this.onInputLost; this.onInputLost = null; f?.(); });
   }
+
+  /** Optional input monitoring through a track channel (use headphones to avoid feedback). */
+  monitorTo(dest: AudioNode | null) {
+    this.monitor?.disconnect();
+    this.monitor = null;
+    if (!dest || !this.src) return;
+    this.monitor = this.ctx.createGain();
+    this.monitor.gain.value = 1;
+    this.src.connect(this.monitor).connect(dest);
+  }
+
+  inputTrack() { return this.stream.getAudioTracks()[0] ?? null; }
+  get deviceLabel() { return this.stream.getAudioTracks()[0]?.label ?? ''; }
 
   /** Stop and return the take as a lossless WAV plus the context time of its first sample. */
   async stop(): Promise<Take | null> {
     this.node?.port.postMessage('stop');
     await new Promise((r) => setTimeout(r, 60));
-    this.src?.disconnect(); this.node?.disconnect(); this.sink?.disconnect(); this.analyser?.disconnect();
+    this.onInputLost = null;
+    this.src?.disconnect(); this.node?.disconnect(); this.sink?.disconnect(); this.analyser?.disconnect(); this.monitor?.disconnect();
     this.stream.getTracks().forEach((t) => t.stop());
     if (!this.chunks.length) return null;
     const nCh = this.chunks[0].length;
@@ -75,7 +94,7 @@ export class Recorder {
     let o = 0;
     for (const c of this.chunks) { c.forEach((d, i) => chans[i].set(d, o)); o += c[0].length; }
     const wav = new Blob([encodeWav(chans, this.ctx.sampleRate, 24)], { type: 'audio/wav' });
-    return { wav, startTime: this.firstFrame / this.ctx.sampleRate, sampleRate: this.ctx.sampleRate, duration: len / this.ctx.sampleRate, channels: nCh };
+    return { wav, startTime: this.firstFrame / this.ctx.sampleRate, sampleRate: this.ctx.sampleRate, duration: len / this.ctx.sampleRate, channels: nCh, pcm: chans };
   }
 
   /** Reported input latency from the device, if the browser exposes it. */
@@ -90,4 +109,48 @@ export function level(analyser: AnalyserNode, buf = new Float32Array(analyser.ff
   let peak = 0;
   for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]));
   return peak;
+}
+
+/**
+ * Round-trip latency from a loopback recording: for each click (file time), the delay until the recorded signal
+ * first rises clearly above the noise floor. Returns null unless at least 3 clicks agree within 4 ms.
+ */
+export function clickDelays(rec: Float32Array, sr: number, clickTimes: number[], maxDelay = 0.5): number | null {
+  const ds: number[] = [];
+  for (const c of clickTimes) {
+    const a = Math.max(0, Math.floor(c * sr)), b = Math.min(rec.length, Math.floor((c + maxDelay) * sr));
+    if (b - a < 32) continue;
+    let noise = 0, nN = 0;
+    for (let i = Math.max(0, a - Math.floor(0.05 * sr)); i < a; i++) { noise = Math.max(noise, Math.abs(rec[i])); nN++; }
+    let pk = 0; for (let i = a; i < b; i++) pk = Math.max(pk, Math.abs(rec[i]));
+    if (pk < 0.02 || pk < noise * 3) continue;
+    const th = Math.max(noise * 2, pk * 0.3);
+    for (let i = a; i < b; i++) if (Math.abs(rec[i]) > th) { ds.push((i - a) / sr); break; }
+  }
+  if (ds.length < 3) return null;
+  ds.sort((x, y) => x - y);
+  const med = ds[ds.length >> 1];
+  const agree = ds.filter((d) => Math.abs(d - med) < 0.004);
+  return agree.length >= 3 ? agree.reduce((s, d) => s + d, 0) / agree.length : null;
+}
+
+/** Play clicks out of the speakers and record them back (needs speaker → mic or a loopback cable). */
+export async function measureLatency(ctx: AudioContext, deviceId?: string | null): Promise<number | null> {
+  const stream = await getMicStream(deviceId ?? undefined);
+  const rec = new Recorder(ctx, stream);
+  await rec.start();
+  const t0 = ctx.currentTime + 0.4;
+  const times: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    const t = t0 + i * 0.5;
+    times.push(t);
+    const o = ctx.createOscillator(); o.frequency.value = 1000;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.0005); g.gain.setValueAtTime(0.9, t + 0.004); g.gain.linearRampToValueAtTime(0, t + 0.006);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.01);
+  }
+  await new Promise((r) => setTimeout(r, (t0 - ctx.currentTime + 3.3) * 1000));
+  const take = await rec.stop();
+  if (!take) return null;
+  const mono = take.pcm[0];
+  return clickDelays(mono, take.sampleRate, times.map((t) => t - take.startTime));
 }

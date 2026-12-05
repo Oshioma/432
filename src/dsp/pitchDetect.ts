@@ -81,6 +81,8 @@ export function estimateClipPitch(mono: Float32Array, sampleRate: number, maxFra
   const clarity = near.reduce((s, f) => s + f.clarity, 0) / Math.max(1, near.length);
   const confidence = Math.max(0, Math.min(1, clarity * stableRatio * Math.min(1, voicedRatio / 0.6)));
   const stable = stableRatio > 0.7 && voicedRatio > 0.5;
+  // a missing fundamental with only upper "harmonics" is how chords look to a period detector: don't guess
+  if (lowHarmonicsMissing(mono, sampleRate, freq)) return null;
   const a = analyseFrequency(freq);
   return {
     freqHz: freq, nearestNote: a.nearestNote, centsFrom432: a.centsFrom432, centsFrom440: a.centsFrom440,
@@ -124,10 +126,39 @@ export function correctionRegions(track: { hop: number; freqs: Float32Array }, s
       j++;
     }
     if ((j - i) * fsec >= minNoteSec && devs.length) {
-      const dev = median(devs);
+      // drop onset/release frames, then a trimmed mean: unbiased for vibrato (whose values pile up at the extremes)
+      const core = devs.length > 10 ? devs.slice(3, -3) : devs;
+      const sorted = [...core].sort((x, y) => x - y);
+      const cut = Math.floor(sorted.length * 0.1);
+      const kept = sorted.slice(cut, sorted.length - cut);
+      const dev = kept.reduce((a, b) => a + b, 0) / kept.length;
       if (Math.abs(dev) > 2) out.push({ from: i * fsec, to: j * fsec + fsec, cents: -dev });
     }
     i = Math.max(j, i + 1);
   }
   return out;
+}
+
+/** Goertzel power at frequency f over the middle of the signal. */
+function powerAt(x: Float32Array, sr: number, f: number, start: number, n: number) {
+  const w = (2 * Math.PI * f) / sr, c = 2 * Math.cos(w);
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < n; i++) {
+    const win = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n);
+    const s0 = x[start + i] * win + c * s1 - s2; s2 = s1; s1 = s0;
+  }
+  return s1 * s1 + s2 * s2 - c * s1 * s2;
+}
+
+/** True when the fundamental and 2nd harmonic carry almost none of the harmonic energy (typical of chords). */
+export function lowHarmonicsMissing(mono: Float32Array, sr: number, f0: number): boolean {
+  const n = Math.min(mono.length, 16384);
+  const start = Math.max(0, Math.floor((mono.length - n) / 2));
+  let low = 0, high = 0;
+  for (let k = 1; k <= 8; k++) {
+    if (k * f0 > sr / 2.2) break;
+    const p = powerAt(mono, sr, k * f0, start, n);
+    if (k <= 2) low += p; else high += p;
+  }
+  return high > 0 && low < high * 0.05;
 }

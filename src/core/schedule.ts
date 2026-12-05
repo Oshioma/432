@@ -44,6 +44,8 @@ export interface AudioEvent {
 export interface AudioSegment {
   assetId: string;
   takeId: string | null;
+  /** the take's extra offset (seconds) relative to the clip's main file */
+  extra: number;
   /** timeline seconds from the clip start */
   at: number;
   dur: number;
@@ -73,11 +75,13 @@ export function audioSegments(
   };
   const mainAsset = mainTake?.assetId ?? clip.assetId;
   const mainExtra = mainTake?.offset ?? 0;
-  const clipSec = Math.min(clip.length * spb, avail(mainAsset, mainExtra));
+  const clipSec = takes.length ? clip.length * spb : Math.min(clip.length * spb, avail(mainAsset, mainExtra));
   const seg = (assetId: string, takeId: string | null, extra: number, a: number, b: number, fi: number, fo: number): AudioSegment | null => {
     const end = Math.min(b, avail(assetId, extra));
-    if (end - a <= 0.001) return null;
-    return { assetId, takeId, at: a, dur: end - a, bufOffset: (clip.offset + extra) * k + a, fadeIn: fi, fadeOut: fo };
+    let at = a, bufOffset = (clip.offset + extra) * k + a;
+    if (bufOffset < 0) { at -= bufOffset; bufOffset = 0; } // a take that started later than the clip: silent before it
+    if (end - at <= 0.001) return null;
+    return { assetId, takeId, extra, at, dur: end - at, bufOffset, fadeIn: at > a ? Math.max(fi, 0.005) : fi, fadeOut: fo };
   };
   const comp = !takeOverride && clip.comp?.length ? [...clip.comp].sort((x, y) => x.from - y.from) : [];
   if (!comp.length) {
@@ -163,9 +167,9 @@ export function collectEvents(
       }
     } else {
       const { segs } = audioSegments(clip, p.bpm, opts.assetDurations, opts.takeOverride?.[clip.id]);
-      const spec = clipSpec(clip, p.bpm, opts.original);
       const gain = Math.pow(10, clip.gainDb / 20);
       for (const sg of segs) {
+        const spec = clipSpec(clip, p.bpm, opts.original, sg.takeId ? { id: sg.takeId, offset: sg.extra } : null);
         const segBeat = clip.start + sg.at / spb;
         const base = { kind: 'audio' as const, trackId: track.id, clip, assetId: sg.assetId, spec, cents: spec.cents, clipDurationSec: sg.dur, fadeIn: sg.fadeIn, fadeOut: sg.fadeOut, gain };
         if (segBeat >= from && segBeat < to) {
@@ -195,6 +199,8 @@ export class TransportClock {
     if (!s) return 0;
     return s.beat + (time - s.time) / secPerBeat(this.bpm);
   }
+  /** copy of the (time, beat) anchors, oldest first: index 0 = play start, later ones = loop jumps */
+  anchors() { return this.segs.map((x) => ({ ...x })); }
   /** time for a beat on the most recent segment */
   timeOf(beat: number): number {
     const s = this.segs[this.segs.length - 1];

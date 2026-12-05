@@ -50,13 +50,19 @@ export function audioClipCentsOf(c: AudioClip): number {
   return conv + (c.manualCents || 0);
 }
 
-/** The spec of an audio clip at a given project tempo. `original` = A/B audition of the unadjusted pitch. */
-export function clipSpec(c: AudioClip, bpm: number, original = false): RenderSpec {
+/**
+ * The spec of an audio clip (or one of its takes) at a given project tempo. Regions are stored in clip-content
+ * seconds and shifted by the take's offset into asset seconds. `original` = A/B audition of the unadjusted pitch.
+ */
+export function clipSpec(c: AudioClip, bpm: number, original = false, take?: { id: string; offset: number } | null): RenderSpec {
   const stretch = clipStretch(c, bpm);
   if (original) return { cents: 0, stretch, regions: [] };
-  const corr = c.correction && c.correction.strength > 0
-    ? c.correction.regions.map((r) => ({ ...r, cents: r.cents * c.correction!.strength })) : [];
-  return { cents: audioClipCentsOf(c), stretch, regions: flattenRegions([c.pitchRegions ?? [], corr]) };
+  const corrSrc = c.correction && c.correction.strength > 0
+    ? (take && c.correction.byTake?.[take.id]) || (!take || !c.takes?.length ? c.correction.regions : c.correction.byTake?.[take.id] ?? []) : [];
+  const corr = corrSrc.map((r) => ({ ...r, cents: r.cents * c.correction!.strength }));
+  const extra = take?.offset ?? 0;
+  const regions = flattenRegions([c.pitchRegions ?? [], corr]).map((r) => ({ ...r, from: r.from + extra, to: r.to + extra }));
+  return { cents: audioClipCentsOf(c), stretch, regions };
 }
 
 /** Sample pad: pitch is duration-preserving (independent of tempo); tempo matching stretches from the slicer BPM. */

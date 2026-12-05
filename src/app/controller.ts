@@ -2,10 +2,11 @@ import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
 import { clipStretch } from '../core/audioSpec';
+import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { exportWav, renderProject } from '../audio/render';
 import { connectMidi, type MidiMsg } from '../audio/midiInput';
-import { getMicStream, level, MicError, Recorder } from '../audio/recorder';
+import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
   newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS,
@@ -367,15 +368,50 @@ function drumPadForNote(note: number, pads: number, source: 'midi' | 'keys' = 'k
 // ------------------------------------------------------------------ recording
 interface RecState {
   startBeat: number;
+  playFrom: number;
+  loopRec: { start: number; end: number } | null;
   mic: { recorder: Recorder; trackId: string } | null;
   midi: Map<string, { open: Map<number, { start: number; velocity: number }>; notes: MidiNote[] }>;
   meterRaf: number;
 }
 let recState: RecState | null = null;
 
+export function recordingSettings() {
+  return getProject().recording ?? { countInBars: 0, monitor: false, manualOffsetMs: 0, inputDeviceId: null, loopTakes: true, measuredLatencyMs: null };
+}
+export function setRecordingSettings(fn: (r: NonNullable<Project['recording']>) => void) {
+  commit((d) => { if (!d.recording) d.recording = { ...recordingSettings() }; fn(d.recording); }, { history: false });
+}
+
+/** Open the chosen input; fall back to the default input (with a notice) if the chosen one is gone. */
+async function openInput(deviceId: string | null) {
+  try { return await getMicStream(deviceId ?? undefined); }
+  catch (e) {
+    if (deviceId && e instanceof MicError && e.kind === 'unavailable') {
+      toast('The selected input is not connected — recording from the default input instead', 'error', 7000);
+      setRecordingSettings((r) => { r.inputDeviceId = null; });
+      return getMicStream();
+    }
+    throw e;
+  }
+}
+
+/** Total time from the transport to a recorded sample: output + input latency (measured if available) + manual offset. */
+function recordLatency(rec: Recorder | null) {
+  const rs = recordingSettings();
+  const base = rs.measuredLatencyMs != null ? rs.measuredLatencyMs / 1000 : engine().outputLatency() + (rec?.inputLatency() ?? 0);
+  return base + (rs.manualOffsetMs || 0) / 1000;
+}
+
+let finishing: Promise<void> | null = null;
+/** Resolves when the last take has been saved (asset stored and clip committed). */
+export const recordingSettled = () => finishing ?? Promise.resolve();
+
 export async function toggleRecord() {
   if (recState) { await stopRecording(); return; }
+  if (finishing) await finishing; // never start a take while the previous one is still being saved
   const p = getProject();
+  const rs = recordingSettings();
   const armed = p.tracks.filter((t) => t.armed);
   if (!armed.length) { toast('Arm a track (●) in the track list before recording', 'error'); return; }
   const e = engine();
@@ -384,9 +420,14 @@ export async function toggleRecord() {
   let mic: RecState['mic'] = null;
   if (audioTrack) {
     try {
-      const stream = await getMicStream();
+      const stream = await openInput(rs.inputDeviceId);
       const rec = new Recorder(e.ctx, stream);
       await rec.start();
+      if (rs.monitor) rec.monitorTo(e.mixer.get(audioTrack.id)?.input ?? null);
+      rec.onInputLost = () => {
+        toast('The audio input disconnected — recording stopped and the audio captured so far was kept', 'error', 9000);
+        void stopRecording();
+      };
       mic = { recorder: rec, trackId: audioTrack.id };
     } catch (err) {
       const m = err instanceof MicError ? err.message : `Recording could not start: ${(err as Error).message}`;
@@ -397,50 +438,77 @@ export async function toggleRecord() {
   }
   const midi: RecState['midi'] = new Map();
   armed.filter((t) => t.kind !== 'audio').forEach((t) => midi.set(t.id, { open: new Map(), notes: [] }));
-  const startBeat = ui.get().playhead;
-  recState = { startBeat, mic, midi, meterRaf: 0 };
+  const loopOn = p.loop.enabled && p.loop.end > p.loop.start && rs.loopTakes && !!mic;
+  let startBeat = ui.get().playhead;
+  if (loopOn && (startBeat < p.loop.start || startBeat >= p.loop.end)) startBeat = p.loop.start;
+  const countIn = Math.max(0, rs.countInBars) * p.beatsPerBar;
+  const playFrom = startBeat - countIn;
+  recState = { startBeat, playFrom, loopRec: loopOn ? { start: p.loop.start, end: p.loop.end } : null, mic, midi, meterRaf: 0 };
   ui.set({ recording: true });
-  e.ignoreLoop = true;
-  await e.play(startBeat);
-  if (mic?.recorder.analyser) {
-    const an = mic.recorder.analyser;
-    const buf = new Float32Array(an.fftSize);
-    const tick = () => { if (!recState) return; ui.set({ inputLevel: level(an, buf) }); recState.meterRaf = requestAnimationFrame(tick); };
+  e.ignoreLoop = !loopOn;
+  e.countInUntil = countIn > 0 ? startBeat : null;
+  await e.play(playFrom);
+  const an = mic?.recorder.analyser;
+  const buf = an ? new Float32Array(an.fftSize) : null;
+  const tick = () => {
+    if (!recState) return;
+    const raw = e.rawBeat();
+    const ci = raw < recState.startBeat - 1e-6 ? Math.ceil(recState.startBeat - raw) : null;
+    ui.set({ inputLevel: an && buf ? level(an, buf) : 0, countIn: ci });
     recState.meterRaf = requestAnimationFrame(tick);
+  };
+  recState.meterRaf = requestAnimationFrame(tick);
+}
+
+/** Make a clip a take clip (its own audio becomes take 1) so further takes can be layered and comped. */
+function ensureTakes(c: AudioClip) {
+  if (!c.takes?.length) {
+    const id = uid('take');
+    c.takes = [{ id, assetId: c.assetId, offset: 0, name: 'Take 1', recordedAt: Date.now() }];
+    c.activeTake = id;
+    c.comp = [];
   }
 }
 
-export async function stopRecording() {
+export function stopRecording(): Promise<void> {
   const st = recState;
-  if (!st) return;
+  if (!st) return finishing ?? Promise.resolve();
   recState = null;
+  const job = finishRecording(st).finally(() => { if (finishing === job) finishing = null; });
+  finishing = job;
+  return job;
+}
+
+async function finishRecording(st: RecState) {
   cancelAnimationFrame(st.meterRaf);
   const e = engine();
   const endBeat = e.currentBeat();
-  // close notes still held
   for (const cap of st.midi.values()) for (const [pitch, o] of cap.open) cap.notes.push({ id: uid('n'), pitch, start: o.start, length: Math.max(0.05, endBeat - o.start), velocity: Math.round(o.velocity * 127) });
-  // clock mapping must be read before stopping
-  const clock = e.clock;
+  // the clock mapping (with loop-jump anchors) must be read before stopping
+  const anchors = e.clock.anchors();
+  const bpmNow = e.clock.bpm;
+  const beatAt = (t: number) => e.clock.beatAt(t);
   const take = st.mic ? await st.mic.recorder.stop() : null;
-  const latency = st.mic ? e.outputLatency() + st.mic.recorder.inputLatency() : 0;
-  const takeBeat = take ? clock.beatAt(take.startTime - latency) : 0;
-  e.stop(endBeat);
+  const latency = st.mic ? recordLatency(st.mic.recorder) : 0;
+  e.stop(st.loopRec ? st.loopRec.start : Math.max(st.startBeat, endBeat));
   e.ignoreLoop = false;
-  ui.set({ recording: false, playing: false, playhead: endBeat, inputLevel: 0 });
+  e.countInUntil = null;
+  ui.set({ recording: false, playing: false, playhead: st.loopRec ? st.loopRec.start : endBeat, inputLevel: 0, countIn: null });
   const p = getProject();
   const newClipIds: string[] = [];
   const bar = p.beatsPerBar;
   commit((d) => {
     for (const [trackId, cap] of st.midi) {
-      if (!cap.notes.length) continue;
+      const notes = cap.notes.filter((n) => n.start >= st.startBeat - 0.125);
+      if (!notes.length) continue;
       const t = d.tracks.find((x) => x.id === trackId)!;
       const start = Math.floor(st.startBeat / bar) * bar;
-      const end = Math.max(...cap.notes.map((n) => n.start + n.length));
+      const end = Math.max(...notes.map((n) => n.start + n.length));
       const length = Math.max(bar, Math.ceil((end - start) / bar) * bar);
       if (t.kind === 'drums') {
         const c: DrumClip = makeDrumClip(trackId, start, t.drums!.pads.length, length);
         c.steps = emptyPattern(t.drums!.pads.length);
-        for (const n of cap.notes) {
+        for (const n of notes) {
           const step = Math.round((n.start - start) / 0.25);
           if (n.pitch >= 0 && n.pitch < c.steps.length) c.steps[n.pitch][((step % 16) + 16) % 16] = Math.max(0.3, n.velocity / 127);
         }
@@ -449,26 +517,135 @@ export async function stopRecording() {
       } else {
         const c = makeMidiClip(trackId, start, length);
         c.name = 'Recorded MIDI';
-        c.notes = cap.notes.map((n) => ({ ...n, start: n.start - start }));
+        c.notes = notes.map((n) => ({ ...n, start: n.start - start }));
         d.clips.push(c); newClipIds.push(c.id);
       }
     }
   });
   if (take && st.mic) {
     if (take.duration < 0.05) { toast('The recording was empty', 'error'); return; }
-    const count = p.clips.filter((c) => c.type === 'audio' && c.recorded).length + 1;
-    const meta = await addAsset(take.wav, `Take ${count}.wav`);
-    let start = takeBeat, offset = 0;
-    if (start < 0) { offset = -start * secPerBeat(p.bpm); start = 0; }
-    const clip: AudioClip = {
-      ...makeAudioClip(st.mic.trackId, meta.id, start, (take.duration - offset) / secPerBeat(p.bpm), `Take ${count}`),
-      offset, recorded: true, sourceTuning: 'unknown', pitchClass: 'pitched',
-    };
-    commit((d) => { d.clips.push(clip); });
-    newClipIds.push(clip.id);
-    toast(`Recorded ${take.duration.toFixed(1)} s on “${p.tracks.find((t) => t.id === st.mic!.trackId)?.name}” at bar ${Math.floor(start / bar) + 1}`, 'ok');
+    const trackId = st.mic.trackId;
+    const spb = 60 / bpmNow;
+    const n0 = p.clips.filter((c) => c.type === 'audio' && c.recorded).reduce((n, c) => n + Math.max(1, c.type === 'audio' ? c.takes?.length ?? 1 : 1), 0) + 1;
+    const meta = await addAsset(take.wav, `Recording ${new Date().toISOString().slice(0, 19)}.wav`);
+    // file time f is heard at transport time take.startTime + f − latency
+    const fileTimeOfCtx = (t: number) => t + latency - take.startTime;
+    if (st.loopRec) {
+      const L = st.loopRec.end - st.loopRec.start, Lsec = L * spb;
+      const passes: { offset: number; covered: number }[] = [];
+      // pass 0: virtual loop start on the first anchor segment
+      const a0 = anchors[0];
+      const t0LoopStart = a0.time + (st.loopRec.start - a0.beat) * spb;
+      const jumpTimes = anchors.slice(1).map((x) => x.time);
+      const recStartT = a0.time + (st.startBeat - a0.beat) * spb;
+      const recEndT = take.startTime + take.duration - latency;
+      const starts = [t0LoopStart, ...jumpTimes];
+      starts.forEach((ts, i) => {
+        const from = i === 0 ? recStartT : ts;
+        const to = Math.min(recEndT, i + 1 < starts.length ? starts[i + 1] : recEndT);
+        passes.push({ offset: fileTimeOfCtx(ts), covered: Math.max(0, to - from) / Lsec });
+      });
+      const keep = passes.filter((ps, i) => ps.covered >= (i === passes.length - 1 ? 0.5 : 0.75));
+      if (!keep.length) { toast('Loop recording was too short for a full pass', 'error'); return; }
+      let clipId = '';
+      commit((d) => {
+        let c = d.clips.find((x) => x.type === 'audio' && x.trackId === trackId && Math.abs(x.start - st.loopRec!.start) < 1e-6 && Math.abs(x.length - L) < 1e-6 && x.recorded) as AudioClip | undefined;
+        if (!c) {
+          c = { ...makeAudioClip(trackId, meta.id, st.loopRec!.start, L, `Loop takes`), recorded: true, sourceTuning: 'unknown', pitchClass: 'pitched', offset: 0, takes: [], comp: [] };
+          d.clips.push(c);
+        } else ensureTakes(c);
+        let k = c.takes!.length;
+        for (const ps of keep) {
+          const id = uid('take');
+          c.takes!.push({ id, assetId: meta.id, offset: ps.offset - c.offset, name: `Take ${++k}`, recordedAt: Date.now() });
+          c.activeTake = id;
+        }
+        if (c.assetId === meta.id && c.takes![0]?.assetId === meta.id) c.offset = 0;
+        clipId = c.id;
+      });
+      newClipIds.push(clipId);
+      toast(`Recorded ${keep.length} take${keep.length > 1 ? 's' : ''} over the loop — comp them in the clip editor`, 'ok', 6000);
+    } else {
+      const takeBeat = beatAt(take.startTime - latency);
+      let start = takeBeat, offset = 0;
+      if (start < st.startBeat) { offset = (st.startBeat - start) * spb; start = st.startBeat; }
+      const lenBeats = (take.duration - offset) / spb;
+      const end = start + lenBeats;
+      // overdub: recording over an earlier recorded clip on this track adds a take lane to it
+      const target = p.clips.find((c) => c.type === 'audio' && c.trackId === trackId && c.recorded && c.start < end - 0.25 && c.start + c.length > start + 0.25) as AudioClip | undefined;
+      if (target) {
+        let tid = '';
+        commit((d) => {
+          const c = d.clips.find((x) => x.id === target.id) as AudioClip;
+          ensureTakes(c);
+          // file time for the clip's timeline position t: (c.start − takeBeat)·spb + t = c.offset + extra + t
+          const extra = (c.start - takeBeat) * spb - c.offset;
+          tid = uid('take');
+          c.takes!.push({ id: tid, assetId: meta.id, offset: extra, name: `Take ${c.takes!.length + 1}`, recordedAt: Date.now() });
+          c.activeTake = tid;
+          const newEnd = Math.max(c.start + c.length, end);
+          c.length = newEnd - c.start;
+        });
+        newClipIds.push(target.id);
+        toast(`Overdub added as take lane ${(getProject().clips.find((c) => c.id === target.id) as AudioClip).takes!.length} on “${target.name}”`, 'ok');
+      } else {
+        const clip: AudioClip = { ...makeAudioClip(trackId, meta.id, start, lenBeats, `Take ${n0}`), offset, recorded: true, sourceTuning: 'unknown', pitchClass: 'pitched' };
+        commit((d) => { d.clips.push(clip); });
+        newClipIds.push(clip.id);
+        toast(`Recorded ${take.duration.toFixed(1)} s on “${p.tracks.find((t) => t.id === trackId)?.name}” at bar ${Math.floor(start / bar) + 1}`, 'ok');
+      }
+    }
   }
   if (newClipIds.length) ui.set({ selectedClipIds: newClipIds, editorTab: 'clip' });
+}
+
+/** Loopback latency test; stores the measured round trip, used instead of the browser-reported value. */
+export async function runLatencyTest(): Promise<number | null> {
+  const e = engine();
+  await e.resume();
+  try {
+    const sec = await measureLatency(e.ctx, recordingSettings().inputDeviceId);
+    if (sec == null) { toast('No clicks were heard back. Turn the speakers up near the mic (or use a loopback cable) and try again.', 'error', 9000); return null; }
+    setRecordingSettings((r) => { r.measuredLatencyMs = Math.round(sec * 10000) / 10; });
+    toast(`Measured round-trip latency: ${(sec * 1000).toFixed(1)} ms — recordings are shifted by this amount`, 'ok', 7000);
+    return sec;
+  } catch (err) { toast((err as Error).message, 'error', 9000); return null; }
+}
+
+/** Comp: assign [from, to) (beats from the clip start) to a take; overlapping comp regions are cut. */
+export function setCompRegion(clipId: string, from: number, to: number, takeId: string) {
+  if (to - from < 1 / 64) return;
+  commit((d) => {
+    const c = d.clips.find((x) => x.id === clipId) as AudioClip | undefined;
+    if (!c?.takes) return;
+    const out: { from: number; to: number; takeId: string }[] = [];
+    for (const s of c.comp ?? []) {
+      if (s.to <= from || s.from >= to) { out.push(s); continue; }
+      if (s.from < from) out.push({ ...s, to: from });
+      if (s.to > to) out.push({ ...s, from: to });
+    }
+    out.push({ from, to, takeId });
+    out.sort((a, b) => a.from - b.from);
+    const merged: typeof out = [];
+    for (const s of out) {
+      const l = merged[merged.length - 1];
+      if (l && l.takeId === s.takeId && Math.abs(l.to - s.from) < 1e-6) l.to = s.to; else merged.push({ ...s });
+    }
+    c.comp = merged;
+  });
+}
+export function setActiveTake(clipId: string, takeId: string, clearComp = false) {
+  commit((d) => { const c = d.clips.find((x) => x.id === clipId) as AudioClip | undefined; if (c?.takes) { c.activeTake = takeId; if (clearComp) c.comp = []; } });
+}
+/** Audition a single take (or the comp when takeId is null) of a clip. */
+export async function auditionTake(clipId: string, takeId: string | null) {
+  const e = engine();
+  const c = getProject().clips.find((x) => x.id === clipId);
+  if (!c) return;
+  if (e.playing) stopTransport();
+  e.takeOverride = takeId ? { [clipId]: takeId } : null;
+  const off = e.on(({ playing }) => { if (!playing) { e.takeOverride = null; off(); } });
+  await e.play(c.start, { soloClipId: clipId, until: c.start + c.length });
 }
 export const isRecording = () => !!recState;
 
@@ -509,7 +686,8 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
-    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(),
+    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
@@ -642,5 +820,5 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }

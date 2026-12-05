@@ -168,7 +168,7 @@ export interface AudioClip extends ClipBase {
   /** manual cents on selected regions, in seconds of the source (asset) timeline */
   pitchRegions?: PitchRegion[];
   /** optional monophonic correction; regions computed per note, bends/vibrato kept inside a note */
-  correction?: { strength: number; regions: PitchRegion[] } | null;
+  correction?: { strength: number; regions: PitchRegion[]; byTake?: Record<string, PitchRegion[]> } | null;
   /** take lanes: every take of a loop/overdub recording, kept as originals */
   takes?: Take[];
   /** comp: which take plays where, in beats relative to the clip start; uncovered parts play the active take */
@@ -176,6 +176,7 @@ export interface AudioClip extends ClipBase {
   activeTake?: string;
 }
 
+/** from/to in clip-content seconds: seconds of the source measured from the start of the (main) file; takes add their own offset */
 export interface PitchRegion { from: number; to: number; cents: number }
 export interface Take { id: string; assetId: string; offset: number; name: string; recordedAt: number }
 export interface CompSegment { from: number; to: number; takeId: string }
@@ -200,7 +201,7 @@ export interface Project {
   key?: { tonic: number; mode: 'major' | 'minor' };
   sections?: Section[];
   master?: { volume: number; reverbDecay: number; delayBeats: number; delayFeedback: number };
-  recording?: { countInBars: number; monitor: boolean; manualOffsetMs: number; inputDeviceId: string | null; loopTakes: boolean };
+  recording?: { countInBars: number; monitor: boolean; manualOffsetMs: number; inputDeviceId: string | null; loopTakes: boolean; measuredLatencyMs?: number | null };
 }
 
 export interface AssetMeta {

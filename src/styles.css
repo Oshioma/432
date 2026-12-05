@@ -219,3 +219,14 @@ a { color: var(--gold2); }
 .menu button:hover { background: var(--bg4); }
 .menu hr { border: none; border-top: 1px solid var(--line); margin: 4px 0; }
 kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px; padding: 0 5px; font-size: 11px; }
+.countin { color: var(--red); font-weight: 600; font-size: 12px; }
+.levelmeter.wide { width: 100%; height: 8px; }
+.takes { padding: 4px 12px; display: flex; flex-direction: column; gap: 3px; }
+.takelane { display: flex; align-items: stretch; gap: 6px; }
+.takehead { width: 150px; display: flex; gap: 4px; align-items: center; font-size: 12px; }
+.takehead span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.takehead span.on { color: #9ff0d4; font-weight: 600; }
+.takehead button { padding: 2px 6px; font-size: 11px; }
+.takewave { flex: 1; height: 34px; background: rgba(255,255,255,.03); border-radius: 4px; cursor: crosshair; position: relative; }
+.takewave canvas { width: 100%; height: 100%; display: block; }
+.regionlist { display: flex; flex-direction: column; gap: 2px; max-height: 70px; overflow: auto; }

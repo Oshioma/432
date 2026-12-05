@@ -1,3 +1,4 @@
+import { RecordDialog } from './RecordDialog';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit } from '../store/projectStore';
@@ -119,6 +120,7 @@ export function App() {
       {dialog === 'account' && <AccountDialog />}
       {dialog === 'conflict' && <ConflictDialog />}
       {dialog === 'help' && <HelpDialog />}
+      {dialog === 'record' && <RecordDialog />}
       <Toasts />
     </div>
   );

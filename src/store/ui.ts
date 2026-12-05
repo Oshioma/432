@@ -1,6 +1,6 @@
 import { createStore } from '../lib/createStore';
 
-export type EditorTab = 'clip' | 'instrument' | 'tuner';
+export type EditorTab = 'clip' | 'instrument' | 'tuner' | 'mixer';
 export interface UIState {
   selectedTrackId: string | null;
   selectedClipIds: string[];
@@ -15,18 +15,22 @@ export interface UIState {
   octave: number;
   typingVelocity: number;
   metronome: boolean;
-  dialog: null | 'projects' | 'tuning' | 'account' | 'conflict' | 'help';
+  dialog: null | 'projects' | 'tuning' | 'account' | 'conflict' | 'help' | 'record' | 'export' | 'midi-tuning' | 'sections';
   exporting: boolean;
   busy: string | null;
   editorHeight: number;
   auditionOriginal: boolean;
   inputLevel: number;
   midiStatus: string;
+  /** beats left in a recording count-in (null when not counting in) */
+  countIn: number | null;
+  /** editor lane: which automation lane is open per track */
+  showAutomation: Record<string, boolean>;
 }
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
-  exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…',
+  exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
 });
 
 export interface Toast { id: number; kind: 'info' | 'error' | 'ok'; text: string }

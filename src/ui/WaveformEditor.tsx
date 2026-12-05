@@ -12,11 +12,18 @@ import { clipStatus } from '../core/tuningStatus';
 import type { AudioClip, Project, Track } from '../core/types';
 import * as C from '../app/controller';
 import { Knob, StatusChip, fmtCents } from './common';
+import { TakeLanes } from './TakeLanes';
+import { pitchTrackInWorker } from '../dsp/client';
+import { correctionRegions } from '../dsp/pitchDetect';
+import { getDecoded } from '../audio/assets';
 
 export function WaveformEditor({ clip, track, project }: { clip: AudioClip; track: Track; project: Project }) {
   const [, tick] = useState(0);
   useEffect(() => onAssetsChanged(() => tick((n) => n + 1)), []);
   const [estimating, setEstimating] = useState(false);
+  const [sel, setSel] = useState<{ a: number; b: number } | null>(null);
+  const [regionCents, setRegionCents] = useState(0);
+  const [analysing, setAnalysing] = useState(false);
   const auditionOriginal = useStore(ui, (s) => s.auditionOriginal);
   const playing = useStore(ui, (s) => s.playing);
   const playhead = useStore(ui, (s) => s.playhead);
@@ -74,6 +81,16 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     g.fillStyle = '#fff';
     g.fillRect(r0 - 1, 0, 2, H); g.fillRect(r1 - 1, 0, 2, H);
     g.fillRect(r0 + x(clip.fadeIn / k) - 4, 0, 8, 8); g.fillRect(r1 - x(clip.fadeOut / k) - 4, 0, 8, 8);
+    // pitch regions (clip-content seconds = seconds of the main file) and the current selection
+    for (const rg of clip.pitchRegions ?? []) {
+      g.fillStyle = 'rgba(122,156,240,.22)'; g.fillRect(x(rg.from), 0, x(rg.to) - x(rg.from), H);
+      g.fillStyle = '#9fb7ff'; g.font = '10px system-ui'; g.fillText(fmtCents(rg.cents), x(rg.from) + 3, 12);
+    }
+    if (clip.correction && clip.correction.strength > 0 && !clip.takes?.length) {
+      g.fillStyle = 'rgba(159,240,212,.5)';
+      for (const rg of clip.correction.regions) g.fillRect(x(rg.from), H - 4, Math.max(1, x(rg.to) - x(rg.from) - 1), 3);
+    }
+    if (sel) { g.fillStyle = 'rgba(232,176,74,.28)'; g.fillRect(x(Math.min(sel.a, sel.b)), 0, Math.abs(x(sel.b) - x(sel.a)), H); }
     // playhead
     const rel = playhead - clip.start;
     if (rel >= 0 && rel <= clip.length) { g.fillStyle = '#9ff0d4'; g.fillRect(x(clip.offset + (rel * spb) / k), 0, 1.5, H); }
@@ -96,6 +113,16 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     else if (py < 14 && Math.abs(px - foX) < 8) mode = 'fo';
     else if (Math.abs(px - r0) < 7) mode = 'l';
     else if (Math.abs(px - r1) < 7) mode = 'r';
+    if (!mode && e.shiftKey) {
+      // shift-drag selects a region for region-only pitch edits
+      const a = tAt(e.clientX);
+      let cur = { a, b: a };
+      setSel(cur);
+      const mm = (ev: MouseEvent) => { cur = { a, b: tAt(ev.clientX) }; setSel(cur); };
+      const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); if (Math.abs(cur.b - cur.a) < 0.02) setSel(null); };
+      window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+      return;
+    }
     if (!mode) {
       // click inside region: move the playhead there (Alt-click splits)
       const t = tAt(e.clientX);
@@ -152,11 +179,12 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
         <StatusChip s={st} />
         {processing && <span className="small" style={{ color: 'var(--blue)' }} data-testid="processing">Processing audio…</span>}
         <div className="grow" />
-        <span className="faint">Drag edges to trim · top squares for fades · Alt-click to split</span>
+        <span className="faint">Drag edges to trim · top squares for fades · Alt-click to split · Shift-drag selects a region</span>
       </div>
       <div className="canvaswrap" ref={wrapRef} onMouseDown={onDown} data-testid="waveform">
         {buf ? <canvas ref={cvRef} /> : <div className="empty-ed">Decoding audio…</div>}
       </div>
+      <TakeLanes clip={clip} project={project} color={track.color} />
       <div className="controls">
         <div className="box">
           <h4>Audition</h4>
@@ -232,6 +260,55 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
             </div>
           )}
         </div>
+        {clip.pitchClass === 'pitched' && (
+          <div className="box" style={{ minWidth: 300 }}>
+            <h4>Region pitch</h4>
+            <span className="small faint">{sel ? `Selected ${Math.min(sel.a, sel.b).toFixed(2)}–${Math.max(sel.a, sel.b).toFixed(2)} s` : 'Shift-drag on the waveform to select a phrase or note.'}</span>
+            <Knob label="Cents" min={-100} max={100} step={0.5} value={regionCents} fmt={fmtCents} onChange={setRegionCents} />
+            <div className="row">
+              <button disabled={!sel || !regionCents} data-testid="region-apply" onClick={() => { if (!sel) return; const from = Math.min(sel.a, sel.b), to = Math.max(sel.a, sel.b); update((c) => { c.pitchRegions = [...(c.pitchRegions ?? []), { from, to, cents: regionCents }]; }); setSel(null); }}>Apply to selection</button>
+            </div>
+            {!!clip.pitchRegions?.length && (
+              <div className="regionlist small">
+                {clip.pitchRegions.map((r, i) => (
+                  <div key={i} className="row">{r.from.toFixed(2)}–{r.to.toFixed(2)} s · {fmtCents(r.cents)}
+                    <button className="ghost" onClick={() => update((c) => { c.pitchRegions = (c.pitchRegions ?? []).filter((_, j) => j !== i); })}>✕</button></div>
+                ))}
+              </div>
+            )}
+            <h4 style={{ marginTop: 6 }}>Note correction (monophonic)</h4>
+            <span className="small faint">Off by default. Each detected note gets one constant shift toward the 432 grid, so bends and vibrato inside a note are kept.</span>
+            <div className="row">
+              <button disabled={analysing} data-testid="correction-analyse" onClick={async () => {
+                setAnalysing(true);
+                try {
+                  const takes = clip.takes?.length ? clip.takes : [{ id: '', assetId: clip.assetId, offset: 0 }];
+                  const byTake: Record<string, { from: number; to: number; cents: number }[]> = {};
+                  let main: { from: number; to: number; cents: number }[] = [];
+                  for (const t of takes) {
+                    const b = await getDecoded(t.assetId);
+                    const s0 = Math.max(0, clip.offset + t.offset), s1 = Math.min(b.duration, clip.offset + t.offset + srcSec);
+                    const a0 = Math.floor(s0 * b.sampleRate), a1 = Math.floor(s1 * b.sampleRate);
+                    const mono = new Float32Array(Math.max(0, a1 - a0));
+                    for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < mono.length; i++) mono[i] += d[a0 + i] / b.numberOfChannels; }
+                    const tr = await pitchTrackInWorker(mono, b.sampleRate);
+                    // regions in clip-content seconds (asset seconds minus the take's offset)
+                    const rg = correctionRegions(tr, b.sampleRate).map((r) => ({ ...r, from: r.from + s0 - t.offset, to: r.to + s0 - t.offset }));
+                    if (t.id) byTake[t.id] = rg; else main = rg;
+                  }
+                  const n = main.length + Object.values(byTake).reduce((s, r) => s + r.length, 0);
+                  update((c) => { c.correction = { strength: c.correction?.strength || 0.5, regions: main, byTake: clip.takes?.length ? byTake : undefined }; });
+                  toast(n ? `Found ${n} notes off the 432 grid — set the strength (0 = off)` : 'No clear monophonic notes found — correction left off', n ? 'ok' : 'info', 7000);
+                } catch (e) { toast((e as Error).message, 'error'); } finally { setAnalysing(false); }
+              }}>{analysing ? 'Analysing…' : clip.correction ? 'Re-analyse notes' : 'Analyse notes'}</button>
+              {clip.correction && <button onClick={() => update((c) => { c.correction = null; })}>Remove</button>}
+            </div>
+            {clip.correction && (
+              <Knob label="Strength" min={0} max={1} step={0.05} value={clip.correction.strength} fmt={(v) => (v === 0 ? 'off' : `${Math.round(v * 100)}%`)}
+                onChange={(v) => update((c) => { if (c.correction) c.correction.strength = v; }, `corr-${clip.id}`)} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

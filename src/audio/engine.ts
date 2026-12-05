@@ -6,6 +6,8 @@ import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
 import { applyMixer, bufferFor, buildMasterBus, prepareAudio, scheduleEvent, type Mixer } from './render';
 import { padSpec } from '../core/audioSpec';
+import { SYNTH_PRESETS } from '../core/project';
+const REFERENCE_SINE = { ...SYNTH_PRESETS['Pure Sine'], attack: 0.02, release: 0.3, gain: 0.35 };
 
 const LOOKAHEAD = 0.12; // seconds scheduled ahead
 const TICK_MS = 25;
@@ -30,6 +32,8 @@ export class AudioEngine {
   private timer: number | null = null;
   private startBeat = 0;
   metronome = false;
+  /** while recording with a count-in: clicks play before this beat even with the metronome off */
+  countInUntil: number | null = null;
   /** recording ignores the loop so takes land linearly on the timeline */
   ignoreLoop = false;
   private listeners = new Set<EngineListener>();
@@ -74,6 +78,8 @@ export class AudioEngine {
     if (!this.playing) return this.startBeat;
     return Math.max(0, this.clock.beatAt(this.ctx.currentTime));
   }
+  /** unclamped transport position (negative during a count-in from bar 1) */
+  rawBeat(): number { return this.playing ? this.clock.beatAt(this.ctx.currentTime) : this.startBeat; }
 
   setPosition(beat: number) {
     this.startBeat = Math.max(0, beat);
@@ -93,7 +99,7 @@ export class AudioEngine {
     if (this.playing) this.halt();
     await this.prepare();
     this.soloClipId = opts.soloClipId ?? null;
-    this.startBeat = fromBeat;
+    this.startBeat = Math.max(0, fromBeat);
     const t0 = this.ctx.currentTime + 0.06;
     this.clock.bpm = this.project.bpm;
     this.clock.reset(t0, fromBeat);
@@ -155,9 +161,11 @@ export class AudioEngine {
       if (!tr || !ch) continue;
       scheduleEvent(this.ctx, ev, this.clock.timeOf(ev.beat), tr, ch, p, this.buffers, this.voices, this.auditionOriginal);
     }
-    if (this.metronome && !ongoing) {
+    const counting = this.countInUntil != null && from < this.countInUntil;
+    if ((this.metronome || counting) && !ongoing) {
       for (let b = Math.ceil(from - 1e-9); b < to; b++) {
-        click(this.ctx, this.master, this.clock.timeOf(b), b % p.beatsPerBar === 0);
+        if (!this.metronome && b >= (this.countInUntil ?? -Infinity)) break;
+        click(this.ctx, this.master, this.clock.timeOf(b), ((b % p.beatsPerBar) + p.beatsPerBar) % p.beatsPerBar === 0);
       }
     }
   }
@@ -223,6 +231,13 @@ export class AudioEngine {
   }
   liveVoiceCount() { return this.live.size; }
   allNotesOff() { const now = this.ctx.currentTime; this.live.forEach((v) => v.release(now)); this.live.clear(); }
+
+  /** Reference tone(s) on a pure sine through the master bus (Tuning View). */
+  async playReference(notes: number[], seconds = 2) {
+    await this.resume();
+    const t = this.ctx.currentTime + 0.02;
+    for (const n of notes) synthVoice(this.ctx, this.master, { ...REFERENCE_SINE }, n, 0.7, t, this.voices).release(t + seconds);
+  }
 
   /** Seconds between a sound being scheduled and reaching the speakers. */
   outputLatency() { return (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0); }
