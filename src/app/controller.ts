@@ -480,7 +480,7 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
-    getDecoded, idb, clipAcceptsTrack, saveNow,
+    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek,
   };
   (window as any).__432assets = { getDecoded, getProcessed };
   (window as any).__432dsp = { yin };
