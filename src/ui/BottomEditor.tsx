@@ -7,6 +7,7 @@ import { StepSequencer } from './StepSequencer';
 import { WaveformEditor } from './WaveformEditor';
 import { InstrumentPanel } from './InstrumentPanel';
 import { TunerPanel } from './TunerPanel';
+import { Mixer } from './Mixer';
 
 export function BottomEditor() {
   const project = useStore(projectStore, (s) => s.project);
@@ -17,6 +18,7 @@ export function BottomEditor() {
   const tab = s.tab;
   let body: React.ReactNode;
   if (tab === 'tuner') body = <TunerPanel />;
+  else if (tab === 'mixer') body = <Mixer />;
   else if (tab === 'instrument') body = track ? <InstrumentPanel t={track} key={track.id} /> : <div className="empty-ed">Select a track</div>;
   else if (clip && track) {
     body = clip.type === 'midi' ? <PianoRoll clip={clip} track={track} key={clip.id} />
@@ -35,6 +37,7 @@ export function BottomEditor() {
           {clip ? (clip.type === 'midi' ? 'Piano roll' : clip.type === 'drums' ? 'Step sequencer' : 'Waveform') : 'Clip'}
         </button>
         <button className={`tab ${tab === 'instrument' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'instrument' })}>Instrument{track ? ` · ${track.name}` : ''}</button>
+        <button className={`tab ${tab === 'mixer' ? 'on' : ''}`} data-testid="tab-mixer" onClick={() => ui.set({ editorTab: 'mixer' })}>Mixer</button>
         <button className={`tab ${tab === 'tuner' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'tuner' })}>Tuner</button>
         <div className="grow" />
         <MidiStatus />

@@ -230,3 +230,42 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 .takewave { flex: 1; height: 34px; background: rgba(255,255,255,.03); border-radius: 4px; cursor: crosshair; position: relative; }
 .takewave canvas { width: 100%; height: 100%; display: block; }
 .regionlist { display: flex; flex-direction: column; gap: 2px; max-height: 70px; overflow: auto; }
+
+/* ---------- Stage 5: sections, automation, mixer ---------- */
+.sectionstrip { position: sticky; top: var(--ruler-h); z-index: 6; display: flex; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.sectionstrip .corner { position: sticky; left: 0; z-index: 7; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--bg2); border-right: 1px solid var(--line); }
+.secscale { position: relative; flex: none; }
+.secblock { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; color: #10131a; font-size: 11px; font-weight: 600; display: flex; align-items: center; padding: 0 6px; cursor: grab; overflow: hidden; white-space: nowrap; opacity: .9; }
+.secblock.dragging { opacity: .6; z-index: 2; cursor: grabbing; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.secblock .secname { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.secblock .secbtns { display: none; gap: 2px; }
+.secblock:hover .secbtns { display: flex; }
+.secblock .secbtns button { padding: 0 4px; font-size: 11px; line-height: 16px; background: rgba(0,0,0,.25); color: #fff; border: 0; }
+.autorow { display: flex; border-bottom: 1px solid var(--line); background: #12151c; }
+.autohead { position: sticky; left: 0; z-index: 4; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--bg2); border-right: 1px solid var(--line); }
+.autohead .color { width: 3px; align-self: stretch; }
+.autohead .small:nth-child(2) { flex: 1; }
+.autolane { flex: none; cursor: crosshair; display: block; }
+.autolane circle { cursor: grab; }
+.autoadd { width: 34px; padding: 0 2px; font-size: 11px; }
+.mixer { display: flex; gap: 8px; overflow-x: auto; padding: 8px; height: 100%; align-items: stretch; }
+.strip { flex: none; width: 168px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; overflow-y: auto; }
+.strip.master { width: 190px; border-color: var(--accent, #e8b04a); }
+.strip-name { font-weight: 700; border-left: 4px solid var(--line2); padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip-sec { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 3px; }
+.mx-row { display: grid; grid-template-columns: 1fr; gap: 0; color: var(--dim); }
+.mx-row input[type=range] { width: 100%; height: 12px; }
+.strip-fader { display: flex; gap: 8px; align-items: stretch; height: 110px; justify-content: center; }
+.vfader { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 100%; }
+.meter { width: 10px; height: 100%; background: #0c0e13; border: 1px solid var(--line); position: relative; border-radius: 2px; overflow: hidden; }
+.meter-fill { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, #3fb68b, #3fb68b 70%, #e0a43a 85%, #e05a5a); }
+.meter-fill.over { background: #e05a5a; }
+.ms { padding: 1px 8px; }
+.ms.on { background: #e0a43a; color: #111; }
+.ms.on.solo { background: #4aa3df; }
+.clip-led { padding: 2px 8px; font-weight: 700; background: #2a1d1d; color: #8a5a5a; border: 1px solid #5a3030; }
+.clip-led.on { background: #e05a5a; color: #fff; }
+.groove { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 11px; color: var(--dim); padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.groove input[type=range] { width: 80px; }
+.groove input[type=number] { width: 56px; }
+.kitbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 11px; color: var(--dim); margin-bottom: 6px; }

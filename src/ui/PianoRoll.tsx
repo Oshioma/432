@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/createStore';
-import { commit } from '../store/projectStore';
+import { commit, projectStore } from '../store/projectStore';
+import * as C from '../app/controller';
+import { secPerBeat } from '../core/project';
 import { ui } from '../store/ui';
 import { getEngine } from '../audio/engine';
 import { isBlackKey, midiToFreq, noteName } from '../core/tuning';
@@ -16,6 +18,8 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
   const [ppb, setPpb] = useState(72);
   const [snapV, setSnapV] = useState(0.25);
   const [lastLen, setLastLen] = useState(0.5);
+  const [qStrength, setQStrength] = useState(1);
+  const bpm = useStore(projectStore, (x) => x.project?.bpm ?? 120);
   const [drag, setDrag] = useState<NDrag | null>(null);
   const selected = useStore(ui, (s) => s.selectedNoteIds);
   const playhead = useStore(ui, (s) => s.playhead);
@@ -202,7 +206,18 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
           <input type="number" min={1} max={127} disabled={!selNotes.length} value={selNotes.length ? selNotes[0].velocity : ''} data-testid="note-velocity"
             onChange={(e) => { const v = Math.max(1, Math.min(127, parseInt(e.target.value) || 1)); update((c) => { for (const n of c.notes) if (selected.includes(n.id)) n.velocity = v; }, `velnum-${clip.id}`); }} />
         </label>
-        <button disabled={!selNotes.length || !snapV} onClick={() => update((c) => { for (const n of c.notes) if (selected.includes(n.id)) n.start = Math.round(n.start / snapV) * snapV; })}>Quantize</button>
+        <select value={qStrength} onChange={(e) => setQStrength(parseFloat(e.target.value))} title="Quantize strength" data-testid="q-strength">
+          <option value={1}>Q 100%</option><option value={0.75}>Q 75%</option><option value={0.5}>Q 50%</option><option value={0.25}>Q 25%</option>
+        </select>
+        <button disabled={!snapV || !clip.notes.length} data-testid="quantize" title="Quantize selected notes (all notes if none selected) to the grid"
+          onClick={() => C.quantizeNotes(clip.id, snapV, qStrength, selected)}>Quantize</button>
+        <button className="ghost" disabled={!selNotes.length} title="Nudge earlier by 5 ms" data-testid="nudge-l" onClick={() => C.nudgeNotes(clip.id, selected, -0.005 / secPerBeat(bpm))}>◂</button>
+        <button className="ghost" disabled={!selNotes.length} title="Nudge later by 5 ms" data-testid="nudge-r" onClick={() => C.nudgeNotes(clip.id, selected, 0.005 / secPerBeat(bpm))}>▸</button>
+        <button className="ghost" disabled={!clip.notes.length} title="Humanize: ±8 ms timing, ±8 velocity (selected, or all)" onClick={() => C.humanizeNotes(clip.id, selected, 8, 8)}>Humanize</button>
+        <label className="row" title="Swing delays off-beat 16ths (100% = triplet feel)">Swing
+          <input type="range" min={0} max={1} step={0.05} value={clip.swing ?? 0} data-testid="swing" onChange={(e) => C.setClipSwing(clip.id, parseFloat(e.target.value))} />
+          <span className="mono">{Math.round((clip.swing ?? 0) * 100)}%</span>
+        </label>
         <button disabled={!selNotes.length} onClick={() => { update((c) => { c.notes = c.notes.filter((n) => !selected.includes(n.id)); }); ui.set({ selectedNoteIds: [] }); }}>Delete notes</button>
         <label className="row">Length (bars)
           <input type="number" min={1} max={256} value={Math.round(clip.length / 4 * 100) / 100}

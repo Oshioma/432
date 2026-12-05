@@ -8,7 +8,7 @@ import * as C from '../app/controller';
 import { TopBar } from './TopBar';
 import { Arrangement } from './Arrangement';
 import { BottomEditor } from './BottomEditor';
-import { AccountDialog, ConflictDialog, HelpDialog, ProjectsDialog, TuningDialog } from './Dialogs';
+import { AccountDialog, ConflictDialog, HelpDialog, ProjectsDialog, TuningDialog, SectionsDialog } from './Dialogs';
 
 const KEYMAP: Record<string, number> = {
   KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11,
@@ -121,6 +121,7 @@ export function App() {
       {dialog === 'conflict' && <ConflictDialog />}
       {dialog === 'help' && <HelpDialog />}
       {dialog === 'record' && <RecordDialog />}
+      {dialog === 'sections' && <SectionsDialog />}
       <Toasts />
     </div>
   );

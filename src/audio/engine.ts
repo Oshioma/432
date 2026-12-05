@@ -4,7 +4,8 @@ import type { Project } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
-import { applyMixer, bufferFor, buildMasterBus, prepareAudio, scheduleEvent, type Mixer } from './render';
+import { bufferFor, prepareAudio, scheduleEvent } from './render';
+import { applyMixer, cancelAutomation, createMixGraph, peak, scheduleAutomation, type MixGraph, type Mixer } from './mixer';
 import { padSpec } from '../core/audioSpec';
 import { SYNTH_PRESETS } from '../core/project';
 const REFERENCE_SINE = { ...SYNTH_PRESETS['Pure Sine'], attack: 0.02, release: 0.3, gain: 0.35 };
@@ -19,7 +20,11 @@ export class AudioEngine {
   ctx: AudioContext;
   master: GainNode;
   analyser: AnalyserNode;
-  mixer: Mixer = new Map();
+  graph: MixGraph;
+  mixer: Mixer;
+  /** sticky clip indicator: set when the master (before the limiter) goes over 0 dBFS; cleared by the user */
+  clipped = false;
+  private automationRefs: unknown[] = [];
   private project!: Project;
   private voices = new Set<Voice>();
   private live = new Map<string, Voice>();
@@ -51,7 +56,30 @@ export class AudioEngine {
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 4096;
     this.analyser.connect(this.ctx.destination);
-    this.master = buildMasterBus(this.ctx, this.analyser);
+    this.graph = createMixGraph(this.ctx, this.analyser, null, true);
+    this.master = this.graph.master;
+    this.mixer = this.graph.channels;
+  }
+
+  /** Peak levels for the meters: every channel (post-fader) and the master before the limiter. */
+  meterLevels(): { tracks: Record<string, number>; master: number; reduction: number; clipped: boolean } {
+    const tracks: Record<string, number> = {};
+    for (const [id, ch] of this.mixer) tracks[id] = peak(ch.meter);
+    const master = peak(this.graph.preMeter);
+    if (master > 1) this.clipped = true;
+    return { tracks, master, reduction: this.graph.limiter.reduction, clipped: this.clipped };
+  }
+  resetClip() { this.clipped = false; }
+
+  private looping(p: Project) {
+    const loop = p.loop;
+    return loop.enabled && !this.ignoreLoop && loop.end > loop.start && !this.soloClipId;
+  }
+  /** (Re)write automation ramps from `beat` on: at play, loop jumps, and when lanes or tempo change mid-play. */
+  private automate(beat: number, t0?: number) {
+    const p = this.project;
+    const end = this.looping(p) && beat < p.loop.end ? p.loop.end : this.stopAt ?? Infinity;
+    scheduleAutomation(this.graph, p, beat, end, (b) => this.clock.timeOf(b), t0);
   }
 
   on(fn: EngineListener) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
@@ -71,7 +99,15 @@ export class AudioEngine {
       this.clock.reset(now, b);
     }
     this.clock.bpm = p.bpm;
-    applyMixer(this.ctx, this.mixer, p, this.master);
+    const refs = p.tracks.map((t) => t.automation);
+    const lanesChanged = refs.length !== this.automationRefs.length || refs.some((r, i) => r !== this.automationRefs[i]);
+    this.automationRefs = refs;
+    if (this.playing && (lanesChanged || prev?.bpm !== p.bpm || prev?.loop !== p.loop)) {
+      const now = this.ctx.currentTime;
+      cancelAutomation(this.graph, now);
+      applyMixer(this.graph, p, true, null);
+      this.automate(this.clock.beatAt(now), now);
+    } else applyMixer(this.graph, p, true, this.playing ? null : this.startBeat);
   }
 
   currentBeat(): number {
@@ -84,6 +120,7 @@ export class AudioEngine {
   setPosition(beat: number) {
     this.startBeat = Math.max(0, beat);
     if (this.playing) { void this.play(this.startBeat); return; }
+    if (this.project) applyMixer(this.graph, this.project, true, this.startBeat);
     this.emit();
   }
 
@@ -106,6 +143,9 @@ export class AudioEngine {
     this.nextBeat = fromBeat;
     this.playing = true;
     this.stopAt = opts.until ?? null;
+    cancelAutomation(this.graph, 0);
+    applyMixer(this.graph, this.project, false, null);
+    this.automate(fromBeat);
     this.scheduleRange(fromBeat, fromBeat, true);
     this.timer = window.setInterval(() => this.tick(), TICK_MS);
     const loop = () => { this.emit(); if (this.playing) this.raf = requestAnimationFrame(loop); };
@@ -128,6 +168,7 @@ export class AudioEngine {
         const jumpTime = this.clock.timeOf(loop.end);
         this.clock.jump(jumpTime, loop.start);
         this.nextBeat = loop.start;
+        this.automate(loop.start);
         this.scheduleRange(loop.start, loop.start, true);
         continue;
       }
@@ -178,6 +219,7 @@ export class AudioEngine {
     this.voices.forEach((v) => v.kill(now));
     this.voices.clear();
     this.playing = false;
+    cancelAutomation(this.graph, 0);
   }
 
   /** Stop transport, cancel everything scheduled and release voices. */
@@ -187,6 +229,7 @@ export class AudioEngine {
     this.soloClipId = null;
     this.stopAt = null;
     if (resetTo != null) this.startBeat = resetTo;
+    if (this.project) applyMixer(this.graph, this.project, true, this.startBeat);
     if (was || resetTo != null) this.emit();
   }
 

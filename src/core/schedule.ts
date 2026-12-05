@@ -111,6 +111,14 @@ export function audioSegments(
 }
 export type ScheduledEvent = NoteEvent | DrumEvent | AudioEvent;
 
+/** Groove: delay off-beat 16ths by up to a triplet feel (swing 1 → the odd 16th lands at 1/3 of the 8th). */
+export function swingBeat(beat: number, swing: number | undefined): number {
+  if (!swing) return beat;
+  const idx = Math.round(beat / 0.25);
+  if (Math.abs(beat - idx * 0.25) > 0.02 || idx % 2 === 0) return beat;
+  return beat + (Math.max(0, Math.min(1, swing)) * 0.25) / 3;
+}
+
 export function audibleTrackIds(p: Project): Set<string> {
   const anySolo = p.tracks.some((t) => t.solo);
   return new Set(p.tracks.filter((t) => !t.mute && (!anySolo || t.solo)).map((t) => t.id));
@@ -148,7 +156,9 @@ export function collectEvents(
         let len = Math.min(n.length, clip.length - n.start);
         if (opts.clampEnd != null) len = Math.min(len, opts.clampEnd - b);
         if (len <= 0) continue;
-        out.push({ kind: 'note', trackId: track.id, pitch: n.pitch, velocity: n.velocity / 127, beat: b, lengthBeats: len });
+        const sw = swingBeat(b, clip.swing), sb = opts.clampEnd != null && sw >= opts.clampEnd ? b : sw;
+        if (sb !== b) len = Math.max(0.01, len - (opts.clampEnd != null ? Math.max(0, sb + len - opts.clampEnd) : 0));
+        out.push({ kind: 'note', trackId: track.id, pitch: n.pitch, velocity: n.velocity / 127, beat: sb, lengthBeats: len });
       }
     } else if (clip.type === 'drums') {
       const stepLen = 0.25;
@@ -162,7 +172,7 @@ export function collectEvents(
         const step = ((patPos % 16) + 16) % 16;
         clip.steps.forEach((row, padIndex) => {
           const v = row[step];
-          if (v > 0) out.push({ kind: 'drum', trackId: track.id, padIndex, velocity: v, beat: b });
+          if (v > 0) out.push({ kind: 'drum', trackId: track.id, padIndex, velocity: v, beat: opts.clampEnd != null && swingBeat(b, clip.swing) >= opts.clampEnd ? b : swingBeat(b, clip.swing) });
         });
       }
     } else {

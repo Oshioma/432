@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { commit } from '../store/projectStore';
 import { toast } from '../store/ui';
 import * as C from '../app/controller';
-import { SYNTH_PRESETS } from '../core/project';
+import { DRUM_KITS, SYNTH_PRESETS } from '../core/project';
 import { getDecoded, estimateBufferPitch } from '../audio/assets';
 import { getEngine } from '../audio/engine';
 import { noteName, CENTS_440_TO_432 } from '../core/tuning';
@@ -122,6 +122,18 @@ export function InstrumentPanel({ t }: { t: Track }) {
       {t.kind === 'drums' && (
         <div className="box">
           <h4>Pads</h4>
+          <div className="kitbar">
+            <label className="row">Kit
+              <select data-testid="kit-select" value={t.drums!.kit?.provenance === 'synthesized' ? t.drums!.kit.name : ''} onChange={(e) => { if (e.target.value) C.setDrumKit(t.id, e.target.value); }}>
+                {!(t.drums!.kit?.provenance === 'synthesized') && <option value="">{t.drums!.kit?.name ?? 'Electronic'}</option>}
+                {Object.keys(DRUM_KITS).map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </label>
+            <FilePick accept=".zip,application/zip" onFiles={(f) => void C.loadSamplePack(f[0], t.id)} title="Load a sample pack (.zip with pack.json — see docs/SAMPLE_PACKS.md)">Load sample pack…</FilePick>
+            <span className="faint" data-testid="kit-provenance" title={t.drums!.kit?.license ?? ''}>
+              {t.drums!.kit ? `${t.drums!.kit.name} · ${t.drums!.kit.provenance}${t.drums!.kit.author ? ' · ' + t.drums!.kit.author : ''}${t.drums!.kit.license ? ' · ' + t.drums!.kit.license : ''}` : 'Electronic · synthesized'}
+            </span>
+          </div>
           <div className="row" style={{ flexWrap: 'wrap', maxWidth: 420 }}>
             {t.drums!.pads.map((p, i) => <button key={p.id} className={pad === i ? 'on' : ''} onClick={() => { setPad(i); void getEngine().noteOn(t.id, i, 0.9); }}>{p.name}</button>)}
           </div>

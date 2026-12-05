@@ -5,6 +5,7 @@ import { ui } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
 import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
+import { DEMOS } from '../audio/demos';
 import { FilePick, Menu, useMenu } from './common';
 import { projectStatusSummary } from '../core/tuningStatus';
 
@@ -62,7 +63,7 @@ export function TopBar() {
         <Menu anchor={fileMenu.anchor} onClose={fileMenu.close}>
           <button onClick={() => ui.set({ dialog: 'projects' })}>Projects…</button>
           <button onClick={() => void C.newProject('empty')}>New empty project</button>
-          <button onClick={() => void C.newProject('demo')}>New demo project</button>
+          {Object.entries(DEMOS).map(([k, d]) => <button key={k} title={d.blurb} data-testid={`demo-${k}`} onClick={() => void C.newProject('demo', undefined, k)}>Demo: {k}</button>)}
           <button onClick={() => { const n = window.prompt('Rename project', project.name); if (n?.trim()) commit((d) => { d.name = n.trim().slice(0, 120); }); }}>Rename…</button>
           <hr />
           <button onClick={() => void C.downloadBackup()}>Download project backup (.zip)</button>

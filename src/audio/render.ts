@@ -1,4 +1,5 @@
-import { audibleTrackIds, collectEvents, type ScheduledEvent } from '../core/schedule';
+import { collectEvents, type ScheduledEvent } from '../core/schedule';
+import { applyMixer, buildChannel, createMixGraph, scheduleAutomation, type Channel } from './mixer';
 import { beatsToSec, projectEndBeat } from '../core/project';
 import { bufKey, clipSpec, isIdentity, padSpec, type RenderSpec } from '../core/audioSpec';
 import type { Project, Track } from '../core/types';
@@ -7,48 +8,7 @@ import { assetDurations, getDecoded, getRendered } from './assets';
 import { drumHit, samplerVoice, synthVoice, type VoiceSet } from './instruments';
 import { encodeWav } from '../dsp/wav';
 
-/** Mixer graph shared by live playback and export, so both apply identical gain/pan/mute/solo. */
-export interface Channel { input: GainNode; vol: GainNode; pan: StereoPannerNode; gate: GainNode }
-export type Mixer = Map<string, Channel>;
-
-/** Master bus (gain → limiter) used identically by live playback and export. */
-export function buildMasterBus(ctx: BaseAudioContext, dest: AudioNode): GainNode {
-  const input = ctx.createGain();
-  input.gain.value = 0.8;
-  const lim = ctx.createDynamicsCompressor();
-  lim.threshold.value = -4;
-  lim.knee.value = 4;
-  lim.ratio.value = 16;
-  lim.attack.value = 0.002;
-  lim.release.value = 0.15;
-  input.connect(lim).connect(dest);
-  return input;
-}
-
-export function buildChannel(ctx: BaseAudioContext, dest: AudioNode): Channel {
-  const input = ctx.createGain();
-  const vol = ctx.createGain();
-  const pan = ctx.createStereoPanner();
-  const gate = ctx.createGain();
-  input.connect(vol).connect(pan).connect(gate).connect(dest);
-  return { input, vol, pan, gate };
-}
-
-export function applyMixer(ctx: BaseAudioContext, mixer: Mixer, p: Project, dest: AudioNode, smooth = true) {
-  const audible = audibleTrackIds(p);
-  const now = ctx.currentTime;
-  for (const t of p.tracks) {
-    let ch = mixer.get(t.id);
-    if (!ch) { ch = buildChannel(ctx, dest); mixer.set(t.id, ch); }
-    const set = (param: AudioParam, v: number) => (smooth ? param.setTargetAtTime(v, now, 0.015) : (param.value = v));
-    set(ch.vol.gain, t.volume);
-    set(ch.pan.pan, t.pan);
-    set(ch.gate.gain, audible.has(t.id) ? 1 : 0);
-  }
-  for (const [id, ch] of mixer) {
-    if (!p.tracks.some((t) => t.id === id)) { ch.gate.disconnect(); mixer.delete(id); }
-  }
-}
+export type { Channel, Mixer } from './mixer';
 
 /** Every (asset, render spec) the project needs at its current tempo. */
 export function neededRenders(p: Project, withOriginals = false): { assetId: string; spec: RenderSpec }[] {
@@ -144,33 +104,76 @@ export function scheduleEvent(
   }
 }
 
-export interface ExportOptions { sampleRate?: number; bitDepth?: 16 | 24; from?: number; to?: number; tail?: number }
+export interface ExportOptions {
+  sampleRate?: number; bitDepth?: 16 | 24; from?: number; to?: number;
+  /** seconds rendered after the last beat; default = long enough for reverb / delay tails */
+  tail?: number;
+  /**
+   * Render one track only (a stem), always unmuted and ignoring solo.
+   * dry: the channel strip (EQ, compressor, fader, pan, automation) with no shared reverb/delay and no master bus.
+   * processed: the channel plus its own share of the shared reverb/delay returns and the master volume, before the
+   * limiter — so processed stems sum to the pre-limiter mix.
+   */
+  stem?: { trackId: string; mode: 'dry' | 'processed' };
+}
 
-/** Offline render of the arrangement through the same mixer and scheduling code as playback. */
+/** Seconds needed after the end for the shared reverb and delay to die away (−60 dB). */
+export function effectTail(p: Project): number {
+  const sends = p.tracks.some((t) => (t.fx?.sendReverb ?? 0) > 0 || (t.fx?.sendDelay ?? 0) > 0 ||
+    (t.automation ?? []).some((l) => (l.param === 'sendReverb' || l.param === 'sendDelay') && l.points.some((x) => x.value > 0)));
+  if (!sends) return 2;
+  const m = p.master!;
+  const dt = (m.delayBeats * 60) / p.bpm;
+  const fb = Math.min(0.9, Math.max(0.01, m.delayFeedback));
+  const delayTail = dt * Math.ceil(Math.log(0.001) / Math.log(fb));
+  return Math.min(20, Math.max(2, m.reverbDecay + 0.5, delayTail + 0.2));
+}
+
+/** Offline render of the arrangement through the same mixer, automation and scheduling code as playback. */
 export async function renderProject(p: Project, opts: ExportOptions = {}): Promise<AudioBuffer> {
   const sr = opts.sampleRate ?? 44100;
   const from = opts.from ?? 0;
   const to = opts.to ?? Math.max(projectEndBeat(p), 1);
-  const tail = opts.tail ?? 2;
+  const tail = opts.tail ?? effectTail(p);
   const { buffers, durations } = await prepareAudio(p);
   const seconds = beatsToSec(to - from, p.bpm) + tail;
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
-  const master = buildMasterBus(ctx, ctx.destination);
-  const mixer: Mixer = new Map();
-  applyMixer(ctx, mixer, p, master, false);
+  const stem = opts.stem;
+  const g = createMixGraph(ctx, ctx.destination, p);
+  if (stem) {
+    // a stem is that track's channel alone, with mute/solo ignored (stems are always complete)
+    const solo: Project = { ...p, tracks: p.tracks.map((t) => (t.id === stem.trackId ? { ...t, muted: false, solo: false } : { ...t, muted: true, solo: false })) };
+    if (stem.mode === 'dry') {
+      // dry: channel strip (EQ, comp, fader, pan, automation) straight to the file, no shared FX and no master limiter
+      for (const t of solo.tracks) g.channels.set(t.id, buildChannel(g, ctx.destination, false));
+    } else {
+      // processed: other tracks are silent, so the shared returns carry only this track's sends; skip the limiter
+      g.masterVol.disconnect(); g.masterVol.connect(ctx.destination);
+    }
+    applyMixer(g, solo, false, from);
+    scheduleAutomation(g, solo, from, Infinity, (b) => beatsToSec(b - from, p.bpm));
+    p = solo;
+  } else {
+    applyMixer(g, p, false, from);
+    scheduleAutomation(g, p, from, Infinity, (b) => beatsToSec(b - from, p.bpm));
+  }
   const events = collectEvents(p, from, to, { ongoingAt: from, assetDurations: durations, clampEnd: to });
   const tracks = new Map(p.tracks.map((t) => [t.id, t]));
   for (const ev of events) {
+    if (stem && ev.trackId !== stem.trackId) continue;
     const tr = tracks.get(ev.trackId);
-    const ch = mixer.get(ev.trackId);
+    const ch: Channel | undefined = g.channels.get(ev.trackId);
     if (!tr || !ch) continue;
     scheduleEvent(ctx, ev, beatsToSec(ev.beat - from, p.bpm), tr, ch, p, buffers, null);
   }
   return ctx.startRendering();
 }
 
-export async function exportWav(p: Project, opts: ExportOptions = {}): Promise<Blob> {
-  const buf = await renderProject(p, opts);
+export function wavBlob(buf: AudioBuffer, bitDepth: 16 | 24 = 16): Blob {
   const chans = [buf.getChannelData(0), buf.getChannelData(1)];
-  return new Blob([encodeWav(chans, buf.sampleRate, opts.bitDepth ?? 16)], { type: 'audio/wav' });
+  return new Blob([encodeWav(chans, buf.sampleRate, bitDepth)], { type: 'audio/wav' });
+}
+
+export async function exportWav(p: Project, opts: ExportOptions = {}): Promise<Blob> {
+  return wavBlob(await renderProject(p, opts), opts.bitDepth ?? 16);
 }

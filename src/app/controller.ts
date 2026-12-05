@@ -4,16 +4,21 @@ import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePattern
 import { clipStretch } from '../core/audioSpec';
 import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
+import { DEMOS } from '../audio/demos';
 import { exportWav, renderProject } from '../audio/render';
 import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
-  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS,
+  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS,
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
-import type { AudioClip, DrumClip, MidiNote, Project, Slicer, TrackKind } from '../core/types';
+import type { AudioClip, AutomationLane, AutomationParam, AutomationPoint, DrumClip, DrumPad, MidiNote, Project, Section, Slicer, Track, TrackFx, TrackKind } from '../core/types';
+import { defaultFx } from '../core/migrate';
+import { AUTOMATION_PARAMS } from '../core/automation';
+import { addSection, deleteSection, duplicateSection, moveSection, reorderSections } from '../core/arrange';
+import { isSamplePack, readSamplePack } from '../store/samplePack';
 import { idb } from '../store/db';
 import { commit, getProject, onProjectChange, projectStore, redo, saveNow, setOpenProject, undo } from '../store/projectStore';
 import { createBackup, download, readBackup, safeName } from '../store/backup';
@@ -58,10 +63,10 @@ async function openProjectObject(p: Project) {
   void pull(p.id);
 }
 
-export async function newProject(kind: 'empty' | 'demo', name?: string) {
+export async function newProject(kind: 'empty' | 'demo', name?: string, demo?: string) {
   ui.set({ busy: kind === 'demo' ? 'Building demo…' : null });
   try {
-    const p = kind === 'demo' ? await createDemoProject() : newEmptyProject(name || 'Untitled song');
+    const p = kind === 'demo' ? await (demo && DEMOS[demo] ? DEMOS[demo].make() : createDemoProject()) : newEmptyProject(name || 'Untitled song');
     if (name && kind === 'demo') p.name = name;
     await idb.putProject(p);
     const m = await idb.getSync(p.id);
@@ -182,6 +187,7 @@ export async function importFiles(files: File[], target?: { trackId?: string; be
     const lower = f.name.toLowerCase();
     try {
       if (lower.endsWith('.mid') || lower.endsWith('.midi')) await importMidi(f, target?.beat ?? ui.get().playhead);
+      else if (lower.endsWith('.zip') && !lower.endsWith('.432studio.zip') && (await isSamplePack(f))) await loadSamplePack(f, target?.trackId);
       else if (lower.endsWith('.zip') || lower.endsWith('.432studio')) await restoreBackup(f);
       else await importAudio(f, target);
     } catch (e) {
@@ -820,5 +826,159 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, loadSamplePack, newProject, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+}
+
+// ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits
+export function setTrackFx(trackId: string, fn: (fx: TrackFx, t: Track) => void, coalesce?: string) {
+  commit((d) => { const t = d.tracks.find((x) => x.id === trackId); if (t) { t.fx ??= defaultFx(); fn(t.fx as TrackFx, t as Track); } }, { coalesce });
+}
+export function setTrackMix(trackId: string, patch: Partial<Pick<Track, 'volume' | 'pan' | 'mute' | 'solo'>>, coalesce?: string) {
+  commit((d) => { const t = d.tracks.find((x) => x.id === trackId); if (t) Object.assign(t, patch); }, { coalesce });
+}
+export function setMaster(fn: (m: NonNullable<Project['master']>) => void, coalesce?: string) {
+  commit((d) => { d.master ??= { volume: 0.8, reverbDecay: 2.2, delayBeats: 0.75, delayFeedback: 0.35 }; fn(d.master); }, { coalesce });
+}
+export function meterLevels() { return engine().meterLevels(); }
+export function resetClip() { engine().resetClip(); }
+
+/** Add (or show) an automation lane, seeded with the parameter's current value at the song start. */
+export function addAutomationLane(trackId: string, param: AutomationParam): string | null {
+  let id: string | null = null;
+  commit((d) => {
+    const t = d.tracks.find((x) => x.id === trackId);
+    if (!t) return;
+    t.automation ??= [];
+    const ex = t.automation.find((l) => l.param === param);
+    if (ex) { ex.visible = true; id = ex.id; return; }
+    const lane: AutomationLane = { id: uid('aut'), param, points: [], visible: true };
+    t.automation.push(lane);
+    id = lane.id;
+  });
+  ui.set({ showAutomation: { ...ui.get().showAutomation, [trackId]: true } });
+  return id;
+}
+export function setAutomationPoints(trackId: string, laneId: string, fn: (pts: AutomationPoint[]) => void, coalesce?: string) {
+  commit((d) => {
+    const lane = d.tracks.find((x) => x.id === trackId)?.automation?.find((l) => l.id === laneId);
+    if (!lane) return;
+    fn(lane.points);
+    const { min, max } = AUTOMATION_PARAMS[lane.param];
+    for (const pt of lane.points) { pt.beat = Math.max(0, pt.beat); pt.value = Math.min(max, Math.max(min, pt.value)); }
+    lane.points.sort((a, b) => a.beat - b.beat);
+  }, { coalesce });
+}
+export function removeAutomationLane(trackId: string, laneId: string) {
+  commit((d) => { const t = d.tracks.find((x) => x.id === trackId); if (t?.automation) t.automation = t.automation.filter((l) => l.id !== laneId); });
+}
+
+export function createSection(name?: string, start?: number, length?: number) {
+  const p = getProject();
+  const loop = p.loop.end > p.loop.start ? p.loop : null;
+  const bar = p.beatsPerBar;
+  const st = start ?? (loop ? loop.start : Math.floor(ui.get().playhead / bar) * bar);
+  const len = length ?? (loop ? loop.end - loop.start : 8 * bar);
+  let id = '';
+  commit((d) => { id = addSection(d as Project, name ?? `Section ${(d.sections?.length ?? 0) + 1}`, st, len).id; });
+  return id;
+}
+export function sectionAction(id: string, action: 'duplicate' | 'delete' | 'up' | 'down' | 'loop' | 'jump') {
+  const s = getProject().sections?.find((x) => x.id === id);
+  if (!s) return;
+  if (action === 'loop') { commit((d) => { d.loop = { enabled: true, start: s.start, end: s.start + s.length }; }); return; }
+  if (action === 'jump') { seek(s.start); return; }
+  commit((d) => {
+    if (action === 'duplicate') duplicateSection(d as Project, id);
+    else if (action === 'delete') deleteSection(d as Project, id);
+    else moveSection(d as Project, id, action === 'up' ? -1 : 1);
+  });
+}
+export function reorderSectionsTo(order: string[]) { commit((d) => reorderSections(d as Project, order)); }
+export function updateSection(id: string, patch: Partial<Section>, coalesce?: string) {
+  commit((d) => { const s = d.sections?.find((x) => x.id === id); if (s) Object.assign(s, patch); }, { coalesce });
+}
+
+// groove
+export function setClipSwing(clipId: string, swing: number) {
+  commit((d) => { const c = d.clips.find((x) => x.id === clipId); if (c) c.swing = Math.max(0, Math.min(1, swing)); }, { coalesce: `swing:${clipId}` });
+}
+/** Move note starts toward the grid by `strength` (0..1); lengths are kept. */
+export function quantizeNotes(clipId: string, grid: number, strength = 1, ids?: string[]) {
+  commit((d) => {
+    const c = d.clips.find((x) => x.id === clipId);
+    if (c?.type !== 'midi') return;
+    for (const n of c.notes) {
+      if (ids && ids.length && !ids.includes(n.id)) continue;
+      const q = Math.round(n.start / grid) * grid;
+      n.start = Math.max(0, n.start + (q - n.start) * strength);
+    }
+  });
+}
+export function nudgeNotes(clipId: string, ids: string[], beats: number) {
+  commit((d) => {
+    const c = d.clips.find((x) => x.id === clipId);
+    if (c?.type !== 'midi') return;
+    for (const n of c.notes) if (ids.includes(n.id)) n.start = Math.max(0, n.start + beats);
+  }, { coalesce: `nudge:${clipId}` });
+}
+export function setNoteVelocity(clipId: string, ids: string[], velocity: number, coalesce?: string) {
+  commit((d) => {
+    const c = d.clips.find((x) => x.id === clipId);
+    if (c?.type !== 'midi') return;
+    for (const n of c.notes) if (ids.includes(n.id)) n.velocity = Math.round(Math.max(1, Math.min(127, velocity)));
+  }, { coalesce });
+}
+/** Small random timing (± ms) and velocity (± amount) variation, seeded so it is repeatable per note. */
+export function humanizeNotes(clipId: string, ids: string[] | null, ms = 10, vel = 8) {
+  const spb = secPerBeat(getProject().bpm);
+  commit((d) => {
+    const c = d.clips.find((x) => x.id === clipId);
+    if (c?.type !== 'midi') return;
+    for (const n of c.notes) {
+      if (ids && ids.length && !ids.includes(n.id)) continue;
+      let h = 0; for (const ch of n.id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+      const r1 = ((h >>> 0) % 1000) / 500 - 1, r2 = (((h >>> 10) >>> 0) % 1000) / 500 - 1;
+      n.start = Math.max(0, n.start + (r1 * ms) / 1000 / spb);
+      n.velocity = Math.round(Math.max(1, Math.min(127, n.velocity + r2 * vel)));
+    }
+  });
+}
+
+// kits and sample packs
+function fitDrumRows(d: Project, trackId: string, n: number) {
+  for (const c of d.clips) if (c.type === 'drums' && c.trackId === trackId) {
+    while (c.steps.length < n) c.steps.push(new Array(16).fill(0));
+  }
+}
+export function setDrumKit(trackId: string, kit: string) {
+  const make = DRUM_KITS[kit];
+  if (!make) return;
+  commit((d) => {
+    const t = d.tracks.find((x) => x.id === trackId);
+    if (!t?.drums) return;
+    const fresh = make();
+    // replace the first 8 pads (the kit), keep any extra pads (e.g. slices) after them
+    t.drums.pads = [...fresh, ...t.drums.pads.slice(fresh.length)] as DrumPad[];
+    t.drums.kit = { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
+    fitDrumRows(d as Project, trackId, t.drums.pads.length);
+  });
+}
+export async function loadSamplePack(f: File, trackId?: string) {
+  ui.set({ busy: `Loading sample pack ${f.name}…` });
+  try {
+    const { kit, pads, warnings } = await readSamplePack(f);
+    let tid = trackId ?? getProject().tracks.find((t) => t.id === ui.get().selectedTrackId && t.kind === 'drums')?.id;
+    commit((d) => {
+      let t = d.tracks.find((x) => x.id === tid);
+      if (!t?.drums) { const nt = makeTrack('drums', d.tracks.length, kit.name.slice(0, 30)); d.tracks.push(nt); t = d.tracks[d.tracks.length - 1]; tid = nt.id; }
+      t.drums!.pads = [...pads, ...t.drums!.pads.slice(pads.length)] as DrumPad[];
+      t.drums!.kit = kit;
+      fitDrumRows(d as Project, t.id, t.drums!.pads.length);
+    });
+    ui.set({ selectedTrackId: tid!, editorTab: 'instrument' });
+    toast(`Loaded “${kit.name}” (${pads.length} pads · ${kit.provenance}${kit.author ? ' · ' + kit.author : ''})`, 'ok', 6000);
+    warnings.forEach((w) => toast(w, 'error', 8000));
+    return tid!;
+  } catch (e) { toast(`Sample pack: ${(e as Error).message}`, 'error', 8000); return null; }
+  finally { ui.set({ busy: null }); }
 }

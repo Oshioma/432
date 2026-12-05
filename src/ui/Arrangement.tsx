@@ -8,6 +8,7 @@ import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimCl
 import type { Clip, Project, Track } from '../core/types';
 import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
 import { idb } from '../store/db';
+import { AUTO_H, AutomationRow, AutomationToggle, SECTION_H, SectionStrip, visibleLanes } from './ArrangeExtras';
 
 const TRACK_H = 66;
 const HEADER_W = 268;
@@ -18,7 +19,7 @@ function useAssetsTick() {
   useEffect(() => onAssetsChanged(() => set((n) => n + 1)), []);
 }
 
-function TrackHeader({ t, selected, clipCount }: { t: Track; selected: boolean; clipCount: number }) {
+function TrackHeader({ t, selected, clipCount, autoShown }: { t: Track; selected: boolean; clipCount: number; autoShown: boolean }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(t.name);
   useEffect(() => setName(t.name), [t.name]);
@@ -41,7 +42,7 @@ function TrackHeader({ t, selected, clipCount }: { t: Track; selected: boolean; 
           <button className={`tbtn r ${t.armed ? 'on' : ''}`} title={t.kind === 'audio' ? 'Arm for microphone recording' : 'Arm for MIDI / keyboard recording'} onClick={() => upd((x) => { x.armed = !x.armed; })} data-testid={`arm-${t.name}`}>●</button>
           <button className="tbtn ghost" title="Delete track" onClick={() => { if (!clipCount || window.confirm(`Delete “${t.name}” and its ${clipCount} clip(s)?`)) C.deleteTrack(t.id); }}>✕</button>
         </div>
-        <div className="kind">{kindLabel}</div>
+        <div className="row" style={{ gap: 4 }}><div className="kind grow">{kindLabel}</div><AutomationToggle t={t} shown={autoShown} /></div>
         <div className="sliders">
           <span>Vol</span>
           <input type="range" min={0} max={1.5} step={0.01} value={t.volume} onChange={(e) => upd((x) => { x.volume = parseFloat(e.target.value); }, `vol-${t.id}`)} onDoubleClick={() => upd((x) => { x.volume = 0.8; })} title={`${(20 * Math.log10(Math.max(1e-4, t.volume))).toFixed(1)} dB`} />
@@ -115,7 +116,7 @@ interface Drag { mode: 'move' | 'l' | 'r'; ids: string[]; dBeat: number; dTrack:
 
 export function Arrangement() {
   const project = useStore(projectStore, (s) => s.project);
-  const sel = useStore(ui, (s) => ({ ids: s.selectedClipIds, track: s.selectedTrackId, ppb: s.pxPerBeat, snap: s.snap }));
+  const sel = useStore(ui, (s) => ({ ids: s.selectedClipIds, track: s.selectedTrackId, ppb: s.pxPerBeat, snap: s.snap, auto: s.showAutomation }));
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -143,10 +144,16 @@ export function Arrangement() {
     const r = el.getBoundingClientRect();
     return (clientX - r.left + el.scrollLeft - HEADER_W) / ppb;
   };
+  // track rows can be followed by automation lanes, so rows have varying heights
+  const tops: number[] = [];
+  { let y = RULER_H + SECTION_H; for (const t of project.tracks) { tops.push(y); y += TRACK_H + visibleLanes(t, !!sel.auto[t.id]).length * AUTO_H; } tops.push(y); }
   const trackIndexFromClientY = (clientY: number) => {
     const el = scrollRef.current!;
     const r = el.getBoundingClientRect();
-    return Math.floor((clientY - r.top + el.scrollTop - RULER_H) / TRACK_H);
+    const y = clientY - r.top + el.scrollTop;
+    if (y < tops[0]) return -1;
+    for (let i = 0; i < project.tracks.length; i++) if (y < tops[i + 1]) return i;
+    return project.tracks.length + Math.floor((y - tops[project.tracks.length]) / TRACK_H);
   };
 
   // ---- clip mouse interaction ----
@@ -300,9 +307,11 @@ export function Arrangement() {
             {ticks}
           </div>
         </div>
+        <SectionStrip project={project} ppb={ppb} width={width} headerW={HEADER_W} />
         {project.tracks.map((t) => (
-          <div className="trackrow" key={t.id}>
-            <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} />
+          <React.Fragment key={t.id}>
+          <div className="trackrow">
+            <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]} />
             <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
               onMouseDown={(e) => { if (e.button === 0) { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); } }}
@@ -325,6 +334,8 @@ export function Arrangement() {
               })}
             </div>
           </div>
+          {visibleLanes(t, !!sel.auto[t.id]).map((l) => <AutomationRow key={l.id} t={t} lane={l} ppb={ppb} width={width} headerW={HEADER_W} snapTo={sel.snap >= 1 ? 0.25 : sel.snap} />)}
+          </React.Fragment>
         ))}
         <div className="addtrack">
           <span className="small faint" style={{ width: '100%' }}>Add track</span>

@@ -118,6 +118,10 @@ export function StepSequencer({ clip, track }: { clip: DrumClip; track: Track })
         </table>
         <div className="row small">
           <button onClick={() => commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') c.steps = c.steps.map((r) => r.map(() => 0)); })}>Clear pattern</button>
+          <label className="row" title="Swing delays off-beat 16ths (100% = triplet feel)">Swing
+            <input type="range" min={0} max={1} step={0.05} value={clip.swing ?? 0} data-testid="drum-swing" onChange={(e) => C.setClipSwing(clip.id, parseFloat(e.target.value))} />
+            <span className="mono">{Math.round((clip.swing ?? 0) * 100)}%</span>
+          </label>
           <label className="row">Clip length (bars)
             <input type="number" min={1} max={256} value={clip.length / 4} onChange={(e) => { const v = parseFloat(e.target.value); if (v > 0) commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c) c.length = v * 4; }, { coalesce: `len-${clip.id}` }); }} />
           </label>

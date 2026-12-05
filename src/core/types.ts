@@ -18,6 +18,8 @@ export interface SynthParams {
   resonance: number;
   filterEnv: number; // Hz added at attack peak
   gain: number;
+  /** optional FM (electric-piano style): a sine modulator at ratio × note frequency, index decaying to sustainIndex */
+  fm?: { ratio: number; index: number; sustainIndex: number; decay: number };
 }
 
 export interface SamplerParams {
@@ -33,7 +35,12 @@ export interface SamplerParams {
   gain: number;
 }
 
-export type DrumVoice = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | '808' | 'sample';
+export type DrumVoice =
+  | 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | '808' | 'sample'
+  // acoustic kit (synthesized models)
+  | 'akick' | 'asnare' | 'rim' | 'ahat' | 'ride' | 'crash'
+  // hand percussion (synthesized models)
+  | 'conga' | 'bongo' | 'djembe' | 'tambourine' | 'clave' | 'cowbell';
 
 export interface DrumPad {
   id: string;
@@ -83,10 +90,20 @@ export interface Track {
   armed: boolean;
   synth?: SynthParams;
   sampler?: SamplerParams;
-  drums?: { pads: DrumPad[]; slicer?: Slicer };
+  drums?: { pads: DrumPad[]; slicer?: Slicer; kit?: KitInfo };
   /** v2: insert effects, sends and automation (see mixer / automation) */
   fx?: TrackFx;
   automation?: AutomationLane[];
+}
+
+/** Where a drum track's sounds come from (shown in the kit panel; carried in backups and cloud copies). */
+export interface KitInfo {
+  name: string;
+  /** 'synthesized' (built-in models), 'original' (recorded by the author) or 'licensed' (third-party, see license) */
+  provenance: 'synthesized' | 'original' | 'licensed';
+  author?: string;
+  license?: string;
+  source?: string;
 }
 
 export interface TrackFx {

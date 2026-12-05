@@ -1,0 +1,102 @@
+[
+ {
+  "name": "Demo project opens",
+  "pass": true,
+  "detail": "Demo · Golden Hour: 5 tracks, 6 clips"
+ },
+ {
+  "name": "Demo plays (scheduled voices + audible output + moving playhead)",
+  "pass": true,
+  "detail": "{\"playing\":true,\"voices\":12,\"rms\":0.16608663459692938,\"beat\":2.3829251700680274}"
+ },
+ {
+  "name": "Stop cancels scheduled playback and releases voices",
+  "pass": true,
+  "detail": "{\"playing\":false,\"voices\":0}"
+ },
+ {
+  "name": "MIDI note 69 = 432 Hz in live playback",
+  "pass": true,
+  "detail": "432.020 Hz"
+ },
+ {
+  "name": "MIDI note 69 = 432 Hz in export render",
+  "pass": true,
+  "detail": "432.021 Hz"
+ },
+ {
+  "name": "Add a MIDI note with the mouse in the piano roll",
+  "pass": true,
+  "detail": "48 → 49 notes"
+ },
+ {
+  "name": "Import audio via file picker",
+  "pass": true,
+  "detail": "3.000 s clip"
+ },
+ {
+  "name": "Import audio via drag and drop onto a track",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "Trim a clip by dragging its edge",
+  "pass": true,
+  "detail": "2.204 s"
+ },
+ {
+  "name": "Split a clip at the playhead",
+  "pass": true,
+  "detail": "2 parts"
+ },
+ {
+  "name": "440 → 432 conversion keeps duration (sample-exact)",
+  "pass": true,
+  "detail": "132300 vs 132300 samples"
+ },
+ {
+  "name": "440 → 432 conversion lands on 432 Hz; original kept",
+  "pass": true,
+  "detail": "processed 432.00 Hz, original 440.02 Hz"
+ },
+ {
+  "name": "Conversion can be reverted to the original",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "Record microphone onto the armed track at the playhead",
+  "pass": true,
+  "detail": "{\"start\":8,\"sec\":2.386145124716554,\"track\":\"Pluck (audio)\"}"
+ },
+ {
+  "name": "Undo and redo",
+  "pass": true,
+  "detail": "10 → 9 → 10"
+ },
+ {
+  "name": "Reload restores the project from IndexedDB",
+  "pass": true,
+  "detail": "{\"id\":\"46376c5e-a761-4862-bb7a-9c657336ece1\",\"clips\":10,\"notes\":49,\"rec\":true,\"conv\":true}"
+ },
+ {
+  "name": "Recorded take audio survives reload and is non-silent",
+  "pass": true,
+  "detail": "peak 1.000"
+ },
+ {
+  "name": "Export a playable stereo WAV",
+  "pass": true,
+  "detail": "Demo-Golden-Hour-432Hz.wav: 23.33 s, 2 ch, 44100 Hz, peak 0.98"
+ },
+ {
+  "name": "Download project backup with audio",
+  "pass": true,
+  "detail": "Demo-Golden-Hour.432studio.zip 3.21 MB"
+ },
+ {
+  "name": "No uncaught page errors",
+  "pass": true,
+  "detail": ""
+ }
+]

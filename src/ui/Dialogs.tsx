@@ -264,3 +264,38 @@ export function HelpDialog() {
     </Dialog>
   );
 }
+
+export function SectionsDialog() {
+  const p = useStore(projectStore, (s) => s.project);
+  const close = () => ui.set({ dialog: null });
+  if (!p) return null;
+  const secs = [...(p.sections ?? [])].sort((a, b) => a.start - b.start);
+  const bar = p.beatsPerBar;
+  return (
+    <Dialog title="Song sections" onClose={close}>
+      <p className="small dim">Sections are named parts of the timeline. Duplicating, moving or deleting a section edits everything under it — clips (split at the section edges), takes, slices and automation all move together.</p>
+      <table className="small" style={{ width: '100%' }} data-testid="sections-table">
+        <thead><tr><th>Name</th><th>Start (bar)</th><th>Length (bars)</th><th /></tr></thead>
+        <tbody>
+          {secs.map((s, i) => (
+            <tr key={s.id}>
+              <td><input type="text" value={s.name} onChange={(e) => C.updateSection(s.id, { name: e.target.value.slice(0, 40) }, `secname:${s.id}`)} style={{ borderLeft: `4px solid ${s.color}` }} /></td>
+              <td className="mono">{s.start / bar + 1}</td>
+              <td><input type="number" min={0.25} step={1} value={s.length / bar} style={{ width: 60 }} onChange={(e) => { const v = parseFloat(e.target.value); if (v > 0) C.updateSection(s.id, { length: v * bar }, `seclen:${s.id}`); }} /></td>
+              <td className="row gap">
+                <button disabled={i === 0} onClick={() => C.sectionAction(s.id, 'up')} title="Move earlier">▲</button>
+                <button disabled={i === secs.length - 1} onClick={() => C.sectionAction(s.id, 'down')} title="Move later">▼</button>
+                <button onClick={() => C.sectionAction(s.id, 'duplicate')}>Duplicate</button>
+                <button onClick={() => C.sectionAction(s.id, 'loop')}>Loop</button>
+                <button onClick={() => { if (window.confirm(`Delete “${s.name}” and its contents?`)) C.sectionAction(s.id, 'delete'); }}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="row gap" style={{ marginTop: 8 }}>
+        <button onClick={() => C.createSection()} title="From the loop region, or 8 bars at the playhead">+ Add section</button>
+      </div>
+    </Dialog>
+  );
+}

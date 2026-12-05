@@ -147,3 +147,50 @@ dashboard — see DEPLOY.md); a Vercel preview deployment built from a branch (v
 `VERCEL_ENV=preview` build).
 
 Next: Stage 5 — sections, groove, mixer FX, automation, sounds, sample packs, demos.
+
+## Stage 5 — Arrangement, groove, mixing, sounds and demos · ✅ complete
+
+Added (all v2 fields optional; v1/earlier-stage projects open unchanged and sound identical with neutral FX):
+- **Mixer graph** (`src/audio/mixer.ts`), one implementation used by live playback, WAV export and stems:
+  per track EQ (low shelf 180 Hz · peaking mid with frequency · high shelf 5.5 kHz) → compressor (threshold, ratio,
+  attack/release, makeup; true bypass when off) → fader → pan → mute/solo gate, post-fader **reverb** and **delay**
+  sends into a shared generated-impulse reverb (decay time) and a tempo-synced delay (1/16 … 1/2, feedback, damping);
+  master volume → limiter → ceiling stage that guarantees no sample above 0 dBFS. Channel meters, master pre-limiter
+  meter, limiter gain reduction and a sticky **CLIP** indicator. **Mixer** tab in the bottom editor.
+- **Automation** (`src/core/automation.ts`): lanes for volume, pan, reverb send, delay send, EQ low, EQ high (the
+  high shelf doubles as the "filter" sweep). Click to add, drag to move, double-click to delete; automated controls are
+  locked in the mixer. Scheduled on AudioParams from the transport (play, seek, loop jump, tempo or lane edits while
+  playing) and identically in export.
+- **Sections** (`src/core/arrange.ts`): named, coloured strip above the tracks; add from the loop region; drag to
+  reorder; duplicate (inserts a copy and pushes later material); delete (closes the gap); loop/jump; Sections dialog for
+  rename/length/up/down. Clips crossing an edge are split (comps, slices, fades preserved) and automation is pinned at
+  edges, so content and automation move together.
+- **Groove**: per-clip swing (MIDI and drums, off-beat 16ths, 100 % = triplet), quantise with grid + strength (100/75/
+  50/25 %), 5 ms nudge, humanise (seeded ±ms/±velocity), per-note velocity (existing), drum step velocities.
+- **Sounds**: Warm Keys (FM), Round Sub / Solid Bass / Pluck Bass, **Acoustic** and **Hand Percussion** kits (kit
+  selector on drum tracks). Provenance documented in `SOUNDS.md` (all synthesized, nothing licensed).
+- **Sample packs** (`src/store/samplePack.ts`, `docs/SAMPLE_PACKS.md`, `docs/zanzibar-pack-template/`): zip +
+  `pack.json` with provenance/licence, pitched pads on the 432 grid (440-tuned recordings converted), missing files
+  reported. Drop on the timeline or "Load sample pack…".
+- **Demos** (project menu): Golden Hour (440→432 conversion), Spice Route (hand percussion, swing, sections, automated
+  transition), Chop Shop (synthesized break sliced to pads), Late Night (warm keys, pluck bass, acoustic kit, comp/
+  reverb/delay sends).
+
+Checks run:
+- Unit tests 42/42 (`tests/stage5.test.ts`: automation interpolation; duplicate/reorder/delete sections move clips and
+  automation; swing; v1 → v2 migration keeps every event).
+- `node scripts/stages.cjs 5` **31/31** in headless Chromium — checkpoint: empty project → 8-bar loop → section →
+  duplicate → rename (dialog) → drag-reorder to Intro/Verse/Chorus (24 bars, clips follow); volume automation drawn and
+  dragged in the lane; playback gain matches the ramp (0.462 vs 0.461); moving a section moves its automation; WAV
+  export follows the automation; mixer EQ/comp/sends/pan/delay stored and live in the graph; meters move; overload lights
+  CLIP while the output stays ≤ 0 dBFS; reset; export includes 3.35 s of reverb/delay tail; dry vs processed stems;
+  quantise 50 %, nudge and velocity; both new kits sound on every pad; sample pack with a 440-tuned conga plays at
+  323.66 Hz (432-grid target 323.63 Hz); reload keeps the project byte-for-byte and rebuilds the mixer; all four demos
+  render without clipping; no page errors.
+- Regression: Stages 1–3 (`stages.cjs all`) 82/82 total and the original `scripts/e2e.cjs` 20/20 with the new mixer.
+
+Unverified: how the mixer sounds on studio monitors / headphones (judged by meters and renders only); CPU headroom of
+the mixer with many tracks on low-end machines.
+
+Next: Stage 6 — stems/MIDI export with tuning info, playback/export consistency tests, session robustness, shortcuts,
+error feedback, deployment.

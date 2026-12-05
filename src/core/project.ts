@@ -20,6 +20,23 @@ export const SYNTH_PRESETS: Record<string, SynthParams> = {
     preset: 'Warm Pad', wave: 'sawtooth', wave2: 'sawtooth', detune2: 9, octave2: 0, mix2: 0.6, sub: 0,
     attack: 0.6, decay: 1.2, sustain: 0.75, release: 1.4, cutoff: 1500, resonance: 1, filterEnv: 600, gain: 0.25,
   },
+  'Warm Keys': {
+    preset: 'Warm Keys', wave: 'sine', wave2: 'sine', detune2: 4, octave2: 1, mix2: 0.12, sub: 0,
+    attack: 0.003, decay: 1.6, sustain: 0.35, release: 0.6, cutoff: 5200, resonance: 0.5, filterEnv: 1200, gain: 0.5,
+    fm: { ratio: 1, index: 1.6, sustainIndex: 0.25, decay: 0.9 },
+  },
+  'Round Sub': {
+    preset: 'Round Sub', wave: 'sine', wave2: 'triangle', detune2: 0, octave2: 0, mix2: 0.25, sub: 0,
+    attack: 0.004, decay: 0.3, sustain: 0.85, release: 0.09, cutoff: 900, resonance: 0.5, filterEnv: 300, gain: 0.7,
+  },
+  'Solid Bass': {
+    preset: 'Solid Bass', wave: 'sawtooth', wave2: 'square', detune2: 5, octave2: -1, mix2: 0.4, sub: 0.5,
+    attack: 0.003, decay: 0.18, sustain: 0.7, release: 0.08, cutoff: 650, resonance: 2.5, filterEnv: 1400, gain: 0.55,
+  },
+  'Pluck Bass': {
+    preset: 'Pluck Bass', wave: 'square', wave2: 'sawtooth', detune2: -6, octave2: 0, mix2: 0.3, sub: 0.35,
+    attack: 0.002, decay: 0.22, sustain: 0.15, release: 0.1, cutoff: 380, resonance: 6, filterEnv: 2600, gain: 0.55,
+  },
   'Pure Sine': {
     preset: 'Pure Sine', wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
     attack: 0.01, decay: 0.1, sustain: 1, release: 0.05, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.5,
@@ -33,10 +50,37 @@ export function defaultSampler(): SamplerParams {
   };
 }
 
+const pad = (name: string, voice: DrumPad['voice'], pitched: boolean, rootNote: number, decay: number, gain = 0.8): DrumPad => ({
+  id: uid('pad'), name, voice, pitched, rootNote, tuneCents: 0, gain, decay, assetId: null, sourceTuning: '432',
+});
+
+/** Built-in kits; every sound is synthesized in the browser (see SOUNDS.md for provenance). */
+export const DRUM_KITS: Record<string, () => DrumPad[]> = {
+  Electronic: () => defaultDrumPads(),
+  Acoustic: () => [
+    pad('Kick', 'akick', false, 36, 0.38),
+    pad('Snare', 'asnare', false, 38, 0.2),
+    pad('Rim', 'rim', false, 37, 0.05, 0.7),
+    pad('Hat', 'ahat', false, 42, 0.07, 0.6),
+    pad('Open Hat', 'ahat', false, 46, 0.45, 0.55),
+    pad('Ride', 'ride', false, 51, 1.4, 0.5),
+    pad('Crash', 'crash', false, 49, 2.2, 0.55),
+    pad('Tom', 'tom', true, 45, 0.45),
+  ],
+  'Hand Percussion': () => [
+    pad('Conga Hi', 'conga', true, 64, 0.28),
+    pad('Conga Lo', 'conga', true, 57, 0.34),
+    pad('Bongo', 'bongo', true, 71, 0.16, 0.75),
+    pad('Djembe', 'djembe', true, 43, 0.4, 0.9),
+    pad('Shaker', 'shaker', false, 70, 0.12, 0.6),
+    pad('Tambourine', 'tambourine', false, 54, 0.3, 0.5),
+    pad('Clave', 'clave', true, 87, 0.06, 0.6),
+    pad('Cowbell', 'cowbell', true, 77, 0.3, 0.45),
+  ],
+};
+
 export function defaultDrumPads(): DrumPad[] {
-  const p = (name: string, voice: DrumPad['voice'], pitched: boolean, rootNote: number, decay: number): DrumPad => ({
-    id: uid('pad'), name, voice, pitched, rootNote, tuneCents: 0, gain: 0.8, decay, assetId: null, sourceTuning: '432',
-  });
+  const p = pad;
   return [
     p('Kick', 'kick', false, 36, 0.45),
     p('Snare', 'snare', false, 38, 0.22),

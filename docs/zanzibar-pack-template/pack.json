@@ -1,0 +1,18 @@
+{
+  "format": "432studio-pack",
+  "name": "Zanzibar Percussion",
+  "author": "",
+  "provenance": "original",
+  "license": "All rights reserved",
+  "source": "",
+  "pads": [
+    { "file": "pad1.wav", "name": "Drum Low", "pitched": true, "rootNote": 45, "sourceTuning": "432" },
+    { "file": "pad2.wav", "name": "Drum Mid", "pitched": true, "rootNote": 50, "sourceTuning": "432" },
+    { "file": "pad3.wav", "name": "Drum High", "pitched": true, "rootNote": 57, "sourceTuning": "432" },
+    { "file": "pad4.wav", "name": "Slap", "pitched": false },
+    { "file": "pad5.wav", "name": "Shaker", "pitched": false },
+    { "file": "pad6.wav", "name": "Rattle", "pitched": false },
+    { "file": "pad7.wav", "name": "Bell", "pitched": true, "rootNote": 76, "sourceTuning": "unknown" },
+    { "file": "pad8.wav", "name": "Clap", "pitched": false }
+  ]
+}

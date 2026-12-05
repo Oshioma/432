@@ -50,12 +50,27 @@ export function synthVoice(
   filter.Q.value = p.resonance;
   filter.connect(amp).connect(dest);
   const sources: OscillatorNode[] = [];
+  // FM: one sine modulator at ratio × f; its depth (in Hz, scaled per carrier) decays from index to sustainIndex
+  let fmDepth: GainNode | null = null;
+  if (p.fm && p.fm.index > 0) {
+    const m = ctx.createOscillator();
+    m.type = 'sine';
+    m.frequency.value = freq * p.fm.ratio;
+    fmDepth = ctx.createGain();
+    const vel = 0.6 + 0.4 * velocity;
+    fmDepth.gain.setValueAtTime(p.fm.index * vel, when);
+    fmDepth.gain.setTargetAtTime(p.fm.sustainIndex * vel, when + 0.005, Math.max(0.01, p.fm.decay) / 3);
+    m.connect(fmDepth);
+    m.start(when);
+    sources.push(m);
+  }
   const add = (type: OscillatorType, f: number, detune: number, level: number) => {
     if (level <= 0) return;
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.value = f;
     o.detune.value = detune;
+    if (fmDepth) { const k = ctx.createGain(); k.gain.value = f; fmDepth.connect(k).connect(o.frequency); }
     const g = ctx.createGain();
     g.gain.value = level;
     o.connect(g).connect(filter);
@@ -186,6 +201,18 @@ export function drumHit(
     sources.push(o);
   };
 
+  // inharmonic square cluster (cymbal / hat / jingle body), high-passed
+  const metal = (hp: number, peak: number, decay: number, t = when) => {
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+    const g = ctx.createGain(); env(g, t, peak, decay);
+    f.connect(g).connect(out);
+    for (const r of [2, 3, 4.16, 5.43, 6.79, 8.21]) {
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 40 * r * 2.17;
+      o.connect(f); o.start(t); o.stop(t + decay + 0.05); sources.push(o);
+    }
+    end = Math.max(end, t + decay + 0.05);
+  };
+
   switch (pad.voice) {
     case 'kick': {
       const f = pad.pitched ? padFreq(pad) : 48;
@@ -240,6 +267,70 @@ export function drumHit(
       o.connect(sh).connect(g).connect(out);
       o.start(when); o.stop(when + dec + 0.05);
       sources.push(o);
+      break;
+    }
+    // ---- acoustic kit: physically-inspired synthesized models ----
+    case 'akick': {
+      const f = 58;
+      tone('sine', f * 2.1, f, 0.045, 1, dec);
+      tone('triangle', f * 1.5, f * 1.1, 0.03, 0.25, Math.min(0.12, dec));
+      noiseSrc('bandpass', 3200, 0.8, 0.35, 0.008); // beater
+      noiseSrc('lowpass', 600, 0.7, 0.18, 0.06); // shell
+      break;
+    }
+    case 'asnare': {
+      tone('triangle', 330, 180, 0.02, 0.45, 0.08);
+      tone('sine', 220, 190, 0.02, 0.3, 0.06);
+      noiseSrc('bandpass', 3500, 0.5, 0.75, dec); // wires
+      noiseSrc('highpass', 7000, 0.5, 0.25, dec * 0.6);
+      break;
+    }
+    case 'rim': {
+      tone('square', 1720, 1650, 0.01, 0.35, dec);
+      noiseSrc('bandpass', 2600, 2, 0.4, 0.012);
+      break;
+    }
+    case 'ahat': case 'ride': case 'crash': {
+      const cfg = { ahat: [8200, 0.35, 0.45], ride: [5200, 0.3, 0.3], crash: [4400, 0.45, 0.35] }[pad.voice];
+      metal(cfg[0], cfg[1], dec);
+      noiseSrc('highpass', cfg[0] * 0.9, 0.6, cfg[2], pad.voice === 'ride' ? dec * 0.35 : dec);
+      if (pad.voice === 'ride') tone('sine', 2850, 2800, 0.05, 0.08, dec * 0.8); // bell
+      break;
+    }
+    // ---- hand percussion: tuned membranes and idiophones ----
+    case 'conga': case 'bongo': {
+      const f = padFreq(pad);
+      tone('sine', f * 1.12, f, 0.025, 0.9, dec);
+      tone('sine', f * 1.5 * 1.05, f * 1.5, 0.02, 0.18, dec * 0.4); // second mode
+      noiseSrc('bandpass', pad.voice === 'bongo' ? 4200 : 2600, 1.4, 0.35, 0.012); // hand slap
+      break;
+    }
+    case 'djembe': {
+      const f = padFreq(pad);
+      tone('sine', f * 1.4, f, 0.03, 1, dec);
+      noiseSrc('lowpass', 900, 0.8, 0.25, 0.05);
+      noiseSrc('bandpass', 3000, 1.2, 0.3, 0.015);
+      break;
+    }
+    case 'tambourine': {
+      for (let i = 0; i < 3; i++) { metal(9000, 0.18 - i * 0.04, dec * (1 - i * 0.2), when + i * 0.012); }
+      noiseSrc('bandpass', 9500, 1.2, 0.35, dec);
+      break;
+    }
+    case 'clave': {
+      const f = padFreq(pad);
+      tone('sine', f, f, 0.01, 0.8, dec);
+      break;
+    }
+    case 'cowbell': {
+      const f = padFreq(pad);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.6; bp.Q.value = 2.5;
+      const g = ctx.createGain(); env(g, when, 0.35, dec, 0.001);
+      bp.connect(g).connect(out);
+      for (const r of [1, 1.4835]) {
+        const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f * r;
+        o.connect(bp); o.start(when); o.stop(when + dec + 0.05); sources.push(o);
+      }
       break;
     }
     case 'sample': {
