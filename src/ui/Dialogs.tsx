@@ -1,0 +1,224 @@
+import React, { useEffect, useState } from 'react';
+import { useStore } from '../lib/createStore';
+import { projectStore } from '../store/projectStore';
+import { ui, toast } from '../store/ui';
+import { idb, type SyncMeta } from '../store/db';
+import { projectStatusSummary } from '../core/tuningStatus';
+import { CENTS_440_TO_432 } from '../core/tuning';
+import type { Project } from '../core/types';
+import * as C from '../app/controller';
+import {
+  syncStore, STATE_LABEL, enableBackup, refreshCloudList, signInWithEmail, signOut, resolveConflict, retry,
+  localProjectsNotBackedUp, deleteCloudCopy,
+} from '../cloud/sync';
+import { cloudConfigured } from '../cloud/supabase';
+import { useDraft } from '../lib/draft';
+import { Dialog, FilePick, StatusChip, fmtCents } from './common';
+
+export function TuningDialog() {
+  const p = useStore(projectStore, (s) => s.project)!;
+  const [check, setCheck] = useState<{ exportHz: number; playbackHz: number } | null>(null);
+  const [running, setRunning] = useState(false);
+  const rows = projectStatusSummary(p);
+  return (
+    <Dialog title="Tuning · A4 = 432 Hz" onClose={() => ui.set({ dialog: null })} wide>
+      <div className="small dim">
+        Reference fixed at <b>A4 = 432 Hz</b>, 12-tone equal temperament: f(n) = 432 × 2<sup>(n − 69)/12</sup>. MIDI notes stay standard note numbers;
+        the tuning is applied when sound is generated. 440 → 432 conversion = {fmtCents(CENTS_440_TO_432)}.
+      </div>
+      <table>
+        <thead><tr><th>Track</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody>
+          {rows.map(({ track, status, clips }) => (
+            <React.Fragment key={track.id}>
+              <tr>
+                <td><span style={{ color: track.color }}>■</span> <b>{track.name}</b><div className="small faint">{track.kind}</div></td>
+                <td>{track.kind !== 'audio' ? <StatusChip s={status} /> : <span className="faint small">per clip ↓</span>}</td>
+                <td className="small dim">{status.detail}</td>
+              </tr>
+              {clips.map(({ clip, status: cs }) => (
+                <tr key={clip.id}>
+                  <td style={{ paddingLeft: 22 }} className="small">↳ {clip.name}{clip.recorded ? ' (take)' : ''}</td>
+                  <td><StatusChip s={cs} /></td>
+                  <td className="small dim">{cs.detail} <a href="#" onClick={(e) => { e.preventDefault(); ui.set({ selectedClipIds: [clip.id], selectedTrackId: clip.trackId, editorTab: 'clip', dialog: null }); }}>Edit</a></td>
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}
+        </tbody>
+      </table>
+      <div className="box">
+        <h4>Reference check</h4>
+        <span className="small dim">Plays and renders MIDI note 69 on a pure sine voice and measures the result.</span>
+        <div className="row">
+          <button disabled={running} onClick={async () => { setRunning(true); try { setCheck(await C.verifyReference()); } finally { setRunning(false); } }} data-testid="verify-ref">{running ? 'Measuring…' : 'Verify note 69 = 432 Hz'}</button>
+          {check && <span className="mono small" data-testid="verify-result">Playback: {check.playbackHz.toFixed(2)} Hz · Export: {check.exportHz.toFixed(2)} Hz {Math.abs(check.playbackHz - 432) < 1 && Math.abs(check.exportHz - 432) < 0.5 ? '✓' : '⚠'}</span>}
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+export function AccountDialog() {
+  const user = useStore(syncStore, (s) => s.user);
+  const [email, setEmail, clearEmail] = useDraft('signin-email');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [locals, setLocals] = useState<Project[]>([]);
+  useEffect(() => { if (user) void localProjectsNotBackedUp().then(setLocals); }, [user]);
+  return (
+    <Dialog title={user ? 'Cloud backup' : 'Sign in for cloud backup'} onClose={() => ui.set({ dialog: null })}>
+      {!cloudConfigured && <div className="toast error">Cloud backup isn't configured for this deployment. Everything still saves on this device.</div>}
+      {!user ? (
+        <>
+          <p className="dim small">You don't need an account — your work is saved on this device as you go. Sign in with your email to back projects up and open them on other devices. We'll send you a sign-in link.</p>
+          <form className="row" onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try { await signInWithEmail(email.trim()); clearEmail(); setSent(true); }
+            catch (err) { toast((err as Error).message, 'error', 8000); }
+            finally { setBusy(false); }
+          }}>
+            <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ flex: 1 }} autoComplete="email" data-testid="email" />
+            <button className="primary" disabled={busy || !cloudConfigured}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+          </form>
+          {sent && <div className="toast ok">Check your inbox and open the link in this browser. You can keep working meanwhile.</div>}
+        </>
+      ) : (
+        <>
+          <div className="row"><span>Signed in as <b>{user.email}</b></span><div className="grow" /><button onClick={() => { void signOut(); ui.set({ dialog: null }); toast('Signed out. Projects stay saved on this device.'); }}>Sign out</button></div>
+          {locals.length > 0 ? (
+            <div className="box">
+              <h4>Back up projects from this device</h4>
+              {locals.map((p) => <div key={p.id} className="row small"><span className="grow">{p.name}</span><button onClick={async () => { await enableBackup([p.id]); setLocals(await localProjectsNotBackedUp()); }}>Back up</button></div>)}
+              <button className="primary" onClick={async () => { await enableBackup(locals.map((p) => p.id)); setLocals([]); toast('Backing up your projects…', 'ok'); }} data-testid="backup-all">Back up all {locals.length}</button>
+            </div>
+          ) : <span className="small dim">All projects on this device are set to back up automatically.</span>}
+          <button onClick={() => ui.set({ dialog: 'projects' })}>Open projects…</button>
+        </>
+      )}
+    </Dialog>
+  );
+}
+
+export function ProjectsDialog() {
+  const current = useStore(projectStore, (s) => s.project?.id);
+  const { user, cloudList, status } = useStore(syncStore, (s) => ({ user: s.user, cloudList: s.cloudList, status: s.status }));
+  const [list, setList] = useState<(Project & { meta: SyncMeta })[]>([]);
+  const [name, setName, clearName] = useDraft('new-project-name');
+  const reload = async () => {
+    const ps = await idb.listProjects();
+    setList((await Promise.all(ps.map(async (p) => ({ ...p, meta: await idb.getSync(p.id) })))).sort((a, b) => b.updatedAt - a.updatedAt));
+  };
+  useEffect(() => { void reload(); if (user) void refreshCloudList().catch((e) => toast(e.message, 'error')); }, [user]);
+  const close = () => ui.set({ dialog: null });
+  const localIds = new Set(list.map((p) => p.id));
+  const cloudOnly = cloudList.filter((c) => !localIds.has(c.id));
+  return (
+    <Dialog title="Projects" onClose={close} wide>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); void C.newProject('empty', name.trim() || undefined); clearName(); close(); }}>
+        <input type="text" placeholder="New song name" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
+        <button className="primary" type="submit">New empty project</button>
+        <button type="button" onClick={() => { void C.newProject('demo'); close(); }} data-testid="new-demo">New demo project</button>
+        <FilePick accept=".zip,application/zip" onFiles={(f) => { void C.restoreBackup(f[0]); close(); }}>Restore backup…</FilePick>
+      </form>
+      <table>
+        <thead><tr><th>On this device</th><th>Updated</th><th>Backup</th><th /></tr></thead>
+        <tbody>
+          {list.map((p) => {
+            const st = status[p.id]?.state ?? 'local';
+            return (
+              <tr key={p.id}>
+                <td><b>{p.name}</b>{p.id === current && <span className="faint small"> · open</span>}<div className="small faint">{p.tracks.length} tracks · {p.clips.length} clips · {p.bpm} BPM</div></td>
+                <td className="small dim">{new Date(p.updatedAt).toLocaleString()}</td>
+                <td className="small">
+                  {STATE_LABEL[st]}
+                  {user && !p.meta.cloudOwner && <> · <a href="#" onClick={async (e) => { e.preventDefault(); await enableBackup([p.id]); void reload(); }}>Back up</a></>}
+                  {st === 'failed' && <> · <a href="#" onClick={(e) => { e.preventDefault(); void retry(p.id); }}>Retry</a></>}
+                  {st === 'other-account' && <div className="faint">belongs to another account</div>}
+                </td>
+                <td className="row" style={{ justifyContent: 'flex-end' }}>
+                  <button onClick={() => { void C.openProject(p.id); close(); }} disabled={p.id === current}>Open</button>
+                  <button className="danger" onClick={async () => {
+                    if (!window.confirm(`Delete “${p.name}” from this device?${p.meta.cloudOwner ? ' Its cloud backup is kept.' : ' It has no cloud backup.'}`)) return;
+                    await C.deleteLocalProject(p.id); void reload();
+                  }}>Delete</button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {user && (
+        <table>
+          <thead><tr><th>In your cloud backup, not on this device</th><th>Updated</th><th /></tr></thead>
+          <tbody>
+            {cloudOnly.length === 0 && <tr><td className="small faint" colSpan={3}>Nothing else — every backed-up project is on this device.</td></tr>}
+            {cloudOnly.map((c) => (
+              <tr key={c.id}>
+                <td><b>{c.name}</b><div className="small faint">revision {c.revision}</div></td>
+                <td className="small dim">{new Date(c.updated_at).toLocaleString()}</td>
+                <td className="row" style={{ justifyContent: 'flex-end' }}>
+                  <button className="primary" onClick={() => { void C.openCloudProject(c.id); close(); }} data-testid={`cloud-open-${c.name}`}>Open on this device</button>
+                  <button className="danger" onClick={async () => { if (window.confirm(`Delete the cloud backup of “${c.name}”? It is purged after 30 days.`)) { await deleteCloudCopy(c.id); void refreshCloudList(); } }}>Delete</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!user && <span className="small dim">Sign in to back up and see projects from your other devices. <a href="#" onClick={(e) => { e.preventDefault(); ui.set({ dialog: 'account' }); }}>Sign in</a></span>}
+    </Dialog>
+  );
+}
+
+export function ConflictDialog() {
+  const p = useStore(projectStore, (s) => s.project)!;
+  const [meta, setMeta] = useState<SyncMeta | null | undefined>(undefined);
+  useEffect(() => { void idb.getSync(p.id).then(setMeta); }, [p.id]);
+  const close = () => ui.set({ dialog: null });
+  if (meta === undefined) return null;
+  if (!meta?.conflict) return <Dialog title="No conflict" onClose={close}><span>This project has no pending conflict.</span></Dialog>;
+  const cl = meta.conflict.data;
+  const choose = async (c: 'this-device' | 'cloud' | 'both') => {
+    try { await resolveConflict(p.id, c); close(); toast('Conflict resolved', 'ok'); }
+    catch (e) { toast(`Could not resolve: ${(e as Error).message}`, 'error', 9000); }
+  };
+  return (
+    <Dialog title="This project changed on two devices" onClose={close}>
+      <span className="dim small">Both versions are preserved until you choose. Nothing is lost if you keep both.</span>
+      <table>
+        <thead><tr><th /><th>This device</th><th>Cloud (other device)</th></tr></thead>
+        <tbody>
+          <tr><td>Name</td><td>{p.name}</td><td>{cl.name}</td></tr>
+          <tr><td>Last edited</td><td>{new Date(p.updatedAt).toLocaleString()}</td><td>{new Date(meta.conflict.updatedAt).toLocaleString()}</td></tr>
+          <tr><td>Contents</td><td>{p.tracks.length} tracks · {p.clips.length} clips · {p.bpm} BPM</td><td>{cl.tracks.length} tracks · {cl.clips.length} clips · {cl.bpm} BPM</td></tr>
+        </tbody>
+      </table>
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <button className="primary" onClick={() => void choose('both')}>Keep both (save this device's as a copy)</button>
+        <button onClick={() => void choose('this-device')}>Keep this device's version</button>
+        <button onClick={() => void choose('cloud')}>Keep the cloud version</button>
+      </div>
+    </Dialog>
+  );
+}
+
+export function HelpDialog() {
+  return (
+    <Dialog title="Shortcuts & help" onClose={() => ui.set({ dialog: null })}>
+      <table><tbody>
+        <tr><td><kbd>Space</kbd></td><td>Play / pause from the playhead</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Record onto armed tracks</td></tr>
+        <tr><td><kbd>A W S E D F T G Y H U J K O L P ;</kbd></td><td>Play notes (when ⌨ Keys is on) · <kbd>Z</kbd>/<kbd>X</kbd> octave · <kbd>C</kbd>/<kbd>V</kbd> velocity</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>Delete selected notes or clips</td></tr>
+        <tr><td><kbd>Ctrl/⌘ D</kbd></td><td>Duplicate selected clips</td></tr>
+        <tr><td><kbd>Ctrl/⌘ E</kbd></td><td>Split at playhead</td></tr>
+        <tr><td><kbd>Ctrl/⌘ Z</kbd> · <kbd>Ctrl/⌘ ⇧ Z</kbd></td><td>Undo · redo</td></tr>
+        <tr><td>Alt-drag</td><td>Copy clips or notes while dragging</td></tr>
+        <tr><td>Double-click lane</td><td>New MIDI / drum clip</td></tr>
+      </tbody></table>
+      <span className="small dim">Projects save to this browser automatically (IndexedDB). Use “Download project backup” to move work between devices or domains without an account. WAV export is separate and contains only the mixed audio.</span>
+    </Dialog>
+  );
+}

@@ -1,0 +1,186 @@
+import { uid, uuid } from './ids';
+import type {
+  AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackKind,
+} from './types';
+
+export const TRACK_COLORS = ['#e8b04a', '#5cc8a8', '#7a9cf0', '#e0718a', '#b48cf0', '#6fc3e8', '#f08a5c', '#9bd35a'];
+
+export const SYNTH_PRESETS: Record<string, SynthParams> = {
+  'Deep Bass': {
+    preset: 'Deep Bass', wave: 'sawtooth', wave2: 'square', detune2: -7, octave2: 0, mix2: 0.35, sub: 0.6,
+    attack: 0.005, decay: 0.25, sustain: 0.55, release: 0.12, cutoff: 420, resonance: 4, filterEnv: 900, gain: 0.55,
+  },
+  'Soft Keys': {
+    preset: 'Soft Keys', wave: 'triangle', wave2: 'sine', detune2: 3, octave2: 1, mix2: 0.3, sub: 0,
+    attack: 0.004, decay: 0.9, sustain: 0.25, release: 0.45, cutoff: 3800, resonance: 0.8, filterEnv: 1800, gain: 0.45,
+  },
+  'Warm Pad': {
+    preset: 'Warm Pad', wave: 'sawtooth', wave2: 'sawtooth', detune2: 9, octave2: 0, mix2: 0.6, sub: 0,
+    attack: 0.6, decay: 1.2, sustain: 0.75, release: 1.4, cutoff: 1500, resonance: 1, filterEnv: 600, gain: 0.25,
+  },
+  'Pure Sine': {
+    preset: 'Pure Sine', wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
+    attack: 0.01, decay: 0.1, sustain: 1, release: 0.05, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.5,
+  },
+};
+
+export function defaultSampler(): SamplerParams {
+  return {
+    assetId: null, sampleName: '', rootNote: 60, sourceTuning: 'unknown', fineCents: 0, rootConfirmed: false,
+    attack: 0.003, release: 0.3, gain: 0.8,
+  };
+}
+
+export function defaultDrumPads(): DrumPad[] {
+  const p = (name: string, voice: DrumPad['voice'], pitched: boolean, rootNote: number, decay: number): DrumPad => ({
+    id: uid('pad'), name, voice, pitched, rootNote, tuneCents: 0, gain: 0.8, decay, assetId: null, sourceTuning: '432',
+  });
+  return [
+    p('Kick', 'kick', false, 36, 0.45),
+    p('Snare', 'snare', false, 38, 0.22),
+    p('Clap', 'clap', false, 39, 0.25),
+    p('Closed Hat', 'hat', false, 42, 0.06),
+    p('Open Hat', 'openhat', false, 46, 0.35),
+    p('Shaker', 'shaker', false, 70, 0.12),
+    p('Tom', 'tom', true, 45, 0.35),
+    p('808', '808', true, 33, 1.1),
+  ];
+}
+
+export function makeTrack(kind: TrackKind, index: number, name?: string): Track {
+  const base: Track = {
+    id: uid('trk'),
+    name: name ?? { synth: 'Synth', sampler: 'Sampler', drums: 'Drums', audio: 'Audio' }[kind] + ` ${index + 1}`,
+    kind,
+    color: TRACK_COLORS[index % TRACK_COLORS.length],
+    volume: 0.8, pan: 0, mute: false, solo: false, armed: false,
+  };
+  if (kind === 'synth') base.synth = { ...SYNTH_PRESETS['Soft Keys'] };
+  if (kind === 'sampler') base.sampler = defaultSampler();
+  if (kind === 'drums') base.drums = { pads: defaultDrumPads() };
+  return base;
+}
+
+export function emptyPattern(pads: number): number[][] {
+  return Array.from({ length: pads }, () => new Array(16).fill(0));
+}
+
+export function makeMidiClip(trackId: string, start: number, length = 4): MidiClip {
+  return { id: uid('clp'), type: 'midi', trackId, name: 'MIDI', start, length, notes: [] };
+}
+
+export function makeDrumClip(trackId: string, start: number, pads: number, length = 4): DrumClip {
+  return { id: uid('clp'), type: 'drums', trackId, name: 'Beat', start, length, steps: emptyPattern(pads), patternOffset: 0 };
+}
+
+export function makeAudioClip(trackId: string, assetId: string, start: number, lengthBeats: number, name: string): AudioClip {
+  return {
+    id: uid('clp'), type: 'audio', trackId, name, start, length: lengthBeats, assetId, offset: 0,
+    gainDb: 0, fadeIn: 0.005, fadeOut: 0.01, pitchClass: 'pitched', sourceTuning: 'unknown', convert440: false,
+    manualCents: 0, estimate: null, recorded: false,
+  };
+}
+
+export function newEmptyProject(name = 'Untitled song'): Project {
+  const now = Date.now();
+  const drums = makeTrack('drums', 0, 'Drums');
+  const keys = makeTrack('synth', 1, 'Keys');
+  const audio = makeTrack('audio', 2, 'Audio 1');
+  return {
+    id: uuid(), name, bpm: 100, beatsPerBar: 4,
+    tuning: { a4: 432, temperament: '12-TET' },
+    loop: { enabled: false, start: 0, end: 16 },
+    tracks: [drums, keys, audio], clips: [], createdAt: now, updatedAt: now, version: 1,
+  };
+}
+
+export const secPerBeat = (bpm: number) => 60 / bpm;
+export const beatsToSec = (beats: number, bpm: number) => beats * secPerBeat(bpm);
+export const secToBeats = (sec: number, bpm: number) => sec / secPerBeat(bpm);
+
+export function projectEndBeat(p: Project): number {
+  return p.clips.reduce((m, c) => Math.max(m, c.start + c.length), 0);
+}
+
+export function snap(beat: number, grid: number): number {
+  if (grid <= 0) return beat;
+  return Math.round(beat / grid) * grid;
+}
+
+/** Split a clip at an absolute beat. Returns [left, right] or null if the beat is outside. */
+export function splitClip(clip: Clip, at: number, bpm: number): [Clip, Clip] | null {
+  const rel = at - clip.start;
+  if (rel <= 1e-6 || rel >= clip.length - 1e-6) return null;
+  const leftLen = rel;
+  const rightLen = clip.length - rel;
+  if (clip.type === 'midi') {
+    const left: MidiClip = {
+      ...clip, length: leftLen,
+      notes: clip.notes.filter((n) => n.start < rel).map((n) => ({ ...n, length: Math.min(n.length, rel - n.start) })),
+    };
+    const right: MidiClip = {
+      ...clip, id: uid('clp'), start: at, length: rightLen,
+      notes: clip.notes.filter((n) => n.start >= rel).map((n) => ({ ...n, id: uid('n'), start: n.start - rel })),
+    };
+    return [left, right];
+  }
+  if (clip.type === 'drums') {
+    return [
+      { ...clip, length: leftLen },
+      { ...clip, id: uid('clp'), start: at, length: rightLen, patternOffset: clip.patternOffset + rel, steps: clip.steps.map((r) => [...r]) },
+    ];
+  }
+  const relSec = beatsToSec(rel, bpm);
+  return [
+    { ...clip, length: leftLen, fadeOut: Math.min(clip.fadeOut, relSec) },
+    { ...clip, id: uid('clp'), start: at, length: rightLen, offset: clip.offset + relSec, fadeIn: 0.005, estimate: clip.estimate },
+  ];
+}
+
+/** Trim a clip's left edge to a new absolute start (content stays anchored in time). */
+export function trimClipStart(clip: Clip, newStart: number, bpm: number, assetDuration?: number): Clip {
+  const end = clip.start + clip.length;
+  let start = Math.min(newStart, end - 0.0625);
+  let delta = start - clip.start;
+  if (clip.type === 'audio') {
+    let offSec = clip.offset + beatsToSec(delta, bpm);
+    if (offSec < 0) { offSec = 0; delta = -clip.offset / secPerBeat(bpm); start = clip.start + delta; }
+    if (assetDuration != null && offSec >= assetDuration) return clip;
+    return { ...clip, start, length: end - start, offset: offSec };
+  }
+  if (clip.type === 'midi') {
+    return {
+      ...clip, start, length: end - start,
+      notes: clip.notes.map((n) => ({ ...n, start: n.start - delta })).filter((n) => n.start + n.length > 0 && n.start >= -1e-9),
+    };
+  }
+  return { ...clip, start, length: end - start, patternOffset: Math.max(0, clip.patternOffset + delta) };
+}
+
+export function trimClipEnd(clip: Clip, newEnd: number, bpm: number, assetDuration?: number): Clip {
+  let length = Math.max(0.0625, newEnd - clip.start);
+  if (clip.type === 'audio' && assetDuration != null) {
+    const maxBeats = (assetDuration - clip.offset) / secPerBeat(bpm);
+    length = Math.min(length, maxBeats);
+  }
+  return { ...clip, length };
+}
+
+export function duplicateClip(clip: Clip): Clip {
+  const copy = structuredClone(clip) as Clip;
+  copy.id = uid('clp');
+  copy.start = clip.start + clip.length;
+  if (copy.type === 'midi') copy.notes = copy.notes.map((n) => ({ ...n, id: uid('n') }));
+  return copy;
+}
+
+export function audioClipCents(c: AudioClip): number {
+  const conv = c.sourceTuning === '440' && c.convert440 ? -31.76665363342928 : 0;
+  return conv + (c.manualCents || 0);
+}
+
+export function clipAcceptsTrack(clip: Clip, track: Track): boolean {
+  if (clip.type === 'audio') return track.kind === 'audio';
+  if (clip.type === 'drums') return track.kind === 'drums';
+  return track.kind === 'synth' || track.kind === 'sampler';
+}

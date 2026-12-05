@@ -1,0 +1,125 @@
+import React, { useEffect, useState } from 'react';
+import { useStore } from '../lib/createStore';
+import { projectStore, commit } from '../store/projectStore';
+import { ui, toasts } from '../store/ui';
+import { syncStore } from '../cloud/sync';
+import * as C from '../app/controller';
+import { TopBar } from './TopBar';
+import { Arrangement } from './Arrangement';
+import { BottomEditor } from './BottomEditor';
+import { AccountDialog, ConflictDialog, HelpDialog, ProjectsDialog, TuningDialog } from './Dialogs';
+
+const KEYMAP: Record<string, number> = {
+  KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11,
+  KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16,
+};
+
+function isTyping(e: KeyboardEvent) {
+  const t = e.target as HTMLElement;
+  return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+}
+
+function useShortcuts() {
+  useEffect(() => {
+    const down = new Map<string, number>();
+    const kd = (e: KeyboardEvent) => {
+      if (isTyping(e) || ui.get().dialog) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? C.redo() : C.undo(); return; }
+      if (mod && e.code === 'KeyY') { e.preventDefault(); C.redo(); return; }
+      if (mod && e.code === 'KeyD') { e.preventDefault(); C.duplicateSelected(); return; }
+      if (mod && e.code === 'KeyE') { e.preventDefault(); C.splitSelectedAt(); return; }
+      if (mod) return;
+      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) void C.togglePlay(); return; }
+      if (e.code === 'Delete' || e.code === 'Backspace') {
+        e.preventDefault();
+        const notes = ui.get().selectedNoteIds;
+        if (notes.length) {
+          const clipId = ui.get().selectedClipIds.at(-1);
+          commit((d) => { const c = d.clips.find((x) => x.id === clipId); if (c?.type === 'midi') c.notes = c.notes.filter((n) => !notes.includes(n.id)); });
+          ui.set({ selectedNoteIds: [] });
+        } else C.deleteSelected();
+        return;
+      }
+      if (e.code === 'KeyR' && !e.repeat) { void C.toggleRecord(); return; }
+      if (e.code === 'Escape') { ui.set({ selectedClipIds: [], selectedNoteIds: [] }); return; }
+      const s = ui.get();
+      if (!s.typing) return;
+      if (e.code === 'KeyZ') { ui.set({ octave: Math.max(0, s.octave - 1) }); return; }
+      if (e.code === 'KeyX') { ui.set({ octave: Math.min(8, s.octave + 1) }); return; }
+      if (e.code === 'KeyC') { ui.set({ typingVelocity: Math.max(0.1, s.typingVelocity - 0.1) }); return; }
+      if (e.code === 'KeyV') { ui.set({ typingVelocity: Math.min(1, s.typingVelocity + 0.1) }); return; }
+      if (e.code in KEYMAP && !e.repeat) {
+        const note = (s.octave + 1) * 12 + KEYMAP[e.code];
+        down.set(e.code, note);
+        C.liveNoteOn(note);
+      }
+    };
+    const ku = (e: KeyboardEvent) => {
+      const n = down.get(e.code);
+      if (n != null) { down.delete(e.code); C.liveNoteOff(n); }
+    };
+    const blur = () => { down.forEach((n) => C.liveNoteOff(n)); down.clear(); };
+    window.addEventListener('keydown', kd);
+    window.addEventListener('keyup', ku);
+    window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', blur); };
+  }, []);
+}
+
+function Resizer() {
+  return (
+    <div className="resizer" onMouseDown={(e) => {
+      const y0 = e.clientY, h0 = ui.get().editorHeight;
+      const mm = (ev: MouseEvent) => ui.set({ editorHeight: Math.max(140, Math.min(window.innerHeight - 220, h0 - (ev.clientY - y0))) });
+      const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
+      window.addEventListener('mousemove', mm);
+      window.addEventListener('mouseup', mu);
+    }} />
+  );
+}
+
+function Toasts() {
+  const list = useStore(toasts, (s) => s.list);
+  const busy = useStore(ui, (s) => s.busy);
+  return (
+    <>
+      {busy && <div className="busy">{busy}</div>}
+      <div className="toasts" role="status">{list.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.text}</div>)}</div>
+    </>
+  );
+}
+
+export function App() {
+  const [error, setError] = useState<string | null>(null);
+  const project = useStore(projectStore, (s) => s.project);
+  const dialog = useStore(ui, (s) => s.dialog);
+  const pid = project?.id;
+  const conflict = useStore(syncStore, (s) => (pid ? s.status[pid]?.state === 'conflict' : false));
+  useShortcuts();
+  useEffect(() => {
+    C.boot().catch((e) => { console.error(e); setError((e as Error).message); });
+    const prevent = (e: DragEvent) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); };
+    window.addEventListener('dragover', prevent);
+    window.addEventListener('drop', prevent);
+    return () => { window.removeEventListener('dragover', prevent); window.removeEventListener('drop', prevent); };
+  }, []);
+  useEffect(() => { if (conflict) ui.set({ dialog: 'conflict' }); }, [conflict]);
+
+  if (error) return <div style={{ padding: 40 }}><h2>432 Studio couldn't start</h2><p>{error}</p><p className="dim">This app needs a modern browser with Web Audio and IndexedDB (and not a private window that blocks storage).</p></div>;
+  if (!project) return <div style={{ padding: 40 }} className="dim">Loading 432 Studio…</div>;
+  return (
+    <div className="app">
+      <TopBar />
+      <Arrangement />
+      <Resizer />
+      <BottomEditor />
+      {dialog === 'tuning' && <TuningDialog />}
+      {dialog === 'projects' && <ProjectsDialog />}
+      {dialog === 'account' && <AccountDialog />}
+      {dialog === 'conflict' && <ConflictDialog />}
+      {dialog === 'help' && <HelpDialog />}
+      <Toasts />
+    </div>
+  );
+}

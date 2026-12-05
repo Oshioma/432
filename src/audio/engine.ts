@@ -1,0 +1,224 @@
+import { collectEvents, TransportClock } from '../core/schedule';
+import { secPerBeat } from '../core/project';
+import type { Project } from '../core/types';
+import { referencedAssets } from '../store/db';
+import { setDecodeContext } from './assets';
+import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
+import { applyMixer, buildMasterBus, prepareAudio, scheduleEvent, type Mixer } from './render';
+
+const LOOKAHEAD = 0.12; // seconds scheduled ahead
+const TICK_MS = 25;
+
+export type EngineListener = (e: { playing: boolean; beat: number }) => void;
+
+/** Real-time engine: Web Audio lookahead scheduler over the pure event collector. */
+export class AudioEngine {
+  ctx: AudioContext;
+  master: GainNode;
+  analyser: AnalyserNode;
+  mixer: Mixer = new Map();
+  private project!: Project;
+  private voices = new Set<Voice>();
+  private live = new Map<string, Voice>();
+  private buffers = new Map<string, AudioBuffer>();
+  private durations: Record<string, number> = {};
+  clock = new TransportClock(120);
+  playing = false;
+  private nextBeat = 0;
+  private timer: number | null = null;
+  private startBeat = 0;
+  metronome = false;
+  /** recording ignores the loop so takes land linearly on the timeline */
+  ignoreLoop = false;
+  private listeners = new Set<EngineListener>();
+  private raf = 0;
+  /** when set, audio clips play their original (unadjusted) audio — used for A/B audition */
+  auditionOriginal = false;
+  private soloClipId: string | null = null;
+  private stopAt: number | null = null;
+
+  constructor() {
+    this.ctx = new AudioContext({ latencyHint: 'interactive' });
+    setDecodeContext(this.ctx);
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 4096;
+    this.analyser.connect(this.ctx.destination);
+    this.master = buildMasterBus(this.ctx, this.analyser);
+  }
+
+  on(fn: EngineListener) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  private emit() { const b = this.currentBeat(); this.listeners.forEach((f) => f({ playing: this.playing, beat: b })); }
+
+  async resume() { if (this.ctx.state !== 'running') await this.ctx.resume(); }
+
+  setProject(p: Project) {
+    const prev = this.project;
+    this.project = p;
+    if (prev && this.playing && prev.bpm !== p.bpm) {
+      // re-anchor the transport at the current position with the new tempo
+      const now = this.ctx.currentTime;
+      this.clock.bpm = prev.bpm;
+      const b = this.clock.beatAt(now);
+      this.clock.bpm = p.bpm;
+      this.clock.reset(now, b);
+    }
+    this.clock.bpm = p.bpm;
+    applyMixer(this.ctx, this.mixer, p, this.master);
+  }
+
+  currentBeat(): number {
+    if (!this.playing) return this.startBeat;
+    return Math.max(0, this.clock.beatAt(this.ctx.currentTime));
+  }
+
+  setPosition(beat: number) {
+    this.startBeat = Math.max(0, beat);
+    if (this.playing) { void this.play(this.startBeat); return; }
+    this.emit();
+  }
+
+  /** Make sure every original and processed buffer the project needs is decoded/rendered. */
+  async prepare(p: Project = this.project) {
+    const r = await prepareAudio(p);
+    this.buffers = r.buffers;
+    this.durations = r.durations;
+  }
+
+  async play(fromBeat = this.startBeat, opts: { soloClipId?: string; until?: number } = {}) {
+    await this.resume();
+    if (this.playing) this.halt();
+    await this.prepare();
+    this.soloClipId = opts.soloClipId ?? null;
+    this.startBeat = fromBeat;
+    const t0 = this.ctx.currentTime + 0.06;
+    this.clock.bpm = this.project.bpm;
+    this.clock.reset(t0, fromBeat);
+    this.nextBeat = fromBeat;
+    this.playing = true;
+    this.stopAt = opts.until ?? null;
+    this.scheduleRange(fromBeat, fromBeat, true);
+    this.timer = window.setInterval(() => this.tick(), TICK_MS);
+    const loop = () => { this.emit(); if (this.playing) this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    this.tick();
+  }
+
+  private tick() {
+    if (!this.playing) return;
+    const p = this.project;
+    const horizonTime = this.ctx.currentTime + LOOKAHEAD;
+    let guard = 0;
+    while (guard++ < 8) {
+      const horizonBeat = this.clock.beatAt(horizonTime);
+      if (this.nextBeat >= horizonBeat) break;
+      const loop = p.loop;
+      const looping = loop.enabled && !this.ignoreLoop && loop.end > loop.start && !this.soloClipId && this.nextBeat < loop.end;
+      if (looping && horizonBeat >= loop.end) {
+        this.scheduleRange(this.nextBeat, loop.end, false, loop.end);
+        const jumpTime = this.clock.timeOf(loop.end);
+        this.clock.jump(jumpTime, loop.start);
+        this.nextBeat = loop.start;
+        this.scheduleRange(loop.start, loop.start, true);
+        continue;
+      }
+      if (this.stopAt != null && horizonBeat >= this.stopAt) {
+        this.scheduleRange(this.nextBeat, this.stopAt, false);
+        const endT = this.clock.timeOf(this.stopAt);
+        window.setTimeout(() => this.stop(), Math.max(0, (endT - this.ctx.currentTime) * 1000) + 30);
+        this.nextBeat = Infinity;
+        break;
+      }
+      this.scheduleRange(this.nextBeat, horizonBeat, false, looping ? loop.end : undefined);
+      this.nextBeat = horizonBeat;
+    }
+  }
+
+  /** Schedule [from, to). With `ongoing`, audio clips already sounding at `from` start mid-clip. */
+  private scheduleRange(from: number, to: number, ongoing: boolean, clampEnd?: number) {
+    const p = this.project;
+    let events = collectEvents(p, from, ongoing && to <= from ? from + 1e-6 : to, {
+      ongoingAt: ongoing ? from : undefined, clampEnd, assetDurations: this.durations,
+    });
+    if (ongoing && to <= from) events = events.filter((e) => e.kind === 'audio' && e.clip.start < from);
+    if (this.soloClipId) {
+      const c = p.clips.find((x) => x.id === this.soloClipId);
+      events = events.filter((e) => (e.kind === 'audio' ? e.clip.id === this.soloClipId : c && e.trackId === c.trackId && e.beat >= c.start && e.beat < c.start + c.length));
+    }
+    const tracks = new Map(p.tracks.map((t) => [t.id, t]));
+    for (const ev of events) {
+      const tr = tracks.get(ev.trackId);
+      const ch = this.mixer.get(ev.trackId);
+      if (!tr || !ch) continue;
+      scheduleEvent(this.ctx, ev, this.clock.timeOf(ev.beat), tr, ch, p, this.buffers, this.voices, this.auditionOriginal);
+    }
+    if (this.metronome && !ongoing) {
+      for (let b = Math.ceil(from - 1e-9); b < to; b++) {
+        click(this.ctx, this.master, this.clock.timeOf(b), b % p.beatsPerBar === 0);
+      }
+    }
+  }
+
+  private halt() {
+    if (this.timer != null) clearInterval(this.timer);
+    this.timer = null;
+    cancelAnimationFrame(this.raf);
+    const now = this.ctx.currentTime;
+    this.voices.forEach((v) => v.kill(now));
+    this.voices.clear();
+    this.playing = false;
+  }
+
+  /** Stop transport, cancel everything scheduled and release voices. */
+  stop(resetTo?: number) {
+    const was = this.playing;
+    this.halt();
+    this.soloClipId = null;
+    this.stopAt = null;
+    if (resetTo != null) this.startBeat = resetTo;
+    if (was || resetTo != null) this.emit();
+  }
+
+  activeVoiceCount() { return this.voices.size; }
+
+  // ---- live playing (computer keyboard / MIDI controller) ----
+  async noteOn(trackId: string, note: number, velocity = 0.8) {
+    await this.resume();
+    const t = this.project.tracks.find((x) => x.id === trackId);
+    const ch = this.mixer.get(trackId);
+    if (!t || !ch) return;
+    const key = `${trackId}:${note}`;
+    this.live.get(key)?.release(this.ctx.currentTime);
+    const when = this.ctx.currentTime + 0.005;
+    let v: Voice | null = null;
+    if (t.kind === 'synth' && t.synth) v = synthVoice(this.ctx, ch.input, t.synth, note, velocity, when, null);
+    else if (t.kind === 'sampler' && t.sampler?.assetId) {
+      if (!this.buffers.has(t.sampler.assetId)) await this.prepare();
+      const b = this.buffers.get(t.sampler.assetId);
+      if (b) v = samplerVoice(this.ctx, ch.input, t.sampler, b, note, velocity, when, null);
+    } else if (t.kind === 'drums' && t.drums) {
+      const pad = t.drums.pads[note];
+      if (pad) {
+        if (pad.assetId && !this.buffers.has(pad.assetId)) await this.prepare();
+        v = drumHit(this.ctx, ch.input, pad, velocity, when, null, pad.assetId ? this.buffers.get(pad.assetId) : null);
+      }
+    }
+    if (v) this.live.set(key, v);
+  }
+  noteOff(trackId: string, note: number) {
+    const key = `${trackId}:${note}`;
+    const v = this.live.get(key);
+    if (v) { v.release(this.ctx.currentTime); this.live.delete(key); }
+  }
+  allNotesOff() { const now = this.ctx.currentTime; this.live.forEach((v) => v.release(now)); this.live.clear(); }
+
+  /** Seconds between a sound being scheduled and reaching the speakers. */
+  outputLatency() { return (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0); }
+  beatsToSeconds(b: number) { return b * secPerBeat(this.project.bpm); }
+  referencedAssets() { return referencedAssets(this.project); }
+}
+
+let engine: AudioEngine | null = null;
+export function getEngine(): AudioEngine {
+  if (!engine) engine = new AudioEngine();
+  return engine;
+}

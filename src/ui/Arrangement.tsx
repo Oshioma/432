@@ -1,0 +1,354 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useStore } from '../lib/createStore';
+import { commit, projectStore } from '../store/projectStore';
+import { ui } from '../store/ui';
+import * as C from '../app/controller';
+import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimClipStart, duplicateClip } from '../core/project';
+import type { Clip, Project, Track } from '../core/types';
+import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
+import { idb } from '../store/db';
+
+const TRACK_H = 66;
+const HEADER_W = 268;
+const RULER_H = 34;
+
+function useAssetsTick() {
+  const [, set] = useState(0);
+  useEffect(() => onAssetsChanged(() => set((n) => n + 1)), []);
+}
+
+function TrackHeader({ t, selected, clipCount }: { t: Track; selected: boolean; clipCount: number }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(t.name);
+  useEffect(() => setName(t.name), [t.name]);
+  const upd = (fn: (x: Track) => void, coalesce?: string) => commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x) fn(x as Track); }, { coalesce });
+  const kindLabel = { synth: t.synth?.preset ?? 'Synth', sampler: 'Sampler', drums: 'Drums · 16-step', audio: 'Audio' }[t.kind];
+  return (
+    <div className={`trackhead ${selected ? 'sel' : ''}`} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}>
+      <div className="color" style={{ background: t.color }} />
+      <div className="body">
+        <div className="row" style={{ gap: 4 }}>
+          <div className="name" onDoubleClick={() => setEditing(true)} title="Double-click to rename">
+            {editing ? (
+              <input autoFocus type="text" value={name} onChange={(e) => setName(e.target.value)}
+                onBlur={() => { setEditing(false); if (name.trim()) upd((x) => { x.name = name.trim().slice(0, 60); }); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') { setName(t.name); setEditing(false); } e.stopPropagation(); }} />
+            ) : t.name}
+          </div>
+          <button className={`tbtn m ${t.mute ? 'on' : ''}`} title="Mute" onClick={() => upd((x) => { x.mute = !x.mute; })}>M</button>
+          <button className={`tbtn s ${t.solo ? 'on' : ''}`} title="Solo" onClick={() => upd((x) => { x.solo = !x.solo; })}>S</button>
+          <button className={`tbtn r ${t.armed ? 'on' : ''}`} title={t.kind === 'audio' ? 'Arm for microphone recording' : 'Arm for MIDI / keyboard recording'} onClick={() => upd((x) => { x.armed = !x.armed; })} data-testid={`arm-${t.name}`}>●</button>
+          <button className="tbtn ghost" title="Delete track" onClick={() => { if (!clipCount || window.confirm(`Delete “${t.name}” and its ${clipCount} clip(s)?`)) C.deleteTrack(t.id); }}>✕</button>
+        </div>
+        <div className="kind">{kindLabel}</div>
+        <div className="sliders">
+          <span>Vol</span>
+          <input type="range" min={0} max={1.5} step={0.01} value={t.volume} onChange={(e) => upd((x) => { x.volume = parseFloat(e.target.value); }, `vol-${t.id}`)} onDoubleClick={() => upd((x) => { x.volume = 0.8; })} title={`${(20 * Math.log10(Math.max(1e-4, t.volume))).toFixed(1)} dB`} />
+          <span>Pan</span>
+          <input type="range" min={-1} max={1} step={0.01} value={t.pan} onChange={(e) => upd((x) => { x.pan = parseFloat(e.target.value); }, `pan-${t.id}`)} onDoubleClick={() => upd((x) => { x.pan = 0; })} title={t.pan === 0 ? 'C' : t.pan < 0 ? `L${Math.round(-t.pan * 100)}` : `R${Math.round(t.pan * 100)}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClipCanvas({ clip, track, width, bpm }: { clip: Clip; track: Track; width: number; bpm: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useAssetsTick();
+  const buf = clip.type === 'audio' ? decodedNow(clip.assetId) : null;
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const h = TRACK_H - 6 - 15;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.min(8000, Math.round(width)));
+    cv.width = w * dpr; cv.height = h * dpr;
+    const g = cv.getContext('2d')!;
+    g.scale(dpr, dpr);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,.6)';
+    const ppb = width / clip.length;
+    if (clip.type === 'midi') {
+      if (!clip.notes.length) return;
+      const lo = Math.min(...clip.notes.map((n) => n.pitch)), hi = Math.max(...clip.notes.map((n) => n.pitch));
+      const range = Math.max(12, hi - lo + 1);
+      const nh = Math.max(2, Math.min(5, h / range));
+      for (const n of clip.notes) {
+        if (n.start >= clip.length) continue;
+        const y = h - 3 - ((n.pitch - lo + (range - (hi - lo + 1)) / 2) / range) * (h - 6) - nh;
+        g.fillRect(n.start * ppb, y, Math.max(2, Math.min(n.length, clip.length - n.start) * ppb - 1), nh);
+      }
+    } else if (clip.type === 'drums') {
+      const rows = clip.steps.length;
+      const rh = (h - 4) / rows;
+      const steps = Math.ceil(clip.length / 0.25);
+      for (let k = 0; k < steps; k++) {
+        const st = ((Math.round(clip.patternOffset / 0.25) + k) % 16 + 16) % 16;
+        clip.steps.forEach((row, r) => { if (row[st] > 0) g.fillRect(k * 0.25 * ppb + 1, 2 + r * rh, Math.max(2, 0.25 * ppb - 2), Math.max(1.5, rh - 1)); });
+      }
+    } else if (buf) {
+      const pk = getPeaks(buf, clip.assetId, 256);
+      const secPerPx = (clip.length * secPerBeat(bpm)) / width;
+      const mid = h / 2;
+      g.beginPath();
+      for (let x = 0; x < w; x++) {
+        const t0 = clip.offset + x * secPerPx, t1 = t0 + secPerPx;
+        const i0 = Math.floor((t0 * buf.sampleRate) / pk.per), i1 = Math.max(i0 + 1, Math.ceil((t1 * buf.sampleRate) / pk.per));
+        if (i0 >= pk.min.length) break;
+        let lo = 0, hi = 0;
+        for (let i = i0; i < Math.min(i1, pk.min.length); i++) { lo = Math.min(lo, pk.min[i]); hi = Math.max(hi, pk.max[i]); }
+        const gain = Math.pow(10, clip.gainDb / 20);
+        g.rect(x, mid - hi * gain * mid, 1, Math.max(1, (hi - lo) * gain * mid));
+      }
+      g.fill();
+      // fades
+      g.strokeStyle = 'rgba(0,0,0,.7)';
+      const fi = (clip.fadeIn / secPerBeat(bpm)) * ppb, fo = (clip.fadeOut / secPerBeat(bpm)) * ppb;
+      g.beginPath(); g.moveTo(0, h); g.lineTo(fi, 0); g.moveTo(w - fo, 0); g.lineTo(w, h); g.stroke();
+    }
+  }, [clip, width, bpm, buf, track.color]);
+  return <canvas ref={ref} />;
+}
+
+interface Drag { mode: 'move' | 'l' | 'r'; ids: string[]; dBeat: number; dTrack: number; copy: boolean; trimTo?: number }
+
+export function Arrangement() {
+  const project = useStore(projectStore, (s) => s.project);
+  const sel = useStore(ui, (s) => ({ ids: s.selectedClipIds, track: s.selectedTrackId, ppb: s.pxPerBeat, snap: s.snap }));
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [assetDur, setAssetDur] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!project) return;
+    const ids = [...new Set(project.clips.filter((c) => c.type === 'audio').map((c) => (c as any).assetId as string))].filter((id) => !(id in assetDur));
+    if (ids.length) void Promise.all(ids.map(async (id) => [id, (await idb.assetMeta(id))?.duration ?? 0] as const)).then((r) => setAssetDur((s) => ({ ...s, ...Object.fromEntries(r) })));
+  }, [project, assetDur]);
+
+  const totalBeats = useMemo(() => {
+    if (!project) return 64;
+    const bar = project.beatsPerBar;
+    return Math.ceil(Math.max(projectEndBeat(project) + bar * 8, 64, project.loop.end + bar * 2) / bar) * bar;
+  }, [project]);
+  if (!project) return <div className="arrange" />;
+  const ppb = sel.ppb;
+  const width = totalBeats * ppb;
+  const bar = project.beatsPerBar;
+  const snapB = (b: number) => (sel.snap > 0 ? snap(b, sel.snap) : b);
+
+  const beatFromClientX = (clientX: number) => {
+    const el = scrollRef.current!;
+    const r = el.getBoundingClientRect();
+    return (clientX - r.left + el.scrollLeft - HEADER_W) / ppb;
+  };
+  const trackIndexFromClientY = (clientY: number) => {
+    const el = scrollRef.current!;
+    const r = el.getBoundingClientRect();
+    return Math.floor((clientY - r.top + el.scrollTop - RULER_H) / TRACK_H);
+  };
+
+  // ---- clip mouse interaction ----
+  const startClipDrag = (e: React.MouseEvent, clip: Clip, mode: Drag['mode']) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    e.preventDefault();
+    let ids = ui.get().selectedClipIds;
+    if (e.shiftKey) ids = ids.includes(clip.id) ? ids.filter((i) => i !== clip.id) : [...ids, clip.id];
+    else if (!ids.includes(clip.id) || mode !== 'move') ids = [clip.id];
+    ui.set({ selectedClipIds: ids, selectedTrackId: clip.trackId, editorTab: 'clip' });
+    if (!ids.includes(clip.id)) return;
+    const x0 = e.clientX, t0 = trackIndexFromClientY(e.clientY);
+    const copy = e.altKey;
+    const p0: Project = project;
+    let cur: Drag = { mode, ids: mode === 'move' ? ids : [clip.id], dBeat: 0, dTrack: 0, copy };
+    let moved = false;
+    const mm = (ev: MouseEvent) => {
+      const dx = (ev.clientX - x0) / ppb;
+      if (Math.abs(ev.clientX - x0) > 3 || Math.abs(trackIndexFromClientY(ev.clientY) - t0) > 0) moved = true;
+      if (mode === 'move') {
+        let dBeat = snapB(clip.start + dx) - clip.start;
+        const minStart = Math.min(...p0.clips.filter((c) => cur.ids.includes(c.id)).map((c) => c.start));
+        if (minStart + dBeat < 0) dBeat = -minStart;
+        cur = { ...cur, dBeat, dTrack: trackIndexFromClientY(ev.clientY) - t0 };
+      } else if (mode === 'l') cur = { ...cur, trimTo: Math.max(0, snapB(clip.start + dx)) };
+      else cur = { ...cur, trimTo: snapB(clip.start + clip.length + dx) };
+      setDrag(cur);
+    };
+    const mu = () => {
+      window.removeEventListener('mousemove', mm);
+      window.removeEventListener('mouseup', mu);
+      setDrag(null);
+      if (!moved) return;
+      applyDrag(p0, cur);
+    };
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
+  };
+
+  const targetTrack = (p: Project, c: Clip, dTrack: number): Track | null => {
+    const i = p.tracks.findIndex((t) => t.id === c.trackId);
+    const t = p.tracks[i + dTrack];
+    return t && clipAcceptsTrack(c, t) ? t : p.tracks[i];
+  };
+
+  const applyDrag = (p0: Project, d: Drag) => {
+    if (d.mode === 'move') {
+      if (d.dBeat === 0 && d.dTrack === 0 && !d.copy) return;
+      const moved = p0.clips.filter((c) => d.ids.includes(c.id)).map((c) => {
+        const base = d.copy ? duplicateClip(c) : { ...c };
+        return { ...base, start: c.start + d.dBeat, trackId: targetTrack(p0, c, d.dTrack)!.id } as Clip;
+      });
+      commit((dr) => {
+        if (d.copy) dr.clips.push(...(moved as any));
+        else moved.forEach((m) => { const i = dr.clips.findIndex((c) => c.id === m.id); dr.clips[i] = m as any; });
+      });
+      if (d.copy) ui.set({ selectedClipIds: moved.map((m) => m.id) });
+    } else if (d.trimTo != null) {
+      const c = p0.clips.find((x) => x.id === d.ids[0])!;
+      const dur = c.type === 'audio' ? assetDur[c.assetId] : undefined;
+      const next = d.mode === 'l' ? trimClipStart(c, d.trimTo, p0.bpm, dur) : trimClipEnd(c, d.trimTo, p0.bpm, dur);
+      commit((dr) => { const i = dr.clips.findIndex((x) => x.id === c.id); dr.clips[i] = next as any; });
+    }
+  };
+
+  const previewClip = (c: Clip): { clip: Clip; trackId: string } => {
+    if (!drag || !drag.ids.includes(c.id)) return { clip: c, trackId: c.trackId };
+    if (drag.mode === 'move') return { clip: { ...c, start: c.start + drag.dBeat }, trackId: targetTrack(project, c, drag.dTrack)!.id };
+    if (drag.trimTo == null) return { clip: c, trackId: c.trackId };
+    const dur = c.type === 'audio' ? assetDur[c.assetId] : undefined;
+    return { clip: drag.mode === 'l' ? trimClipStart(c, drag.trimTo, project.bpm, dur) : trimClipEnd(c, drag.trimTo, project.bpm, dur), trackId: c.trackId };
+  };
+  const clipsByTrack = new Map<string, { clip: Clip; ghost?: boolean }[]>();
+  for (const c of project.clips) {
+    const pv = previewClip(c);
+    if (drag?.copy && drag.ids.includes(c.id)) {
+      (clipsByTrack.get(c.trackId) ?? clipsByTrack.set(c.trackId, []).get(c.trackId)!).push({ clip: c });
+      (clipsByTrack.get(pv.trackId) ?? clipsByTrack.set(pv.trackId, []).get(pv.trackId)!).push({ clip: pv.clip, ghost: true });
+    } else (clipsByTrack.get(pv.trackId) ?? clipsByTrack.set(pv.trackId, []).get(pv.trackId)!).push({ clip: pv.clip });
+  }
+
+  // ---- ruler / loop ----
+  const onRulerDown = (e: React.MouseEvent) => {
+    const b = beatFromClientX(e.clientX);
+    const inLoopBar = e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top < 13;
+    if (!inLoopBar) { C.seek(snapB(b)); return; }
+    const L = project.loop;
+    const g = (x: number) => Math.max(0, snap(x, sel.snap >= 1 ? sel.snap : 1));
+    const nearStart = Math.abs(b - L.start) * ppb < 8, nearEnd = Math.abs(b - L.end) * ppb < 8;
+    const inside = b > L.start && b < L.end;
+    const startB = g(b);
+    const mode = nearStart ? 'start' : nearEnd ? 'end' : inside ? 'move' : 'new';
+    let first = true;
+    const mm = (ev: MouseEvent) => {
+      const x = beatFromClientX(ev.clientX);
+      commit((d) => {
+        if (mode === 'start') d.loop.start = Math.min(g(x), d.loop.end - 1);
+        else if (mode === 'end') d.loop.end = Math.max(g(x), d.loop.start + 1);
+        else if (mode === 'move') { const len = L.end - L.start; const s = Math.max(0, g(L.start + x - b)); d.loop.start = s; d.loop.end = s + len; }
+        else { const a = startB, z = g(x); d.loop.start = Math.min(a, z); d.loop.end = Math.max(a, z, Math.min(a, z) + 1); d.loop.enabled = true; }
+      }, { coalesce: 'loopdrag', history: first ? undefined : undefined });
+      first = false;
+    };
+    const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
+    window.addEventListener('mousemove', mm);
+    window.addEventListener('mouseup', mu);
+  };
+
+  const ticks: React.ReactNode[] = [];
+  for (let b = 0; b <= totalBeats; b++) {
+    if (b % bar === 0) ticks.push(<div key={b} className="tick" style={{ left: b * ppb }}>{b / bar + 1}</div>);
+    else if (ppb >= 16) ticks.push(<div key={b} className="tick beat" style={{ left: b * ppb }} />);
+  }
+  const gridBg = {
+    backgroundImage: `repeating-linear-gradient(90deg, #2a3040 0 1px, transparent 1px ${ppb * bar}px), repeating-linear-gradient(90deg, #1b1f29 0 1px, transparent 1px ${ppb}px)`,
+  };
+
+  // ---- file drop ----
+  const onDragOver = (e: React.DragEvent, trackId: string | 'new') => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setDropTrack(trackId);
+  };
+  const onDrop = (e: React.DragEvent, trackId: string | 'new') => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDropTrack(null);
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length) void C.importFiles(files, { trackId: trackId === 'new' ? undefined : trackId, beat: Math.max(0, snapB(beatFromClientX(e.clientX))) });
+  };
+
+  return (
+    <div className="arrange" ref={scrollRef} data-testid="arrangement"
+      onDragOver={(e) => onDragOver(e, 'new')} onDragLeave={() => setDropTrack(null)} onDrop={(e) => onDrop(e, 'new')}>
+      <div className="arrange-inner" style={{ width: HEADER_W + width }}>
+        <div className="ruler">
+          <div className="corner">
+            <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap">
+              <option value={4}>Snap: bar</option><option value={1}>Snap: beat</option><option value={0.5}>Snap: 1/8</option>
+              <option value={0.25}>Snap: 1/16</option><option value={0}>Snap: off</option>
+            </select>
+            <button className="ghost" title="Zoom out" onClick={() => ui.set({ pxPerBeat: Math.max(6, ppb / 1.4) })}>−</button>
+            <button className="ghost" title="Zoom in" onClick={() => ui.set({ pxPerBeat: Math.min(200, ppb * 1.4) })}>+</button>
+          </div>
+          <div className="scale" style={{ width }} onMouseDown={onRulerDown} data-testid="ruler">
+            <div className="loopbar" title="Drag to set the loop region">
+              <div className={`loopregion ${project.loop.enabled ? '' : 'off'}`} style={{ left: project.loop.start * ppb, width: (project.loop.end - project.loop.start) * ppb }} />
+            </div>
+            {ticks}
+          </div>
+        </div>
+        {project.tracks.map((t) => (
+          <div className="trackrow" key={t.id}>
+            <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} />
+            <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
+              onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
+              onMouseDown={(e) => { if (e.button === 0) { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); } }}
+              onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}>
+              {(clipsByTrack.get(t.id) ?? []).map(({ clip: c, ghost }) => {
+                const isSel = sel.ids.includes(c.id);
+                const w = Math.max(4, c.length * ppb);
+                const tag = c.type === 'audio' ? (c.sourceTuning === '440' && c.convert440 ? '440→432' : c.pitchClass === 'unpitched' ? 'unpitched' : c.sourceTuning === 'unknown' ? '?' : '432') : '';
+                return (
+                  <div key={c.id + (ghost ? '-g' : '')} className={`clip ${isSel ? 'sel' : ''}`} data-testid={`clip-${c.name}`}
+                    style={{ left: c.start * ppb, width: w, background: t.color, opacity: ghost ? 0.6 : 1, filter: c.type === 'audio' ? 'saturate(.8)' : undefined }}
+                    onMouseDown={(e) => startClipDrag(e, c, 'move')}
+                    onDoubleClick={(e) => { e.stopPropagation(); ui.set({ editorTab: 'clip' }); }}>
+                    <div className="label">{c.name} {tag && <span className="tag">· {tag}</span>}</div>
+                    <ClipCanvas clip={c} track={t} width={w} bpm={project.bpm} />
+                    <div className="edge l" onMouseDown={(e) => startClipDrag(e, c, 'l')} title="Trim start" />
+                    <div className="edge r" onMouseDown={(e) => startClipDrag(e, c, 'r')} title="Trim end" />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="addtrack">
+          <span className="small faint" style={{ width: '100%' }}>Add track</span>
+          <button onClick={() => C.addTrack('synth')} data-testid="add-synth">+ Synth</button>
+          <button onClick={() => C.addTrack('sampler')}>+ Sampler</button>
+          <button onClick={() => C.addTrack('drums')}>+ Drums</button>
+          <button onClick={() => C.addTrack('audio')} data-testid="add-audio">+ Audio</button>
+        </div>
+        <Playhead ppb={ppb} />
+      </div>
+      {dropTrack && <div className="droptip">Drop audio or MIDI files {dropTrack === 'new' ? 'to import' : 'onto this track'}</div>}
+    </div>
+  );
+}
+
+function Playhead({ ppb }: { ppb: number }) {
+  const beat = useStore(ui, (s) => s.playhead);
+  const playing = useStore(ui, (s) => s.playing);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!playing || !ref.current) return;
+    const sc = ref.current.closest('.arrange') as HTMLDivElement | null;
+    if (!sc) return;
+    const x = HEADER_W + beat * ppb;
+    if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + HEADER_W) sc.scrollLeft = Math.max(0, x - HEADER_W - 40);
+  }, [beat, playing, ppb]);
+  return <div ref={ref} className="playhead" style={{ left: HEADER_W + beat * ppb }} />;
+}
