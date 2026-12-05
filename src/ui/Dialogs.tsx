@@ -12,7 +12,8 @@ import {
   syncStore, STATE_LABEL, enableBackup, refreshCloudList, signInWithEmail, signOut, resolveConflict, retry,
   localProjectsNotBackedUp, deleteCloudCopy,
 } from '../cloud/sync';
-import { cloudConfigured } from '../cloud/supabase';
+import { cloudConfigured, isPreviewDeploy } from '../cloud/supabase';
+import { cloudRevisions, type RevisionManifest } from '../cloud/sync';
 import { useDraft } from '../lib/draft';
 import { Dialog, FilePick, StatusChip, fmtCents } from './common';
 
@@ -40,6 +41,16 @@ function KeyReference() {
         <button onClick={() => void getEngine().playReference([69])}>▶ A4 · 432.00 Hz</button>
       </div>
       <span className="small faint">Tune instruments and voices to these references before recording; the live tuner (Tuner tab) reads against the same 432 grid.</span>
+    </div>
+  );
+}
+
+function RevisionHistory({ id }: { id: string }) {
+  const [rows, setRows] = useState<RevisionManifest[] | null>(null);
+  if (!rows) return <div><a href="#" className="small" data-testid={`history-${id}`} onClick={async (e) => { e.preventDefault(); try { setRows(await cloudRevisions(id, 8)); } catch (x) { toast((x as Error).message, 'error'); } }}>History</a></div>;
+  return (
+    <div className="small faint" data-testid={`history-rows-${id}`}>
+      {rows.length ? rows.map((r) => <div key={r.revision}>rev {r.revision} · {new Date(r.created_at).toLocaleString()} · {r.asset_ids.length} audio file{r.asset_ids.length === 1 ? '' : 's'} in cloud · {r.clip_count} clips</div>) : 'No cloud revisions yet'}
     </div>
   );
 }
@@ -98,7 +109,7 @@ export function AccountDialog() {
   useEffect(() => { if (user) void localProjectsNotBackedUp().then(setLocals); }, [user]);
   return (
     <Dialog title={user ? 'Cloud backup' : 'Sign in for cloud backup'} onClose={() => ui.set({ dialog: null })}>
-      {!cloudConfigured && <div className="toast error">Cloud backup isn't configured for this deployment. Everything still saves on this device.</div>}
+      {!cloudConfigured && <div className="toast error">{isPreviewDeploy ? 'This is a preview deployment: it is isolated from production accounts and data, so cloud backup is off here.' : "Cloud backup isn't configured for this deployment."} Everything still saves on this device.</div>}
       {!user ? (
         <>
           <p className="dim small">You don't need an account — your work is saved on this device as you go. Sign in with your email to back projects up and open them on other devices. We'll send you a sign-in link.</p>
@@ -166,6 +177,7 @@ export function ProjectsDialog() {
                   {user && !p.meta.cloudOwner && <> · <a href="#" onClick={async (e) => { e.preventDefault(); await enableBackup([p.id]); void reload(); }}>Back up</a></>}
                   {st === 'failed' && <> · <a href="#" onClick={(e) => { e.preventDefault(); void retry(p.id); }}>Retry</a></>}
                   {st === 'other-account' && <div className="faint">belongs to another account</div>}
+                  {p.meta.cloudOwner && user && p.meta.cloudOwner === user.id && <RevisionHistory id={p.id} />}
                 </td>
                 <td className="row" style={{ justifyContent: 'flex-end' }}>
                   <button onClick={() => { void C.openProject(p.id); close(); }} disabled={p.id === current}>Open</button>

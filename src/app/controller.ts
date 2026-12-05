@@ -21,7 +21,7 @@ import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
 import { supabase } from '../cloud/supabase';
-import { syncStore, resolveConflict } from '../cloud/sync';
+import { syncStore, resolveConflict, uploadStats, cloudRevisions } from '../cloud/sync';
 
 const engine = () => getEngine();
 
@@ -691,7 +691,7 @@ function exposeTestHooks() {
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
-  (window as any).__432cloud = { supabase, syncStore, resolveConflict };
+  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject };
 }
 
 // ------------------------------------------------------------------ pad sampler / slicer

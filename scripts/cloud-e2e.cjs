@@ -162,6 +162,9 @@ const waitPill = (page, text, timeout = 30000) => page.waitForFunction((t) => do
     r.update = (await sb.from('projects').update({ name: 'hacked' }).eq('id', pid).select()).data?.length ?? 0;
     r.del = (await sb.from('projects').delete().eq('id', pid).select()).data?.length ?? 0;
     r.assetsRows = (await sb.from('audio_assets').select('id').eq('owner', aUid)).data?.length ?? 0;
+    r.manifests = (await sb.from('project_revisions').select('revision').eq('project_id', pid)).data?.length ?? 0;
+    const fake = await sb.from('project_revisions').insert({ project_id: pid, revision: 9999, owner: aUid, asset_ids: [] });
+    r.forgeManifest = fake.error ? 'denied' : 'INSERTED';
     const dl = await sb.storage.from('audio').download(`${aUid}/${assetId}`);
     r.download = dl.data ? 'GOT FILE' : 'denied';
     const ls = await sb.storage.from('audio').list(aUid);
@@ -175,8 +178,8 @@ const waitPill = (page, text, timeout = 30000) => page.waitForFunction((t) => do
     const anon = await fetch(`${sb.storageUrl ?? ''}`).catch(() => null); void anon;
     return r;
   }, [guest.id, aUid, assetId]);
-  const isolated = iso.selectProject === 0 && iso.listAll === 0 && iso.update === 0 && iso.del === 0 && iso.assetsRows === 0 && iso.download === 'denied' && iso.listObjects === 0 && iso.uploadIntoA === 'denied' && iso.signedUrl === 'denied' && iso.rpcOverwrite === 'denied';
-  ok('Account B cannot read, list, change, delete or overwrite A’s projects or recordings', isolated, JSON.stringify(iso));
+  const isolated = iso.selectProject === 0 && iso.listAll === 0 && iso.update === 0 && iso.del === 0 && iso.assetsRows === 0 && iso.manifests === 0 && iso.forgeManifest === 'denied' && iso.download === 'denied' && iso.listObjects === 0 && iso.uploadIntoA === 'denied' && iso.signedUrl === 'denied' && iso.rpcOverwrite === 'denied';
+  ok('Account B cannot read, list, change, delete or overwrite A’s projects, manifests or recordings', isolated, JSON.stringify(iso));
   const stillThere = await p1.evaluate(async (id) => (await window.__432cloud.supabase.from('projects').select('name').eq('id', id).single()).data?.name, guest.id);
   ok('A’s project unchanged after B’s attempts', stillThere === 'Cloud test song', stillThere);
 

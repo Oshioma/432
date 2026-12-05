@@ -107,3 +107,43 @@ acoustic path); physically unplugging a USB interface (simulated by the same `en
 vocal takes for correction quality.
 
 Next: Stage 4 — revision manifests in Postgres, preview isolation, backup/restore checks.
+
+## Stage 4 — Local saves and Supabase backup · ✅ complete
+
+Already built (kept): IndexedDB projects + original audio, reload restore, undo/redo (200 steps), guests get the full
+studio, email (magic-link) sign-in with explicit “Back up” for guest projects, Postgres metadata + private Storage
+(`audio/<uid>/<sha256>`), RLS on every table and bucket path, idempotent content-addressed uploads, local-first auto
+backup with offline queue + retry, the four states (“Saved on this device” / “Backing up” / “Backed up” / “Backup failed
+· Retry”) plus “Changed on two devices · Choose”, server-side refusal of revisions with missing audio, conflict
+detection keeping both versions, open in a fresh profile, downloadable backup zip with verified restore, pg_cron purge
+of soft-deleted projects. Only the publishable key ships to the browser.
+
+Added in this stage:
+- **Revision manifests** (`supabase/migrations/20261205140000_revision_manifests.sql`, applied to the project):
+  `project_revisions` (revision, asset ids, bpm, track/clip counts, schema version, device) written atomically inside
+  `save_project` only after every asset is confirmed in storage; owner-only RLS; Supabase cron
+  `432studio-prune-revision-manifests` keeps the newest 50 per project and anything from the last 30 days. Projects
+  dialog shows per-project cloud history.
+- **v2 data in the cloud** — take lanes, slicer assets and pad slices are referenced assets, uploaded once and listed in
+  the manifest; v1 rows open and are migrated client-side.
+- **Preview isolation** — Vercel `VITE_SUPABASE_*` variables are now scoped to **production only**; the committed
+  `.env.production` is removed; and the build itself disables the cloud client when `VERCEL_ENV=preview` (shows
+  “Preview · cloud off”). Local builds read `.env.local` (gitignored, see `.env.example`).
+- Upload counter test hook to prove edits do not re-upload audio.
+
+Checks run (local preview build against the real Supabase project, temporary accounts created then deleted):
+- `scripts/cloud-stage4.cjs` 11/11: guest project with slicer + takes; sign in; explicit back-up; manifest lists every
+  original and all are in private storage; trim, MIDI and mixer edits create revisions 2–4 with **0 extra uploads**;
+  upload interrupted by going offline is not reported as backed up and completes after reconnecting; fresh profile
+  restores takes, comp, slices, mixer and audio (renders non-silent); a v1 project row is accepted; preview build has
+  no cloud client and shows the preview badge.
+- `scripts/cloud-e2e.cjs` 15/15 (original checkpoint: guest → sign in → back up → fresh profile plays → offline edit
+  recovers → conflict keeps both → account B cannot read/list/change/delete/overwrite A's projects, **manifests** or
+  recordings, and cannot forge a manifest).
+- Cleanup: 0 users, 0 projects, 0 manifests, 0 storage objects; cron jobs: purge-deleted-projects, prune-revision-manifests.
+
+Unverified: real magic-link email delivery (needs the Supabase Auth Site URL / redirect URLs and SMTP set in the
+dashboard — see DEPLOY.md); a Vercel preview deployment built from a branch (verified with a local
+`VERCEL_ENV=preview` build).
+
+Next: Stage 5 — sections, groove, mixer FX, automation, sounds, sample packs, demos.

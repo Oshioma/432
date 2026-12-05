@@ -62,11 +62,15 @@ function scheduleBackup(projectId: string, delay = 1200) {
   timers.set(projectId, window.setTimeout(() => { timers.delete(projectId); void backupProject(projectId); }, delay));
 }
 
+/** storage uploads made by this tab (each original is uploaded at most once per account) */
+export const uploadStats = { count: 0, bytes: 0 };
+
 async function uploadAsset(userId: string, assetId: string) {
   if (await idb.isUploaded(userId, assetId)) return;
   const a = await idb.getAsset(assetId);
   if (!a) throw new Error('An audio file is missing on this device');
   const path = `${userId}/${assetId}`;
+  uploadStats.count++; uploadStats.bytes += a.size;
   const { error } = await supabase!.storage.from(AUDIO_BUCKET).upload(path, a.blob, { contentType: a.mime || 'application/octet-stream', upsert: false });
   if (error && !/exist|duplicate/i.test(error.message)) throw new Error(`Audio upload failed: ${error.message}`);
   const { error: e2 } = await supabase!.from('audio_assets').upsert(
@@ -341,4 +345,14 @@ export async function markNewProjectForCloud(projectId: string) {
   if (!u) return;
   const m = await idb.getSync(projectId);
   if (!m.cloudOwner) { m.cloudOwner = u; await idb.putSync(m); }
+}
+
+export interface RevisionManifest { revision: number; asset_ids: string[]; bpm: number | null; track_count: number; clip_count: number; schema_version: number; device_id: string | null; created_at: string }
+/** Cloud revision manifests for a project, newest first (owner-only through RLS). */
+export async function cloudRevisions(projectId: string, limit = 20): Promise<RevisionManifest[]> {
+  if (!supabase || !syncStore.get().user) return [];
+  const { data, error } = await supabase.from('project_revisions').select('revision,asset_ids,bpm,track_count,clip_count,schema_version,device_id,created_at')
+    .eq('project_id', projectId).order('revision', { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return data as RevisionManifest[];
 }

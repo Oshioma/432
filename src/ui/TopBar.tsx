@@ -3,6 +3,7 @@ import { useStore } from '../lib/createStore';
 import { projectStore, commit, undo, redo } from '../store/projectStore';
 import { ui } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
+import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
 import { FilePick, Menu, useMenu } from './common';
 import { projectStatusSummary } from '../core/tuningStatus';
@@ -94,6 +95,7 @@ export function TopBar() {
       <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files">Import</FilePick>
       <button className="primary" disabled={s.exporting} onClick={() => void C.exportSong()} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
       <div className="grow" />
+      {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
       <button className="ghost" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className="badge432" onClick={() => ui.set({ dialog: 'tuning' })} title="A4 = 432 Hz · 12-TET. Click for the tuning status of every track and clip." data-testid="badge432">
