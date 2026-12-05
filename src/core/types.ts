@@ -48,6 +48,27 @@ export interface DrumPad {
   assetId: string | null;
   /** for sample pads that are pitched: what the sample's root was tuned against */
   sourceTuning: SourceTuning;
+  /** sample pads: play only [start, end) of the sample, in seconds of the original (slices) */
+  start?: number;
+  end?: number;
+  /** sample pads: time-stretch the sample from the slicer's source BPM to the project BPM */
+  matchTempo?: boolean;
+  /** v2: optional per-pad mixer send / choke group are reserved */
+}
+
+/** Loop slicer for pad sampling. The original audio is never modified; slices are start/end points. */
+export interface Slicer {
+  assetId: string;
+  name: string;
+  /** slice boundaries in seconds of the original, ascending, first = 0 implied */
+  markers: number[];
+  /** tempo of the source loop (detected or typed) for tempo matching */
+  sourceBpm: number;
+  /** bars in the loop (used for tempo detection) */
+  bars: number;
+  /** region of the original that is sliced (e.g. part of a recorded take); defaults to the whole file */
+  start?: number;
+  end?: number;
 }
 
 export interface Track {
@@ -62,8 +83,24 @@ export interface Track {
   armed: boolean;
   synth?: SynthParams;
   sampler?: SamplerParams;
-  drums?: { pads: DrumPad[] };
+  drums?: { pads: DrumPad[]; slicer?: Slicer };
+  /** v2: insert effects, sends and automation (see mixer / automation) */
+  fx?: TrackFx;
+  automation?: AutomationLane[];
 }
+
+export interface TrackFx {
+  eq: { low: number; mid: number; high: number; midFreq: number }; // dB, dB, dB, Hz
+  comp: { on: boolean; threshold: number; ratio: number; attack: number; release: number; makeup: number };
+  sendReverb: number; // 0..1
+  sendDelay: number; // 0..1
+}
+
+export type AutomationParam = 'volume' | 'pan' | 'sendReverb' | 'sendDelay' | 'eqLow' | 'eqHigh' | 'cutoff';
+export interface AutomationPoint { beat: number; value: number }
+export interface AutomationLane { id: string; param: AutomationParam; points: AutomationPoint[]; visible?: boolean }
+
+export interface Section { id: string; name: string; start: number; length: number; color: string }
 
 export interface MidiNote {
   id: string;
@@ -79,6 +116,8 @@ interface ClipBase {
   name: string;
   start: number; // beats
   length: number; // beats
+  /** groove: swing 0..1 applied to off-beat 16ths (MIDI / drums) */
+  swing?: number;
 }
 
 export interface MidiClip extends ClipBase {
@@ -123,7 +162,23 @@ export interface AudioClip extends ClipBase {
   estimate: PitchEstimate | null;
   /** true when this clip came from a microphone recording */
   recorded: boolean;
+  /** tempo matching: stretch from sourceBpm to the project BPM (duration-changing, pitch-preserving) */
+  warp?: boolean;
+  sourceBpm?: number;
+  /** manual cents on selected regions, in seconds of the source (asset) timeline */
+  pitchRegions?: PitchRegion[];
+  /** optional monophonic correction; regions computed per note, bends/vibrato kept inside a note */
+  correction?: { strength: number; regions: PitchRegion[] } | null;
+  /** take lanes: every take of a loop/overdub recording, kept as originals */
+  takes?: Take[];
+  /** comp: which take plays where, in beats relative to the clip start; uncovered parts play the active take */
+  comp?: CompSegment[];
+  activeTake?: string;
 }
+
+export interface PitchRegion { from: number; to: number; cents: number }
+export interface Take { id: string; assetId: string; offset: number; name: string; recordedAt: number }
+export interface CompSegment { from: number; to: number; takeId: string }
 
 export type Clip = MidiClip | DrumClip | AudioClip;
 
@@ -139,8 +194,13 @@ export interface Project {
   clips: Clip[];
   createdAt: number;
   updatedAt: number;
-  /** schema version for backups */
-  version: 1;
+  /** schema version; v1 projects are migrated on load (see core/migrate.ts) */
+  version: 1 | 2;
+  /** v2 additions (all optional so v1 projects open unchanged) */
+  key?: { tonic: number; mode: 'major' | 'minor' };
+  sections?: Section[];
+  master?: { volume: number; reverbDecay: number; delayBeats: number; delayFeedback: number };
+  recording?: { countInBars: number; monitor: boolean; manualOffsetMs: number; inputDeviceId: string | null; loopTakes: boolean };
 }
 
 export interface AssetMeta {

@@ -82,9 +82,10 @@ export async function deviceId(): Promise<string> {
 
 export function referencedAssets(p: Project): string[] {
   const s = new Set<string>();
-  for (const c of p.clips) if (c.type === 'audio') s.add(c.assetId);
+  for (const c of p.clips) if (c.type === 'audio') { s.add(c.assetId); c.takes?.forEach((t) => s.add(t.assetId)); }
   for (const t of p.tracks) {
     if (t.sampler?.assetId) s.add(t.sampler.assetId);
+    if (t.drums?.slicer?.assetId) s.add(t.drums.slicer.assetId);
     t.drums?.pads.forEach((pad) => pad.assetId && s.add(pad.assetId));
   }
   return [...s];

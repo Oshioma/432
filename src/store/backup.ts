@@ -1,3 +1,4 @@
+import { migrateProject } from '../core/migrate';
 import { strToU8, strFromU8, unzip, zip } from 'fflate';
 import type { AssetMeta, Project } from '../core/types';
 import { idb, referencedAssets } from './db';
@@ -59,7 +60,7 @@ export async function readBackup(file: Blob, opts: { asCopy: boolean }): Promise
       await idb.putAsset({ ...meta, blob: new Blob([data as Uint8Array<ArrayBuffer>], { type: a.mime }) });
     }
   }
-  const project: Project = { ...m.project, tuning: { a4: 432, temperament: '12-TET' } };
+  const project: Project = migrateProject({ ...m.project, tuning: { a4: 432, temperament: '12-TET' } });
   if (opts.asCopy) { project.id = uuid(); project.name = `${project.name} (restored)`; }
   project.updatedAt = Date.now();
   return { project, assetCount: m.assets.length, warnings };

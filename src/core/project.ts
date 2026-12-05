@@ -1,4 +1,6 @@
 import { uid, uuid } from './ids';
+import { audioClipCentsOf, clipStretch } from './audioSpec';
+import { migrateProject, migrateTrack } from './migrate';
 import type {
   AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackKind,
 } from './types';
@@ -58,7 +60,7 @@ export function makeTrack(kind: TrackKind, index: number, name?: string): Track 
   if (kind === 'synth') base.synth = { ...SYNTH_PRESETS['Soft Keys'] };
   if (kind === 'sampler') base.sampler = defaultSampler();
   if (kind === 'drums') base.drums = { pads: defaultDrumPads() };
-  return base;
+  return migrateTrack(base);
 }
 
 export function emptyPattern(pads: number): number[][] {
@@ -86,12 +88,12 @@ export function newEmptyProject(name = 'Untitled song'): Project {
   const drums = makeTrack('drums', 0, 'Drums');
   const keys = makeTrack('synth', 1, 'Keys');
   const audio = makeTrack('audio', 2, 'Audio 1');
-  return {
+  return migrateProject({
     id: uuid(), name, bpm: 100, beatsPerBar: 4,
     tuning: { a4: 432, temperament: '12-TET' },
     loop: { enabled: false, start: 0, end: 16 },
     tracks: [drums, keys, audio], clips: [], createdAt: now, updatedAt: now, version: 1,
-  };
+  } as Project);
 }
 
 export const secPerBeat = (bpm: number) => 60 / bpm;
@@ -131,9 +133,12 @@ export function splitClip(clip: Clip, at: number, bpm: number): [Clip, Clip] | n
     ];
   }
   const relSec = beatsToSec(rel, bpm);
+  const k = clipStretch(clip, bpm);
+  const leftComp = clip.comp?.filter((c) => c.from < rel).map((c) => ({ ...c, to: Math.min(c.to, rel) }));
+  const rightComp = clip.comp?.filter((c) => c.to > rel).map((c) => ({ ...c, from: Math.max(0, c.from - rel), to: c.to - rel }));
   return [
-    { ...clip, length: leftLen, fadeOut: Math.min(clip.fadeOut, relSec) },
-    { ...clip, id: uid('clp'), start: at, length: rightLen, offset: clip.offset + relSec, fadeIn: 0.005, estimate: clip.estimate },
+    { ...clip, length: leftLen, fadeOut: Math.min(clip.fadeOut, relSec), comp: leftComp },
+    { ...clip, id: uid('clp'), start: at, length: rightLen, offset: clip.offset + relSec / k, fadeIn: 0.005, estimate: clip.estimate, comp: rightComp, takes: clip.takes?.map((t) => ({ ...t })) },
   ];
 }
 
@@ -143,10 +148,12 @@ export function trimClipStart(clip: Clip, newStart: number, bpm: number, assetDu
   let start = Math.min(newStart, end - 0.0625);
   let delta = start - clip.start;
   if (clip.type === 'audio') {
-    let offSec = clip.offset + beatsToSec(delta, bpm);
-    if (offSec < 0) { offSec = 0; delta = -clip.offset / secPerBeat(bpm); start = clip.start + delta; }
+    const k = clipStretch(clip, bpm);
+    let offSec = clip.offset + beatsToSec(delta, bpm) / k;
+    if (offSec < 0) { offSec = 0; delta = (-clip.offset * k) / secPerBeat(bpm); start = clip.start + delta; }
     if (assetDuration != null && offSec >= assetDuration) return clip;
-    return { ...clip, start, length: end - start, offset: offSec };
+    const comp = clip.comp?.map((c) => ({ ...c, from: Math.max(0, c.from - delta), to: c.to - delta })).filter((c) => c.to > 0);
+    return { ...clip, start, length: end - start, offset: offSec, comp };
   }
   if (clip.type === 'midi') {
     return {
@@ -160,7 +167,7 @@ export function trimClipStart(clip: Clip, newStart: number, bpm: number, assetDu
 export function trimClipEnd(clip: Clip, newEnd: number, bpm: number, assetDuration?: number): Clip {
   let length = Math.max(0.0625, newEnd - clip.start);
   if (clip.type === 'audio' && assetDuration != null) {
-    const maxBeats = (assetDuration - clip.offset) / secPerBeat(bpm);
+    const maxBeats = ((assetDuration - clip.offset) * clipStretch(clip, bpm)) / secPerBeat(bpm);
     length = Math.min(length, maxBeats);
   }
   return { ...clip, length };
@@ -175,8 +182,7 @@ export function duplicateClip(clip: Clip): Clip {
 }
 
 export function audioClipCents(c: AudioClip): number {
-  const conv = c.sourceTuning === '440' && c.convert440 ? -31.76665363342928 : 0;
-  return conv + (c.manualCents || 0);
+  return audioClipCentsOf(c);
 }
 
 export function clipAcceptsTrack(clip: Clip, track: Track): boolean {

@@ -1,8 +1,9 @@
 import { audibleTrackIds, collectEvents, type ScheduledEvent } from '../core/schedule';
-import { audioClipCents, beatsToSec, projectEndBeat } from '../core/project';
+import { beatsToSec, projectEndBeat } from '../core/project';
+import { bufKey, clipSpec, isIdentity, padSpec, type RenderSpec } from '../core/audioSpec';
 import type { Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
-import { assetDurations, getDecoded, getProcessed } from './assets';
+import { assetDurations, getDecoded, getRendered } from './assets';
 import { drumHit, samplerVoice, synthVoice, type VoiceSet } from './instruments';
 import { encodeWav } from '../dsp/wav';
 
@@ -49,23 +50,35 @@ export function applyMixer(ctx: BaseAudioContext, mixer: Mixer, p: Project, dest
   }
 }
 
-/** Decode every referenced original and render every needed pitch-processed version. */
-export async function prepareAudio(p: Project): Promise<{ buffers: Map<string, AudioBuffer>; durations: Record<string, number> }> {
+/** Every (asset, render spec) the project needs at its current tempo. */
+export function neededRenders(p: Project, withOriginals = false): { assetId: string; spec: RenderSpec }[] {
+  const out = new Map<string, { assetId: string; spec: RenderSpec }>();
+  const add = (assetId: string, spec: RenderSpec) => { if (!isIdentity(spec)) out.set(bufKey(assetId, spec), { assetId, spec }); };
+  for (const c of p.clips) {
+    if (c.type !== 'audio') continue;
+    const ids = [c.assetId, ...(c.takes ?? []).map((t) => t.assetId)];
+    for (const id of ids) {
+      add(id, clipSpec(c, p.bpm));
+      if (withOriginals) add(id, clipSpec(c, p.bpm, true));
+    }
+  }
+  for (const t of p.tracks) {
+    for (const pad of t.drums?.pads ?? []) if (pad.voice === 'sample' && pad.assetId) add(pad.assetId, padSpec(pad, p.bpm, t.drums?.slicer));
+  }
+  return [...out.values()];
+}
+
+/** Decode every referenced original and render every needed derivative (pitch / tempo / regions). */
+export async function prepareAudio(p: Project, withOriginals = false): Promise<{ buffers: Map<string, AudioBuffer>; durations: Record<string, number> }> {
   const buffers = new Map<string, AudioBuffer>();
   const ids = referencedAssets(p);
   await Promise.all(ids.map(async (id) => buffers.set(id, await getDecoded(id))));
-  await Promise.all(
-    p.clips.filter((c) => c.type === 'audio').map(async (c) => {
-      if (c.type !== 'audio') return;
-      const cents = audioClipCents(c);
-      if (Math.abs(cents) >= 0.001) buffers.set(`${c.assetId}|${cents}`, await getProcessed(c.assetId, cents));
-    }),
-  );
+  await Promise.all(neededRenders(p, withOriginals).map(async ({ assetId, spec }) => buffers.set(bufKey(assetId, spec), await getRendered(assetId, spec))));
   return { buffers, durations: await assetDurations(ids) };
 }
 
-export function bufferFor(buffers: Map<string, AudioBuffer>, assetId: string, cents: number) {
-  return Math.abs(cents) < 0.001 ? buffers.get(assetId) : buffers.get(`${assetId}|${cents}`);
+export function bufferFor(buffers: Map<string, AudioBuffer>, assetId: string, spec: RenderSpec) {
+  return buffers.get(bufKey(assetId, spec));
 }
 
 /** Schedule one event into the graph at ctx time `t`. */
@@ -83,10 +96,13 @@ export function scheduleEvent(
     }
   } else if (ev.kind === 'drum') {
     const pad = track.drums?.pads[ev.padIndex];
-    if (pad) drumHit(ctx, ch.input, pad, ev.velocity, t, voices, pad.assetId ? buffers.get(pad.assetId) : null);
+    if (pad) {
+      const spec = padSpec(pad, p.bpm, track.drums?.slicer);
+      drumHit(ctx, ch.input, pad, ev.velocity, t, voices, pad.assetId ? bufferFor(buffers, pad.assetId, spec) ?? null : null, spec.stretch);
+    }
   } else {
-    const cents = playOriginal ? 0 : ev.cents;
-    const buf = bufferFor(buffers, ev.clip.assetId, cents);
+    const spec = playOriginal ? { ...ev.spec, cents: 0, regions: [] } : ev.spec;
+    const buf = bufferFor(buffers, ev.assetId, spec);
     if (!buf) return;
     let start = t, offset = ev.sourceOffset, dur = ev.duration, into = ev.intoClip;
     if (start < ctx.currentTime) { // late: skip ahead rather than shift the audio
@@ -97,8 +113,8 @@ export function scheduleEvent(
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const g = ctx.createGain();
-    const gain = Math.pow(10, ev.clip.gainDb / 20);
-    const fi = Math.max(0, ev.clip.fadeIn), fo = Math.max(0, ev.clip.fadeOut);
+    const gain = ev.gain;
+    const fi = Math.max(0, ev.fadeIn), fo = Math.max(0, ev.fadeOut);
     const remainingTotal = ev.clipDurationSec - into;
     if (into < fi) {
       g.gain.setValueAtTime(gain * (into / fi), start);

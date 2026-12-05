@@ -146,7 +146,7 @@ export function padFreq(pad: DrumPad) {
 /** One drum hit. Unpitched voices play as designed; pitched ones (tom/808, pitched samples) follow 432 tuning. */
 export function drumHit(
   ctx: BaseAudioContext, dest: AudioNode, pad: DrumPad, velocity: number, when: number, set: VoiceSet | null,
-  sample?: AudioBuffer | null,
+  sample?: AudioBuffer | null, stretch = 1,
 ): Voice {
   const out = ctx.createGain();
   out.gain.value = pad.gain * (0.3 + 0.7 * velocity);
@@ -244,15 +244,20 @@ export function drumHit(
     }
     case 'sample': {
       if (!sample) break;
+      // `sample` is already rendered (pitch kept duration-independent, tempo-stretched by `stretch`)
       const s = ctx.createBufferSource();
       s.buffer = sample;
-      // pitched samples are corrected from their source reference to 432 and by the pad's cents
-      const rate = pad.pitched ? (PROJECT_A4 / referenceFor(pad.sourceTuning)) * centsToRatio(pad.tuneCents) : 1;
-      s.playbackRate.value = rate;
-      s.connect(out);
-      s.start(when);
+      const st = Math.max(0, (pad.start ?? 0) * stretch);
+      const en = Math.min(sample.duration, pad.end != null ? pad.end * stretch : sample.duration);
+      const dur = Math.max(0.005, en - st);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(1, when);
+      g.gain.setValueAtTime(1, when + Math.max(0, dur - 0.006));
+      g.gain.linearRampToValueAtTime(0, when + dur); // click-free slice end
+      s.connect(g).connect(out);
+      s.start(when, st, dur);
       sources.push(s);
-      end = when + sample.duration / rate;
+      end = when + dur;
       break;
     }
   }

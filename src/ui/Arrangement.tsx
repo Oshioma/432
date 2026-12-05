@@ -3,6 +3,7 @@ import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
 import { ui } from '../store/ui';
 import * as C from '../app/controller';
+import { clipStretch } from '../core/audioSpec';
 import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimClipStart, duplicateClip } from '../core/project';
 import type { Clip, Project, Track } from '../core/types';
 import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
@@ -88,7 +89,7 @@ function ClipCanvas({ clip, track, width, bpm }: { clip: Clip; track: Track; wid
       }
     } else if (buf) {
       const pk = getPeaks(buf, clip.assetId, 256);
-      const secPerPx = (clip.length * secPerBeat(bpm)) / width;
+      const secPerPx = (clip.length * secPerBeat(bpm)) / width / clipStretch(clip, bpm);
       const mid = h / 2;
       g.beginPath();
       for (let x = 0; x < w; x++) {

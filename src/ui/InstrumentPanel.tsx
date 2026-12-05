@@ -10,6 +10,7 @@ import { trackStatus } from '../core/tuningStatus';
 import type { PitchEstimate, SamplerParams, SynthParams, Track } from '../core/types';
 import { FilePick, Knob, StatusChip, fmtCents } from './common';
 import { PadSettings } from './StepSequencer';
+import { SlicerPanel } from './SlicerPanel';
 
 function SynthPanel({ t }: { t: Track }) {
   const s = t.synth!;
@@ -121,12 +122,13 @@ export function InstrumentPanel({ t }: { t: Track }) {
       {t.kind === 'drums' && (
         <div className="box">
           <h4>Pads</h4>
-          <div className="row" style={{ flexWrap: 'wrap', maxWidth: 360 }}>
+          <div className="row" style={{ flexWrap: 'wrap', maxWidth: 420 }}>
             {t.drums!.pads.map((p, i) => <button key={p.id} className={pad === i ? 'on' : ''} onClick={() => { setPad(i); void getEngine().noteOn(t.id, i, 0.9); }}>{p.name}</button>)}
           </div>
           <PadSettings track={t} index={pad} />
         </div>
       )}
+      {t.kind === 'drums' && <SlicerPanel t={t} />}
       {t.kind === 'audio' && <div className="box"><h4>Audio track</h4><span className="small dim">Arm (●) and press Record to capture the microphone, or drop audio files onto the lane.</span></div>}
     </div>
   );

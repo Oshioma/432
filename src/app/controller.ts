@@ -1,8 +1,10 @@
 import { getEngine } from '../audio/engine';
-import { addAsset, getDecoded, getProcessed } from '../audio/assets';
+import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
+import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
+import { clipStretch } from '../core/audioSpec';
 import { createDemoProject } from '../audio/demo';
 import { exportWav, renderProject } from '../audio/render';
-import { connectMidi } from '../audio/midiInput';
+import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { getMicStream, level, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
@@ -10,7 +12,7 @@ import {
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
-import type { AudioClip, DrumClip, MidiNote, Project, TrackKind } from '../core/types';
+import type { AudioClip, DrumClip, MidiNote, Project, Slicer, TrackKind } from '../core/types';
 import { idb } from '../store/db';
 import { commit, getProject, onProjectChange, projectStore, redo, saveNow, setOpenProject, undo } from '../store/projectStore';
 import { createBackup, download, readBackup, safeName } from '../store/backup';
@@ -39,10 +41,10 @@ export async function boot() {
     if (any) await openProjectObject(any);
     else await newProject('demo');
   }
-  void connectMidi(
-    (m) => (m.type === 'on' ? liveNoteOn(m.note, m.velocity) : liveNoteOff(m.note)),
-    (s) => ui.set({ midiStatus: !s.supported ? 'MIDI: not supported in this browser' : s.enabled ? (s.inputs.length ? `MIDI: ${s.inputs.join(', ')}` : 'MIDI: no controller connected') : `MIDI: unavailable${s.error ? ' (' + s.error + ')' : ''}` }),
-  );
+  void connectMidi(handleMidi, (s) => {
+    ui.set({ midiStatus: !s.supported ? 'MIDI: not supported in this browser' : s.enabled ? (s.inputs.length ? `MIDI: ${s.inputs.join(', ')}` : 'MIDI: no controller connected') : `MIDI: unavailable${s.error ? ' (' + s.error + ')' : ''}` });
+    if (s.lost) toast(`MIDI controller “${s.lost}” disconnected — its held notes were released`, 'error', 6000);
+  });
   exposeTestHooks();
 }
 
@@ -291,7 +293,20 @@ export async function restoreBackup(f: File) {
 }
 
 // ------------------------------------------------------------------ live input + MIDI recording
-const held = new Map<number, { trackId: string }>();
+const held = new Map<string, { trackId: string; note: number; playNote: number }>();
+
+export function handleMidi(m: MidiMsg) {
+  if (m.type === 'on') liveNoteOn(m.note, m.velocity, 'midi');
+  else if (m.type === 'off') liveNoteOff(m.note, 'midi');
+  else releaseHeld('midi');
+}
+/** Release every note held from a source (stuck-note protection). Recording keeps the notes, closed now. */
+export function releaseHeld(source?: 'midi' | 'keys') {
+  for (const [k, h] of [...held]) {
+    if (source && !k.startsWith(source + ':')) continue;
+    liveNoteOff(h.note, k.startsWith('midi:') ? 'midi' : 'keys');
+  }
+}
 function liveTarget(): string | null {
   const p = projectStore.get().project;
   if (!p) return null;
@@ -301,24 +316,27 @@ function liveTarget(): string | null {
   return sel && sel.kind !== 'audio' ? sel.id : null;
 }
 
-export function liveNoteOn(note: number, velocity = ui.get().typingVelocity) {
+export function liveNoteOn(note: number, velocity = ui.get().typingVelocity, source: 'midi' | 'keys' = 'keys') {
   const trackId = liveTarget();
   if (!trackId) return;
   const t = getProject().tracks.find((x) => x.id === trackId)!;
-  const playNote = t.kind === 'drums' ? drumPadForNote(note, t.drums!.pads.length) : note;
+  const playNote = t.kind === 'drums' ? drumPadForNote(note, t.drums!.pads.length, source) : note;
   if (playNote < 0) return;
-  held.set(note, { trackId });
+  const key = `${source}:${note}`;
+  const prev = held.get(key);
+  if (prev) liveNoteOff(note, source); // repeated note-on without note-off: never leave the first one hanging
+  held.set(key, { trackId, note, playNote });
   void engine().noteOn(trackId, playNote, velocity);
   if (recState && recState.midi.has(trackId)) {
     recState.midi.get(trackId)!.open.set(playNote, { start: engine().currentBeat(), velocity });
   }
 }
-export function liveNoteOff(note: number) {
-  const h = held.get(note);
+export function liveNoteOff(note: number, source: 'midi' | 'keys' = 'keys') {
+  const key = `${source}:${note}`;
+  const h = held.get(key);
   if (!h) return;
-  held.delete(note);
-  const t = getProject().tracks.find((x) => x.id === h.trackId);
-  const playNote = t?.kind === 'drums' ? drumPadForNote(note, t.drums!.pads.length) : note;
+  held.delete(key);
+  const playNote = h.playNote;
   engine().noteOff(h.trackId, playNote);
   const cap = recState?.midi.get(h.trackId);
   const o = cap?.open.get(playNote);
@@ -327,11 +345,22 @@ export function liveNoteOff(note: number) {
     cap.notes.push({ id: uid('n'), pitch: playNote, start: o.start, length: Math.max(0.05, engine().currentBeat() - o.start), velocity: Math.round(o.velocity * 127) });
   }
 }
-/** Drums: keys / MIDI notes map onto pads (GM-ish: C2 = pad 0, or white keys from C). */
-function drumPadForNote(note: number, pads: number) {
-  const idx = ((note % 12) + 12) % 12;
-  const map = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6];
-  const k = note % 24 >= 12 && idx === 0 ? 7 : map[idx];
+export const heldNoteCount = () => held.size;
+
+/**
+ * Drum pads from notes. MIDI controllers: GM pad layout, C1 (36) = pad 1, chromatic upward.
+ * Computer keys: white keys A S D F G H J K = 8 pads per bank; octave up/down (X/Z) switches bank of 8.
+ */
+function drumPadForNote(note: number, pads: number, source: 'midi' | 'keys' = 'keys') {
+  if (source === 'midi') {
+    const k = note >= 36 ? note - 36 : -1;
+    return k >= 0 && k < pads ? k : -1;
+  }
+  const oct = ui.get().octave;
+  const rel = note - (oct + 1) * 12;
+  const white = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6, 7][rel] ?? -1;
+  if (white < 0) return -1;
+  const k = white + 8 * Math.max(0, oct - 4);
   return k < pads ? k : -1;
 }
 
@@ -480,9 +509,138 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
-    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek,
+    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(),
   };
-  (window as any).__432assets = { getDecoded, getProcessed };
+  (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
   (window as any).__432cloud = { supabase, syncStore, resolveConflict };
+}
+
+// ------------------------------------------------------------------ pad sampler / slicer
+function monoOf(buf: AudioBuffer, s0 = 0, e0 = buf.duration): Float32Array {
+  const a = Math.floor(s0 * buf.sampleRate), b = Math.min(buf.length, Math.ceil(e0 * buf.sampleRate));
+  const m = new Float32Array(Math.max(0, b - a));
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[a + i] / buf.numberOfChannels; }
+  return m;
+}
+
+async function setupSlicer(trackId: string, assetId: string, name: string, range?: { start: number; end: number }, bpmHint?: number) {
+  const buf = await getDecoded(assetId);
+  const s0 = range?.start ?? 0, e0 = range?.end ?? buf.duration;
+  const est = bpmHint ? { bpm: bpmHint, bars: Math.max(1, Math.round(((e0 - s0) * bpmHint) / 240)) } : estimateLoopBpm(e0 - s0);
+  const markers = detectTransients(monoOf(buf, s0, e0), buf.sampleRate, 16).map((t) => s0 + t);
+  commit((d) => {
+    const t = d.tracks.find((x) => x.id === trackId);
+    if (t?.drums) t.drums.slicer = { assetId, name, markers, sourceBpm: est.bpm, bars: est.bars, start: s0, end: e0 };
+  });
+  ui.set({ selectedTrackId: trackId, editorTab: 'instrument' });
+  toast(`Found ${markers.length} slices · loop ≈ ${est.bpm} BPM (${est.bars} bar${est.bars > 1 ? 's' : ''}) — edit markers, then map to pads`, 'ok', 6000);
+}
+
+/** Load a loop into the drum track's slicer (original is kept untouched). */
+export async function loadSlicerLoop(trackId: string, f: File) {
+  try {
+    const meta = await addAsset(f, f.name);
+    await setupSlicer(trackId, meta.id, f.name.replace(/\.[^.]+$/, ''));
+  } catch (e) { toast(`Could not load “${f.name}”: ${(e as Error).message || 'unsupported or corrupt audio'}`, 'error', 8000); }
+}
+
+/** Chop an audio clip on the timeline (e.g. a recorded percussion take) into a drum track's pads. */
+export async function sliceClipToPads(clipId: string, drumTrackId?: string) {
+  const p = getProject();
+  const c = p.clips.find((x) => x.id === clipId);
+  if (!c || c.type !== 'audio') return;
+  let tid = drumTrackId ?? p.tracks.find((t) => t.kind === 'drums' && t.id === ui.get().selectedTrackId)?.id;
+  if (!tid) {
+    const t = makeTrack('drums', p.tracks.length, `${c.name.slice(0, 20)} pads`);
+    t.drums!.pads = [];
+    commit((d) => { d.tracks.push(t); });
+    tid = t.id;
+  }
+  const dur = beatsToSec(c.length, p.bpm) / clipStretch(c, p.bpm);
+  await setupSlicer(tid, c.assetId, c.name, { start: c.offset, end: c.offset + dur }, p.bpm);
+  return tid;
+}
+
+export async function autoSlice(trackId: string, mode: 'transients' | 'beats' | number) {
+  const t = getProject().tracks.find((x) => x.id === trackId);
+  const sl = t?.drums?.slicer;
+  if (!sl) return;
+  const buf = await getDecoded(sl.assetId);
+  const { s0, e0 } = sliceRange(sl, buf.duration);
+  let markers: number[];
+  if (mode === 'transients') markers = detectTransients(monoOf(buf, s0, e0), buf.sampleRate, 16).map((x) => s0 + x);
+  else if (mode === 'beats') markers = equalSlices(e0 - s0, Math.min(16, Math.max(1, sl.bars * 4))).map((x) => s0 + x);
+  else markers = equalSlices(e0 - s0, mode).map((x) => s0 + x);
+  commit((d) => { const s = d.tracks.find((x) => x.id === trackId)?.drums?.slicer; if (s) s.markers = markers; });
+}
+
+export function setSlicer(trackId: string, fn: (s: Slicer) => void, coalesce?: string) {
+  commit((d) => { const s = d.tracks.find((x) => x.id === trackId)?.drums?.slicer; if (s) fn(s as Slicer); }, { coalesce });
+}
+
+/**
+ * Map the current slices onto pads. Previously mapped slice pads of the same loop are replaced (their rows in
+ * every clip of the track are removed); new slice pads are appended so the kit and existing patterns stay intact.
+ */
+export async function mapSlicesToPads(trackId: string): Promise<number> {
+  const p = getProject();
+  const t = p.tracks.find((x) => x.id === trackId);
+  const sl = t?.drums?.slicer;
+  if (!t || !sl) return -1;
+  const buf = await getDecoded(sl.assetId);
+  const pads = slicePads(sl, buf.duration, 16);
+  let first = 0;
+  commit((d) => {
+    const tr = d.tracks.find((x) => x.id === trackId)!;
+    const keep = tr.drums!.pads.map((pd, i) => ({ pd, i })).filter(({ pd }) => !(pd.assetId === sl.assetId && pd.start != null));
+    const keepIdx = keep.map((k) => k.i);
+    for (const c of d.clips) if (c.type === 'drums' && c.trackId === trackId) c.steps = keepIdx.map((i) => c.steps[i] ?? new Array(16).fill(0));
+    tr.drums!.pads = [...keep.map((k) => k.pd), ...pads] as any;
+    first = keep.length;
+    for (const c of d.clips) if (c.type === 'drums' && c.trackId === trackId) while (c.steps.length < tr.drums!.pads.length) c.steps.push(new Array(16).fill(0));
+  });
+  toast(`Mapped ${pads.length} slices to pads ${first + 1}–${first + pads.length} (keys: octave up with X for pads 9+, MIDI from C1)`, 'ok', 6000);
+  return first;
+}
+
+/** Drum clips (one per bar) that replay the loop from its pads at the project tempo. */
+export async function buildSlicePattern(trackId: string, atBeat = ui.get().playhead) {
+  const p = getProject();
+  const t = p.tracks.find((x) => x.id === trackId);
+  const sl = t?.drums?.slicer;
+  if (!t || !sl) return;
+  let first = t.drums!.pads.findIndex((pd) => pd.assetId === sl.assetId && pd.start != null);
+  if (first < 0) first = await mapSlicesToPads(trackId);
+  const tr = getProject().tracks.find((x) => x.id === trackId)!;
+  const buf = await getDecoded(sl.assetId);
+  const pats = slicePatterns(sl, buf.duration, first, tr.drums!.pads.length);
+  const bar = p.beatsPerBar;
+  const start = Math.floor(atBeat / bar) * bar;
+  const clips = pats.map((steps, i) => ({ ...makeDrumClip(trackId, start + i * bar, tr.drums!.pads.length, bar), steps, name: `${sl.name.slice(0, 14)} ${i + 1}` }));
+  commit((d) => { d.clips.push(...clips); });
+  ui.set({ selectedClipIds: [clips[0].id], selectedTrackId: trackId, editorTab: 'clip' });
+  return clips.map((c) => c.id);
+}
+
+/** Tempo matching for audio clips: stretch from the source tempo to the project tempo (pitch kept). */
+export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: number) {
+  const p = getProject();
+  const c = p.clips.find((x) => x.id === clipId);
+  if (!c || c.type !== 'audio') return;
+  const durations = await assetDurations([c.assetId]);
+  const total = durations[c.assetId] ?? beatsToSec(c.length, p.bpm);
+  const bpm = sourceBpm ?? c.sourceBpm ?? estimateLoopBpm(total).bpm;
+  commit((d) => {
+    const x = d.clips.find((y) => y.id === clipId);
+    if (x?.type !== 'audio') return;
+    // keep the same stretch of source material: length in beats follows the new stretch
+    const srcSec = beatsToSec(x.length, p.bpm) / clipStretch(x, p.bpm);
+    x.warp = on; x.sourceBpm = bpm;
+    x.length = (srcSec * clipStretch(x, p.bpm)) / secPerBeat(p.bpm);
+  });
+}
+
+function controllerApi() {
+  return { loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }

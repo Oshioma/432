@@ -1,4 +1,5 @@
-import { audioClipCents, beatsToSec, secPerBeat } from './project';
+import { beatsToSec, secPerBeat } from './project';
+import { clipSpec, clipStretch, type RenderSpec } from './audioSpec';
 import type { AudioClip, Project, Track } from './types';
 
 /** Pure scheduling: turns a project + beat window into timed events. Shared by live playback and export. */
@@ -22,15 +23,87 @@ export interface AudioEvent {
   kind: 'audio';
   trackId: string;
   clip: AudioClip;
+  /** which original plays (the clip's asset or one of its takes) and how it is rendered */
+  assetId: string;
+  spec: RenderSpec;
   cents: number;
   beat: number; // absolute beat where sound begins (may be inside clip when starting mid-clip)
-  /** seconds into the original asset at `beat` */
+  /** seconds into the RENDERED buffer at `beat` (equals source seconds when not stretched) */
   sourceOffset: number;
   /** seconds of audio to play from sourceOffset */
   duration: number;
-  /** seconds already elapsed since the clip start (for fade-in maths) */
+  /** seconds already elapsed since the segment start (for fade maths) */
   intoClip: number;
+  /** segment length in seconds and its fades (clip fades at outer edges, short crossfades between comp segments) */
   clipDurationSec: number;
+  fadeIn: number;
+  fadeOut: number;
+  gain: number;
+}
+
+export interface AudioSegment {
+  assetId: string;
+  takeId: string | null;
+  /** timeline seconds from the clip start */
+  at: number;
+  dur: number;
+  /** seconds into the rendered buffer at `at` */
+  bufOffset: number;
+  fadeIn: number;
+  fadeOut: number;
+}
+
+const XF = 0.008; // comp crossfade
+
+/**
+ * Splits an audio clip into what actually plays: one segment for a plain clip, or one per comp region
+ * (crossfaded) for a comped take clip. `takeOverride` auditions a single take over the whole clip.
+ */
+export function audioSegments(
+  clip: AudioClip, bpm: number, assetDurations?: Record<string, number>, takeOverride?: string | null,
+): { segs: AudioSegment[]; clipSec: number; stretch: number } {
+  const k = clipStretch(clip, bpm);
+  const spb = secPerBeat(bpm);
+  const takes = clip.takes ?? [];
+  const takeById = new Map(takes.map((t) => [t.id, t]));
+  const mainTake = takeOverride ? takeById.get(takeOverride) : clip.activeTake ? takeById.get(clip.activeTake) : undefined;
+  const avail = (assetId: string, extra: number) => {
+    const d = assetDurations?.[assetId];
+    return d != null ? Math.max(0, (d - clip.offset - extra) * k) : Infinity;
+  };
+  const mainAsset = mainTake?.assetId ?? clip.assetId;
+  const mainExtra = mainTake?.offset ?? 0;
+  const clipSec = Math.min(clip.length * spb, avail(mainAsset, mainExtra));
+  const seg = (assetId: string, takeId: string | null, extra: number, a: number, b: number, fi: number, fo: number): AudioSegment | null => {
+    const end = Math.min(b, avail(assetId, extra));
+    if (end - a <= 0.001) return null;
+    return { assetId, takeId, at: a, dur: end - a, bufOffset: (clip.offset + extra) * k + a, fadeIn: fi, fadeOut: fo };
+  };
+  const comp = !takeOverride && clip.comp?.length ? [...clip.comp].sort((x, y) => x.from - y.from) : [];
+  if (!comp.length) {
+    const s = seg(mainAsset, mainTake?.id ?? null, mainExtra, 0, clipSec, clip.fadeIn, clip.fadeOut);
+    return { segs: s ? [s] : [], clipSec, stretch: k };
+  }
+  // build a full cover of [0, clipSec): comp regions, gaps filled by the main take
+  const pieces: { a: number; b: number; take: string | null }[] = [];
+  let pos = 0;
+  for (const c of comp) {
+    const a = Math.max(pos, Math.min(clipSec, c.from * spb)), b = Math.min(clipSec, c.to * spb);
+    if (b <= a) continue;
+    if (a > pos + 1e-6) pieces.push({ a: pos, b: a, take: mainTake?.id ?? null });
+    pieces.push({ a, b, take: c.takeId });
+    pos = b;
+  }
+  if (pos < clipSec - 1e-6) pieces.push({ a: pos, b: clipSec, take: mainTake?.id ?? null });
+  const segs: AudioSegment[] = [];
+  pieces.forEach((pc, i) => {
+    const t = pc.take ? takeById.get(pc.take) : undefined;
+    const first = i === 0, last = i === pieces.length - 1;
+    const a = first ? pc.a : pc.a - XF / 2, b = last ? pc.b : pc.b + XF / 2;
+    const s = seg(t?.assetId ?? clip.assetId, t?.id ?? null, t?.offset ?? 0, a, b, first ? clip.fadeIn : XF, last ? clip.fadeOut : XF);
+    if (s) segs.push(s);
+  });
+  return { segs, clipSec, stretch: k };
 }
 export type ScheduledEvent = NoteEvent | DrumEvent | AudioEvent;
 
@@ -49,7 +122,7 @@ export function collectEvents(
   p: Project,
   from: number,
   to: number,
-  opts: { ongoingAt?: number; clampEnd?: number; assetDurations?: Record<string, number>; onlyAudible?: boolean } = {},
+  opts: { ongoingAt?: number; clampEnd?: number; assetDurations?: Record<string, number>; onlyAudible?: boolean; original?: boolean; takeOverride?: Record<string, string> } = {},
 ): ScheduledEvent[] {
   const out: ScheduledEvent[] = [];
   const tracks = new Map<string, Track>(p.tracks.map((t) => [t.id, t]));
@@ -89,24 +162,18 @@ export function collectEvents(
         });
       }
     } else {
-      const clipSec = clip.length * spb;
-      const assetDur = opts.assetDurations?.[clip.assetId];
-      const available = assetDur != null ? Math.max(0, assetDur - clip.offset) : clipSec;
-      const clipDurationSec = Math.min(clipSec, available);
-      const cents = audioClipCents(clip);
-      if (clip.start >= from && clip.start < to) {
-        if (clipDurationSec > 0)
-          out.push({
-            kind: 'audio', trackId: track.id, clip, cents, beat: clip.start, sourceOffset: clip.offset,
-            duration: clipDurationSec, intoClip: 0, clipDurationSec,
-          });
-      } else if (opts.ongoingAt != null && clip.start < opts.ongoingAt && cEnd > opts.ongoingAt) {
-        const into = beatsToSec(opts.ongoingAt - clip.start, p.bpm);
-        if (into < clipDurationSec - 0.005)
-          out.push({
-            kind: 'audio', trackId: track.id, clip, cents, beat: opts.ongoingAt, sourceOffset: clip.offset + into,
-            duration: clipDurationSec - into, intoClip: into, clipDurationSec,
-          });
+      const { segs } = audioSegments(clip, p.bpm, opts.assetDurations, opts.takeOverride?.[clip.id]);
+      const spec = clipSpec(clip, p.bpm, opts.original);
+      const gain = Math.pow(10, clip.gainDb / 20);
+      for (const sg of segs) {
+        const segBeat = clip.start + sg.at / spb;
+        const base = { kind: 'audio' as const, trackId: track.id, clip, assetId: sg.assetId, spec, cents: spec.cents, clipDurationSec: sg.dur, fadeIn: sg.fadeIn, fadeOut: sg.fadeOut, gain };
+        if (segBeat >= from && segBeat < to) {
+          out.push({ ...base, beat: segBeat, sourceOffset: sg.bufOffset, duration: sg.dur, intoClip: 0 });
+        } else if (opts.ongoingAt != null && segBeat < opts.ongoingAt && segBeat + sg.dur / spb > opts.ongoingAt) {
+          const into = beatsToSec(opts.ongoingAt - segBeat, p.bpm);
+          if (into < sg.dur - 0.005) out.push({ ...base, beat: opts.ongoingAt, sourceOffset: sg.bufOffset + into, duration: sg.dur - into, intoClip: into });
+        }
       }
     }
   }

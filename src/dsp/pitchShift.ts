@@ -98,3 +98,48 @@ export function pitchShift(channels: Float32Array[], sampleRate: number, cents: 
   const stretched = timeStretch(channels, sampleRate, r); // length ≈ len * r
   return stretched.map((s) => resample(s, s.length / len, len));
 }
+
+export interface RenderSpecLike { cents: number; stretch: number; regions: { from: number; to: number; cents: number }[] }
+
+/** Pitch by `cents` and change length by `stretch` (output = round(len × stretch)) in one WSOLA pass. */
+export function processSegment(channels: Float32Array[], sampleRate: number, cents: number, stretch: number): Float32Array[] {
+  const len = channels[0].length;
+  const outLen = Math.max(1, Math.round(len * stretch));
+  if (Math.abs(cents) < 0.01 && Math.abs(stretch - 1) < 1e-6) return channels.map((c) => c.slice());
+  if (Math.abs(stretch - 1) < 1e-6) return pitchShift(channels, sampleRate, cents);
+  const r = Math.pow(2, cents / 1200);
+  const st = timeStretch(channels, sampleRate, stretch * r);
+  if (Math.abs(cents) < 0.01 && st[0].length === outLen) return st;
+  return st.map((s) => resample(s, s.length / outLen, outLen));
+}
+
+/**
+ * Full non-destructive render of an original: global cents + tempo stretch, then per-region extra cents
+ * (manual region edits / per-note correction) spliced in with short crossfades. Regions are in source seconds.
+ */
+export function renderAudio(channels: Float32Array[], sampleRate: number, spec: RenderSpecLike): Float32Array[] {
+  const len = channels[0].length;
+  const k = spec.stretch;
+  const base = processSegment(channels, sampleRate, spec.cents, k);
+  const outLen = base[0].length;
+  const pad = Math.round(0.03 * sampleRate);
+  const fade = Math.max(1, Math.round(0.02 * sampleRate * k));
+  for (const rg of spec.regions) {
+    if (Math.abs(rg.cents) < 0.01 || rg.to <= rg.from) continue;
+    const s0 = Math.max(0, Math.floor(rg.from * sampleRate)), s1 = Math.min(len, Math.ceil(rg.to * sampleRate));
+    if (s1 - s0 < 64) continue;
+    const a = Math.max(0, s0 - pad), b = Math.min(len, s1 + pad);
+    const proc = processSegment(channels.map((c) => c.subarray(a, b)), sampleRate, spec.cents + rg.cents, k);
+    const oa = Math.round(a * k), c0 = Math.round(s0 * k), c1 = Math.round(s1 * k);
+    for (let i = 0; i < proc[0].length; i++) {
+      const o = oa + i;
+      if (o >= outLen) break;
+      let w = 1;
+      if (o < c0) w = s0 === 0 ? 1 : Math.max(0, 1 - (c0 - o) / fade);
+      else if (o >= c1) w = s1 === len ? 1 : Math.max(0, 1 - (o - c1 + 1) / fade);
+      if (w <= 0) continue;
+      for (let ch = 0; ch < base.length; ch++) base[ch][o] = base[ch][o] * (1 - w) + proc[ch][i] * w;
+    }
+  }
+  return base;
+}

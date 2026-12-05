@@ -4,7 +4,8 @@ import type { Project } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
-import { applyMixer, buildMasterBus, prepareAudio, scheduleEvent, type Mixer } from './render';
+import { applyMixer, bufferFor, buildMasterBus, prepareAudio, scheduleEvent, type Mixer } from './render';
+import { padSpec } from '../core/audioSpec';
 
 const LOOKAHEAD = 0.12; // seconds scheduled ahead
 const TICK_MS = 25;
@@ -20,6 +21,7 @@ export class AudioEngine {
   private project!: Project;
   private voices = new Set<Voice>();
   private live = new Map<string, Voice>();
+  private liveGen = new Map<string, number>();
   private buffers = new Map<string, AudioBuffer>();
   private durations: Record<string, number> = {};
   clock = new TransportClock(120);
@@ -35,6 +37,8 @@ export class AudioEngine {
   /** when set, audio clips play their original (unadjusted) audio — used for A/B audition */
   auditionOriginal = false;
   private soloClipId: string | null = null;
+  /** audition one take of a comp clip: { clipId: takeId } */
+  takeOverride: Record<string, string> | null = null;
   private stopAt: number | null = null;
 
   constructor() {
@@ -79,7 +83,7 @@ export class AudioEngine {
 
   /** Make sure every original and processed buffer the project needs is decoded/rendered. */
   async prepare(p: Project = this.project) {
-    const r = await prepareAudio(p);
+    const r = await prepareAudio(p, this.auditionOriginal);
     this.buffers = r.buffers;
     this.durations = r.durations;
   }
@@ -137,9 +141,9 @@ export class AudioEngine {
   private scheduleRange(from: number, to: number, ongoing: boolean, clampEnd?: number) {
     const p = this.project;
     let events = collectEvents(p, from, ongoing && to <= from ? from + 1e-6 : to, {
-      ongoingAt: ongoing ? from : undefined, clampEnd, assetDurations: this.durations,
+      ongoingAt: ongoing ? from : undefined, clampEnd, assetDurations: this.durations, takeOverride: this.takeOverride ?? undefined,
     });
-    if (ongoing && to <= from) events = events.filter((e) => e.kind === 'audio' && e.clip.start < from);
+    if (ongoing && to <= from) events = events.filter((e) => e.kind === 'audio' && e.intoClip > 0);
     if (this.soloClipId) {
       const c = p.clips.find((x) => x.id === this.soloClipId);
       events = events.filter((e) => (e.kind === 'audio' ? e.clip.id === this.soloClipId : c && e.trackId === c.trackId && e.beat >= c.start && e.beat < c.start + c.length));
@@ -188,6 +192,9 @@ export class AudioEngine {
     if (!t || !ch) return;
     const key = `${trackId}:${note}`;
     this.live.get(key)?.release(this.ctx.currentTime);
+    this.live.delete(key);
+    const gen = (this.liveGen.get(key) ?? 0) + 1;
+    this.liveGen.set(key, gen);
     const when = this.ctx.currentTime + 0.005;
     let v: Voice | null = null;
     if (t.kind === 'synth' && t.synth) v = synthVoice(this.ctx, ch.input, t.synth, note, velocity, when, null);
@@ -198,17 +205,23 @@ export class AudioEngine {
     } else if (t.kind === 'drums' && t.drums) {
       const pad = t.drums.pads[note];
       if (pad) {
-        if (pad.assetId && !this.buffers.has(pad.assetId)) await this.prepare();
-        v = drumHit(this.ctx, ch.input, pad, velocity, when, null, pad.assetId ? this.buffers.get(pad.assetId) : null);
+        const spec = padSpec(pad, this.project.bpm, t.drums.slicer);
+        if (pad.assetId && !bufferFor(this.buffers, pad.assetId, spec)) await this.prepare();
+        v = drumHit(this.ctx, ch.input, pad, velocity, this.ctx.currentTime + 0.005, null, pad.assetId ? bufferFor(this.buffers, pad.assetId, spec) ?? null : null, spec.stretch);
       }
     }
-    if (v) this.live.set(key, v);
+    if (!v) return;
+    // the note-off may have arrived while a sample was still loading: never leave that voice hanging
+    if (this.liveGen.get(key) !== gen) { v.release(this.ctx.currentTime); return; }
+    this.live.set(key, v);
   }
   noteOff(trackId: string, note: number) {
     const key = `${trackId}:${note}`;
+    this.liveGen.set(key, (this.liveGen.get(key) ?? 0) + 1);
     const v = this.live.get(key);
     if (v) { v.release(this.ctx.currentTime); this.live.delete(key); }
   }
+  liveVoiceCount() { return this.live.size; }
   allNotesOff() { const now = this.ctx.currentTime; this.live.forEach((v) => v.release(now)); this.live.clear(); }
 
   /** Seconds between a sound being scheduled and reaching the speakers. */

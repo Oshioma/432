@@ -34,3 +34,21 @@ export function estimateInWorker(mono: Float32Array, sampleRate: number): Promis
     w().postMessage({ id, op: 'estimate', mono: copy, sampleRate }, [copy.buffer]);
   });
 }
+
+export function renderInWorker(channels: Float32Array[], sampleRate: number, spec: { cents: number; stretch: number; regions: { from: number; to: number; cents: number }[] }): Promise<Float32Array[]> {
+  const id = ++seq;
+  const copies = channels.map((c) => c.slice());
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve: (d) => resolve(d.channels), reject });
+    w().postMessage({ id, op: 'render', channels: copies, sampleRate, spec }, copies.map((c) => c.buffer));
+  });
+}
+
+export function pitchTrackInWorker(mono: Float32Array, sampleRate: number): Promise<{ hop: number; freqs: Float32Array; clarity: Float32Array }> {
+  const id = ++seq;
+  const copy = mono.slice();
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve: (d) => resolve(d.track), reject });
+    w().postMessage({ id, op: 'track', mono: copy, sampleRate }, [copy.buffer]);
+  });
+}

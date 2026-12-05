@@ -1,3 +1,4 @@
+import { migrateProject } from '../core/migrate';
 import { produce, type Draft } from 'immer';
 import { createStore } from '../lib/createStore';
 import type { Project } from '../core/types';
@@ -91,6 +92,7 @@ export function redo() {
 /** Replace the open project (open/restore). Clears history. */
 export async function setOpenProject(p: Project, persist = false) {
   await flushSave();
+  p = migrateProject(structuredClone(p));
   past = []; future = []; lastCoalesce = null;
   if (persist) { await idb.putProject(p); }
   await idb.kvSet('lastProjectId', p.id);

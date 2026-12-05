@@ -1,3 +1,4 @@
+import { migrateProject } from '../core/migrate';
 import { createStore } from '../lib/createStore';
 import { supabase, AUDIO_BUCKET } from './supabase';
 import { deviceId, idb, referencedAssets, type SyncMeta } from '../store/db';
@@ -223,7 +224,7 @@ export async function openFromCloud(projectId: string): Promise<Project> {
   if (!supabase || !u) throw new Error('Sign in to open cloud projects');
   const { data, error } = await supabase.from('projects').select('data,revision').eq('id', projectId).single();
   if (error) throw new Error(error.message);
-  const project = data.data as Project;
+  const project = migrateProject(data.data as Project);
   await downloadAssets(projectId, u, referencedAssets(project));
   await idb.putProject(project);
   const m = await idb.getSync(projectId);

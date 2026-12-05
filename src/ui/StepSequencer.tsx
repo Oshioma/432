@@ -8,12 +8,17 @@ import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
 import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
+import { decodedNow } from '../audio/assets';
+import { sliceBounds } from '../core/slicer';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const upd = (fn: (p: DrumPad) => void, key?: string) =>
     commit((d) => { const p = d.tracks.find((t) => t.id === track.id)?.drums?.pads[index]; if (p) fn(p as DrumPad); }, { coalesce: key });
+  const sl = track.drums!.slicer;
+  const dbuf = sl ? decodedNow(sl.assetId) : null;
+  const slices = sl && dbuf ? sliceBounds(sl, dbuf.duration) : [];
   const pitchedAllowed = pad.voice !== 'clap' && pad.voice !== 'hat' && pad.voice !== 'openhat' && pad.voice !== 'shaker';
   return (
     <div className="col padpanel">
@@ -43,6 +48,30 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
       )}
       <Knob label="Level" min={0} max={1.5} value={pad.gain} onChange={(v) => upd((p) => { p.gain = v; }, `g-${pad.id}`)} />
       {pad.voice !== 'sample' && <Knob label="Decay" min={0.02} max={2} value={pad.decay} fmt={(v) => `${v.toFixed(2)} s`} onChange={(v) => upd((p) => { p.decay = v; }, `d-${pad.id}`)} />}
+      {pad.voice === 'sample' && (
+        <>
+          {!pad.pitched && <Knob label="Pitch" min={-1200} max={1200} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />}
+          <span className="small faint">Pitch keeps the slice length (independent of tempo).</span>
+          {slices.length > 0 && pad.assetId === track.drums!.slicer?.assetId && (
+            <label className="row small">Slice
+              <select value={slices.findIndex((b) => Math.abs(b.start - (pad.start ?? -1)) < 1e-6)} onChange={(e) => { const b = slices[parseInt(e.target.value)]; if (b) upd((p) => { p.start = b.start; p.end = b.end; }); }}>
+                <option value={-1}>custom</option>
+                {slices.map((b, i) => <option key={i} value={i}>Slice {i + 1} · {b.start.toFixed(3)} s</option>)}
+              </select>
+            </label>
+          )}
+          <label className="row small">Start
+            <input type="number" step={0.001} min={0} value={+(pad.start ?? 0).toFixed(4)} style={{ width: 72 }} data-testid="pad-start"
+              onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 0) upd((p) => { p.start = v; if (p.end != null && p.end <= v) p.end = v + 0.01; }, `ps-${pad.id}`); }} />
+            End
+            <input type="number" step={0.001} min={0} value={pad.end != null ? +pad.end.toFixed(4) : ''} placeholder="end" style={{ width: 72 }} data-testid="pad-end"
+              onChange={(e) => { const v = parseFloat(e.target.value); upd((p) => { p.end = v > (p.start ?? 0) ? v : undefined; }, `pe-${pad.id}`); }} />s
+          </label>
+          {track.drums!.slicer?.assetId === pad.assetId && (
+            <label className="row small"><input type="checkbox" checked={!!pad.matchTempo} onChange={(e) => upd((p) => { p.matchTempo = e.target.checked; })} />Match project tempo (from {track.drums!.slicer!.sourceBpm} BPM)</label>
+          )}
+        </>
+      )}
       <div className="row">
         <FilePick accept="audio/*" onFiles={(f) => void C.loadPadSample(track.id, index, f[0])}>Load sample…</FilePick>
         <button onClick={() => void getEngine().noteOn(track.id, index, 0.9)}>▶ Hit</button>

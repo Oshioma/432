@@ -3,7 +3,9 @@ import { useStore } from '../lib/createStore';
 import { commit } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
 import { getEngine } from '../audio/engine';
-import { decodedNow, estimateBufferPitch, getPeaks, getProcessed, isProcessing, onAssetsChanged } from '../audio/assets';
+import { decodedNow, estimateBufferPitch, getPeaks, getRendered, isRendering, onAssetsChanged } from '../audio/assets';
+import { clipSpec, clipStretch, specKey } from '../core/audioSpec';
+import { estimateLoopBpm } from '../core/slicer';
 import { audioClipCents, secPerBeat, trimClipEnd, trimClipStart } from '../core/project';
 import { CENTS_440_TO_432, noteName } from '../core/tuning';
 import { clipStatus } from '../core/tuningStatus';
@@ -24,14 +26,18 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
   const spb = secPerBeat(project.bpm);
   const clipSec = clip.length * spb;
   const cents = audioClipCents(clip);
-  const processing = isProcessing(clip.assetId, cents);
+  const k = clipStretch(clip, project.bpm);
+  const srcSec = clipSec / k; // seconds of the original covered by the clip
+  const spec = clipSpec(clip, project.bpm);
+  const sk = specKey(spec);
+  const processing = !!sk && isRendering(clip.assetId, spec);
   const st = clipStatus(clip);
 
   const update = (fn: (c: AudioClip) => void, coalesce?: string) =>
     commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'audio') fn(c as AudioClip); }, { coalesce });
 
   // render processed audio in the background as soon as the pitch setting changes
-  useEffect(() => { if (Math.abs(cents) > 0.001) void getProcessed(clip.assetId, cents).catch((e) => toast(`Pitch processing failed: ${e.message}`, 'error')); }, [clip.assetId, cents]);
+  useEffect(() => { if (sk) void getRendered(clip.assetId, spec).catch((e) => toast(`Audio processing failed: ${e.message}`, 'error')); }, [clip.assetId, sk]);
 
   useEffect(() => {
     const cv = cvRef.current, wrap = wrapRef.current;
@@ -43,7 +49,7 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     g.clearRect(0, 0, W, H);
     const D = buf.duration;
     const x = (t: number) => (t / D) * W;
-    const r0 = x(clip.offset), r1 = x(Math.min(D, clip.offset + clipSec));
+    const r0 = x(clip.offset), r1 = x(Math.min(D, clip.offset + srcSec));
     g.fillStyle = 'rgba(232,176,74,.08)';
     g.fillRect(r0, 0, r1 - r0, H);
     const pk = getPeaks(buf, clip.assetId, 256);
@@ -61,16 +67,16 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     // fades
     g.strokeStyle = '#fff'; g.lineWidth = 1.5;
     g.beginPath();
-    g.moveTo(r0, H); g.lineTo(r0 + x(clip.fadeIn), 2);
-    g.moveTo(r1 - x(clip.fadeOut), 2); g.lineTo(r1, H);
+    g.moveTo(r0, H); g.lineTo(r0 + x(clip.fadeIn / k), 2);
+    g.moveTo(r1 - x(clip.fadeOut / k), 2); g.lineTo(r1, H);
     g.stroke();
     // handles
     g.fillStyle = '#fff';
     g.fillRect(r0 - 1, 0, 2, H); g.fillRect(r1 - 1, 0, 2, H);
-    g.fillRect(r0 + x(clip.fadeIn) - 4, 0, 8, 8); g.fillRect(r1 - x(clip.fadeOut) - 4, 0, 8, 8);
+    g.fillRect(r0 + x(clip.fadeIn / k) - 4, 0, 8, 8); g.fillRect(r1 - x(clip.fadeOut / k) - 4, 0, 8, 8);
     // playhead
     const rel = playhead - clip.start;
-    if (rel >= 0 && rel <= clip.length) { g.fillStyle = '#9ff0d4'; g.fillRect(x(clip.offset + rel * spb), 0, 1.5, H); }
+    if (rel >= 0 && rel <= clip.length) { g.fillStyle = '#9ff0d4'; g.fillRect(x(clip.offset + (rel * spb) / k), 0, 1.5, H); }
   });
 
   const tAt = (clientX: number) => {
@@ -83,8 +89,8 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     const r = wrapRef.current!.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
     const X = (t: number) => (t / buf.duration) * r.width;
-    const r0 = X(clip.offset), r1 = X(Math.min(buf.duration, clip.offset + clipSec));
-    const fiX = r0 + X(clip.fadeIn), foX = r1 - X(clip.fadeOut);
+    const r0 = X(clip.offset), r1 = X(Math.min(buf.duration, clip.offset + srcSec));
+    const fiX = r0 + X(clip.fadeIn / k), foX = r1 - X(clip.fadeOut / k);
     let mode: 'l' | 'r' | 'fi' | 'fo' | null = null;
     if (py < 14 && Math.abs(px - fiX) < 8) mode = 'fi';
     else if (py < 14 && Math.abs(px - foX) < 8) mode = 'fo';
@@ -93,8 +99,8 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     if (!mode) {
       // click inside region: move the playhead there (Alt-click splits)
       const t = tAt(e.clientX);
-      if (t >= clip.offset && t <= clip.offset + clipSec) {
-        const beat = clip.start + (t - clip.offset) / spb;
+      if (t >= clip.offset && t <= clip.offset + srcSec) {
+        const beat = clip.start + ((t - clip.offset) * k) / spb;
         if (e.altKey) C.splitSelectedAt(beat); else C.seek(beat);
       }
       return;
@@ -103,13 +109,13 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
     const c0 = clip;
     const mm = (ev: MouseEvent) => {
       const t = tAt(ev.clientX);
-      if (mode === 'fi') update((c) => { c.fadeIn = Math.max(0, Math.min(clipSec - c.fadeOut, t - c.offset)); }, key);
-      else if (mode === 'fo') update((c) => { c.fadeOut = Math.max(0, Math.min(clipSec - c.fadeIn, c.offset + clipSec - t)); }, key);
+      if (mode === 'fi') update((c) => { c.fadeIn = Math.max(0, Math.min(clipSec - c.fadeOut, (t - c.offset) * k)); }, key);
+      else if (mode === 'fo') update((c) => { c.fadeOut = Math.max(0, Math.min(clipSec - c.fadeIn, (c.offset + srcSec - t) * k)); }, key);
       else if (mode === 'l') {
-        const next = trimClipStart(c0, c0.start + (t - c0.offset) / spb, project.bpm, buf.duration) as AudioClip;
-        update((c) => { c.start = next.start; c.length = next.length; c.offset = next.offset; }, key);
+        const next = trimClipStart(c0, c0.start + ((t - c0.offset) * k) / spb, project.bpm, buf.duration) as AudioClip;
+        update((c) => { c.start = next.start; c.length = next.length; c.offset = next.offset; c.comp = next.comp; }, key);
       } else {
-        const next = trimClipEnd(c0, c0.start + (t - c0.offset) / spb, project.bpm, buf.duration);
+        const next = trimClipEnd(c0, c0.start + ((t - c0.offset) * k) / spb, project.bpm, buf.duration);
         update((c) => { c.length = next.length; }, key);
       }
     };
@@ -142,9 +148,9 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
   return (
     <div className="wave">
       <div className="row small" style={{ padding: '5px 12px 0', flexWrap: 'wrap' }}>
-        <b>Waveform</b><span className="faint">· {clip.name}{clip.recorded ? ' · recorded take' : ''} · {clipSec.toFixed(2)} s from {clip.offset.toFixed(2)} s</span>
+        <b>Waveform</b><span className="faint">· {clip.name}{clip.recorded ? ' · recorded take' : ''} · {clipSec.toFixed(2)} s from {clip.offset.toFixed(2)} s{k !== 1 ? ` · stretched ×${k.toFixed(3)}` : ''}</span>
         <StatusChip s={st} />
-        {processing && <span className="small" style={{ color: 'var(--blue)' }}>Processing pitch…</span>}
+        {processing && <span className="small" style={{ color: 'var(--blue)' }} data-testid="processing">Processing audio…</span>}
         <div className="grow" />
         <span className="faint">Drag edges to trim · top squares for fades · Alt-click to split</span>
       </div>
@@ -163,6 +169,17 @@ export function WaveformEditor({ clip, track, project }: { clip: AudioClip; trac
             <button onClick={() => C.duplicateSelected()}>Duplicate</button>
             <button className="danger" onClick={() => C.deleteSelected()}>Delete</button>
           </div>
+        </div>
+        <div className="box">
+          <h4>Tempo</h4>
+          <label className="row small"><input type="checkbox" data-testid="warp" checked={!!clip.warp} onChange={(e) => void C.setClipWarp(clip.id, e.target.checked)} />Match project tempo ({project.bpm} BPM)</label>
+          <label className="row small">Source BPM
+            <input type="number" min={30} max={300} step={0.01} value={clip.sourceBpm ?? ''} placeholder="—" style={{ width: 70 }}
+              onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) void C.setClipWarp(clip.id, !!clip.warp, v); }} />
+            <button onClick={() => { if (buf) void C.setClipWarp(clip.id, true, estimateLoopBpm(srcSec).bpm); }} title="Assumes the clip is a whole number of 4/4 bars">Detect</button>
+          </label>
+          <span className="small faint">Stretches duration, keeps pitch. The original is untouched.</span>
+          <button onClick={() => void C.sliceClipToPads(clip.id)} title="Chop this clip into pads on a drum track">Chop to pads…</button>
         </div>
         <div className="box">
           <h4>Level & fades</h4>

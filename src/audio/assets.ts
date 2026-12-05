@@ -1,6 +1,7 @@
 import { idb } from '../store/db';
 import { sha256Hex } from '../lib/hash';
-import { estimateInWorker, shiftInWorker } from '../dsp/client';
+import { estimateInWorker, renderInWorker } from '../dsp/client';
+import { bufKey, isIdentity, specKey, type RenderSpec } from '../core/audioSpec';
 import type { AssetMeta, PitchEstimate } from '../core/types';
 
 /** Decoded originals + derived (pitch-processed) buffers. Originals are never modified. */
@@ -42,28 +43,29 @@ export function decodedNow(id: string): AudioBuffer | null {
   return v ?? null;
 }
 
-const roundCents = (c: number) => Math.round(c * 1000) / 1000;
-const pkey = (id: string, cents: number) => `${id}|${roundCents(cents)}`;
-
-/** Original audio pitch-shifted by `cents` with duration preserved. Cached in memory and IndexedDB. */
-export function getProcessed(id: string, cents: number): Promise<AudioBuffer> {
-  if (Math.abs(cents) < 0.001) return getDecoded(id);
-  const key = pkey(id, cents);
+/**
+ * Original audio rendered by a spec (duration-preserving pitch, tempo stretch, region cents).
+ * Cached in memory and in IndexedDB; the original stays untouched.
+ */
+export function getRendered(id: string, spec: RenderSpec): Promise<AudioBuffer> {
+  if (isIdentity(spec)) return getDecoded(id);
+  const key = bufKey(id, spec);
   let p = processed.get(key);
   if (!p) {
     processingKeys.add(key); emit();
     p = (async () => {
       const src = await getDecoded(id);
-      const dkey = `${key}|${src.sampleRate}`;
+      const dkey = `${id}|${specKey(spec)}|${src.sampleRate}`;
+      const want = Math.max(1, Math.round(src.length * spec.stretch));
       const cached = await idb.getDerived(dkey);
       let chans: Float32Array[];
-      if (cached && cached.channels[0]?.length === src.length) chans = cached.channels;
+      if (cached && cached.channels[0]?.length === want) chans = cached.channels;
       else {
         const orig = Array.from({ length: src.numberOfChannels }, (_, i) => src.getChannelData(i));
-        chans = await shiftInWorker(orig, src.sampleRate, cents);
-        void idb.putDerived({ key: dkey, sampleRate: src.sampleRate, channels: chans });
+        chans = await renderInWorker(orig, src.sampleRate, spec);
+        void idb.putDerived({ key: dkey, sampleRate: src.sampleRate, channels: chans }).catch(() => {});
       }
-      const out = new AudioBuffer({ length: src.length, numberOfChannels: chans.length, sampleRate: src.sampleRate });
+      const out = new AudioBuffer({ length: chans[0].length, numberOfChannels: chans.length, sampleRate: src.sampleRate });
       chans.forEach((c, i) => out.copyToChannel(c as Float32Array<ArrayBuffer>, i));
       return out;
     })();
@@ -72,7 +74,12 @@ export function getProcessed(id: string, cents: number): Promise<AudioBuffer> {
   }
   return p;
 }
-export function isProcessing(id: string, cents: number) { return processingKeys.has(pkey(id, cents)); }
+/** Back-compat helper: pitch only. */
+export function getProcessed(id: string, cents: number): Promise<AudioBuffer> {
+  return getRendered(id, { cents, stretch: 1, regions: [] });
+}
+export function isRendering(id: string, spec: RenderSpec) { return processingKeys.has(bufKey(id, spec)); }
+export function isProcessing(id: string, cents: number) { return isRendering(id, { cents, stretch: 1, regions: [] }); }
 
 export function getPeaks(buf: AudioBuffer, id: string, per = 256) {
   const k = `${id}|${per}`;

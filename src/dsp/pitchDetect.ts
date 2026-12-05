@@ -87,3 +87,47 @@ export function estimateClipPitch(mono: Float32Array, sampleRate: number, maxFra
     likely: stable && confidence > 0.6 ? a.likely : null, confidence, stable,
   };
 }
+
+/** Frame-by-frame pitch track (hop 512). freq 0 = unvoiced. */
+export function pitchTrack(mono: Float32Array, sampleRate: number, hop = 512, W = 2048): { hop: number; freqs: Float32Array; clarity: Float32Array } {
+  const n = Math.max(0, Math.floor((mono.length - W) / hop) + 1);
+  const freqs = new Float32Array(n), clarity = new Float32Array(n);
+  let peak = 0;
+  for (let i = 0; i < mono.length; i += 8) peak = Math.max(peak, Math.abs(mono[i]));
+  for (let k = 0; k < n; k++) {
+    const f = yin(mono.subarray(k * hop, k * hop + W), sampleRate, 60, 1500, 0.12);
+    if (f.rms > peak * 0.05 && f.clarity > 0.8 && f.freq > 0) { freqs[k] = f.freq; clarity[k] = f.clarity; }
+  }
+  return { hop, freqs, clarity };
+}
+
+/**
+ * Monophonic note-level correction to the 432 grid. Each detected note gets ONE constant offset
+ * (median deviation), so bends and vibrato inside the note are preserved. Returns regions (seconds)
+ * with full-strength cents; the caller scales by the strength setting.
+ */
+export function correctionRegions(track: { hop: number; freqs: Float32Array }, sampleRate: number, minNoteSec = 0.08): { from: number; to: number; cents: number }[] {
+  const out: { from: number; to: number; cents: number }[] = [];
+  const fsec = track.hop / sampleRate;
+  const noteOf = (f: number) => 69 + 12 * Math.log2(f / 432);
+  let i = 0;
+  const N = track.freqs.length;
+  while (i < N) {
+    if (!track.freqs[i]) { i++; continue; }
+    const startNote = Math.round(noteOf(track.freqs[i]));
+    let j = i;
+    const devs: number[] = [];
+    while (j < N && track.freqs[j]) {
+      const m = noteOf(track.freqs[j]);
+      if (Math.abs(m - startNote) > 0.7) break; // hysteresis: a new note starts
+      devs.push((m - startNote) * 100);
+      j++;
+    }
+    if ((j - i) * fsec >= minNoteSec && devs.length) {
+      const dev = median(devs);
+      if (Math.abs(dev) > 2) out.push({ from: i * fsec, to: j * fsec + fsec, cents: -dev });
+    }
+    i = Math.max(j, i + 1);
+  }
+  return out;
+}
