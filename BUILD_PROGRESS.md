@@ -273,6 +273,10 @@ at 0 users, projects and objects, with 2 cron jobs.
 
 No page errors in either profile.
 
+Hosted: commit aec8b7b deployed to production on Vercel. https://432.oshioma.com and https://432-studio.vercel.app return
+200 over HTTPS with valid certificates, and http redirects 308 to https. Headless Chromium on the live site shows the
+A4 = 432 Hz badge, the export dialog opens with Ctrl+Shift+E, the cloud client is on, and there are no page errors.
+
 Unverified (needs a person, a device or the dashboard):
 - a real microphone/audio interface and latency on hardware;
 - a physical MIDI controller (hot-plug, stuck notes);
