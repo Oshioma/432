@@ -1,6 +1,7 @@
 import { uid, uuid } from './ids';
 import { audioClipCentsOf, clipStretch } from './audioSpec';
 import { migrateProject, migrateTrack } from './migrate';
+import { LIBRARIES, withSound } from './padSounds';
 import type {
   AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackKind,
 } from './types';
@@ -79,6 +80,14 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
     pad('Clave', 'clave', true, 87, 0.06, 0.6),
     pad('Cowbell', 'cowbell', true, 77, 0.3, 0.45),
   ],
+  /** one drop / rockers / steppers: the electronic kit's pads, each set to a sound from its Reggae category */
+  Reggae: () => {
+    const pick: Record<string, string> = { Kick: 'One Drop', Snare: 'Cross Stick', Clap: 'Skank Clap', 'Closed Hat': 'Steppers Hat', 'Open Hat': 'Flying Hat', Shaker: 'Nyah Shaker', Tom: 'Funde', '808': 'Dub Sub' };
+    return defaultDrumPads().map((p) => {
+      const s = Object.values(LIBRARIES).flatMap((l) => l.sounds).find((x) => x.key === pick[p.name]);
+      return s ? withSound(p, s) : p;
+    });
+  },
 };
 
 export function defaultDrumPads(): DrumPad[] {

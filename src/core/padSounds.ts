@@ -1,4 +1,4 @@
-import type { DrumPad, DrumVoice, KickShape } from './types';
+import type { DrumPad, DrumVoice, KickShape, SynthParams } from './types';
 import { canPitch } from './drumPitch';
 
 /**
@@ -507,7 +507,7 @@ const BASS808_DEFS: [string, Def[]][] = [
   ]],
   ['Punch Bass', [
     bs('Punch Short', 'short punchy bass', 33, 0.45, { click: 0.4 }), bs('Thump Bass', 'thumping low bass', 31, 0.6, { knock: 0.3 }), bs('Knock Bass', 'knock on top', 33, 0.7, { knock: 0.6 }),
-    bs('Snap Bass', 'snappy attack', 36, 0.5, { click: 0.6, clickHz: 4000 }), bs('Pluck Bass', 'plucked and short', 38, 0.35, { startRatio: 3, sweep: 0.02 }), bs('Stab Bass', 'driven stab', 34, 0.4, { drive: 0.5, click: 0.3 }),
+    bs('Snap Bass', 'snappy attack', 36, 0.5, { click: 0.6, clickHz: 4000 }), bs('Pluck Boom', 'plucked and short', 38, 0.35, { startRatio: 3, sweep: 0.02 }), bs('Stab Bass', 'driven stab', 34, 0.4, { drive: 0.5, click: 0.3 }),
     bs('Jab', 'tiny, quick', 36, 0.25, { click: 0.5 }), bs('Hook', 'quick slide in', 33, 0.6, { startRatio: 3, sweep: 0.05, click: 0.3 }), bs('Uppercut', 'big punch, driven', 31, 0.8, { drive: 0.6, knock: 0.4 }, 0.7),
   ]],
   ['Phonk', [
@@ -742,7 +742,7 @@ export const CUSTOM_CATEGORY = 'Custom';
 export const CUSTOM_SLOTS = 9;
 
 /** A user-saved slot (synced to the account; the pad that uses it carries its full settings). */
-export interface CustomKick { id: string; name: string; pad: Partial<DrumPad> }
+export interface CustomKick { id: string; name: string; pad: Partial<DrumPad>; /** Bass / Keys / Pad custom sounds: the synth settings */ synth?: SynthParams }
 export type CustomSound = CustomKick;
 
 export function customSound(c: CustomSound, family: SoundFamily = 'kick'): PadSound {

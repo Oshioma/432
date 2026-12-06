@@ -1,6 +1,6 @@
 import { collectEvents, TransportClock } from '../core/schedule';
 import { secPerBeat } from '../core/project';
-import type { DrumPad, Project, Track } from '../core/types';
+import type { SynthParams, DrumPad, Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
@@ -22,7 +22,11 @@ export class AudioEngine {
    * the project — and so saving, undo and every export — is untouched until it is confirmed (double click).
    */
   padPreview: { trackId: string; index: number; pad: DrumPad } | null = null;
+  /** A synth sound being auditioned from a Bass / Keys / Pad track's sound list: same rules as padPreview. */
+  synthPreview: { trackId: string; synth: SynthParams } | null = null;
   private withPreview(t: Track): Track {
+    const sv = this.synthPreview;
+    if (sv && sv.trackId === t.id && t.synth) return { ...t, synth: sv.synth };
     const pv = this.padPreview;
     if (!pv || pv.trackId !== t.id || !t.drums) return t;
     const pads = t.drums.pads.slice(); pads[pv.index] = pv.pad;

@@ -1,12 +1,14 @@
 import { createStore } from '../lib/createStore';
 import { idb } from './db';
 import { CUSTOM_SLOTS, snapshotPad, SOUND_FAMILIES, type CustomSound, type SoundFamily } from '../core/padSounds';
-import type { DrumPad } from '../core/types';
+import type { DrumPad, SynthParams } from '../core/types';
+import { SYNTH_FAMILIES, type SynthFamily } from '../core/synthSounds';
 import { supabase } from '../cloud/supabase';
 import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
 
 /**
- * The user's own pad sounds (the “Custom” chip): 9 slots per family (kick, snare, clap, closed hat, open hat).
+ * The user's own sounds (the “Custom” chip): 9 slots per family — every drum instrument, and the Bass / Keys / Pad
+ * synth libraries (those slots hold synth settings).
  *
  * - Kept on this device in IndexedDB, so they survive a refresh and work offline / signed out.
  * - When signed in they sync to the account (table `custom_sounds`, owner-only RLS): every device signed in to the
@@ -17,12 +19,14 @@ import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
  * - A pad that uses a custom sound carries its full settings, so projects stay complete if a slot changes later.
  */
 export interface Slot { sound: CustomSound | null; stamp: number }
-type Slots = Record<SoundFamily, Slot[]>;
-const allEmpty = (): Slots => Object.fromEntries(SOUND_FAMILIES.map((f) => [f, empty()])) as Slots;
+export type CustomFamily = SoundFamily | SynthFamily;
+const ALL: CustomFamily[] = [...SOUND_FAMILIES, ...SYNTH_FAMILIES];
+type Slots = Record<CustomFamily, Slot[]>;
+const allEmpty = (): Slots => Object.fromEntries(ALL.map((f) => [f, empty()])) as Slots;
 interface Saved extends Slots { owner: string | null }
 
 const KEY = 'customSounds:v2';
-const FAMILIES: SoundFamily[] = SOUND_FAMILIES;
+const FAMILIES: CustomFamily[] = ALL;
 const empty = (): Slot[] => Array.from({ length: CUSTOM_SLOTS }, () => ({ sound: null, stamp: 0 }));
 
 export const customSounds = createStore<Slots & { loaded: boolean; syncing: boolean; error: string | null }>({
@@ -38,11 +42,11 @@ const userId = () => syncStore.get().user?.id ?? null;
 
 async function persist() {
   const s = customSounds.get();
-  const saved = { owner, ...Object.fromEntries(SOUND_FAMILIES.map((f) => [f, s[f]])) } as Saved;
+  const saved = { owner, ...Object.fromEntries(ALL.map((f) => [f, s[f]])) } as Saved;
   await idb.kvSet(KEY, saved);
 }
 
-function setFamily(family: SoundFamily, slots: Slot[]) { customSounds.set({ [family]: slots } as Partial<Slots>); }
+function setFamily(family: CustomFamily, slots: Slot[]) { customSounds.set({ [family]: slots } as Partial<Slots>); }
 
 export async function loadCustomSounds() {
   if (started) return;
@@ -55,7 +59,7 @@ export async function loadCustomSounds() {
     old?.forEach((c, i) => { if (c && i < CUSTOM_SLOTS) saved!.kick[i] = { sound: c, stamp: Date.now() }; });
   }
   owner = saved.owner;
-  customSounds.set({ ...Object.fromEntries(SOUND_FAMILIES.map((f) => [f, fill(saved![f])])), loaded: true });
+  customSounds.set({ ...Object.fromEntries(ALL.map((f) => [f, fill(saved![f])])), loaded: true });
   await persist();
 
   let prev = userId();
@@ -126,8 +130,8 @@ export function syncCustomSounds(force = false): Promise<void> {
   return syncing;
 }
 
-async function push(u: string, family: SoundFamily, slot: number, l: Slot) {
-  const asset = l.sound?.pad.voice === 'sample' ? l.sound.pad.assetId ?? null : null;
+async function push(u: string, family: CustomFamily, slot: number, l: Slot) {
+  const asset = l.sound?.pad?.voice === 'sample' ? l.sound.pad.assetId ?? null : null;
   if (asset) await uploadAsset(u, asset);
   const { error } = await supabase!.from('custom_sounds').upsert(
     { owner: u, family, slot, data: l.sound, asset_id: asset, updated_at: new Date(l.stamp).toISOString() },
@@ -136,7 +140,7 @@ async function push(u: string, family: SoundFamily, slot: number, l: Slot) {
   if (error) throw new Error(error.message);
 }
 
-async function change(family: SoundFamily, slot: number, sound: CustomSound | null) {
+async function change(family: CustomFamily, slot: number, sound: CustomSound | null) {
   const slots = [...customSounds.get()[family]];
   const l: Slot = { sound, stamp: Math.max(Date.now(), slots[slot].stamp + 1) };
   slots[slot] = l;
@@ -155,6 +159,14 @@ export async function saveCustomSound(family: SoundFamily, slot: number, name: s
   return sound;
 }
 
-export async function clearCustomSound(family: SoundFamily, slot: number) {
+export async function clearCustomSound(family: CustomFamily, slot: number) {
   await change(family, slot, null);
+}
+
+/** Bass / Keys / Pad: save synth settings into a Custom slot. */
+export async function saveCustomSynth(family: SynthFamily, slot: number, name: string, synth: SynthParams): Promise<CustomSound> {
+  const label = { synthbass: 'bass', keys: 'keys', synthpad: 'pad' }[family];
+  const sound: CustomSound = { id: crypto.randomUUID(), name: name.trim().slice(0, 24) || `My ${label} ${slot + 1}`, pad: {}, synth: { ...structuredClone(synth), role: family } };
+  await change(family, slot, sound);
+  return sound;
 }

@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { commit } from '../store/projectStore';
 import { toast } from '../store/ui';
 import * as C from '../app/controller';
-import { DRUM_KITS, SYNTH_PRESETS } from '../core/project';
+import { DRUM_KITS } from '../core/project';
+import { useStore } from '../lib/createStore';
+import { syncStore } from '../cloud/sync';
+import { CUSTOM_CATEGORY } from '../core/padSounds';
+import { SYNTH_FAMILIES, SYNTH_LIBRARIES, synthCategoryOf, synthFamilyOf, withSynthSound, type SynthFamily, type SynthSound } from '../core/synthSounds';
+import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
 import { getDecoded, estimateBufferPitch } from '../audio/assets';
 import { getEngine } from '../audio/engine';
 import { noteName, CENTS_440_TO_432 } from '../core/tuning';
@@ -19,11 +24,8 @@ function SynthPanel({ t }: { t: Track }) {
   return (
     <>
       <div className="box">
-        <h4>Preset</h4>
-        <select value={s.preset in SYNTH_PRESETS ? s.preset : ''} onChange={(e) => C.setSynthPreset(t.id, e.target.value)} data-testid="synth-preset">
-          {!(s.preset in SYNTH_PRESETS) && <option value="">Custom</option>}
-          {Object.keys(SYNTH_PRESETS).map((k) => <option key={k} value={k}>{k}</option>)}
-        </select>
+        <h4>Sound</h4>
+        <span className="small" data-testid="synth-sound-name"><b>{s.preset}</b></span>
         <label className="row small">Osc 1 <select value={s.wave} onChange={(e) => upd((p) => { p.wave = e.target.value as OscillatorType; p.preset = 'Custom'; }, 'w1')}>{waves.map((w) => <option key={w}>{w}</option>)}</select></label>
         <label className="row small">Osc 2 <select value={s.wave2} onChange={(e) => upd((p) => { p.wave2 = e.target.value as SynthParams['wave2']; p.preset = 'Custom'; }, 'w2')}>{['none', ...waves].map((w) => <option key={w}>{w}</option>)}</select></label>
       </div>
@@ -48,7 +50,104 @@ function SynthPanel({ t }: { t: Track }) {
         <Knob label="Release" min={0.01} max={5} value={s.release} fmt={(v) => `${v.toFixed(2)} s`} onChange={(v) => upd((p) => { p.release = v; }, 'r')} />
         <Knob label="Level" min={0} max={1} value={s.gain} onChange={(v) => upd((p) => { p.gain = v; }, 'g')} />
       </div>
+      <SynthSounds t={t} />
     </>
+  );
+}
+
+/** Bass / Keys / Pad sound browser: the same chips + pads as the drum sounds. Click previews, double-click keeps. */
+function SynthSounds({ t }: { t: Track }) {
+  const s = t.synth!;
+  const family = synthFamilyOf(t);
+  const lib = SYNTH_LIBRARIES[family];
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const [chosenCat, setChosenCat] = useState<string | null>(null);
+  const customState = useStore(customSounds, (x) => x);
+  const signedIn = useStore(syncStore, (x) => !!x.user);
+  const timer = useRef<number | null>(null);
+  useEffect(() => { void loadCustomSounds(); }, []);
+  const cancelPreview = () => { getEngine().synthPreview = null; setPreviewing(null); };
+  useEffect(() => { setChosenCat(null); return cancelPreview; }, [t.id]);
+  useEffect(() => {
+    if (!previewing) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelPreview(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [previewing]);
+  const custom: (SynthSound | null)[] = customState[family].map((x) => x.sound?.synth ? { key: `custom:${x.sound.id}`, name: x.sound.name, desc: `your saved ${lib.label.toLowerCase()}`, params: x.sound.synth } : null);
+  const all = [...lib.sounds, ...custom.filter((x): x is SynthSound => !!x)];
+  const kept = all.some((x) => x.key === s.preset) ? s.preset : null;
+  const nameOf = (k: string | null) => (k ? all.find((x) => x.key === k)?.name ?? k : s.preset);
+  const valid = (c: string | null) => c && (c === CUSTOM_CATEGORY || lib.categories.some((x) => x.name === c)) ? c : null;
+  const cat = valid(chosenCat) ?? synthCategoryOf(kept, family);
+  const audition = (params: SynthParams) => {
+    const e = getEngine();
+    if (timer.current) window.clearTimeout(timer.current);
+    lib.audition.forEach((n) => e.noteOff(t.id, n));
+    getEngine().synthPreview = { trackId: t.id, synth: params };
+    lib.audition.forEach((n) => void e.noteOn(t.id, n, 0.8));
+    timer.current = window.setTimeout(() => lib.audition.forEach((n) => e.noteOff(t.id, n)), family === 'synthpad' ? 1500 : 700);
+  };
+  const preview = (snd: SynthSound) => { setPreviewing(snd.key); audition(withSynthSound(snd.params, family, snd.key)); };
+  const keep = (snd: SynthSound) => {
+    getEngine().synthPreview = null;
+    setPreviewing(null);
+    commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth = withSynthSound(snd.params, family, snd.key); });
+    toast(`${t.name} is now “${snd.name}”`, 'ok', 3000);
+  };
+  const saveToSlot = async (slot: number) => {
+    const live = getEngine().synthPreview;
+    const src = previewing && live?.trackId === t.id ? live.synth : s;
+    const base = previewing ? nameOf(previewing) : kept && !kept.startsWith('custom:') ? nameOf(kept) : null;
+    const name = window.prompt(`Name for this ${lib.label.toLowerCase()} sound`, base ? `My ${base}` : `My ${lib.label.toLowerCase()} ${slot + 1}`);
+    if (name === null) return;
+    const saved = await saveCustomSynth(family, slot, name, src);
+    toast(`Saved “${saved.name}” to Custom — ${syncStore.get().user ? 'synced to your account, on all your devices' : 'on this device; sign in to have it on all your devices'}`, 'ok', 4000);
+  };
+  const removeSlot = async (slot: number) => {
+    const c = custom[slot];
+    if (!c || !window.confirm(`Remove “${c.name}” from Custom?\n\nTracks already using it keep their sound.`)) return;
+    if (previewing === c.key) cancelPreview();
+    await clearCustomSound(family, slot);
+  };
+  const btn = (snd: SynthSound, onRemove?: () => void) => (
+    <button key={snd.key} title={snd.desc} data-testid={`sound-${snd.name}`}
+      className={`soundpad ${previewing === snd.key ? 'previewing' : ''} ${kept === snd.key ? 'kept' : ''}`}
+      onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
+      {kept === snd.key && <span className="keptmark">✓ in use</span>}
+      {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
+        onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
+      <span className="sname">{snd.name}</span>
+      <span className="sdesc">{snd.desc}</span>
+    </button>
+  );
+  return (
+    <div className="col soundpanel synthsounds" data-testid="synth-sounds">
+      <div className="row soundcats" role="tablist">
+        <select className="small" data-testid="synth-family" value={family} title="Which sound library this track browses"
+          onChange={(e) => { const f = e.target.value as SynthFamily; cancelPreview(); setChosenCat(null); commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth.role = f; }); }}>
+          {SYNTH_FAMILIES.map((f) => <option key={f} value={f}>{SYNTH_LIBRARIES[f].label} sounds</option>)}
+        </select>
+        {[...lib.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+          <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
+            className={`chip ${cat === c ? 'on' : ''} ${synthCategoryOf(kept, family) === c && kept ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+        ))}
+      </div>
+      <div className="soundpads">
+        {cat !== CUSTOM_CATEGORY
+          ? lib.categories.find((c) => c.name === cat)!.sounds.map((snd) => btn(snd))
+          : custom.map((snd, i) => snd ? btn(snd, () => void removeSlot(i))
+            : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
+                title="Save the sound you're hearing now — the preview, or the one in use with all its knob settings"
+                onClick={() => void saveToSlot(i)}><span className="plus">+</span><span className="sdesc">Save here</span></button>)}
+      </div>
+      {cat === CUSTOM_CATEGORY && customState.error && <span className="small" style={{ color: '#ffb4a8' }} data-testid="custom-sync-error">{customState.error}</span>}
+      {cat === CUSTOM_CATEGORY && !customState.error && <span className="small faint" data-testid="custom-sync-note">{signedIn ? (customState.syncing ? 'Syncing your sounds…' : '✓ Synced to your account — on all your devices') : 'Saved on this device · sign in to have them on all your devices'}</span>}
+      {previewing
+        ? <span className="small" data-testid="sound-previewing"><b>Previewing “{nameOf(previewing)}”</b> — double-click it to keep · Esc to go back to “{nameOf(kept)}”
+            <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
+        : <span className="small faint">In use: <b>{nameOf(kept)}</b>{kept ? ` — ${all.find((x) => x.key === kept)?.desc ?? ''}` : ' (your own settings)'} · notes play on the 432 grid</span>}
+    </div>
   );
 }
 

@@ -33,7 +33,18 @@ function adsr(param: AudioParam, t0: number, a: number, d: number, s: number, pe
 
 function releaseParam(param: AudioParam, t0: number, at: number, a: number, d: number, s: number, peak: number, rel: number, floor = 0) {
   const v = floor + envAt(at - t0, a, d, s, peak);
-  param.cancelScheduledValues(at);
+  // Rebuild the envelope up to the release point. Cancelling only from `at` would also drop an attack/decay ramp
+  // that ends after it, so a note shorter than its attack (slow pads) stayed silent until the release.
+  param.cancelScheduledValues(t0);
+  param.setValueAtTime(floor, t0);
+  if (at > t0) {
+    if (at <= t0 + a) param.linearRampToValueAtTime(v, at);
+    else {
+      param.linearRampToValueAtTime(floor + peak, t0 + a);
+      if (at <= t0 + a + d) param.linearRampToValueAtTime(v, at);
+      else { param.linearRampToValueAtTime(floor + s * peak, t0 + a + d); param.setValueAtTime(v, at); }
+    }
+  }
   param.setValueAtTime(v, at);
   param.linearRampToValueAtTime(floor, at + rel);
 }

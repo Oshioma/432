@@ -20,6 +20,8 @@ export interface SynthParams {
   gain: number;
   /** optional FM (electric-piano style): a sine modulator at ratio × note frequency, index decaying to sustainIndex */
   fm?: { ratio: number; index: number; sustainIndex: number; decay: number };
+  /** which sound library the track browses (Bass, Keys or Pad); set when a sound is chosen from one */
+  role?: 'synthbass' | 'keys' | 'synthpad';
 }
 
 export interface SamplerParams {
