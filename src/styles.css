@@ -279,8 +279,9 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 
 /* kick sound pads (right of the pad settings) */
 .soundpanel { border-left: 1px solid var(--line); padding-left: 14px; gap: 8px; min-width: 0; }
-.soundpads { display: grid; grid-template-columns: repeat(3, 104px); gap: 8px; }
-.soundpad { position: relative; width: 104px; height: 104px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px;
+.soundpanel { flex: 1; }
+.soundpads { display: grid; grid-template-columns: repeat(auto-fill, 88px); gap: 8px; align-content: start; padding: 2px; }
+.soundpad { position: relative; width: 88px; height: 88px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px;
   padding: 8px; text-align: left; border-radius: 8px; background: var(--bg4); border: 1px solid var(--line2); cursor: pointer; transition: transform .06s, background .1s; }
 .soundpad:hover { background: #2a3040; }
 .soundpad:active { transform: scale(0.97); }
@@ -291,3 +292,12 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 .soundpad.kept { border-color: #3f9c7c; box-shadow: 0 0 0 1px #3f9c7c inset; }
 .soundpad.previewing { border-color: var(--gold); background: #2a210d; box-shadow: 0 0 0 2px var(--gold) inset, 0 0 14px rgba(232,176,74,.35); }
 .soundpad.previewing .sname { color: var(--gold2); }
+.soundpanel > .small { width: 0; min-width: 100%; } /* status text never widens the panel (a wider panel would reflow the pads between the two clicks of a double-click) */
+/* narrow panels (≈1440 px screens and below): smaller pads, description moves to the tooltip, so all 18 fit in 3 rows */
+.soundpanel { container-type: inline-size; }
+@container (max-width: 620px) {
+  .soundpads { grid-template-columns: repeat(auto-fill, 74px); gap: 6px; }
+  .soundpad { width: 74px; height: 74px; padding: 7px; }
+  .soundpad .sdesc { display: none; }
+  .soundpad .sname { font-size: 13px; }
+}

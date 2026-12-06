@@ -43,7 +43,7 @@ export type DrumVoice =
   | 'conga' | 'bongo' | 'djembe' | 'tambourine' | 'clave' | 'cowbell';
 
 /** Synth-kick character: pitch drop start (× body pitch) and time, click level/brightness, saturation, body wave. */
-export interface KickShape { startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle' }
+export interface KickShape { startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle'; /** short mid “knock” an octave above the body, 0–1 */ knock?: number }
 
 export interface DrumPad {
   id: string;

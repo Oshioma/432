@@ -431,6 +431,12 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 ### Stage 9 follow-up — sound pads
 - The kick sounds moved out of the settings column into their own panel to the right (the empty space beside the pad settings), shown as 104 px square pads: name, short description, and the 432 note in the corner. “✓ in use” has a green border; the one you're hearing has a gold glow. Click and double-click work the same as before.
 
+### Stage 9 follow-up — 18 kicks
+- 9 more kicks: House, Techno, Rumble, Gabber, Soft, Knock, Thud, Room, Trap 808. A new `knock` shape control (a short mid tap an octave above the body) gives Techno and Knock their character. All are synthesized and sit on 432-grid notes.
+- The pad grid fills the width it has. On wide screens pads are 88 px with a description (2 rows of 9 at 1920). Below about 620 px of panel width they are 74 px, with the description in the tooltip (4 rows at 1440).
+- Fixed: the “Previewing …” line used to widen the panel, which reflowed the grid between the two clicks of a double-click, so the wrong kick could be kept. The status text can no longer affect the width.
+- Stage 9 now keeps and exports every one of the 18 kicks and measures its pitch against its 432 note (9/9).
+
 ## Stage 10 — Save As
 
 - Project menu → **Save As…** (also **Ctrl/⌘ ⇧ S**). It asks for a name (default “<name> copy”), saves the current work, copies the whole project to a new id, and switches to the copy. The original stays exactly as it was. Cancel does nothing.

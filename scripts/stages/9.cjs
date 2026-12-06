@@ -38,7 +38,7 @@ stages[9] = async (browser) => {
   const names = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
   const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   const inUse = await page.textContent('[data-testid=pad-sounds]');
-  ok('Clicking Kick shows 9 kick sound pads beside the settings; the current one is marked', names.length === 9 && names.includes('Punchy') && keptName === 'Classic' && /In use: Classic/.test(inUse), names.join(', ') + ' · kept: ' + keptName);
+  ok('Clicking Kick shows 18 kick sound pads beside the settings; the current one is marked', names.length === 18 && names.includes('Punchy') && keptName === 'Classic' && /In use: Classic/.test(inUse), names.join(', ') + ' · kept: ' + keptName);
 
   // ---- single click = preview: heard (live engine), but the song is unchanged
   await page.click('[data-testid="sound-Sub"]');
@@ -71,6 +71,21 @@ stages[9] = async (browser) => {
   await page.keyboard.press('Control+z');
   const undone = await kickPad();
   ok('Ctrl+Z goes back to the previous kick (one undo step for the choice, none for previews)', undone.preset === null && undone.root === undoBefore, JSON.stringify(undone));
+
+  // ---- every sound in the list: keep it, export, measure its body pitch against its 432 note
+  const noteHz = (m) => 432 * Math.pow(2, (m - 69) / 12);
+  const rows = [];
+  for (const n of names) {
+    await page.dblclick(`[data-testid="sound-${n}"]`);
+    await sleep(60);
+    const k = await kickPad();
+    const hz = await exportedKickHz();
+    const want = noteHz(k.root);
+    rows.push({ n, ok: k.preset === n && Math.abs(1200 * Math.log2(hz / want)) < 35, txt: `${n} ${hz.toFixed(1)}/${want.toFixed(1)}` });
+  }
+  const bad = rows.filter((r) => !r.ok);
+  ok('All 18 kicks can be kept, export audibly, and sit on their 432 note (±35 ¢ measured)', bad.length === 0, (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
+  await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; Object.assign(p, { voice: 'kick', rootNote: 31, decay: 0.45, gain: 0.8, preset: undefined }); delete p.shape; delete p.preset; }));
 
   // ---- a preview is dropped when you move to another pad; previews never reach an export
   await page.click('[data-testid="sound-Boom"]');

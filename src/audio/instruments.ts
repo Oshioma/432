@@ -228,6 +228,7 @@ export function drumHit(
       }
       tone(k.wave ?? 'sine', f * (k.startRatio ?? 3.2), f, k.sweep ?? 0.07, k.drive ? 0.85 : 1, dec, body);
       noiseSrc('lowpass', k.clickHz ?? 2500, 0.5, k.click ?? 0.25, 0.012);
+      if (k.knock) tone('sine', f * 4, f * 2, 0.015, 0.5 * k.knock, Math.min(0.09, dec), body);
       break;
     }
     case 'snare': {
