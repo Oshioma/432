@@ -10,15 +10,20 @@ import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
-import { currentSound, padSoundList, withSound, type PadSound } from '../core/padSounds';
+import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, isKickPad, KICK_CATEGORIES, KICK_SOUNDS, withSound, type PadSound } from '../core/padSounds';
+import { clearCustomKick, customKicks, loadCustomKicks, saveCustomKick } from '../store/customKicks';
 import { sliceBounds } from '../core/slicer';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
   const project = useStore(projectStore, (s) => s.project)!;
-  // sound list: single click previews (heard in playback, not saved), double click keeps it
-  const [previewing, setPreviewing] = useState<string | null>(null);
+  // kick library: category chips; single click previews (heard in playback, not saved), double click keeps it
+  const [previewing, setPreviewing] = useState<string | null>(null); // sound key
+  const [chosenCat, setChosenCat] = useState<string | null>(null);
+  const custom = useStore(customKicks, (s) => s.slots);
+  const customLoaded = useStore(customKicks, (s) => s.loaded);
+  useEffect(() => { if (!customLoaded) void loadCustomKicks(); }, [customLoaded]);
   const cancelPreview = () => { getEngine().padPreview = null; setPreviewing(null); };
-  useEffect(() => cancelPreview, [track.id, index]); // switching pads or closing the panel restores the kept sound
+  useEffect(() => { setChosenCat(null); return cancelPreview; }, [track.id, index]); // switching pads or closing the panel restores the kept sound
   useEffect(() => {
     if (!previewing) return;
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelPreview(); };
@@ -27,11 +32,15 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   }, [previewing]);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
-  const sounds = padSoundList(pad);
-  const kept = sounds ? currentSound(pad, sounds) : null;
+  const hasLibrary = isKickPad(pad);
+  const kept = hasLibrary ? currentSound(pad) : null;
+  const customSounds = custom.map((c) => (c ? customSound(c) : null));
+  const allSounds = [...KICK_SOUNDS, ...customSounds.filter((x): x is PadSound => !!x)];
+  const soundName = (key: string | null) => (key ? allSounds.find((x) => x.key === key)?.name ?? (key.startsWith('custom:') ? 'your saved kick' : key) : 'custom');
+  const cat = chosenCat ?? categoryOf(kept);
   const preview = (snd: PadSound) => {
     getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
-    setPreviewing(snd.name);
+    setPreviewing(snd.key);
     void getEngine().noteOn(track.id, index, 0.9);
   };
   const keep = (snd: PadSound) => {
@@ -39,6 +48,22 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     setPreviewing(null);
     commit((d) => { const t = d.tracks.find((x) => x.id === track.id); if (t?.drums) t.drums.pads[index] = withSound(t.drums.pads[index] as DrumPad, snd); });
     toast(`${pad.name} is now “${snd.name}”`, 'ok', 3000);
+  };
+  // save what you're hearing (the preview, or the kick in use with all its settings / sample) into a custom slot
+  const saveToSlot = async (slot: number) => {
+    const live = getEngine().padPreview;
+    const src = previewing && live?.trackId === track.id && live.index === index ? live.pad : pad;
+    const base = previewing ? soundName(previewing) : kept && !kept.startsWith('custom:') ? soundName(kept) : null;
+    const name = window.prompt('Name for this kick', base ? `My ${base}` : `My kick ${slot + 1}`);
+    if (name === null) return;
+    const saved = await saveCustomKick(slot, name, src);
+    toast(`Saved “${saved.name}” to Custom — it's on this device for every project`, 'ok', 3500);
+  };
+  const removeSlot = async (slot: number) => {
+    const c = custom[slot];
+    if (!c || !window.confirm(`Remove “${c.name}” from Custom?\n\nPads already using it keep their sound.`)) return;
+    if (previewing === `custom:${c.id}`) cancelPreview();
+    await clearCustomKick(slot);
   };
   const upd = (fn: (p: DrumPad) => void, key?: string) =>
     commit((d) => { const p = d.tracks.find((t) => t.id === track.id)?.drums?.pads[index]; if (p) fn(p as DrumPad); }, { coalesce: key });
@@ -164,31 +189,53 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
         <button onClick={() => void getEngine().noteOn(track.id, index, 0.9)}>▶ Hit</button>
       </div>
     </div>
-    {sounds && (
+    {hasLibrary && (
       <div className="col soundpanel" data-testid="pad-sounds">
-        <div className="row small"><b>{pad.name} sounds</b><span className="faint">· click to hear it in your beat · <b>double-click to keep</b></span></div>
+        <div className="row soundcats" role="tablist">
+          {[...KICK_CATEGORIES.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+            <button key={c} role="tab" aria-selected={cat === c} data-testid={`kickcat-${c}`}
+              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+          ))}
+        </div>
         <div className="soundpads">
-          {sounds.map((snd) => {
-            const isKept = kept === snd.name;
-            return (
-              <button key={snd.name} title={`${snd.desc} · ${noteName(snd.rootNote)}`} data-testid={`sound-${snd.name}`}
-                className={`soundpad ${previewing === snd.name ? 'previewing' : ''} ${isKept ? 'kept' : ''}`}
-                onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
-                {isKept && <span className="keptmark">✓ in use</span>}
-                <span className="sname">{snd.name}</span>
-                <span className="sdesc">{snd.desc}</span>
-                <span className="snote">{noteName(snd.rootNote)}</span>
-              </button>
-            );
-          })}
+          {cat !== CUSTOM_CATEGORY
+            ? KICK_CATEGORIES.find((c) => c.name === cat)!.sounds.map((snd) => (
+                <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} />
+              ))
+            : customSounds.map((snd, i) => snd
+              ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
+                  onRemove={() => void removeSlot(i)} />
+              : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
+                  title="Save the kick you're hearing now — the preview, or the kick in use with its Tune / Level / Decay settings or loaded sample"
+                  onClick={() => void saveToSlot(i)}>
+                  <span className="plus">+</span><span className="sdesc">Save here</span>
+                </button>)}
         </div>
         {previewing
-          ? <span className="small" data-testid="sound-previewing"><b>Previewing “{previewing}”</b> — double-click it to keep · Esc to go back to “{kept ?? 'current'}”
+          ? <span className="small" data-testid="sound-previewing"><b>Previewing “{soundName(previewing)}”</b> — double-click it to keep · Esc to go back to “{soundName(kept)}”
               <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
-          : <span className="small faint">In use: <b>{kept ?? 'custom'}</b>{kept ? ` — ${sounds.find((x) => x.name === kept)?.desc ?? ''}` : ''}</span>}
+          : <span className="small faint">In use: <b>{soundName(kept)}</b>{kept ? ` — ${allSounds.find((x) => x.key === kept)?.desc ?? ''}` : ''}</span>}
       </div>
     )}
     </>
+  );
+}
+
+function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: {
+  snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => void; onKeep: (s: PadSound) => void; onRemove?: () => void;
+}) {
+  const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : 'sample') : noteName(snd.rootNote);
+  return (
+    <button title={`${snd.desc} · ${note}`} data-testid={`sound-${snd.name}`}
+      className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''}`}
+      onClick={() => onPreview(snd)} onDoubleClick={() => onKeep(snd)}>
+      {kept && <span className="keptmark">✓ in use</span>}
+      {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
+        onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
+      <span className="sname">{snd.name}</span>
+      <span className="sdesc">{snd.desc}</span>
+      {!onRemove && <span className="snote">{note}</span>}
+    </button>
   );
 }
 

@@ -437,6 +437,12 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Fixed: the “Previewing …” line used to widen the panel, which reflowed the grid between the two clicks of a double-click, so the wrong kick could be kept. The status text can no longer affect the width.
 - Stage 9 now keeps and exports every one of the 18 kicks and measures its pitch against its 432 note (9/9).
 
+### Stage 9 follow-up — kick categories + Custom
+- Category chips across the top of the kick pads: **Classic · 808 · Techno · House · Hip Hop · Custom**. Each built-in category has 9 kicks (45 in total, 27 of them new), all synthesized and on the 432 grid. The chip holding the kick in use shows a ✓. The panel opens on that category.
+- The 808 voice now reads the same `shape` controls (start ratio, slide time, drive, click). With no shape set it sounds exactly as before. This gives 808 Short, Punch, Dirty, Deep, Boomy and Slide.
+- **Custom**: 9 slots, stored on this device in IndexedDB (`store/customKicks.ts`). They survive a refresh and are shared by every project here. “+ Save here” saves the kick you're hearing: the preview, or the kick in use with its Tune / Level / Decay settings or loaded sample. You name it, then preview, keep or remove it (×, with a confirm) like any other. A pad using a custom kick carries all its settings, so the project stays complete even if the slot is removed. Custom slots don't sync to the cloud.
+- Stage 9: 12/12. It checks the chips, 9 per category, all 45 kicks kept, exported and measured on their note, and Custom save / refresh / keep / remove.
+
 ## Stage 10 — Save As
 
 - Project menu → **Save As…** (also **Ctrl/⌘ ⇧ S**). It asks for a name (default “<name> copy”), saves the current work, copies the whole project to a new id, and switches to the copy. The original stays exactly as it was. Cancel does nothing.

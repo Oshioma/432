@@ -6,7 +6,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 stages[9] = async (browser) => {
   const { page, errors } = await open(browser);
-  page.on('dialog', (d) => d.accept());
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(d.defaultValue()) : d.accept()));
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
@@ -35,17 +35,29 @@ stages[9] = async (browser) => {
     return sr / best;
   });
 
-  const names = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
+  const chips = await page.$$eval('[data-testid=pad-sounds] .soundcats .chip', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
+  const cats = {};
+  for (const c of chips.slice(0, 5)) {
+    await page.click(`[data-testid="kickcat-${c}"]`);
+    cats[c] = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
+  }
+  await page.click('[data-testid="kickcat-Classic"]');
   const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   const inUse = await page.textContent('[data-testid=pad-sounds]');
-  ok('Clicking Kick shows 18 kick sound pads beside the settings; the current one is marked', names.length === 18 && names.includes('Punchy') && keptName === 'Classic' && /In use: Classic/.test(inUse), names.join(', ') + ' · kept: ' + keptName);
+  const names = Object.values(cats).flat();
+  ok('Kick shows category chips Classic · 808 · Techno · House · Hip Hop · Custom, 9 kicks in each, the one in use marked',
+    chips.join(',') === 'Classic,808,Techno,House,Hip Hop,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 45 && keptName === 'Classic' && /In use: Classic/.test(inUse),
+    chips.join(' · ') + ' · ' + Object.entries(cats).map(([c, l]) => `${c}: ${l.length}`).join(', ') + ' · kept: ' + keptName);
+  const catOf = (n) => Object.keys(cats).find((c) => cats[c].includes(n));
+  const show = (n) => page.click(`[data-testid="kickcat-${catOf(n)}"]`);
 
   // ---- single click = preview: heard (live engine), but the song is unchanged
-  await page.click('[data-testid="sound-Sub"]');
+  await show('Sub'); await page.click('[data-testid="sound-Sub"]');
   await sleep(150);
   const subTail = await tailAfterHit();
   const afterSubClick = await kickPad();
   const label = await page.textContent('[data-testid=sound-previewing]');
+  await page.click('[data-testid="kickcat-Classic"]'); // switching chips keeps the preview going until another sound is clicked
   await page.click('[data-testid="sound-Tight"]');
   await sleep(150);
   const tightTail = await tailAfterHit();
@@ -60,7 +72,7 @@ stages[9] = async (browser) => {
   ok('Esc cancels the preview — the kept kick plays again', afterEsc.preview === null && /In use: Classic/.test(afterEsc.label));
 
   // ---- double click = keep: saved, heard in the export, undoable, still on the 432 grid
-  await page.dblclick('[data-testid="sound-Punchy"]');
+  await show('Punchy'); await page.dblclick('[data-testid="sound-Punchy"]');
   await sleep(150);
   const kept = await kickPad();
   const keptHz = await exportedKickHz();
@@ -76,6 +88,7 @@ stages[9] = async (browser) => {
   const noteHz = (m) => 432 * Math.pow(2, (m - 69) / 12);
   const rows = [];
   for (const n of names) {
+    await show(n);
     await page.dblclick(`[data-testid="sound-${n}"]`);
     await sleep(60);
     const k = await kickPad();
@@ -84,9 +97,38 @@ stages[9] = async (browser) => {
     rows.push({ n, ok: k.preset === n && Math.abs(1200 * Math.log2(hz / want)) < 35, txt: `${n} ${hz.toFixed(1)}/${want.toFixed(1)}` });
   }
   const bad = rows.filter((r) => !r.ok);
-  ok('All 18 kicks can be kept, export audibly, and sit on their 432 note (±35 ¢ measured)', bad.length === 0, (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
+  ok('All 45 built-in kicks can be kept, export audibly, and sit on their 432 note (±35 ¢ measured)', bad.length === 0, (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
   await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; Object.assign(p, { voice: 'kick', rootNote: 31, decay: 0.45, gain: 0.8, preset: undefined }); delete p.shape; delete p.preset; }));
 
+  // ---- Custom: save your own tweaked kick, it survives a refresh, can be kept like any other, and removed
+  await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; p.rootNote = 33; p.decay = 0.7; p.gain = 0.6; }));
+  await page.click('[data-testid="kickcat-Custom"]');
+  const emptySlots = await page.$$eval('[data-testid^=custom-save-]', (b) => b.length);
+  await page.click('[data-testid="custom-save-0"]');
+  await page.waitForSelector('[data-testid="sound-My Classic"]');
+  await page.reload();
+  await page.waitForFunction(() => window.__432?.getProject());
+  await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
+  await page.waitForSelector('[data-testid=pad-sounds]');
+  await page.click('[data-testid="kickcat-Custom"]');
+  const survived = await page.locator('[data-testid="sound-My Classic"]').count();
+  ok('Custom has 9 slots; “Save here” stores your tweaked kick, and it is still there after a refresh', emptySlots === 9 && survived === 1, `empty slots ${emptySlots} · after reload ${survived}`);
+  await page.click('[data-testid="kickcat-Techno"]'); await page.dblclick('[data-testid="sound-Gabber"]');
+  await page.click('[data-testid="kickcat-Custom"]'); await page.dblclick('[data-testid="sound-My Classic"]');
+  await sleep(100);
+  const mine = await H(page, () => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0]; return { preset: p.preset, root: p.rootNote, decay: p.decay, gain: p.gain, shape: p.shape ?? null }; });
+  const mineHz = await exportedKickHz();
+  const customChipTick = await page.$eval('[data-testid="kickcat-Custom"]', (b) => b.classList.contains('hasKept'));
+  ok('Double-clicking your saved kick brings back exactly its settings (A1, decay 0.7, level 0.6) and exports at 54 Hz',
+    /^custom:/.test(mine.preset) && mine.root === 33 && mine.decay === 0.7 && mine.gain === 0.6 && mine.shape === null && Math.abs(mineHz - 54) < 1.2 && customChipTick,
+    `${JSON.stringify(mine)} · export ${mineHz.toFixed(2)} Hz`);
+  await page.click('[data-testid="remove-My Classic"]');
+  await page.waitForSelector('[data-testid="custom-save-0"]');
+  const afterRemove = await H(page, async () => ({ pad: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].decay, stored: (await window.__432.idb.kvGet('customKicks')).filter(Boolean).length, label: document.querySelector('[data-testid=pad-sounds]').textContent }));
+  ok('× removes it from Custom (after a confirm); the pad using it keeps its sound', afterRemove.stored === 0 && afterRemove.pad === 0.7 && /In use: your saved kick/.test(afterRemove.label), JSON.stringify({ ...afterRemove, label: undefined }));
+  await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; Object.assign(p, { voice: 'kick', rootNote: 31, decay: 0.45, gain: 0.8 }); delete p.shape; delete p.preset; }));
+
+  await show('Boom');
   // ---- a preview is dropped when you move to another pad; previews never reach an export
   await page.click('[data-testid="sound-Boom"]');
   const exportWhilePreviewing = await exportedKickHz();

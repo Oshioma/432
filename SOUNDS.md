@@ -23,4 +23,4 @@ Imported audio, recorded takes and **sample packs** keep their own provenance. A
 must declare `provenance` (`original`, `licensed` or `synthesized`), and licensed packs must state a
 `license`; the drum panel shows it, and it travels with backups and cloud copies. See
 [`docs/SAMPLE_PACKS.md`](docs/SAMPLE_PACKS.md).
-| **Kick sound list** (Classic, Punchy, Tight, Boom, Sub, Hard, Lo-fi, Acoustic, 808 Long, House, Techno, Rumble, Gabber, Soft, Knock, Thud, Room, Trap 808) | `core/padSounds.ts`, kick `shape` in `instruments.ts` | synthesized | variations of the kick/akick/808 models: pitch-drop ratio and time, click level and tone, tanh drive, sine/triangle body, mid knock; each on a 432-grid note |
+| **Kick library** (Classic, 808, Techno, House, Hip Hop — 9 each, see `core/padSounds.ts`) | `core/padSounds.ts`, kick/808 `shape` in `instruments.ts` | synthesized | variations of the kick/akick/808 models: pitch-drop ratio and time, click level and tone, tanh drive, sine/triangle body, mid knock; each on a 432-grid note. Custom kicks are the user's own settings or samples. |

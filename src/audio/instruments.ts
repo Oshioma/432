@@ -265,13 +265,15 @@ export function drumHit(
     }
     case '808': {
       const f = padFreq(pad);
+      const k = pad.shape ?? {}; // defaults reproduce the original 808
       const o = ctx.createOscillator();
       o.type = 'sine';
-      o.frequency.setValueAtTime(f * 2, when);
-      o.frequency.exponentialRampToValueAtTime(f, when + 0.04);
+      o.frequency.setValueAtTime(f * (k.startRatio ?? 2), when);
+      o.frequency.exponentialRampToValueAtTime(f, when + (k.sweep ?? 0.04));
       const sh = ctx.createWaveShaper();
-      const curve = new Float32Array(1024);
-      for (let i = 0; i < 1024; i++) { const x = (i / 1023) * 2 - 1; curve[i] = Math.tanh(1.8 * x); }
+      const curve = new Float32Array(1024), amt = k.drive ? 1.8 + k.drive * 6 : 1.8, norm = k.drive ? Math.tanh(amt) : 1;
+      for (let i = 0; i < 1024; i++) { const x = (i / 1023) * 2 - 1; curve[i] = Math.tanh(amt * x) / norm; }
+      if (k.click) noiseSrc('lowpass', k.clickHz ?? 2500, 0.5, k.click, 0.012);
       sh.curve = curve;
       const g = ctx.createGain();
       env(g, when, 0.9, dec, 0.003);
