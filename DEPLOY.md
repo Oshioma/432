@@ -32,11 +32,12 @@ curl -X PATCH https://api.supabase.com/v1/projects/hwuyjmecdybejsvvjekd/config/a
 
 Magic-link emails redirect only to these URLs.
 
-Sign-in email is sent through **ImprovMX SMTP** (configured; a test email was received):
+Sign-in email is sent through **ImprovMX SMTP** (configured; a real magic-link sign-in on the live site was verified):
 `smtp.improvmx.com:587`, sender `noreply@oshioma.com` (“432 Studio”). The SMTP password lives only in Supabase
 (Authentication → Emails → SMTP Settings) and ImprovMX. oshioma.com DNS on Vercel carries the ImprovMX MX, SPF
 (`include:spf.improvmx.com`), DKIM (`dkimprovmx1/2._domainkey`) and DMARC records. Supabase's email rate limit is 30/hour.
-If sign-ups grow, raise it under Authentication → Rate Limits, but keep it within your ImprovMX plan's daily sending cap.
+If sign-in fails with “Error sending confirmation email”, check Supabase auth logs; ImprovMX
+`535 Authentication credentials invalid` means the SMTP password must be re-entered and saved. If sign-ups grow, raise it under Authentication → Rate Limits, but keep it within your ImprovMX plan's daily sending cap.
 
 ## 2. Environment variables
 

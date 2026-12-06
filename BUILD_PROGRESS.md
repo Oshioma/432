@@ -281,8 +281,9 @@ Unverified (needs a person, a device or the dashboard):
 - a real microphone/audio interface and latency on hardware;
 - a physical MIDI controller (hot-plug, stuck notes);
 - ~~magic-link email / SMTP~~ done. The Auth Site URL and redirect URLs are set to https://432.oshioma.com.
-  Custom SMTP through ImprovMX is configured and read back, and the owner received a test email. Still worth a check:
-  a full sign-in by clicking a real magic link on the live site;
+  Custom SMTP through ImprovMX is configured. A real magic-link sign-in on https://432.oshioma.com worked
+  (auth log: email sent, link verified, login). The first attempts failed with ImprovMX “535 credentials invalid”
+  until the SMTP password was re-saved in Supabase;
 - a real Vercel preview deployment from a branch (isolation verified at build level only);
 - the exports opened in Logic/Ableton;
 - how the mix sounds on monitors;
