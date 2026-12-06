@@ -30,8 +30,13 @@ curl -X PATCH https://api.supabase.com/v1/projects/hwuyjmecdybejsvvjekd/config/a
   -d '{"site_url":"https://432.oshioma.com","uri_allow_list":"https://432.oshioma.com,https://432.oshioma.com/**,https://432-studio.vercel.app,https://432-studio.vercel.app/**,http://localhost:5173/**,http://localhost:4173/**"}'
 ```
 
-Magic-link emails redirect only to these URLs. The built-in email sender is rate-limited (a few
-emails per hour); configure custom SMTP under **Authentication → Emails** before real use.
+Magic-link emails redirect only to these URLs.
+
+Sign-in email is sent through **ImprovMX SMTP** (configured; a test email was received):
+`smtp.improvmx.com:587`, sender `noreply@oshioma.com` (“432 Studio”). The SMTP password lives only in Supabase
+(Authentication → Emails → SMTP Settings) and ImprovMX. oshioma.com DNS on Vercel carries the ImprovMX MX, SPF
+(`include:spf.improvmx.com`), DKIM (`dkimprovmx1/2._domainkey`) and DMARC records. Supabase's email rate limit is 30/hour.
+If sign-ups grow, raise it under Authentication → Rate Limits, but keep it within your ImprovMX plan's daily sending cap.
 
 ## 2. Environment variables
 
