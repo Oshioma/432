@@ -527,6 +527,155 @@ const BASS808_DEFS: [string, Def[]][] = [
   ]],
 ];
 
+// ---- Retro (60s rhythm boxes, 70s disco, early digital, 8-bit consoles) and Reggae (one drop, rockers,
+// steppers, dub, ska, rocksteady) on every instrument. Synthesized, original names, no brands.
+const RETRO_REGGAE: Record<'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | 'bass808', [string, Def[]][]> = {
+  kick: [
+    ['Retro', [
+      k('Rhythm Ace', '60s organ-top rhythm box thump', 33, 0.25, 0.85, { startRatio: 1.6, sweep: 0.02, click: 0, wave: 'sine' }),
+      k('Bossa Box', 'soft preset-rhythm kick', 31, 0.3, 0.8, { startRatio: 1.4, sweep: 0.02, click: 0.05 }),
+      k('Disco Box', '70s disco machine kick', 33, 0.4, 0.8, { startRatio: 2.5, sweep: 0.05, click: 0.3 }),
+      k('Bit Kick', '8-bit console kick', 36, 0.15, 0.7, { wave: 'triangle', startRatio: 4, sweep: 0.03, click: 0 }),
+      k('Chip Thud', 'console triangle thud', 31, 0.22, 0.75, { wave: 'triangle', startRatio: 2, sweep: 0.02, click: 0.1 }),
+      k('Early Digital', 'first sampled-machine kick, grainy', 33, 0.35, 0.8, { startRatio: 3, sweep: 0.04, click: 0.4, drive: 0.25 }),
+      k('Coin-Op Boom', 'arcade cabinet boom', 29, 0.4, 0.75, { wave: 'triangle', startRatio: 5, sweep: 0.08, drive: 0.3 }),
+      k('Home Organ', 'home-organ preset kick', 34, 0.18, 0.8, { startRatio: 1.3, sweep: 0.015, click: 0.08 }),
+      k('Tape Loop', 'warm, saturated tape kick', 31, 0.38, 0.8, { startRatio: 2.2, sweep: 0.05, click: 0.15, drive: 0.4 }),
+    ]],
+    ['Reggae', [
+      k('One Drop', 'the one-drop kick on beat three', 31, 0.5, 0.85, { startRatio: 2, sweep: 0.05, click: 0.1 }),
+      k('Rockers Kick', 'round rockers kick', 33, 0.4, 0.85, { startRatio: 2.4, sweep: 0.05, click: 0.2 }),
+      k('Steppers', 'four-on-the-floor steppers kick', 33, 0.35, 0.85, { startRatio: 2.8, sweep: 0.045, click: 0.3 }),
+      k('Dub Boom', 'deep, long dub kick', 28, 0.8, 0.85, { startRatio: 2, sweep: 0.07, click: 0.05 }),
+      k('Rocksteady', 'soft, woolly 60s kick', 34, 0.25, 0.8, { startRatio: 1.5, sweep: 0.02, click: 0.15, wave: 'triangle' }),
+      k('Ska Beat', 'tight ska kick', 36, 0.18, 0.85, { startRatio: 2, sweep: 0.025, click: 0.35 }),
+      k('Speaker Stack', 'huge, driven sound-system kick', 29, 0.6, 0.75, { startRatio: 2.5, sweep: 0.06, drive: 0.4 }),
+      k('Lovers Rock', 'soft and warm', 31, 0.4, 0.8, { startRatio: 1.6, sweep: 0.04, click: 0.05 }),
+      k('Yard Kick', 'dry dancehall-era kick', 33, 0.22, 0.85, { startRatio: 3, sweep: 0.03, click: 0.4 }),
+    ]],
+  ],
+  snare: [
+    ['Retro', [
+      sn('Brush Box', 'rhythm-box brush snare', 55, 0.15, 0.7, { body: 0.2, noiseHz: 3500, noise: 0.6 }),
+      sn('Waltz Box', 'polite preset-rhythm snare', 57, 0.12, 0.75, { body: 0.35, noiseHz: 2500, noise: 0.55 }),
+      sn('Disco Snare', '70s disco machine snare', 55, 0.2, 0.8, { body: 0.5, noiseHz: 2000, noise: 0.75 }),
+      sn('Bit Snare', '8-bit noise-channel snare', 57, 0.1, 0.7, { body: 0.3, noiseType: 'bandpass', noiseHz: 5000, noiseQ: 1.5, noise: 0.9 }),
+      sn('Chip Crack', 'console crack', 59, 0.08, 0.75, { body: 0.4, noiseHz: 4000, click: 0.5 }),
+      sn('Early Sampler', 'grainy early-digital snare', 54, 0.22, 0.8, { body: 0.6, noiseHz: 1800, drive: 0.35 }),
+      sn('Arcade Hit', 'arcade cabinet snare', 52, 0.18, 0.75, { wave: 'sine', body: 0.6, noiseType: 'bandpass', noiseHz: 3000, drive: 0.4 }),
+      sn('Organ Top', 'home-organ preset snare', 57, 0.1, 0.75, { body: 0.25, noiseHz: 3000, noise: 0.5 }),
+      sn('Reel Snare', 'warm tape snare', 54, 0.24, 0.8, { body: 0.6, noiseType: 'lowpass', noiseHz: 5000, drive: 0.3 }),
+    ]],
+    ['Reggae', [
+      sn('Cross Stick', 'one-drop rim click', 59, 0.08, 0.85, { body: 0.6, bodyDecay: 0.04, noise: 0.15, click: 0.7, clickHz: 2500 }),
+      sn('Timbale Crack', 'high, tight rockers crack', 59, 0.15, 0.85, { body: 0.8, ring: 0.3, noiseHz: 3000, noise: 0.45 }),
+      sn('Dub Snare', 'snare made for the echo', 55, 0.3, 0.8, { body: 0.6, noiseHz: 1800, noise: 0.7 }),
+      sn('Steppers Snare', 'tight steppers snare', 57, 0.14, 0.85, { body: 0.55, noiseHz: 2500, click: 0.3 }),
+      sn('Rimsteady', 'rocksteady rim and wires', 57, 0.18, 0.8, { body: 0.5, click: 0.5, clickHz: 3000, noise: 0.5 }),
+      sn('Ska Shot', 'bright ska backbeat', 59, 0.12, 0.85, { body: 0.5, noiseHz: 3500, noise: 0.7, click: 0.3 }),
+      sn('Flying Cymbal', 'snare with an open wash', 55, 0.35, 0.75, { body: 0.4, noiseType: 'highpass', noiseHz: 5000, noise: 0.8 }),
+      sn('Lovers Snare', 'soft and round', 54, 0.2, 0.75, { body: 0.6, noise: 0.45, noiseHz: 1500 }),
+      sn('Bunker Snare', 'driven dub crack', 55, 0.22, 0.75, { body: 0.6, drive: 0.5, click: 0.3 }),
+    ]],
+  ],
+  clap: [
+    ['Retro', [
+      cl('Hand Jive', '60s hand-jive clap', 0.15, { bursts: 2, spread: 0.015 }), cl('Disco Hands', '70s disco machine clap', 0.25, { bursts: 4, spread: 0.01 }),
+      cl('Bit Clap', '8-bit noise clap', 0.1, { bursts: 2, spread: 0.02, noiseHz: 2500, noiseQ: 1.5 }), cl('Early Clap', 'grainy early-digital clap', 0.2, { drive: 0.4 }),
+      cl('Arcade Clap', 'arcade cabinet clap', 0.15, { bursts: 3, spread: 0.008, drive: 0.5 }), cl('Organ Clap', 'home-organ preset clap', 0.12, { bursts: 2, spread: 0.012, noiseHz: 1500 }),
+      cl('Reel Hands', 'warm tape clap', 0.22, { noiseType: 'lowpass', noiseHz: 3000, drive: 0.3 }), cl('Party Box', 'big 70s party clap', 0.3, { bursts: 5, spread: 0.012 }),
+      cl('Chip Smack', 'console smack', 0.08, { bursts: 1, noiseHz: 3000, click: 0.4 }),
+    ]],
+    ['Reggae', [
+      cl('Skank Clap', 'offbeat skank clap', 0.12, { bursts: 2, spread: 0.012 }), cl('Dub Clap', 'clap for the echo', 0.3, { noiseHz: 1000 }),
+      cl('Yard Hands', 'dancehall yard clap', 0.15, { bursts: 3, spread: 0.009, click: 0.3 }), cl('Nyah Clap', 'hand-drum circle clap', 0.2, { bursts: 4, spread: 0.02, noiseHz: 900 }),
+      cl('Rockers Clap', 'tight rockers clap', 0.14, { bursts: 3, spread: 0.01 }), cl('Ska Clap', 'bright ska clap', 0.1, { noiseHz: 1800, bursts: 2, spread: 0.01 }),
+      cl('Session Hands', 'rocksteady studio claps', 0.2, { bursts: 4, spread: 0.015 }), cl('Lovers Clap', 'soft lovers-rock clap', 0.18, { noiseType: 'lowpass', noiseHz: 2200 }),
+      cl('Sound Clash Clap', 'loud driven clap', 0.2, { drive: 0.6 }),
+    ]],
+  ],
+  hat: [
+    ['Retro', [
+      hh('Box Tick', 'rhythm-box hat tick', 0.04, { noiseHz: 8000 }), hh('Disco Chick', '70s disco machine hat', 0.06, { metal: 0.4 }),
+      hh('Bit Hat', '8-bit noise hat', 0.03, { noiseType: 'bandpass', noiseHz: 9000, noiseQ: 2 }), hh('Early Hat', 'grainy early-digital hat', 0.05, { drive: 0.4, metal: 0.3 }),
+      hh('Arcade Hat', 'arcade cabinet hat', 0.04, { metal: 0.6, metalRatio: 1.3 }), hh('Organ Hat', 'home-organ preset hat', 0.05, { noiseHz: 6000, noise: 0.7 }),
+      hh('Reel Hat', 'warm tape hat', 0.05, { noiseType: 'bandpass', noiseHz: 7000, drive: 0.3 }), hh('Chip Tick', 'console tick', 0.02, { click: 0.5 }),
+      hh('Bossa Tick', 'soft preset-rhythm hat', 0.05, { noise: 0.6, noiseHz: 9000 }),
+    ]],
+    ['Reggae', [
+      hh('Steppers Hat', 'driving steppers 16ths', 0.04, { noiseHz: 8000, click: 0.2 }), hh('Skank Hat', 'offbeat skank hat', 0.05, { metal: 0.3 }),
+      hh('One Drop Hat', 'loose one-drop hat', 0.07, { noise: 0.8 }), hh('Dub Hat', 'dark hat for the echo', 0.06, { noiseType: 'bandpass', noiseHz: 6000 }),
+      hh('Rockers Hat', 'tight rockers hat', 0.035, { metal: 0.4 }), hh('Ska Hat', 'bright ska hat', 0.04, { noiseHz: 9500 }),
+      hh('Rocksteady Hat', 'soft 60s hat', 0.05, { noise: 0.6, metal: 0.2 }), hh('Lovers Hat', 'soft lovers-rock hat', 0.06, { noise: 0.55, noiseHz: 7000 }),
+      hh('Sound System Hat', 'driven hat', 0.045, { drive: 0.5 }),
+    ]],
+  ],
+  openhat: [
+    ['Retro', [
+      oh('Box Hiss', 'rhythm-box open hat', 0.3, { noiseHz: 7000 }), oh('Disco Lift', '70s disco open hat', 0.4, { metal: 0.5 }),
+      oh('Bit Wash', '8-bit noise wash', 0.25, { noiseType: 'bandpass', noiseHz: 8000, noiseQ: 1.5 }), oh('Early Open', 'grainy early-digital open', 0.35, { drive: 0.4, metal: 0.3 }),
+      oh('Arcade Open', 'arcade cabinet open hat', 0.3, { metal: 0.6, metalRatio: 1.3 }), oh('Organ Open', 'home-organ preset open hat', 0.3, { noise: 0.7, noiseHz: 6000 }),
+      oh('Reel Open', 'warm tape open hat', 0.35, { noiseType: 'bandpass', noiseHz: 6500, drive: 0.3 }), oh('Chip Sizzle', 'console sizzle', 0.2, { click: 0.4, noiseHz: 9000 }),
+      oh('Bossa Air', 'soft preset-rhythm open hat', 0.3, { noise: 0.6 }),
+    ]],
+    ['Reggae', [
+      oh('Flying Hat', 'the flying cymbal of rockers', 0.45, { metal: 0.4, noiseHz: 7000 }), oh('Skank Open', 'offbeat open hat', 0.25, { metal: 0.3 }),
+      oh('Dub Wash', 'dark wash for the echo', 0.6, { noiseType: 'bandpass', noiseHz: 5500 }), oh('Steppers Open', 'steppers lift', 0.3, { click: 0.2 }),
+      oh('One Drop Open', 'loose one-drop open hat', 0.4, { noise: 0.8 }), oh('Ska Open', 'bright ska open hat', 0.3, { noiseHz: 9000 }),
+      oh('Rocksteady Open', 'soft 60s open hat', 0.35, { noise: 0.6, metal: 0.2 }), oh('Lovers Open', 'soft lovers-rock open', 0.4, { noise: 0.55, noiseHz: 6500 }),
+      oh('Sound System Open', 'driven open hat', 0.35, { drive: 0.5 }),
+    ]],
+  ],
+  shaker: [
+    ['Retro', [
+      sk('Box Shaker', 'rhythm-box maraca', 0.06, { noiseHz: 7500 }), sk('Disco Shake', '70s disco shaker', 0.1, { bursts: 2, spread: 0.03 }),
+      sk('Bit Shake', '8-bit noise shake', 0.05, { noiseHz: 9000, noiseQ: 2 }), sk('Early Shake', 'grainy early-digital shaker', 0.08, { drive: 0.4 }),
+      sk('Arcade Shake', 'arcade cabinet shaker', 0.07, { metal: 0.3, drive: 0.3 }), sk('Organ Maraca', 'home-organ preset maraca', 0.06, { noise: 0.7, noiseHz: 6000 }),
+      sk('Reel Shake', 'warm tape shaker', 0.1, { noiseType: 'lowpass', noiseHz: 5500, drive: 0.3 }), sk('Chip Rattle', 'console rattle', 0.05, { bursts: 3, spread: 0.02 }),
+      sk('Bossa Maraca', 'soft preset-rhythm maraca', 0.08, { noise: 0.6 }),
+    ]],
+    ['Reggae', [
+      sk('Nyah Shaker', 'Nyabinghi gourd shaker', 0.12, { noiseHz: 4500, noiseQ: 1.1 }), sk('Skank Shake', 'offbeat shake', 0.08, { bursts: 2, spread: 0.03 }),
+      sk('Dub Shake', 'shaker for the echo', 0.15, { noiseHz: 5000 }), sk('Steppers Shake', 'driving 16th shaker', 0.05, { noiseHz: 7500, click: 0.2 }),
+      sk('Rockers Shake', 'tight rockers shaker', 0.06, { noiseHz: 6500 }), sk('Ska Shake', 'bright ska shaker', 0.06, { noiseHz: 8500 }),
+      sk('Rocksteady Shake', 'soft 60s shaker', 0.1, { noise: 0.6 }), sk('Lovers Shake', 'soft lovers-rock shaker', 0.12, { noise: 0.55, attack: 0.02 }),
+      sk('Hill Shaker', 'tambourine-shaker for the hills', 0.15, { metal: 0.4 }),
+    ]],
+  ],
+  tom: [
+    ['Retro', [
+      tm('Box Tom', 'rhythm-box tom', 48, 0.2, { startRatio: 1.2, sweep: 0.02 }), tm('Disco Syndrum', '70s falling synth tom', 50, 0.5, { startRatio: 2.5, sweep: 0.2 }),
+      tm('Bit Tom', '8-bit triangle tom', 52, 0.15, { wave: 'triangle', startRatio: 2, sweep: 0.03 }), tm('Early Tom', 'grainy early-digital tom', 45, 0.35, { drive: 0.4, noise: 0.3 }),
+      tm('Arcade Tom', 'arcade cabinet zap', 55, 0.25, { wave: 'triangle', startRatio: 3, sweep: 0.06 }), tm('Organ Tom', 'home-organ preset tom', 48, 0.18, { startRatio: 1.15 }),
+      tm('Reel Tom', 'warm tape tom', 45, 0.4, { drive: 0.3, noise: 0.25 }), tm('Bongo Box', 'rhythm-box bongo', 57, 0.12, { startRatio: 1.2, sweep: 0.015 }),
+      tm('Conga Box', 'rhythm-box conga', 50, 0.2, { startRatio: 1.25, sweep: 0.02 }),
+    ]],
+    ['Reggae', [
+      tm('Repeater', 'small high Nyabinghi drum', 57, 0.2, { startRatio: 1.2, noise: 0.35, noiseHz: 1500 }), tm('Funde', 'middle Nyabinghi drum', 50, 0.35, { startRatio: 1.2, noise: 0.3 }),
+      tm('Bass Akete', 'big Nyabinghi bass drum', 40, 0.8, { noise: 0.3, sweep: 0.06 }), tm('Rockers Roll', 'tight rockers fill tom', 52, 0.25, { click: 0.4 }),
+      tm('Dub Drop', 'falling dub tom', 48, 0.6, { startRatio: 2.2, sweep: 0.15 }), tm('Syndrum Siren', 'long dub syndrum dive', 52, 0.8, { startRatio: 3, sweep: 0.35 }),
+      tm('Timbale Roll', 'high timbale fill', 59, 0.25, { ring: 0.4, click: 0.3 }), tm('Steppers Tom', 'punchy mid tom', 45, 0.3, { click: 0.35 }),
+      tm('Hills Drum', 'deep, ringing hand drum', 43, 0.6, { noise: 0.4, ring: 0.2 }),
+    ]],
+  ],
+  bass808: [
+    ['Retro', [
+      bs('Box Bass', 'rhythm-box bass drum boom', 33, 0.6, { startRatio: 1.3, sweep: 0.02 }), bs('Disco Boom', '70s disco synth boom', 31, 0.9, { startRatio: 2.5, sweep: 0.12 }),
+      bs('Bit Bass', '8-bit triangle bass', 33, 0.7, { wave: 'triangle', startRatio: 1.2 }), bs('Early Boom', 'grainy early-digital boom', 31, 0.9, { drive: 0.5 }, 0.7),
+      bs('Arcade Bass', 'arcade cabinet bass', 29, 0.8, { wave: 'triangle', startRatio: 3, sweep: 0.08, drive: 0.4 }, 0.7), bs('Organ Pedal', 'home-organ pedal bass', 28, 0.9, { startRatio: 1.1 }),
+      bs('Reel Boom', 'warm tape boom', 31, 1.0, { drive: 0.3 }), bs('Chip Drop', 'console drop', 36, 0.5, { wave: 'triangle', startRatio: 4, sweep: 0.06 }),
+      bs('Bossa Bass', 'soft preset-rhythm bass', 33, 0.5, { startRatio: 1.2 }),
+    ]],
+    ['Reggae', [
+      bs('Dub Sub', 'deep dub sub', 28, 1.4, { startRatio: 1.2 }), bs('Steppers Sub', 'steppers sub boom', 31, 0.9, { click: 0.2 }),
+      bs('One Drop Bass', 'round bass on the drop', 33, 0.8, { startRatio: 1.4, sweep: 0.05 }), bs('Siren Sub', 'dub siren dive', 31, 1.5, { startRatio: 4, sweep: 0.3 }),
+      bs('Sound System Sub', 'huge driven sub', 29, 1.2, { drive: 0.5 }, 0.7), bs('Rockers Sub', 'punchy rockers bass', 33, 0.6, { knock: 0.4 }),
+      bs('Digital Riddim', 'early digital dancehall bass', 34, 0.7, { wave: 'triangle', startRatio: 1.5 }), bs('Lovers Sub', 'soft lovers-rock bass', 31, 1.0, { startRatio: 1.3, sweep: 0.06 }),
+      bs('Dancehall Boom', 'dancehall 808 with knock', 31, 1.1, { knock: 0.5, click: 0.2 }),
+    ]],
+  ],
+};
+
 export type SoundFamily = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | 'bass808';
 type Category = { name: string; sounds: PadSound[] };
 
@@ -541,7 +690,7 @@ const NAMES: Partial<Record<string, Names>> = {
     House: 'Pressure', 'Deep House': 'Midnight', Garage: 'Two-Step', Disco: 'Mirrorball', 'Tech House': 'Chrome', Chicago: 'Jack Box', Soulful: 'Gospel', Jackin: 'Bounce', Afro: 'Talking Wood',
     'Boom Bap': 'Crate', 'Lo-fi': 'Cassette', Dusty: 'Attic', 'Trap Snare': 'Flex', Drill: 'Edge', 'West Coast': 'Lowrider', Vinyl: 'Crackle', Crack: 'Stick', 'Jazz Brush': 'Smoke Brush',
   } },
-  clap: { cats: ['Hands', 'Retro', 'Rave', 'Groove', 'Block Party'], sounds: {
+  clap: { cats: ['Hands', 'Machine Hands', 'Rave', 'Groove', 'Block Party'], sounds: {
     Classic: 'Palms', Tight: 'Duo', Big: 'Crowd', Bright: 'Glint', Dark: 'Felt', Wide: 'Spread', Snap: 'Smack', Room: 'Hall', Single: 'Solo',
     '808 Clap': 'Rhythm Box', '808 Long': 'Echo Box', '808 Short': 'Blip', '808 Bright': 'Glow Box', '808 Low': 'Bass Hands', '808 Dirty': 'Fuzz Box', '808 Wide': 'Stereo', '808 Tight': 'Click Pair', '808 Snap': 'Snapback',
     Techno: 'Hammer', Industrial: 'Smelter', 'Metal Clap': 'Tin', Gated: 'Chopper', Noisy: 'Hiss Hands', Distant: 'Far Field', Rave: 'Mob', Minimal: 'Speck', Warehouse: 'Hangar',
@@ -574,14 +723,14 @@ const build = (family: string, defs: [string, Def[]][]): Category[] => {
 };
 
 export const LIBRARIES: Record<SoundFamily, { label: string; categories: Category[]; sounds: PadSound[] }> = {
-  kick: { label: 'Kick', categories: build('kick', KICK_DEFS), sounds: [] },
-  snare: { label: 'Snare', categories: build('snare', SN_DEFS), sounds: [] },
-  clap: { label: 'Clap', categories: build('clap', CLAP_DEFS), sounds: [] },
-  hat: { label: 'Closed Hat', categories: build('hat', HAT_DEFS), sounds: [] },
-  openhat: { label: 'Open Hat', categories: build('openhat', OPEN_DEFS), sounds: [] },
-  shaker: { label: 'Shaker', categories: build('shaker', SHAKER_DEFS), sounds: [] },
-  tom: { label: 'Tom', categories: build('tom', TOM_DEFS), sounds: [] },
-  bass808: { label: '808', categories: build('bass808', BASS808_DEFS), sounds: [] },
+  kick: { label: 'Kick', categories: build('kick', [...KICK_DEFS, ...RETRO_REGGAE.kick]), sounds: [] },
+  snare: { label: 'Snare', categories: build('snare', [...SN_DEFS, ...RETRO_REGGAE.snare]), sounds: [] },
+  clap: { label: 'Clap', categories: build('clap', [...CLAP_DEFS, ...RETRO_REGGAE.clap]), sounds: [] },
+  hat: { label: 'Closed Hat', categories: build('hat', [...HAT_DEFS, ...RETRO_REGGAE.hat]), sounds: [] },
+  openhat: { label: 'Open Hat', categories: build('openhat', [...OPEN_DEFS, ...RETRO_REGGAE.openhat]), sounds: [] },
+  shaker: { label: 'Shaker', categories: build('shaker', [...SHAKER_DEFS, ...RETRO_REGGAE.shaker]), sounds: [] },
+  tom: { label: 'Tom', categories: build('tom', [...TOM_DEFS, ...RETRO_REGGAE.tom]), sounds: [] },
+  bass808: { label: '808', categories: build('bass808', [...BASS808_DEFS, ...RETRO_REGGAE.bass808]), sounds: [] },
 };
 export const SOUND_FAMILIES = Object.keys(LIBRARIES) as SoundFamily[];
 for (const l of Object.values(LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);

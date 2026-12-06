@@ -1,14 +1,14 @@
 // Stage 13 (post-release): shaker, tom and 808 libraries — each with its own 8 categories + Custom,
-// 9 sounds per category (72 per instrument), click previews, double-click keeps, every sound exports audibly,
+// 9 sounds per category (90 per instrument), click previews, double-click keeps, every sound exports audibly,
 // shaker shows no note; every tom and 808 sits on its 432 note (measured), kit stays “All beats at 432”, Custom slot each.
 const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FAMILIES = [
-  { fam: 'shaker', pad: 'Shaker', original: 'Eggshell', pitched: false, cats: 'Egg,Maraca,Jingle,Grain,Club Shake,Tape Shake,Samba Shake,Rainmaker,Custom' },
-  { fam: 'tom', pad: 'Tom', original: 'Rack Tom', pitched: true, cats: 'Rack Toms,Floor Toms,Electro Toms,Tribal,Concert,Disco Drops,Dub Toms,Taiko,Custom' },
-  { fam: 'bass808', pad: '808', original: 'Original 808', pitched: true, cats: 'Trap Bass,Drill Bass,Deep Sub,Fuzz Bass,Punch Bass,Phonk,Jersey,Slide Bass,Custom' },
+  { fam: 'shaker', pad: 'Shaker', original: 'Eggshell', pitched: false, cats: 'Egg,Maraca,Jingle,Grain,Club Shake,Tape Shake,Samba Shake,Rainmaker,Retro,Reggae,Custom' },
+  { fam: 'tom', pad: 'Tom', original: 'Rack Tom', pitched: true, cats: 'Rack Toms,Floor Toms,Electro Toms,Tribal,Concert,Disco Drops,Dub Toms,Taiko,Retro,Reggae,Custom' },
+  { fam: 'bass808', pad: '808', original: 'Original 808', pitched: true, cats: 'Trap Bass,Drill Bass,Deep Sub,Fuzz Bass,Punch Bass,Phonk,Jersey,Slide Bass,Retro,Reggae,Custom' },
 ];
 
 stages[13] = async (browser) => {
@@ -57,8 +57,8 @@ stages[13] = async (browser) => {
     await page.click(`[data-testid="${F.fam}cat-${chips[0]}"]`);
     const kept = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname').catch(() => null);
     const notes = await page.$$eval('[data-testid=pad-sounds] .soundpad .snote', (b) => b.map((x) => x.textContent.trim()).filter(Boolean));
-    ok(`${F.pad}: its own 8 categories + Custom, 9 sounds each (72), original “${F.original}” in use, ${F.pitched ? 'note shown on every pad' : 'no note labels'}`,
-      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 72 && kept === F.original && (F.pitched ? notes.length === 72 / 8 : notes.length === 0),
+    ok(`${F.pad}: its own 8 categories + Retro + Reggae + Custom, 9 sounds each (90), original “${F.original}” in use, ${F.pitched ? 'note shown on every pad' : 'no note labels'}`,
+      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 90 && kept === F.original && (F.pitched ? notes.length === 9 : notes.length === 0),
       `${chips.join(' · ')} · kept ${kept} · notes ${notes.length}`);
     const show = (n) => page.click(`[data-testid="${F.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
 
@@ -76,7 +76,7 @@ stages[13] = async (browser) => {
       if (F.pitched) { const m = await hz(); const c = 1200 * Math.log2(m.hz / noteHz(m.root)); if (Math.abs(c) > 35 || m.tune !== 0) bad.push(`${n} ${m.hz.toFixed(1)}/${noteHz(m.root).toFixed(1)} (${c.toFixed(0)}¢)`); }
     }
     const kit = await H(page, () => !!document.querySelector('[data-testid=kit-432]'));
-    ok(`${F.pad}: all 72 sounds can be kept and export audibly${F.pitched ? ', each on its 432 note (±35 ¢ measured)' : ''}; kit stays “All beats at 432”`, bad.length === 0 && kit, bad.length ? 'BAD ' + bad.join(', ') : `quietest peak ${quiet.toFixed(3)}`);
+    ok(`${F.pad}: all 90 sounds can be kept and export audibly${F.pitched ? ', each on its 432 note (±35 ¢ measured)' : ''}; kit stays “All beats at 432”`, bad.length === 0 && kit, bad.length ? 'BAD ' + bad.join(', ') : `quietest peak ${quiet.toFixed(3)}`);
 
     // Custom slot for this instrument
     await H(page, (i) => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[i]; p.decay = 0.123; }), idx);

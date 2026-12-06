@@ -43,7 +43,7 @@ stages[11] = async (browser) => {
   await page.click('[data-testid="snarecat-Studio"]');
   const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   ok('Snare has its own 8 categories (Studio … Reggaeton) + Custom, 9 snares in each, the original “Session” in use',
-    chips.join(',') === 'Studio,Machine,Concrete,Club,Street,Gated 80s,Jungle,Reggaeton,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 72 && keptName === 'Session',
+    chips.join(',') === 'Studio,Machine,Concrete,Club,Street,Gated 80s,Jungle,Reggaeton,Retro,Reggae,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 90 && keptName === 'Session',
     chips.join(' · ') + ' · ' + Object.entries(cats).map(([c, l]) => `${c}: ${l.length}`).join(', '));
   const show = (n) => page.click(`[data-testid="snarecat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
 
@@ -65,7 +65,7 @@ stages[11] = async (browser) => {
   }
   const bad = rows.filter((r) => !r.good);
   const kit = await H(page, () => !!document.querySelector('[data-testid=kit-432]'));
-  ok('All 72 snares can be kept and export audibly; every pitched body sits on its 432 note (±35 ¢); kit stays “All beats at 432”', bad.length === 0 && kit,
+  ok('All 90 snares can be kept and export audibly; every pitched body sits on its 432 note (±35 ¢); kit stays “All beats at 432”', bad.length === 0 && kit,
     (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
 
   // Custom snare slot
