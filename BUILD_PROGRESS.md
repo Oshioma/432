@@ -280,8 +280,9 @@ A4 = 432 Hz badge, the export dialog opens with Ctrl+Shift+E, the cloud client i
 Unverified (needs a person, a device or the dashboard):
 - a real microphone/audio interface and latency on hardware;
 - a physical MIDI controller (hot-plug, stuck notes);
-- magic-link email delivery (SMTP), and the Supabase Auth Site URL / redirect URLs set to https://432.oshioma.com in
-  the dashboard;
+- magic-link email delivery to a real inbox, and custom SMTP. The Auth Site URL and redirect URLs are now set to
+  https://432.oshioma.com and were read back through the Management API; before that the Site URL was
+  http://localhost:3000;
 - a real Vercel preview deployment from a branch (isolation verified at build level only);
 - the exports opened in Logic/Ableton;
 - how the mix sounds on monitors;

@@ -13,11 +13,22 @@ supabase link --project-ref <ref>
 supabase db push
 ```
 
-Then in the Supabase dashboard → **Authentication → URL Configuration**:
+Auth URL configuration (**applied** to `hwuyjmecdybejsvvjekd` through the Management API; visible in the dashboard
+under **Authentication → URL Configuration**):
 
 * **Site URL**: `https://432.oshioma.com`
-* **Redirect URLs**: `https://432.oshioma.com/**`, `https://*-oshis-projects-85269492.vercel.app/**`,
-  `http://localhost:5173/**`, `http://localhost:4173/**`
+* **Redirect URLs**: `https://432.oshioma.com`, `https://432.oshioma.com/**`, `https://432-studio.vercel.app`,
+  `https://432-studio.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:4173/**`
+* Preview deployments are deliberately **not** listed: previews run with the cloud client off, so they never sign in
+  or touch production data.
+
+To re-apply it with a personal access token:
+
+```bash
+curl -X PATCH https://api.supabase.com/v1/projects/hwuyjmecdybejsvvjekd/config/auth \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"site_url":"https://432.oshioma.com","uri_allow_list":"https://432.oshioma.com,https://432.oshioma.com/**,https://432-studio.vercel.app,https://432-studio.vercel.app/**,http://localhost:5173/**,http://localhost:4173/**"}'
+```
 
 Magic-link emails redirect only to these URLs. The built-in email sender is rate-limited (a few
 emails per hour); configure custom SMTP under **Authentication → Emails** before real use.
