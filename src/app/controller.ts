@@ -28,6 +28,8 @@ import { createBackup, download, readBackup, safeName } from '../store/backup';
 import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
+import { syncCustomSounds, customSounds } from '../store/customSounds';
+import { familyOf } from '../core/padSounds';
 import { supabase } from '../cloud/supabase';
 import { syncStore, resolveConflict, uploadStats, cloudRevisions, enableBackup } from '../cloud/sync';
 
@@ -105,7 +107,9 @@ export async function saveProjectAs(name: string) {
   m.localRev = 1;
   await idb.putSync(m);
   await markNewProjectForCloud(copy.id);
-  await openProjectObject(copy);
+  // swap to the copy in place: playback, playhead, selection and the open editor all carry on
+  await setOpenProject(copy);
+  await refreshStatus(copy.id);
   void backupProject(copy.id);
   toast(`Saved as “${clean}” — you're now working on the copy. “${src.name}” is unchanged.`, 'ok', 5000);
 }
@@ -317,7 +321,10 @@ export async function loadPadSample(trackId: string, padIndex: number, f: File) 
   const meta = await addAsset(f, f.name);
   commit((d) => {
     const pad = d.tracks.find((x) => x.id === trackId)?.drums?.pads[padIndex];
-    if (pad) Object.assign(pad, { voice: 'sample', assetId: meta.id, name: f.name.replace(/\.[^.]+$/, '').slice(0, 16), sourceTuning: 'unknown' });
+    if (!pad) return;
+    const role = familyOf(pad as DrumPad) ?? undefined; // a sample on the kick / snare pad keeps that pad's sound library
+    Object.assign(pad, { voice: 'sample', assetId: meta.id, name: f.name.replace(/\.[^.]+$/, '').slice(0, 16), sourceTuning: 'unknown', role });
+    delete (pad as DrumPad).preset;
   });
 }
 
@@ -831,7 +838,7 @@ function exposeTestHooks() {
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
-  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject, enableBackup };
+  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject, enableBackup, syncCustomSounds, customSounds };
 }
 
 // ------------------------------------------------------------------ pad sampler / slicer

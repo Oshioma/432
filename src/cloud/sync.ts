@@ -65,7 +65,7 @@ function scheduleBackup(projectId: string, delay = 1200) {
 /** storage uploads made by this tab (each original is uploaded at most once per account) */
 export const uploadStats = { count: 0, bytes: 0 };
 
-async function uploadAsset(userId: string, assetId: string) {
+export async function uploadAsset(userId: string, assetId: string) {
   if (await idb.isUploaded(userId, assetId)) return;
   const a = await idb.getAsset(assetId);
   if (!a) throw new Error('An audio file is missing on this device');
@@ -223,10 +223,10 @@ export async function refreshCloudList(): Promise<CloudProject[]> {
   return data as CloudProject[];
 }
 
-async function downloadAssets(projectId: string, userId: string, wanted?: string[]) {
+export async function downloadAssets(projectId: string | null, userId: string, wanted?: string[]) {
   let ids = wanted;
   if (!ids) {
-    const { data, error } = await supabase!.from('project_assets').select('asset_id').eq('project_id', projectId);
+    const { data, error } = await supabase!.from('project_assets').select('asset_id').eq('project_id', projectId!);
     if (error) throw new Error(error.message);
     ids = (data ?? []).map((r: { asset_id: string }) => r.asset_id);
   }

@@ -94,7 +94,7 @@ npm ci
 npm run dev                 # http://localhost:5173
 npm test                    # unit tests (vitest)
 npm run build && npx vite preview --port 4173
-node scripts/stages.cjs all http://localhost:4173 test-results   # browser checks for stages 1–3, 5–10
+node scripts/stages.cjs all http://localhost:4173 test-results   # browser checks for stages 1–3, 5–11
 node scripts/e2e.cjs http://localhost:4173                         # original end-to-end checkpoint
 git push origin main        # production deploy (Vercel builds main automatically)
 ```
@@ -108,3 +108,5 @@ its rows and storage objects afterwards).
 * Open the site, allow the microphone, arm an audio track and record a take.
 * Plug in a MIDI controller (Chrome/Edge) and play the selected instrument.
 * Sign in with the email link, back up, then open the project on a second device.
+
+Custom sounds sync check (two throwaway accounts): `A_EMAIL=… A_PASS=… B_EMAIL=… B_PASS=… node scripts/cloud-custom-sounds.cjs`

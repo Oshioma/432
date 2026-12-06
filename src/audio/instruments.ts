@@ -176,7 +176,7 @@ export function drumHit(
     g.gain.linearRampToValueAtTime(peak, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
   };
-  const noiseSrc = (filterType: BiquadFilterType, freq: number, q: number, peak: number, decay: number, t = when) => {
+  const noiseSrc = (filterType: BiquadFilterType, freq: number, q: number, peak: number, decay: number, t = when, to: AudioNode = out) => {
     const s = ctx.createBufferSource();
     s.buffer = noise(ctx);
     s.loop = true;
@@ -184,7 +184,7 @@ export function drumHit(
     f.type = filterType; f.frequency.value = freq; f.Q.value = q;
     const g = ctx.createGain();
     env(g, t, peak, decay);
-    s.connect(f).connect(g).connect(out);
+    s.connect(f).connect(g).connect(to);
     // deterministic noise phase per pad, so playback, exports and stems are sample-identical
     s.start(t, (pad.rootNote * 0.0371 + freq * 1e-5) % 0.5);
     s.stop(t + decay + 0.05);
@@ -233,8 +233,24 @@ export function drumHit(
     }
     case 'snare': {
       const f = pad.pitched ? padFreq(pad) : DESIGNED_HZ.snare!;
-      tone('triangle', f * 1.6, f, 0.03, 0.55, Math.min(0.12, dec));
-      noiseSrc('highpass', 1600, 0.6, 0.7, dec);
+      const k = pad.shape ?? {}; // defaults reproduce the original snare
+      let dst: AudioNode = out;
+      if (k.drive) {
+        const ws = ctx.createWaveShaper();
+        const amt = 1 + k.drive * 8, n = 1024, curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(amt * x) / Math.tanh(amt); }
+        ws.curve = curve; ws.oversample = '2x'; ws.connect(out); dst = ws;
+      }
+      const bodyDec = k.bodyDecay ?? Math.min(0.12, dec);
+      tone(k.wave ?? 'triangle', f * (k.startRatio ?? 1.6), f, k.sweep ?? 0.03, (k.body ?? 0.55) * (k.drive ? 0.85 : 1), bodyDec, dst);
+      if (k.ring) tone('sine', f * 2, f * 2, 0.01, k.ring, bodyDec * 1.3, dst); // an octave above: the same note, so it stays on the 432 grid
+      noiseSrc(k.noiseType ?? 'highpass', k.noiseHz ?? 1600, k.noiseQ ?? 0.6, k.noise ?? 0.7, dec, when, dst);
+      if (k.click) noiseSrc('bandpass', k.clickHz ?? 4000, 1, k.click, 0.006, when, dst);
+      if (k.clap) {
+        for (let i = 0; i < 3; i++) noiseSrc('bandpass', 1150, 1.2, 0.8 * k.clap, 0.012, when + i * 0.011, dst);
+        noiseSrc('bandpass', 1150, 1.0, 0.65 * k.clap, dec * 0.8, when + 0.033, dst);
+        end = Math.max(end, when + 0.033 + dec + 0.05);
+      }
       break;
     }
     case 'clap': {

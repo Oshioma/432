@@ -3,6 +3,8 @@ import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
 import { getEngine } from '../audio/engine';
+import { syncStore } from '../cloud/sync';
+const userIdNow = () => syncStore.get().user?.id ?? null;
 import * as C from '../app/controller';
 import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
 import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, kitTuning, snapPadTo432, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
@@ -10,8 +12,8 @@ import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
-import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, isKickPad, KICK_CATEGORIES, KICK_SOUNDS, withSound, type PadSound } from '../core/padSounds';
-import { clearCustomKick, customKicks, loadCustomKicks, saveCustomKick } from '../store/customKicks';
+import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
+import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
@@ -19,9 +21,9 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   // kick library: category chips; single click previews (heard in playback, not saved), double click keeps it
   const [previewing, setPreviewing] = useState<string | null>(null); // sound key
   const [chosenCat, setChosenCat] = useState<string | null>(null);
-  const custom = useStore(customKicks, (s) => s.slots);
-  const customLoaded = useStore(customKicks, (s) => s.loaded);
-  useEffect(() => { if (!customLoaded) void loadCustomKicks(); }, [customLoaded]);
+  const customState = useStore(customSounds, (s) => s);
+  const signedIn = useStore(syncStore, (s) => !!s.user);
+  useEffect(() => { void loadCustomSounds(); }, []);
   const cancelPreview = () => { getEngine().padPreview = null; setPreviewing(null); };
   useEffect(() => { setChosenCat(null); return cancelPreview; }, [track.id, index]); // switching pads or closing the panel restores the kept sound
   useEffect(() => {
@@ -32,12 +34,15 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   }, [previewing]);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
-  const hasLibrary = isKickPad(pad);
+  const family = familyOf(pad);
+  const hasLibrary = family != null;
+  const lib = family ? LIBRARIES[family] : null;
+  const custom = family ? customState[family].map((x) => x.sound) : [];
   const kept = hasLibrary ? currentSound(pad) : null;
-  const customSounds = custom.map((c) => (c ? customSound(c) : null));
-  const allSounds = [...KICK_SOUNDS, ...customSounds.filter((x): x is PadSound => !!x)];
-  const soundName = (key: string | null) => (key ? allSounds.find((x) => x.key === key)?.name ?? (key.startsWith('custom:') ? 'your saved kick' : key) : 'custom');
-  const cat = chosenCat ?? categoryOf(kept);
+  const customList = custom.map((c) => (c ? customSound(c, family!) : null));
+  const allSounds = [...(lib?.sounds ?? []), ...customList.filter((x): x is PadSound => !!x)];
+  const soundName = (key: string | null) => (key ? allSounds.find((x) => x.key === key)?.name ?? (key.startsWith('custom:') ? `your saved ${family}` : key) : 'custom');
+  const cat = chosenCat ?? categoryOf(kept, family ?? 'kick');
   const preview = (snd: PadSound) => {
     getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
     setPreviewing(snd.key);
@@ -54,16 +59,16 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     const live = getEngine().padPreview;
     const src = previewing && live?.trackId === track.id && live.index === index ? live.pad : pad;
     const base = previewing ? soundName(previewing) : kept && !kept.startsWith('custom:') ? soundName(kept) : null;
-    const name = window.prompt('Name for this kick', base ? `My ${base}` : `My kick ${slot + 1}`);
+    const name = window.prompt(`Name for this ${family}`, base ? `My ${base}` : `My ${family} ${slot + 1}`);
     if (name === null) return;
-    const saved = await saveCustomKick(slot, name, src);
-    toast(`Saved “${saved.name}” to Custom — it's on this device for every project`, 'ok', 3500);
+    const saved = await saveCustomSound(family!, slot, name, src);
+    toast(`Saved “${saved.name}” to Custom — ${userIdNow() ? 'synced to your account, on all your devices' : 'on this device; sign in to have it on all your devices'}`, 'ok', 4000);
   };
   const removeSlot = async (slot: number) => {
     const c = custom[slot];
     if (!c || !window.confirm(`Remove “${c.name}” from Custom?\n\nPads already using it keep their sound.`)) return;
     if (previewing === `custom:${c.id}`) cancelPreview();
-    await clearCustomKick(slot);
+    await clearCustomSound(family!, slot);
   };
   const upd = (fn: (p: DrumPad) => void, key?: string) =>
     commit((d) => { const p = d.tracks.find((t) => t.id === track.id)?.drums?.pads[index]; if (p) fn(p as DrumPad); }, { coalesce: key });
@@ -192,25 +197,27 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     {hasLibrary && (
       <div className="col soundpanel" data-testid="pad-sounds">
         <div className="row soundcats" role="tablist">
-          {[...KICK_CATEGORIES.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} data-testid={`kickcat-${c}`}
-              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+          {[...lib!.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+            <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
+              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept, family!) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
           ))}
         </div>
         <div className="soundpads">
           {cat !== CUSTOM_CATEGORY
-            ? KICK_CATEGORIES.find((c) => c.name === cat)!.sounds.map((snd) => (
+            ? lib!.categories.find((c) => c.name === cat)!.sounds.map((snd) => (
                 <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} />
               ))
-            : customSounds.map((snd, i) => snd
+            : customList.map((snd, i) => snd
               ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
                   onRemove={() => void removeSlot(i)} />
               : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
-                  title="Save the kick you're hearing now — the preview, or the kick in use with its Tune / Level / Decay settings or loaded sample"
+                  title={`Save the ${family} you're hearing now — the preview, or the one in use with its Tune / Level / Decay settings or loaded sample`}
                   onClick={() => void saveToSlot(i)}>
                   <span className="plus">+</span><span className="sdesc">Save here</span>
                 </button>)}
         </div>
+        {cat === CUSTOM_CATEGORY && customState.error && <span className="small" style={{ color: '#ffb4a8' }} data-testid="custom-sync-error">{customState.error}</span>}
+        {cat === CUSTOM_CATEGORY && !customState.error && <span className="small faint" data-testid="custom-sync-note">{signedIn ? (customState.syncing ? 'Syncing your sounds…' : '✓ Synced to your account — on all your devices') : 'Saved on this device · sign in to have them on all your devices'}</span>}
         {previewing
           ? <span className="small" data-testid="sound-previewing"><b>Previewing “{soundName(previewing)}”</b> — double-click it to keep · Esc to go back to “{soundName(kept)}”
               <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>

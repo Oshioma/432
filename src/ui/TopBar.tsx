@@ -70,7 +70,8 @@ export function TopBar() {
           <button onClick={() => ui.set({ dialog: 'projects' })}>Projects…</button>
           <button onClick={() => void C.newProject('empty')}>New empty project</button>
           {Object.entries(DEMOS).map(([k, d]) => <button key={k} title={d.blurb} data-testid={`demo-${k}`} onClick={() => void C.newProject('demo', undefined, k)}>Demo: {k}</button>)}
-          <button data-testid="save-as" onClick={() => { const n = window.prompt('Save a copy of this project as…', `${project.name} copy`); if (n?.trim()) void C.saveProjectAs(n); }}>Save As…</button>
+          <button data-testid="save-now" onClick={() => void C.saveNowWithFeedback()}>Save<span className="faint small" style={{ marginLeft: 'auto', paddingLeft: 16 }}>Ctrl+S</span></button>
+          <button data-testid="save-as" onClick={() => { const n = window.prompt('Save a copy of this project as…', `${project.name} copy`); if (n?.trim()) void C.saveProjectAs(n); }}>Save As…<span className="faint small" style={{ marginLeft: 'auto', paddingLeft: 16 }}>Ctrl+⇧+S</span></button>
           <button onClick={() => { const n = window.prompt('Rename project', project.name); if (n?.trim()) commit((d) => { d.name = n.trim().slice(0, 120); }); }}>Rename…</button>
           <hr />
           <button onClick={() => void C.downloadBackup()}>Download project backup (.zip)</button>

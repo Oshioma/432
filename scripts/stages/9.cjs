@@ -124,7 +124,7 @@ stages[9] = async (browser) => {
     `${JSON.stringify(mine)} · export ${mineHz.toFixed(2)} Hz`);
   await page.click('[data-testid="remove-My Classic"]');
   await page.waitForSelector('[data-testid="custom-save-0"]');
-  const afterRemove = await H(page, async () => ({ pad: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].decay, stored: (await window.__432.idb.kvGet('customKicks')).filter(Boolean).length, label: document.querySelector('[data-testid=pad-sounds]').textContent }));
+  const afterRemove = await H(page, async () => ({ pad: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].decay, stored: (await window.__432.idb.kvGet('customSounds:v2')).kick.filter((x) => x.sound).length, label: document.querySelector('[data-testid=pad-sounds]').textContent }));
   ok('× removes it from Custom (after a confirm); the pad using it keeps its sound', afterRemove.stored === 0 && afterRemove.pad === 0.7 && /In use: your saved kick/.test(afterRemove.label), JSON.stringify({ ...afterRemove, label: undefined }));
   await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; Object.assign(p, { voice: 'kick', rootNote: 31, decay: 0.45, gain: 0.8 }); delete p.shape; delete p.preset; }));
 

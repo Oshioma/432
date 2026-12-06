@@ -43,7 +43,13 @@ export type DrumVoice =
   | 'conga' | 'bongo' | 'djembe' | 'tambourine' | 'clave' | 'cowbell';
 
 /** Synth-kick character: pitch drop start (× body pitch) and time, click level/brightness, saturation, body wave. */
-export interface KickShape { startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle'; /** short mid “knock” an octave above the body, 0–1 */ knock?: number }
+/** Sound-shaping controls for the kick, 808 and snare voices (all optional; leaving them out gives the original sound). */
+export interface KickShape {
+  startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle';
+  /** short mid “knock” an octave above the body, 0–1 */ knock?: number;
+  /** snare: body tone level and length, noise (wires) level / filter / tone, an octave-above ring tone, a clap layer */
+  body?: number; bodyDecay?: number; noise?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
+}
 
 export interface DrumPad {
   id: string;
@@ -65,6 +71,8 @@ export interface DrumPad {
   matchTempo?: boolean;
   /** synth kick character (optional — absent = the original kick). Chosen from the pad's sound list. */
   shape?: KickShape;
+  /** which sound library the pad belongs to (kept when a sample renames the pad) */
+  role?: 'kick' | 'snare';
   /** name of the sound picked from the pad's sound list (display only) */
   preset?: string;
   /** v2: optional per-pad mixer send / choke group are reserved */
