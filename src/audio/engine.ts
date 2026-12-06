@@ -1,6 +1,6 @@
 import { collectEvents, TransportClock } from '../core/schedule';
 import { secPerBeat } from '../core/project';
-import type { Project } from '../core/types';
+import type { DrumPad, Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
@@ -17,6 +17,18 @@ export type EngineListener = (e: { playing: boolean; beat: number }) => void;
 
 /** Real-time engine: Web Audio lookahead scheduler over the pure event collector. */
 export class AudioEngine {
+  /**
+   * A drum-pad sound being auditioned from the pad's sound list (single click). Live playback and pad hits use it;
+   * the project — and so saving, undo and every export — is untouched until it is confirmed (double click).
+   */
+  padPreview: { trackId: string; index: number; pad: DrumPad } | null = null;
+  private withPreview(t: Track): Track {
+    const pv = this.padPreview;
+    if (!pv || pv.trackId !== t.id || !t.drums) return t;
+    const pads = t.drums.pads.slice(); pads[pv.index] = pv.pad;
+    return { ...t, drums: { ...t.drums, pads } };
+  }
+
   ctx: AudioContext;
   master: GainNode;
   analyser: AnalyserNode;
@@ -195,7 +207,7 @@ export class AudioEngine {
       const c = p.clips.find((x) => x.id === this.soloClipId);
       events = events.filter((e) => (e.kind === 'audio' ? e.clip.id === this.soloClipId : c && e.trackId === c.trackId && e.beat >= c.start && e.beat < c.start + c.length));
     }
-    const tracks = new Map(p.tracks.map((t) => [t.id, t]));
+    const tracks = new Map(p.tracks.map((t) => [t.id, this.withPreview(t)]));
     for (const ev of events) {
       const tr = tracks.get(ev.trackId);
       const ch = this.mixer.get(ev.trackId);
@@ -238,7 +250,8 @@ export class AudioEngine {
   // ---- live playing (computer keyboard / MIDI controller) ----
   async noteOn(trackId: string, note: number, velocity = 0.8) {
     await this.resume();
-    const t = this.project.tracks.find((x) => x.id === trackId);
+    const t0 = this.project.tracks.find((x) => x.id === trackId);
+    const t = t0 && this.withPreview(t0);
     const ch = this.mixer.get(trackId);
     if (!t || !ch) return;
     const key = `${trackId}:${note}`;

@@ -190,14 +190,14 @@ export function drumHit(
     s.stop(t + decay + 0.05);
     sources.push(s);
   };
-  const tone = (type: OscillatorType, f0: number, f1: number, sweep: number, peak: number, decay: number) => {
+  const tone = (type: OscillatorType, f0: number, f1: number, sweep: number, peak: number, decay: number, to: AudioNode = out) => {
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(f0, when);
     o.frequency.exponentialRampToValueAtTime(f1, when + sweep);
     const g = ctx.createGain();
     env(g, when, peak, decay);
-    o.connect(g).connect(out);
+    o.connect(g).connect(to);
     o.start(when);
     o.stop(when + decay + 0.05);
     sources.push(o);
@@ -218,8 +218,16 @@ export function drumHit(
   switch (pad.voice) {
     case 'kick': {
       const f = pad.pitched ? padFreq(pad) : DESIGNED_HZ.kick!;
-      tone('sine', f * 3.2, f, 0.07, 1, dec);
-      noiseSrc('lowpass', 2500, 0.5, 0.25, 0.012);
+      const k = pad.shape ?? {};
+      let body: AudioNode = out;
+      if (k.drive) { // saturation, level-matched
+        const ws = ctx.createWaveShaper();
+        const amt = 1 + k.drive * 8, n = 1024, curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(amt * x) / Math.tanh(amt); }
+        ws.curve = curve; ws.oversample = '2x'; ws.connect(out); body = ws;
+      }
+      tone(k.wave ?? 'sine', f * (k.startRatio ?? 3.2), f, k.sweep ?? 0.07, k.drive ? 0.85 : 1, dec, body);
+      noiseSrc('lowpass', k.clickHz ?? 2500, 0.5, k.click ?? 0.25, 0.012);
       break;
     }
     case 'snare': {

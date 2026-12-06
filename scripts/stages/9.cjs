@@ -1,0 +1,86 @@
+// Stage 9 (post-release): kick sound list — single click previews (heard, not saved), double click keeps it.
+const { stages, open, ok } = require('../stages.cjs');
+
+const H = (page, fn, arg) => page.evaluate(fn, arg);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+stages[9] = async (browser) => {
+  const { page, errors } = await open(browser);
+  page.on('dialog', (d) => d.accept());
+  await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
+  await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
+  await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
+  await page.waitForSelector('[data-testid=pad-sounds]');
+
+  const kickPad = () => H(page, () => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0]; return { preset: p.preset ?? null, voice: p.voice, root: p.rootNote, shape: p.shape ?? null }; });
+  // level of the live engine output 0.45 s after a pad hit (long kicks still sound, short ones have died)
+  const tailAfterHit = () => H(page, async () => {
+    const e = window.__432.engine; const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums');
+    await e.noteOn(t.id, 0, 0.9);
+    await new Promise((r) => setTimeout(r, 450));
+    const b = new Float32Array(e.analyser.fftSize); e.analyser.getFloatTimeDomainData(b);
+    let s = 0; for (const x of b) s += x * x; return Math.sqrt(s / b.length);
+  });
+  // kick body pitch in the offline (export) render of the SAVED project
+  const exportedKickHz = () => H(page, async () => {
+    const H = window.__432; const P = JSON.parse(JSON.stringify(H.getProject()));
+    const t = P.tracks.find((x) => x.kind === 'drums'); const steps = t.drums.pads.map(() => Array(16).fill(0)); steps[0][0] = 1;
+    P.clips = [{ id: 'k', type: 'drums', trackId: t.id, start: 0, length: 4, name: 'k', steps, patternOffset: 0 }];
+    P.tracks.forEach((x) => { x.mute = x.id !== t.id; }); P.loop.enabled = false;
+    const b = await H.renderProject(P, { from: 0, to: 2, tail: 0, limiter: false });
+    const d = b.getChannelData(0), sr = b.sampleRate, s0 = Math.round(0.16 * sr), n = Math.round(0.12 * sr);
+    const x = d.subarray(s0, s0 + n + Math.ceil(sr / 25)); let best = 0, bestR = -1; const r = [];
+    for (let lag = Math.floor(sr / 250); lag <= Math.ceil(sr / 25); lag++) { let a = 0, e1 = 0, e2 = 0; for (let k = 0; k < n; k++) { a += x[k] * x[k + lag]; e1 += x[k] * x[k]; e2 += x[k + lag] * x[k + lag]; } r[lag] = a / Math.sqrt(e1 * e2 + 1e-12); if (r[lag] > bestR) { bestR = r[lag]; best = lag; } }
+    for (let lag = Math.floor(sr / 250); lag < best; lag++) if (r[lag] >= 0.97 * bestR && r[lag] >= (r[lag - 1] ?? -1) && r[lag] >= (r[lag + 1] ?? -1)) { best = lag; break; }
+    return sr / best;
+  });
+
+  const names = await page.$$eval('[data-testid=pad-sounds] .soundlist button', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
+  const inUse = await page.textContent('[data-testid=pad-sounds]');
+  ok('Clicking Kick shows a list of kick sounds; the current one is marked', names.length === 9 && names.includes('Punchy') && /In use: Classic/.test(inUse), names.join(', '));
+
+  // ---- single click = preview: heard (live engine), but the song is unchanged
+  await page.click('[data-testid="sound-Sub"]');
+  await sleep(150);
+  const subTail = await tailAfterHit();
+  const afterSubClick = await kickPad();
+  const label = await page.textContent('[data-testid=sound-previewing]');
+  await page.click('[data-testid="sound-Tight"]');
+  await sleep(150);
+  const tightTail = await tailAfterHit();
+  ok('Single click previews: you hear the new kick (Sub still ringing at 0.45 s, Tight already gone)', subTail > 4 * tightTail && subTail > 0.01, `Sub ${subTail.toFixed(4)} vs Tight ${tightTail.toFixed(4)}`);
+  ok('…but nothing is saved: the song still has the Classic kick and the label says how to keep it', afterSubClick.preset === null && afterSubClick.shape === null && /Previewing “Sub” — double-click it to keep/.test(label), `${JSON.stringify(afterSubClick)} · ${label.trim()}`);
+  const undoBefore = await H(page, () => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].rootNote);
+
+  // ---- Escape cancels, back to the kept sound
+  await page.keyboard.press('Escape');
+  await sleep(100);
+  const afterEsc = await H(page, () => ({ preview: window.__432.engine.padPreview, label: document.querySelector('[data-testid=pad-sounds]').textContent }));
+  ok('Esc cancels the preview — the kept kick plays again', afterEsc.preview === null && /In use: Classic/.test(afterEsc.label));
+
+  // ---- double click = keep: saved, heard in the export, undoable, still on the 432 grid
+  await page.dblclick('[data-testid="sound-Punchy"]');
+  await sleep(150);
+  const kept = await kickPad();
+  const keptHz = await exportedKickHz();
+  const badge = await H(page, () => ({ kit: !!document.querySelector('[data-testid=kit-432]'), toast: [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ') }));
+  ok('Double click keeps it: saved as “Punchy” (A1), exported at 54 Hz, kit still “All beats at 432”',
+    kept.preset === 'Punchy' && kept.root === 33 && kept.shape?.drive === 0.3 && Math.abs(keptHz - 54) < 1.2 && badge.kit && /Kick is now “Punchy”/.test(badge.toast),
+    `${JSON.stringify(kept)} · export ${keptHz.toFixed(2)} Hz (A1 on 432 = 54.00) · ${badge.toast}`);
+  await page.keyboard.press('Control+z');
+  const undone = await kickPad();
+  ok('Ctrl+Z goes back to the previous kick (one undo step for the choice, none for previews)', undone.preset === null && undone.root === undoBefore, JSON.stringify(undone));
+
+  // ---- a preview is dropped when you move to another pad; previews never reach an export
+  await page.click('[data-testid="sound-Boom"]');
+  const exportWhilePreviewing = await exportedKickHz();
+  await page.getByRole('button', { name: /^Snare/ }).first().click().catch(() => {});
+  await H(page, () => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Snare') && !x.closest('.soundlist')); b?.click(); });
+  await sleep(150);
+  const afterSwitch = await H(page, () => ({ preview: window.__432.engine.padPreview, kick: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].preset ?? null }));
+  ok('Export ignores an unconfirmed preview; switching pads drops it', Math.abs(exportWhilePreviewing - 48.11) < 0.8 && afterSwitch.preview === null && afterSwitch.kick === null,
+    `export during Boom preview ${exportWhilePreviewing.toFixed(2)} Hz (kept Classic = 48.11) · ${JSON.stringify(afterSwitch)}`);
+  await page.screenshot({ path: require('path').join(require('../stages.cjs').outDir, 'stage9-kick-sounds.png') });
+
+  ok('No page errors during Stage 9', errors.length === 0, errors.slice(0, 3).join(' | '));
+};

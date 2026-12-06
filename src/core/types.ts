@@ -42,6 +42,9 @@ export type DrumVoice =
   // hand percussion (synthesized models)
   | 'conga' | 'bongo' | 'djembe' | 'tambourine' | 'clave' | 'cowbell';
 
+/** Synth-kick character: pitch drop start (× body pitch) and time, click level/brightness, saturation, body wave. */
+export interface KickShape { startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle' }
+
 export interface DrumPad {
   id: string;
   name: string;
@@ -60,6 +63,10 @@ export interface DrumPad {
   end?: number;
   /** sample pads: time-stretch the sample from the slicer's source BPM to the project BPM */
   matchTempo?: boolean;
+  /** synth kick character (optional — absent = the original kick). Chosen from the pad's sound list. */
+  shape?: KickShape;
+  /** name of the sound picked from the pad's sound list (display only) */
+  preset?: string;
   /** v2: optional per-pad mixer send / choke group are reserved */
 }
 

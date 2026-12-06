@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
@@ -10,12 +10,36 @@ import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
+import { currentSound, padSoundList, withSound, type PadSound } from '../core/padSounds';
 import { sliceBounds } from '../core/slicer';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
   const project = useStore(projectStore, (s) => s.project)!;
+  // sound list: single click previews (heard in playback, not saved), double click keeps it
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const cancelPreview = () => { getEngine().padPreview = null; setPreviewing(null); };
+  useEffect(() => cancelPreview, [track.id, index]); // switching pads or closing the panel restores the kept sound
+  useEffect(() => {
+    if (!previewing) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelPreview(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [previewing]);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
+  const sounds = padSoundList(pad);
+  const kept = sounds ? currentSound(pad, sounds) : null;
+  const preview = (snd: PadSound) => {
+    getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
+    setPreviewing(snd.name);
+    void getEngine().noteOn(track.id, index, 0.9);
+  };
+  const keep = (snd: PadSound) => {
+    getEngine().padPreview = null;
+    setPreviewing(null);
+    commit((d) => { const t = d.tracks.find((x) => x.id === track.id); if (t?.drums) t.drums.pads[index] = withSound(t.drums.pads[index] as DrumPad, snd); });
+    toast(`${pad.name} is now “${snd.name}”`, 'ok', 3000);
+  };
   const upd = (fn: (p: DrumPad) => void, key?: string) =>
     commit((d) => { const p = d.tracks.find((t) => t.id === track.id)?.drums?.pads[index]; if (p) fn(p as DrumPad); }, { coalesce: key });
   const sl = track.drums!.slicer;
@@ -64,6 +88,24 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
               {kit.offGrid.length > 0 && <button data-testid="kit-snap" onClick={snapAll} title="Tick Pitched on each at its nearest note (sound unchanged) and zero any Tune offset">Snap all to 432</button>}
             </span>}
       </div>
+      {sounds && (
+        <div className="col" style={{ gap: 4 }} data-testid="pad-sounds">
+          <span className="small dim">Kick sounds · click to hear it in your beat · <b>double-click to keep</b></span>
+          <div className="soundlist">
+            {sounds.map((snd) => (
+              <button key={snd.name} title={snd.desc} data-testid={`sound-${snd.name}`}
+                className={`${previewing === snd.name ? 'previewing' : ''} ${!previewing && kept === snd.name ? 'kept' : ''}`}
+                onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
+                {snd.name}{kept === snd.name && <span className="faint"> ✓</span>}
+              </button>
+            ))}
+          </div>
+          {previewing
+            ? <span className="small" data-testid="sound-previewing"><b>Previewing “{previewing}”</b> — double-click it to keep · Esc to go back to “{kept ?? 'current'}”
+                <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
+            : <span className="small faint">In use: <b>{kept ?? 'custom'}</b>{kept ? ` — ${sounds.find((x) => x.name === kept)?.desc ?? ''}` : ''}</span>}
+        </div>
+      )}
       <label className="row small">
         <input type="checkbox" data-testid="pad-pitched" checked={pad.pitched || fixedPitch} disabled={!pitchedAllowed || fixedPitch}
           onChange={(e) => updTuning((p) => {

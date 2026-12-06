@@ -418,3 +418,12 @@ Checks: `node scripts/stages.cjs 8` **8/8**, using real key presses:
 - a two-row copy pastes both at beat 4; undo removes the paste; the help lists the shortcut.
 
 Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
+
+## Stage 9 — Kick sound list (pick a different kick)
+
+- Selecting a kick pad shows 9 kick sounds on the right: Classic, Punchy, Tight, Boom, Sub, Hard, Lo-fi, Acoustic, 808 Long. Every one sits on a 432-grid note.
+- **Single click = preview.** The sound is heard in the beat (live playback) and on pad hits, but the project is not changed. Esc, Cancel or switching pads goes back to the kept sound.
+- **Double click = keep.** The pad is committed (undoable with Ctrl+Z), saved, and used by WAV export. A toast confirms it.
+- Preview runs only in the live engine (`engine.padPreview`); offline export never sees a preview.
+- Files: `src/core/padSounds.ts` (new), `KickShape` in `src/core/types.ts`, kick shape params in `src/audio/instruments.ts`, preview in `src/audio/engine.ts`, UI in `src/ui/StepSequencer.tsx`.
+- Test: `node scripts/stages.cjs 9` — 8/8. Regression: unit tests 58/58, stages 2/5/6/7/8, e2e 21/21.
