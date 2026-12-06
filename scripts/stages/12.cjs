@@ -1,0 +1,78 @@
+// Stage 12 (post-release): clap, closed hat and open hat libraries — each with its own 8 categories + Custom,
+// 9 sounds per category (72 per instrument), click previews, double-click keeps, every sound exports audibly,
+// no note shown (noise instruments need no tuning), kit stays “All beats at 432”, Custom slot per instrument.
+const { stages, open, ok } = require('../stages.cjs');
+const H = (page, fn, arg) => page.evaluate(fn, arg);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const FAMILIES = [
+  { fam: 'clap', pad: 'Clap', original: 'Palms', cats: 'Hands,Retro,Rave,Groove,Block Party,Arena,Breakbeat,Amapiano,Custom' },
+  { fam: 'hat', pad: 'Closed Hat', original: 'Chick', cats: 'Crisp,Circuit,Steel,Swing,Cypher,Electro,Liquid,Dancehall,Custom' },
+  { fam: 'openhat', pad: 'Open Hat', original: 'Breath', cats: 'Air,Analog,Wash,Offbeat,Boombox,Neon,Rollers,Carnival,Custom' },
+];
+
+stages[12] = async (browser) => {
+  const { page, errors } = await open(browser);
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(d.defaultValue()) : d.accept()));
+  await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
+  await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
+  await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
+
+  for (const F of FAMILIES) {
+    const idx = await H(page, (n) => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads.findIndex((p) => p.name === n), F.pad);
+    await page.locator('button', { hasText: new RegExp(`^${F.pad}$`) }).first().click();
+    await page.waitForSelector(`[data-testid="${F.fam}cat-${F.cats.split(',')[0]}"]`);
+    const pad = () => H(page, (i) => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[i]; return { preset: p.preset ?? null, voice: p.voice, decay: p.decay, pitched: p.pitched, shape: p.shape ?? null }; }, idx);
+    const peak = () => H(page, async (i) => {
+      const H = window.__432; const P = JSON.parse(JSON.stringify(H.getProject()));
+      const t = P.tracks.find((x) => x.kind === 'drums'); const steps = t.drums.pads.map(() => Array(16).fill(0)); steps[i][0] = 1;
+      P.clips = [{ id: 'c', type: 'drums', trackId: t.id, start: 0, length: 4, name: 'c', steps, patternOffset: 0 }];
+      P.tracks.forEach((x) => { x.mute = x.id !== t.id; }); P.loop.enabled = false;
+      const b = await H.renderProject(P, { from: 0, to: 1, tail: 0, limiter: false });
+      const d = b.getChannelData(0); let m = 0; for (let k = 0; k < b.sampleRate * 0.5; k++) m = Math.max(m, Math.abs(d[k])); return m;
+    }, idx);
+
+    const chips = await page.$$eval('[data-testid=pad-sounds] .soundcats .chip', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
+    const cats = {};
+    for (const c of chips.slice(0, -1)) { await page.click(`[data-testid="${F.fam}cat-${c}"]`); cats[c] = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim())); }
+    const names = Object.values(cats).flat();
+    await page.click(`[data-testid="${F.fam}cat-${chips[0]}"]`);
+    const kept = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname').catch(() => null);
+    const notes = await page.$$eval('[data-testid=pad-sounds] .soundpad .snote', (b) => b.map((x) => x.textContent.trim()).filter(Boolean));
+    ok(`${F.pad}: its own 8 categories + Custom, 9 sounds each (72), original “${F.original}” in use, no note labels`,
+      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 72 && kept === F.original && notes.length === 0,
+      `${chips.join(' · ')} · kept ${kept} · notes ${notes.length}`);
+    const show = (n) => page.click(`[data-testid="${F.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
+
+    const probe = names[20];
+    await show(probe); await page.click(`[data-testid="sound-${probe}"]`); await sleep(80);
+    const during = await pad();
+    ok(`${F.pad}: single click previews without changing the song`, during.preset === null && (await page.textContent('[data-testid=sound-previewing]')).includes(`Previewing “${probe}”`), JSON.stringify(during));
+    await page.keyboard.press('Escape');
+
+    const bad = []; let quiet = 1;
+    for (const n of names) {
+      await show(n); await page.dblclick(`[data-testid="sound-${n}"]`); await sleep(40);
+      const p = await pad(); const pk = await peak(); quiet = Math.min(quiet, pk);
+      if (p.preset !== n || pk < 0.02) bad.push(`${n} (${p.preset}, peak ${pk.toFixed(3)})`);
+    }
+    const kit = await H(page, () => !!document.querySelector('[data-testid=kit-432]'));
+    ok(`${F.pad}: all 72 sounds can be kept and export audibly; kit stays “All beats at 432”`, bad.length === 0 && kit, bad.length ? 'BAD ' + bad.join(', ') : `quietest peak ${quiet.toFixed(3)}`);
+
+    // Custom slot for this instrument
+    await H(page, (i) => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[i]; p.decay = 0.123; }), idx);
+    const before = await pad();
+    await page.click(`[data-testid="${F.fam}cat-Custom"]`);
+    await page.click('[data-testid="custom-save-0"]');
+    await page.waitForSelector('[data-testid=pad-sounds] .soundpad:not(.empty) .sname');
+    const savedName = await page.textContent('[data-testid=pad-sounds] .soundpad:not(.empty) .sname');
+    await show(names[0]); await page.dblclick(`[data-testid="sound-${names[0]}"]`);
+    await page.click(`[data-testid="${F.fam}cat-Custom"]`); await page.dblclick(`[data-testid="sound-${savedName}"]`); await sleep(60);
+    const mine = await pad();
+    const stored = await H(page, async (f) => (await window.__432.idb.kvGet('customSounds:v2'))[f].filter((x) => x.sound).length, F.fam);
+    ok(`${F.pad}: Custom slot saves your sound and brings its settings back`, /^custom:/.test(mine.preset) && mine.decay === 0.123 && before.decay === 0.123 && stored === 1, `${savedName} · ${JSON.stringify(mine)}`);
+    await page.click(`[data-testid="remove-${savedName}"]`);
+    await page.waitForSelector('[data-testid="custom-save-0"]');
+  }
+  ok('No page errors during Stage 12', errors.length === 0, errors.slice(0, 3).join(' | '));
+};

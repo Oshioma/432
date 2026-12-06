@@ -48,7 +48,7 @@ export interface KickShape {
   startRatio?: number; sweep?: number; click?: number; clickHz?: number; drive?: number; wave?: 'sine' | 'triangle';
   /** short mid “knock” an octave above the body, 0–1 */ knock?: number;
   /** snare: body tone level and length, noise (wires) level / filter / tone, an octave-above ring tone, a clap layer */
-  body?: number; bodyDecay?: number; noise?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
+  body?: number; bodyDecay?: number; noise?: number; /** claps: number of bursts and their spacing (s); hats/claps: metallic layer level and pitch */ bursts?: number; spread?: number; metal?: number; metalRatio?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
 }
 
 export interface DrumPad {
@@ -72,7 +72,7 @@ export interface DrumPad {
   /** synth kick character (optional — absent = the original kick). Chosen from the pad's sound list. */
   shape?: KickShape;
   /** which sound library the pad belongs to (kept when a sample renames the pad) */
-  role?: 'kick' | 'snare';
+  role?: 'kick' | 'snare' | 'clap' | 'hat' | 'openhat';
   /** name of the sound picked from the pad's sound list (display only) */
   preset?: string;
   /** v2: optional per-pad mixer send / choke group are reserved */

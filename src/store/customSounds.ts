@@ -1,12 +1,12 @@
 import { createStore } from '../lib/createStore';
 import { idb } from './db';
-import { CUSTOM_SLOTS, snapshotPad, type CustomSound, type SoundFamily } from '../core/padSounds';
+import { CUSTOM_SLOTS, snapshotPad, SOUND_FAMILIES, type CustomSound, type SoundFamily } from '../core/padSounds';
 import type { DrumPad } from '../core/types';
 import { supabase } from '../cloud/supabase';
 import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
 
 /**
- * The user's own pad sounds (the “Custom” chip): 9 slots per family (kick, snare).
+ * The user's own pad sounds (the “Custom” chip): 9 slots per family (kick, snare, clap, closed hat, open hat).
  *
  * - Kept on this device in IndexedDB, so they survive a refresh and work offline / signed out.
  * - When signed in they sync to the account (table `custom_sounds`, owner-only RLS): every device signed in to the
@@ -18,14 +18,15 @@ import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
  */
 export interface Slot { sound: CustomSound | null; stamp: number }
 type Slots = Record<SoundFamily, Slot[]>;
+const allEmpty = (): Slots => Object.fromEntries(SOUND_FAMILIES.map((f) => [f, empty()])) as Slots;
 interface Saved extends Slots { owner: string | null }
 
 const KEY = 'customSounds:v2';
-const FAMILIES: SoundFamily[] = ['kick', 'snare'];
+const FAMILIES: SoundFamily[] = SOUND_FAMILIES;
 const empty = (): Slot[] => Array.from({ length: CUSTOM_SLOTS }, () => ({ sound: null, stamp: 0 }));
 
-export const customSounds = createStore<{ kick: Slot[]; snare: Slot[]; loaded: boolean; syncing: boolean; error: string | null }>({
-  kick: empty(), snare: empty(), loaded: false, syncing: false, error: null,
+export const customSounds = createStore<Slots & { loaded: boolean; syncing: boolean; error: string | null }>({
+  ...allEmpty(), loaded: false, syncing: false, error: null,
 });
 
 let owner: string | null = null;
@@ -37,7 +38,7 @@ const userId = () => syncStore.get().user?.id ?? null;
 
 async function persist() {
   const s = customSounds.get();
-  const saved: Saved = { owner, kick: s.kick, snare: s.snare };
+  const saved = { owner, ...Object.fromEntries(SOUND_FAMILIES.map((f) => [f, s[f]])) } as Saved;
   await idb.kvSet(KEY, saved);
 }
 
@@ -50,11 +51,11 @@ export async function loadCustomSounds() {
   if (!saved) {
     // first run after the kick-only version: bring those slots over (stamped now so they upload at next sign-in)
     const old = await idb.kvGet<(CustomSound | null)[]>('customKicks');
-    saved = { owner: null, kick: empty(), snare: empty() };
+    saved = { owner: null, ...allEmpty() };
     old?.forEach((c, i) => { if (c && i < CUSTOM_SLOTS) saved!.kick[i] = { sound: c, stamp: Date.now() }; });
   }
   owner = saved.owner;
-  customSounds.set({ kick: fill(saved.kick), snare: fill(saved.snare), loaded: true });
+  customSounds.set({ ...Object.fromEntries(SOUND_FAMILIES.map((f) => [f, fill(saved![f])])), loaded: true });
   await persist();
 
   let prev = userId();
@@ -77,7 +78,7 @@ function fill(a: Slot[] | undefined): Slot[] { return Array.from({ length: CUSTO
 async function forgetAccountSounds() {
   if (!owner) return;
   owner = null;
-  customSounds.set({ kick: empty(), snare: empty(), error: null });
+  customSounds.set({ ...allEmpty(), error: null });
   await persist();
 }
 
@@ -92,7 +93,7 @@ export function syncCustomSounds(force = false): Promise<void> {
     customSounds.set({ syncing: true });
     try {
       if (owner && owner !== u) { // another account's sounds were on this device: never upload them into this one
-        customSounds.set({ kick: empty(), snare: empty() });
+        customSounds.set(allEmpty());
       }
       owner = u;
       const { data, error } = await supabase!.from('custom_sounds').select('family,slot,data,asset_id,updated_at');

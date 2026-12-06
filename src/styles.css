@@ -314,4 +314,4 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 .soundpad .sremove { position: absolute; top: 3px; right: 5px; font-size: 14px; color: var(--faint); padding: 0 3px; border-radius: 4px; }
 .soundpad .sremove:hover { color: #ff9a8a; background: #3a1f1f; }
 .soundpad .sname { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@container (max-width: 620px) { .soundpad .sname { white-space: normal; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; } }
+@container (max-width: 620px) { .soundpad { padding: 6px; } .soundpad .sname { white-space: normal; word-break: normal; overflow-wrap: normal; hyphens: manual; font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; } }

@@ -42,7 +42,9 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const customList = custom.map((c) => (c ? customSound(c, family!) : null));
   const allSounds = [...(lib?.sounds ?? []), ...customList.filter((x): x is PadSound => !!x)];
   const soundName = (key: string | null) => (key ? allSounds.find((x) => x.key === key)?.name ?? (key.startsWith('custom:') ? `your saved ${family}` : key) : 'custom');
-  const cat = chosenCat ?? categoryOf(kept, family ?? 'kick');
+  // a category chosen on another pad may not exist in this instrument's library (switching Kick → Snare): fall back
+  const validCat = (c: string | null) => c && (c === CUSTOM_CATEGORY || lib?.categories.some((x) => x.name === c)) ? c : null;
+  const cat = validCat(chosenCat) ?? categoryOf(kept, family ?? 'kick');
   const preview = (snd: PadSound) => {
     getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
     setPreviewing(snd.key);
@@ -231,9 +233,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
 function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: {
   snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => void; onKeep: (s: PadSound) => void; onRemove?: () => void;
 }) {
-  const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : 'sample') : noteName(snd.rootNote);
+  // claps and hats are noise: no note to show (they need no tuning to be at 432)
+  const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : 'sample') : canPitch(snd.voice) ? noteName(snd.rootNote) : '';
   return (
-    <button title={`${snd.desc} · ${note}`} data-testid={`sound-${snd.name}`}
+    <button title={note ? `${snd.desc} · ${note}` : snd.desc} data-testid={`sound-${snd.name}`}
       className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''}`}
       onClick={() => onPreview(snd)} onDoubleClick={() => onKeep(snd)}>
       {kept && <span className="keptmark">✓ in use</span>}

@@ -37,7 +37,7 @@ stages[9] = async (browser) => {
 
   const chips = await page.$$eval('[data-testid=pad-sounds] .soundcats .chip', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
   const cats = {};
-  for (const c of chips.slice(0, 5)) {
+  for (const c of chips.slice(0, -1)) {
     await page.click(`[data-testid="kickcat-${c}"]`);
     cats[c] = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
   }
@@ -45,8 +45,8 @@ stages[9] = async (browser) => {
   const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   const inUse = await page.textContent('[data-testid=pad-sounds]');
   const names = Object.values(cats).flat();
-  ok('Kick shows category chips Classic · 808 · Techno · House · Hip Hop · Custom, 9 kicks in each, the one in use marked',
-    chips.join(',') === 'Classic,808,Techno,House,Hip Hop,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 45 && keptName === 'Classic' && /In use: Classic/.test(inUse),
+  ok('Kick shows 8 category chips + Custom, 9 kicks in each, the one in use marked',
+    chips.join(',') === 'Classic,808,Techno,House,Hip Hop,Synthwave,Drum & Bass,Latin,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 72 && keptName === 'Classic' && /In use: Classic/.test(inUse),
     chips.join(' · ') + ' · ' + Object.entries(cats).map(([c, l]) => `${c}: ${l.length}`).join(', ') + ' · kept: ' + keptName);
   const catOf = (n) => Object.keys(cats).find((c) => cats[c].includes(n));
   const show = (n) => page.click(`[data-testid="kickcat-${catOf(n)}"]`);
@@ -97,7 +97,7 @@ stages[9] = async (browser) => {
     rows.push({ n, ok: k.preset === n && Math.abs(1200 * Math.log2(hz / want)) < 35, txt: `${n} ${hz.toFixed(1)}/${want.toFixed(1)}` });
   }
   const bad = rows.filter((r) => !r.ok);
-  ok('All 45 built-in kicks can be kept, export audibly, and sit on their 432 note (±35 ¢ measured)', bad.length === 0, (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
+  ok('All 72 built-in kicks can be kept, export audibly, and sit on their 432 note (±35 ¢ measured)', bad.length === 0, (bad.length ? 'BAD ' + bad.map((r) => r.txt).join(', ') + ' · ' : '') + rows.map((r) => r.txt).join(', '));
   await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; Object.assign(p, { voice: 'kick', rootNote: 31, decay: 0.45, gain: 0.8, preset: undefined }); delete p.shape; delete p.preset; }));
 
   // ---- Custom: save your own tweaked kick, it survives a refresh, can be kept like any other, and removed

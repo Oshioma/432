@@ -203,13 +203,22 @@ export function drumHit(
     sources.push(o);
   };
 
+  // optional tanh saturation (level-matched) for shaped voices; returns where the voice should connect
+  const driveTo = (drive?: number): AudioNode => {
+    if (!drive) return out;
+    const ws = ctx.createWaveShaper();
+    const amt = 1 + drive * 8, n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(amt * x) / Math.tanh(amt); }
+    ws.curve = curve; ws.oversample = '2x'; ws.connect(out);
+    return ws;
+  };
   // inharmonic square cluster (cymbal / hat / jingle body), high-passed
-  const metal = (hp: number, peak: number, decay: number, t = when) => {
+  const metal = (hp: number, peak: number, decay: number, t = when, ratio = 1, to: AudioNode = out) => {
     const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
     const g = ctx.createGain(); env(g, t, peak, decay);
-    f.connect(g).connect(out);
+    f.connect(g).connect(to);
     for (const r of [2, 3, 4.16, 5.43, 6.79, 8.21]) {
-      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 40 * r * 2.17;
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 40 * r * 2.17 * ratio;
       o.connect(f); o.start(t); o.stop(t + decay + 0.05); sources.push(o);
     }
     end = Math.max(end, t + decay + 0.05);
@@ -253,14 +262,27 @@ export function drumHit(
       }
       break;
     }
-    case 'clap': {
-      for (let i = 0; i < 3; i++) noiseSrc('bandpass', 1150, 1.2, 0.8, 0.012, when + i * 0.011);
-      noiseSrc('bandpass', 1150, 1.0, 0.65, dec, when + 0.033);
-      end = when + 0.033 + dec + 0.05;
+    case 'clap': { // defaults reproduce the original clap: 3 bursts 11 ms apart, then the tail
+      const k = pad.shape ?? {}, dst = driveTo(k.drive);
+      const type = k.noiseType ?? 'bandpass', hz = k.noiseHz ?? 1150, lvl = k.noise ?? 1;
+      const n = Math.max(1, Math.round(k.bursts ?? 3)), sp = k.spread ?? 0.011, tailAt = when + n * sp;
+      for (let i = 0; i < n; i++) noiseSrc(type, hz, k.noiseQ ?? 1.2, 0.8 * lvl, 0.012, when + i * sp, dst);
+      noiseSrc(type, hz, k.noiseQ ?? 1.0, 0.65 * lvl * (k.body ?? 1), dec, tailAt, dst);
+      if (k.click) noiseSrc('bandpass', k.clickHz ?? 3000, 1.5, k.click, 0.006, when, dst);
+      if (k.metal) metal(hz, 0.25 * k.metal, dec * 0.6, when, k.metalRatio ?? 1, dst);
+      end = tailAt + dec + 0.05;
       break;
     }
-    case 'hat': noiseSrc('highpass', 7500, 0.8, 0.45, dec); break;
-    case 'openhat': noiseSrc('highpass', 6800, 0.7, 0.4, dec); break;
+    case 'hat':
+    case 'openhat': { // defaults reproduce the original hats (high-passed noise)
+      const k = pad.shape ?? {}, dst = driveTo(k.drive), open = pad.voice === 'openhat';
+      const hz = k.noiseHz ?? (open ? 6800 : 7500);
+      const lvl = (open ? 0.4 : 0.45) * (k.noise ?? 1);
+      if (lvl > 0) noiseSrc(k.noiseType ?? 'highpass', hz, k.noiseQ ?? (open ? 0.7 : 0.8), lvl, dec, when, dst);
+      if (k.metal) metal(Math.min(hz, 7000), 0.3 * k.metal, dec, when, k.metalRatio ?? 1, dst);
+      if (k.click) noiseSrc('bandpass', k.clickHz ?? 8000, 1.5, k.click, 0.004, when, dst);
+      break;
+    }
     case 'shaker': {
       const s = ctx.createBufferSource();
       s.buffer = noise(ctx); s.loop = true;
