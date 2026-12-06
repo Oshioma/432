@@ -428,6 +428,9 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Files: `src/core/padSounds.ts` (new), `KickShape` in `src/core/types.ts`, kick shape params in `src/audio/instruments.ts`, preview in `src/audio/engine.ts`, UI in `src/ui/StepSequencer.tsx`.
 - Test: `node scripts/stages.cjs 9` — 8/8. Regression: unit tests 58/58, stages 2/5/6/7/8, e2e 21/21.
 
+### Stage 9 follow-up — sound pads
+- The kick sounds moved out of the settings column into their own panel to the right (the empty space beside the pad settings), shown as 104 px square pads: name, short description, and the 432 note in the corner. “✓ in use” has a green border; the one you're hearing has a gold glow. Click and double-click work the same as before.
+
 ## Stage 10 — Save As
 
 - Project menu → **Save As…** (also **Ctrl/⌘ ⇧ S**). It asks for a name (default “<name> copy”), saves the current work, copies the whole project to a new id, and switches to the copy. The original stays exactly as it was. Cancel does nothing.

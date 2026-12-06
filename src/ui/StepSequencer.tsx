@@ -73,6 +73,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     : null;
   const matchKey = () => { if (bodyHz != null) updTuning((p) => { p.rootNote = keyNoteNear(bodyHz, tonic); p.tuneCents = 0; p.pitched = true; }); };
   return (
+    <>
     <div className="col padpanel">
       <div className="row"><b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span>
         <span style={{ marginLeft: 'auto' }} />
@@ -88,24 +89,6 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
               {kit.offGrid.length > 0 && <button data-testid="kit-snap" onClick={snapAll} title="Tick Pitched on each at its nearest note (sound unchanged) and zero any Tune offset">Snap all to 432</button>}
             </span>}
       </div>
-      {sounds && (
-        <div className="col" style={{ gap: 4 }} data-testid="pad-sounds">
-          <span className="small dim">Kick sounds · click to hear it in your beat · <b>double-click to keep</b></span>
-          <div className="soundlist">
-            {sounds.map((snd) => (
-              <button key={snd.name} title={snd.desc} data-testid={`sound-${snd.name}`}
-                className={`${previewing === snd.name ? 'previewing' : ''} ${!previewing && kept === snd.name ? 'kept' : ''}`}
-                onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
-                {snd.name}{kept === snd.name && <span className="faint"> ✓</span>}
-              </button>
-            ))}
-          </div>
-          {previewing
-            ? <span className="small" data-testid="sound-previewing"><b>Previewing “{previewing}”</b> — double-click it to keep · Esc to go back to “{kept ?? 'current'}”
-                <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
-            : <span className="small faint">In use: <b>{kept ?? 'custom'}</b>{kept ? ` — ${sounds.find((x) => x.name === kept)?.desc ?? ''}` : ''}</span>}
-        </div>
-      )}
       <label className="row small">
         <input type="checkbox" data-testid="pad-pitched" checked={pad.pitched || fixedPitch} disabled={!pitchedAllowed || fixedPitch}
           onChange={(e) => updTuning((p) => {
@@ -181,6 +164,31 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
         <button onClick={() => void getEngine().noteOn(track.id, index, 0.9)}>▶ Hit</button>
       </div>
     </div>
+    {sounds && (
+      <div className="col soundpanel" data-testid="pad-sounds">
+        <div className="row small"><b>{pad.name} sounds</b><span className="faint">· click to hear it in your beat · <b>double-click to keep</b></span></div>
+        <div className="soundpads">
+          {sounds.map((snd) => {
+            const isKept = kept === snd.name;
+            return (
+              <button key={snd.name} title={`${snd.desc} · ${noteName(snd.rootNote)}`} data-testid={`sound-${snd.name}`}
+                className={`soundpad ${previewing === snd.name ? 'previewing' : ''} ${isKept ? 'kept' : ''}`}
+                onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
+                {isKept && <span className="keptmark">✓ in use</span>}
+                <span className="sname">{snd.name}</span>
+                <span className="sdesc">{snd.desc}</span>
+                <span className="snote">{noteName(snd.rootNote)}</span>
+              </button>
+            );
+          })}
+        </div>
+        {previewing
+          ? <span className="small" data-testid="sound-previewing"><b>Previewing “{previewing}”</b> — double-click it to keep · Esc to go back to “{kept ?? 'current'}”
+              <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
+          : <span className="small faint">In use: <b>{kept ?? 'custom'}</b>{kept ? ` — ${sounds.find((x) => x.name === kept)?.desc ?? ''}` : ''}</span>}
+      </div>
+    )}
+    </>
   );
 }
 

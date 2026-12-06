@@ -35,9 +35,10 @@ stages[9] = async (browser) => {
     return sr / best;
   });
 
-  const names = await page.$$eval('[data-testid=pad-sounds] .soundlist button', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
+  const names = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
+  const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   const inUse = await page.textContent('[data-testid=pad-sounds]');
-  ok('Clicking Kick shows a list of kick sounds; the current one is marked', names.length === 9 && names.includes('Punchy') && /In use: Classic/.test(inUse), names.join(', '));
+  ok('Clicking Kick shows 9 kick sound pads beside the settings; the current one is marked', names.length === 9 && names.includes('Punchy') && keptName === 'Classic' && /In use: Classic/.test(inUse), names.join(', ') + ' · kept: ' + keptName);
 
   // ---- single click = preview: heard (live engine), but the song is unchanged
   await page.click('[data-testid="sound-Sub"]');
@@ -75,7 +76,7 @@ stages[9] = async (browser) => {
   await page.click('[data-testid="sound-Boom"]');
   const exportWhilePreviewing = await exportedKickHz();
   await page.getByRole('button', { name: /^Snare/ }).first().click().catch(() => {});
-  await H(page, () => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Snare') && !x.closest('.soundlist')); b?.click(); });
+  await H(page, () => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Snare') && !x.closest('.soundpads')); b?.click(); });
   await sleep(150);
   const afterSwitch = await H(page, () => ({ preview: window.__432.engine.padPreview, kick: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].preset ?? null }));
   ok('Export ignores an unconfirmed preview; switching pads drops it', Math.abs(exportWhilePreviewing - 48.11) < 0.8 && afterSwitch.preview === null && afterSwitch.kick === null,

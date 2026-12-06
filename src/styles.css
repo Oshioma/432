@@ -276,7 +276,18 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 .kitbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
 
 /* pad sound list: click = preview, double-click = keep */
-.soundlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.soundlist button { padding: 4px 6px; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.soundlist button.kept { border-color: #3f9c7c; color: #9ff0d4; }
-.soundlist button.previewing { border-color: var(--gold); color: var(--gold2); background: #2a210d; box-shadow: 0 0 0 1px var(--gold) inset; }
+
+/* kick sound pads (right of the pad settings) */
+.soundpanel { border-left: 1px solid var(--line); padding-left: 14px; gap: 8px; min-width: 0; }
+.soundpads { display: grid; grid-template-columns: repeat(3, 104px); gap: 8px; }
+.soundpad { position: relative; width: 104px; height: 104px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px;
+  padding: 8px; text-align: left; border-radius: 8px; background: var(--bg4); border: 1px solid var(--line2); cursor: pointer; transition: transform .06s, background .1s; }
+.soundpad:hover { background: #2a3040; }
+.soundpad:active { transform: scale(0.97); }
+.soundpad .sname { font-size: 14px; font-weight: 600; }
+.soundpad .sdesc { white-space: normal; width: 100%; word-break: break-word; font-size: 10.5px; line-height: 1.25; color: var(--dim, #9aa3b5); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.soundpad .snote { position: absolute; top: 7px; right: 8px; font-size: 10px; color: var(--faint, #6b7385); font-family: ui-monospace, monospace; }
+.soundpad .keptmark { position: absolute; top: 6px; left: 8px; font-size: 10px; color: #9ff0d4; }
+.soundpad.kept { border-color: #3f9c7c; box-shadow: 0 0 0 1px #3f9c7c inset; }
+.soundpad.previewing { border-color: var(--gold); background: #2a210d; box-shadow: 0 0 0 2px var(--gold) inset, 0 0 14px rgba(232,176,74,.35); }
+.soundpad.previewing .sname { color: var(--gold2); }
