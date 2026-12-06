@@ -34,6 +34,7 @@ function useShortcuts() {
       if (mod && e.code === 'KeyV' && !e.shiftKey) { e.preventDefault(); C.pasteClipboard(); return; }
       if (mod && e.code === 'KeyE' && e.shiftKey) { e.preventDefault(); ui.set({ dialog: 'export' }); return; }
       if (mod && e.code === 'KeyE') { e.preventDefault(); C.splitSelectedAt(); return; }
+      if (mod && e.shiftKey && e.code === 'KeyS') { e.preventDefault(); const cur = projectStore.get().project; if (cur) { const n = window.prompt('Save a copy of this project as…', `${cur.name} copy`); if (n?.trim()) void C.saveProjectAs(n); } return; }
       if (mod && e.code === 'KeyS') { e.preventDefault(); void C.saveNowWithFeedback(); return; }
       if (mod) return;
       const st = ui.get();

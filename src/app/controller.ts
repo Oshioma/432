@@ -92,6 +92,24 @@ export async function newProject(kind: 'empty' | 'demo', name?: string, demo?: s
   } finally { ui.set({ busy: null }); }
 }
 
+/** Save As: copy the open project (with all its audio) under a new name and switch to the copy. The original stays as it was last saved. */
+export async function saveProjectAs(name: string) {
+  const clean = name.trim().slice(0, 120);
+  if (!clean) return;
+  await saveNow();
+  const src = getProject();
+  const now = Date.now();
+  const copy: Project = { ...structuredClone(src), id: uuid(), name: clean, createdAt: now, updatedAt: now };
+  await idb.putProject(copy);
+  const m = await idb.getSync(copy.id);
+  m.localRev = 1;
+  await idb.putSync(m);
+  await markNewProjectForCloud(copy.id);
+  await openProjectObject(copy);
+  void backupProject(copy.id);
+  toast(`Saved as “${clean}” — you're now working on the copy. “${src.name}” is unchanged.`, 'ok', 5000);
+}
+
 export async function openProject(id: string) {
   await saveNow();
   const p = await idb.getProject(id);

@@ -427,3 +427,10 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Preview runs only in the live engine (`engine.padPreview`); offline export never sees a preview.
 - Files: `src/core/padSounds.ts` (new), `KickShape` in `src/core/types.ts`, kick shape params in `src/audio/instruments.ts`, preview in `src/audio/engine.ts`, UI in `src/ui/StepSequencer.tsx`.
 - Test: `node scripts/stages.cjs 9` — 8/8. Regression: unit tests 58/58, stages 2/5/6/7/8, e2e 21/21.
+
+## Stage 10 — Save As
+
+- Project menu → **Save As…** (also **Ctrl/⌘ ⇧ S**). It asks for a name (default “<name> copy”), saves the current work, copies the whole project to a new id, and switches to the copy. The original stays exactly as it was. Cancel does nothing.
+- Audio isn't duplicated: the copy points at the same stored recordings. Deleting either project never deletes audio, so both keep working. Cloud backup of the copy starts automatically when you're signed in.
+- `saveProjectAs()` in `src/app/controller.ts`; menu item in `TopBar.tsx`; shortcut in `App.tsx`; listed in help.
+- Test: `node scripts/stages.cjs 10` — 10/10.

@@ -261,6 +261,7 @@ export function HelpDialog() {
         <tr><td><kbd>Ctrl/⌘ E</kbd></td><td>Split at playhead</td></tr>
         <tr><td><kbd>Ctrl/⌘ Z</kbd> · <kbd>Ctrl/⌘ ⇧ Z</kbd></td><td>Undo · redo</td></tr>
         <tr><td><kbd>Ctrl/⌘ S</kbd></td><td>Save now (projects also save automatically)</td></tr>
+        <tr><td><kbd>Ctrl/⌘ ⇧ S</kbd></td><td>Save As… (copy the project under a new name and keep working on the copy)</td></tr>
         <tr><td><kbd>Ctrl/⌘ ⇧ E</kbd></td><td>Export dialog (mix WAV, stems, MIDI)</td></tr>
         <tr><td><kbd>Home</kbd> / <kbd>Enter</kbd> · <kbd>End</kbd></td><td>Go to start · go to end of song</td></tr>
         <tr><td><kbd>←</kbd> <kbd>→</kbd> (<kbd>⇧</kbd>)</td><td>Move the playhead by a bar (by a beat)</td></tr>
