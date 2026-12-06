@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useStore } from '../lib/createStore';
-import { commit } from '../store/projectStore';
+import { commit, projectStore } from '../store/projectStore';
 import { ui } from '../store/ui';
 import { getEngine } from '../audio/engine';
 import * as C from '../app/controller';
 import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
+import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
 import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
@@ -12,6 +13,7 @@ import { decodedNow } from '../audio/assets';
 import { sliceBounds } from '../core/slicer';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
+  const project = useStore(projectStore, (s) => s.project)!;
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const upd = (fn: (p: DrumPad) => void, key?: string) =>
@@ -19,16 +21,34 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const sl = track.drums!.slicer;
   const dbuf = sl ? decodedNow(sl.assetId) : null;
   const slices = sl && dbuf ? sliceBounds(sl, dbuf.duration) : [];
-  const pitchedAllowed = pad.voice !== 'clap' && pad.voice !== 'hat' && pad.voice !== 'openhat' && pad.voice !== 'shaker';
+  const pitchedAllowed = canPitch(pad.voice);
+  const fixedPitch = ALWAYS_PITCHED.includes(pad.voice);
+  const designed = DESIGNED_HZ[pad.voice];
+  const bodyHz = padBodyHz(pad);
+  const tonic = songTonic(project);
+  const keyName = `${NOTE_NAMES[tonic]} ${(project.key ?? { mode: 'minor' }).mode}${project.key ? '' : ' (default)'}`;
+  const matchKey = () => { if (bodyHz != null) upd((p) => { p.rootNote = keyNoteNear(bodyHz, tonic); p.tuneCents = 0; p.pitched = true; }); };
   return (
     <div className="col padpanel">
       <div className="row"><b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span></div>
       <label className="row small">
-        <input type="checkbox" checked={pad.pitched} disabled={!pitchedAllowed && pad.voice !== 'sample'} onChange={(e) => upd((p) => { p.pitched = e.target.checked; })} />
+        <input type="checkbox" data-testid="pad-pitched" checked={pad.pitched || fixedPitch} disabled={!pitchedAllowed || fixedPitch}
+          onChange={(e) => upd((p) => {
+            p.pitched = e.target.checked;
+            // start from the note the sound already has, so ticking the box doesn't change it — only snaps it to the 432 grid
+            if (p.pitched && designed != null) { p.rootNote = nearestNote(designed); p.tuneCents = 0; }
+          })} />
         Pitched (follows 432 tuning)
       </label>
-      {!pad.pitched && <span className="small faint">Unpitched — plays as designed/recorded.</span>}
-      {pad.pitched && (
+      {!pad.pitched && !fixedPitch && (
+        <span className="small faint" data-testid="pad-pitch-hint">
+          {designed != null
+            ? <>Unpitched — about {designed} Hz as designed. Closest 432 note: <b>{describeNote(nearestNote(designed))}</b>. Tick Pitched to snap it there.</>
+            : pad.voice === 'sample' ? 'Unpitched — plays as recorded.' : 'No definite pitch — plays as designed (doesn’t need tuning).'}
+        </span>
+      )}
+      {fixedPitch && <span className="small faint">Tuned drum — always plays its root note on the 432 grid.</span>}
+      {(pad.pitched || fixedPitch) && (
         <>
           <label className="row small">Root note
             <select value={pad.rootNote} onChange={(e) => upd((p) => { p.rootNote = parseInt(e.target.value); })}>
@@ -36,6 +56,14 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
             </select>
             <span className="faint mono">{pad.voice === 'sample' ? '' : `${(midiToFreq(pad.rootNote) * centsToRatio(pad.tuneCents)).toFixed(2)} Hz`}</span>
           </label>
+          {bodyHz != null && (
+            <div className="row small gap">
+              <button data-testid="pad-match-key" onClick={matchKey} title="Root note = the song key's note nearest to this drum's pitch (set the key in the Tuning View)">
+                Match song key
+              </button>
+              <span className="faint">{keyName} → {noteName(keyNoteNear(bodyHz, tonic))}</span>
+            </div>
+          )}
           <Knob label="Tune" min={-100} max={100} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />
           {pad.voice === 'sample' && (
             <label className="row small">Sample source

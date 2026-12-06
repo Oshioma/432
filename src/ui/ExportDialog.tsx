@@ -5,6 +5,51 @@ import * as C from '../app/controller';
 import { useDraft } from '../lib/draft';
 import { CENTS_440_TO_432 } from '../core/tuning';
 import { Dialog } from './common';
+import { projectStore, commit } from '../store/projectStore';
+import { tuningIssues, applyTuningFix, defaultFix, type TuningIssue, type TuningFix } from '../core/tuningCheck';
+
+const ISSUE_TEXT: Record<TuningIssue['kind'], string> = {
+  'clip-440': 'labelled 440 Hz but not converted',
+  'clip-unknown': 'source tuning unknown',
+  'sampler-unknown': 'sampler: source tuning unknown',
+  'pad-unknown': 'pitched pad sample: source tuning unknown',
+};
+
+/** Pre-export check: anything pitched that is not confirmed at A4 = 432 Hz, with one-click fixes. */
+export function TuningCheck() {
+  const project = useStore(projectStore, (s) => s.project);
+  if (!project) return null;
+  const issues = tuningIssues(project);
+  const fix = (list: TuningIssue[], f?: TuningFix) => commit((d) => { for (const i of list) applyTuningFix(d, i, f ?? defaultFix(i)); });
+  if (!issues.length)
+    return <div className="box small" data-testid="tuning-check-ok">✓ Tuning check: every pitched sound in the song plays at A4 = 432 Hz.</div>;
+  return (
+    <section className="box" data-testid="tuning-check" style={{ borderColor: 'var(--warn, #c9a227)' }}>
+      <h4>Tuning check · {issues.length} sound{issues.length > 1 ? 's' : ''} not confirmed at 432 Hz</h4>
+      <span className="small dim">These would export at whatever pitch they were made. Most imported samples and loops are tuned to 440 Hz;
+        recordings made here follow the 432 backing you played to.</span>
+      <div className="col" style={{ gap: 4 }}>
+        {issues.map((i) => (
+          <div key={i.key} className="row small gap" data-testid="tuning-issue" style={{ flexWrap: 'wrap' }}>
+            <span><b>{i.name}</b> <span className="faint">on {i.trackName} — {ISSUE_TEXT[i.kind]}</span></span>
+            <span style={{ flex: 1 }} />
+            {i.kind === 'clip-440'
+              ? <button data-testid="fix-convert" onClick={() => fix([i], '440')}>Convert 440 → 432</button>
+              : <>
+                <button data-testid="fix-440" onClick={() => fix([i], '440')}>It’s 440 → convert</button>
+                <button data-testid="fix-432" onClick={() => fix([i], '432')}>It’s 432</button>
+                {i.kind !== 'sampler-unknown' && <button data-testid="fix-unpitched" onClick={() => fix([i], 'unpitched')}>Unpitched</button>}
+              </>}
+          </div>
+        ))}
+      </div>
+      <div className="row gap">
+        <button className="primary" data-testid="fix-all" onClick={() => fix(issues)}>Fix all</button>
+        <span className="small faint">Imported audio → treated as 440 Hz and converted · recordings made here → marked 432 Hz. You can still export without fixing.</span>
+      </div>
+    </section>
+  );
+}
 
 /** Export: mix WAV, time-aligned stems (dry / processed), Standard MIDI File. Choices survive a refresh. */
 export function ExportDialog() {
@@ -17,6 +62,7 @@ export function ExportDialog() {
   return (
     <Dialog title="Export" onClose={close}>
       <div className="col" style={{ gap: 10 }}>
+        <TuningCheck />
         <div className="row gap small">
           <label className="row">Sample rate
             <select value={sr} onChange={(e) => setSr(e.target.value)} data-testid="exp-sr"><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option></select>

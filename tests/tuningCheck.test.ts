@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { newEmptyProject, makeTrack, makeAudioClip, makeDrumClip, makeMidiClip } from '../src/core/project';
+import { tuningIssues, applyTuningFix, defaultFix } from '../src/core/tuningCheck';
+import { DESIGNED_HZ, canPitch, keyNoteNear, nearestNote, padBodyHz } from '../src/core/drumPitch';
+import { midiToFreq, noteName } from '../src/core/tuning';
+import type { AudioClip, Project } from '../src/core/types';
+
+const clone = (p: Project) => JSON.parse(JSON.stringify(p)) as Project;
+
+describe('drum pitch', () => {
+  it('the unpitched synth kick (48 Hz) is closest to G1 on the 432 grid', () => {
+    expect(noteName(nearestNote(DESIGNED_HZ.kick!))).toBe('G1');
+    expect(midiToFreq(nearestNote(48))).toBeCloseTo(48.11, 2);
+    expect(noteName(nearestNote(DESIGNED_HZ.akick!))).toBe('A#1');
+  });
+  it('match song key picks the key note nearest the drum', () => {
+    expect(noteName(keyNoteNear(48, 9))).toBe('A1'); // A minor: A1 54 Hz is nearer than A0
+    expect(noteName(keyNoteNear(48, 7))).toBe('G1');
+    expect(noteName(keyNoteNear(185, 0))).toBe('C4'); // 256.9 Hz is 5.7 semitones away, C3 (128.4 Hz) 6.3
+  });
+  it('hats and claps cannot be pitched; tuned drums always are', () => {
+    expect(canPitch('hat')).toBe(false); expect(canPitch('clap')).toBe(false); expect(canPitch('asnare')).toBe(false);
+    expect(canPitch('kick')).toBe(true); expect(canPitch('akick')).toBe(true); expect(canPitch('808')).toBe(true);
+    const t = makeTrack('drums', 0, 'Kit');
+    const kick = t.drums!.pads.find((p) => p.voice === 'kick')!;
+    expect(padBodyHz(kick)).toBe(48);
+    expect(padBodyHz({ ...kick, pitched: true, rootNote: 31, tuneCents: 0 })).toBeCloseTo(48.11, 2);
+  });
+});
+
+describe('export tuning check', () => {
+  function song() {
+    const p = newEmptyProject('Check');
+    const au = makeTrack('audio', 0, 'Loops'); const vx = makeTrack('audio', 1, 'Vox'); const syn = makeTrack('synth', 2, 'Keys');
+    const muted = makeTrack('audio', 3, 'Muted'); muted.mute = true;
+    p.tracks = [au, vx, syn, muted];
+    const imported = { ...makeAudioClip(au.id, 'a1', 0, 4, 'loop.wav'), sourceTuning: 'unknown' } as AudioClip;
+    const labelled440 = { ...makeAudioClip(au.id, 'a2', 4, 4, 'pad440.wav'), sourceTuning: '440', convert440: false } as AudioClip;
+    const shaker = { ...makeAudioClip(au.id, 'a3', 8, 4, 'shaker.wav'), sourceTuning: 'unknown', pitchClass: 'unpitched' } as AudioClip;
+    const vocal = { ...makeAudioClip(vx.id, 'a4', 0, 4, 'Take 1'), sourceTuning: 'unknown', recorded: true } as AudioClip;
+    const hidden = { ...makeAudioClip(muted.id, 'a5', 0, 4, 'muted.wav'), sourceTuning: 'unknown' } as AudioClip;
+    p.clips = [imported, labelled440, shaker, vocal, hidden, makeMidiClip(syn.id, 0, 4)];
+    return p;
+  }
+  it('lists unconverted 440 and unknown pitched audio; skips unpitched, synths and muted tracks', () => {
+    const issues = tuningIssues(song());
+    expect(issues.map((i) => [i.name, i.kind, i.recorded])).toEqual([
+      ['loop.wav', 'clip-unknown', false], ['pad440.wav', 'clip-440', false], ['Take 1', 'clip-unknown', true],
+    ]);
+  });
+  it('Fix all converts imported audio and marks recordings 432, leaving nothing to fix', () => {
+    const p = song();
+    const d = clone(p);
+    for (const i of tuningIssues(p)) applyTuningFix(d, i, defaultFix(i));
+    expect(tuningIssues(d)).toEqual([]);
+    const byName = (n: string) => d.clips.find((c) => c.type === 'audio' && c.name === n) as AudioClip;
+    expect([byName('loop.wav').sourceTuning, byName('loop.wav').convert440]).toEqual(['440', true]);
+    expect([byName('pad440.wav').convert440]).toEqual([true]);
+    expect([byName('Take 1').sourceTuning, byName('Take 1').convert440]).toEqual(['432', false]);
+  });
+  it('flags unknown samplers and pitched sample pads only when the track is used', () => {
+    const p = newEmptyProject('S');
+    const s = makeTrack('sampler', 0, 'Sampler'); s.sampler!.assetId = 'x'; s.sampler!.sourceTuning = 'unknown';
+    const d = makeTrack('drums', 1, 'Kit'); Object.assign(d.drums!.pads[0], { voice: 'sample', assetId: 'y', pitched: true, sourceTuning: 'unknown' });
+    p.tracks = [s, d];
+    expect(tuningIssues(p)).toEqual([]);
+    p.clips = [makeMidiClip(s.id, 0, 4), makeDrumClip(d.id, 0, d.drums!.pads.length, 4)];
+    expect(tuningIssues(p).map((i) => i.kind)).toEqual(['sampler-unknown', 'pad-unknown']);
+  });
+});

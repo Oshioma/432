@@ -1,3 +1,4 @@
+import { tuningIssues } from '../core/tuningCheck';
 import React from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit, undo, redo } from '../store/projectStore';
@@ -94,7 +95,7 @@ export function TopBar() {
       <button className="ghost" disabled={!canUndo} onClick={undo} title="Undo (Ctrl/Cmd+Z)">↶</button>
       <button className="ghost" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
       <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files">Import</FilePick>
-      <button className="primary" disabled={s.exporting} onClick={() => void C.exportSong()} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
+      <button className="primary" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
       <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="Stems, MIDI, format options (Ctrl/⌘ ⇧ E)">Export…</button>
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}

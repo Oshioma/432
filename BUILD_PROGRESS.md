@@ -321,3 +321,46 @@ conflict and the cloud missed the last edit. Fixed build: 3/3 clean, cloud has e
 (old build) is cleared on load by the fixed build. Regression: `cloud-e2e.cjs` 15/15 (a real two-device conflict is still
 detected, “Keep both” still works, account isolation holds) and `cloud-stage4.cjs` 10/10. Unit tests 47/47.
 The two temporary accounts and their rows/objects were deleted; 1 real user and 2 cron jobs remain.
+
+## Stage 7 — Drum pitch on the 432 grid, and a pre-export tuning check · ✅
+
+Requested after Stage 6: make it obvious which note a drum sits on, and stop a song from being exported with sounds
+that aren't at A4 = 432 Hz.
+
+Built:
+- **Drum pitch** (`src/core/drumPitch.ts`): one table of designed pitches (synth kick 48 Hz, synth snare 185 Hz,
+  acoustic kick 58 Hz), used by the sound engine and the pad panel. The pad panel:
+  - shows the drum's own pitch and the closest 432 note while unpitched: “about 48 Hz … closest 432 note: G1
+    (48.11 Hz)”;
+  - when you tick Pitched, starts at that nearest note instead of C2, so the sound doesn't jump and only snaps to the
+    grid;
+  - adds **Match song key**: the key note (from the Tuning View; A minor when unset) nearest the drum's pitch;
+  - disables the checkbox with an explanation for drums with no definite pitch (hats, claps, shakers, cymbals, rim,
+    acoustic snare, tambourine);
+  - labels tuned drums (toms, 808, congas, bongos, djembe, clave, cowbell) as always playing their root on the grid.
+- **Bug fixed:** the acoustic kit's kick ignored its Pitched checkbox (hard-wired to 58 Hz). It now follows its root
+  note. Existing projects are unaffected, because it defaults to unpitched.
+- **Pre-export tuning check** (`src/core/tuningCheck.ts`, top of the Export dialog). It lists every pitched sound not
+  confirmed at 432 Hz, by the Tuning View's rules:
+  - audio labelled 440 Hz but not converted;
+  - audio of unknown source tuning;
+  - samplers or pitched sample pads of unknown tuning.
+
+  Muted tracks, unused instruments, unpitched audio and built-in synths are skipped. Each item has one-click fixes
+  (440 → convert · It's 432 · Unpitched) plus **Fix all**: imported audio is treated as 440 and converted, recordings
+  made here are marked 432. The top-bar **Export WAV** opens the dialog when anything needs attention and exports
+  straight away otherwise. Exporting without fixing stays possible from the dialog.
+
+Checks run:
+- Unit tests 53/53 (`tests/tuningCheck.test.ts`: G1 nearest to 48 Hz, key-note matching, which drums can be pitched;
+  the check finds unconverted 440 and unknown audio and skips unpitched, synth and muted; Fix all leaves nothing;
+  samplers and pads are flagged only when used).
+- `node scripts/stages.cjs 7` **11/11**, with pitch measured on the export render:
+  - synth kick 48.00 Hz unpitched → 48.11 Hz (G1) when ticked;
+  - Match song key in D minor → D1 36.04 Hz; unticking → 48 Hz;
+  - acoustic kick 58.00 → 54.00 Hz (A1);
+  - hi-hat checkbox disabled;
+  - a 440 Hz sample makes Export WAV open the check (no download); Fix all → renders at 431.98 Hz; export then runs,
+    and the top-bar button exports directly.
+- Regression: stages 1, 2, 3, 5, 6 (10/10, 18/18, 23/23, 31/31, 31/31); `scripts/e2e.cjs` 21/21 (it now confirms the
+  tuning check before exporting).

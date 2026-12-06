@@ -151,7 +151,12 @@ function parseWav(b) {
   const takePlays = await page.evaluate(async () => { const p = window.__432.getProject(); const c = p.clips.find((x) => x.recorded); const b = await window.__432.getDecoded(c.assetId); let pk = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 7) pk = Math.max(pk, Math.abs(d[i])); return pk; });
   ok('Recorded take audio survives reload and is non-silent', takePlays > 0.01, `peak ${takePlays.toFixed(3)}`);
 
-  // 10. export WAV
+  // 10. export WAV (the pre-export tuning check opens first if anything is not confirmed at 432 Hz — confirm it)
+  await page.click('[data-testid=export]');
+  const checkShown = await page.waitForSelector('[data-testid=tuning-check]', { timeout: 3000 }).then(() => true).catch(() => false);
+  if (checkShown) await page.click('[data-testid=fix-all]');
+  ok('Export WAV: tuning check shown for the unconfirmed recording, then cleared', checkShown && (await page.$('[data-testid=tuning-check-ok]')) !== null);
+  await page.keyboard.press('Escape');
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('[data-testid=export]')]);
   const wavOut = path.join(outDir, await dl.suggestedFilename());
   await dl.saveAs(wavOut);

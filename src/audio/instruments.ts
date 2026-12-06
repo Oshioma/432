@@ -1,4 +1,5 @@
 import { centsToRatio, midiToFreq, referenceFor, samplerPlaybackRate, PROJECT_A4 } from '../core/tuning';
+import { DESIGNED_HZ } from '../core/drumPitch';
 import type { DrumPad, SamplerParams, SynthParams } from '../core/types';
 
 /** A sounding voice. release() schedules the note-off; kill() silences immediately (transport stop). */
@@ -216,13 +217,13 @@ export function drumHit(
 
   switch (pad.voice) {
     case 'kick': {
-      const f = pad.pitched ? padFreq(pad) : 48;
+      const f = pad.pitched ? padFreq(pad) : DESIGNED_HZ.kick!;
       tone('sine', f * 3.2, f, 0.07, 1, dec);
       noiseSrc('lowpass', 2500, 0.5, 0.25, 0.012);
       break;
     }
     case 'snare': {
-      const f = pad.pitched ? padFreq(pad) : 185;
+      const f = pad.pitched ? padFreq(pad) : DESIGNED_HZ.snare!;
       tone('triangle', f * 1.6, f, 0.03, 0.55, Math.min(0.12, dec));
       noiseSrc('highpass', 1600, 0.6, 0.7, dec);
       break;
@@ -272,7 +273,7 @@ export function drumHit(
     }
     // ---- acoustic kit: physically-inspired synthesized models ----
     case 'akick': {
-      const f = 58;
+      const f = pad.pitched ? padFreq(pad) : DESIGNED_HZ.akick!;
       tone('sine', f * 2.1, f, 0.045, 1, dec);
       tone('triangle', f * 1.5, f * 1.1, 0.03, 0.25, Math.min(0.12, dec));
       noiseSrc('bandpass', 3200, 0.8, 0.35, 0.008); // beater
