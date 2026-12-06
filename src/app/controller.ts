@@ -16,7 +16,7 @@ import {
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
-import type { AudioClip, AutomationLane, AutomationParam, AutomationPoint, DrumClip, DrumPad, MidiNote, Project, Section, Slicer, Track, TrackFx, TrackKind } from '../core/types';
+import type { AudioClip, Clip, AutomationLane, AutomationParam, AutomationPoint, DrumClip, DrumPad, MidiNote, Project, Section, Slicer, Track, TrackFx, TrackKind } from '../core/types';
 import { defaultFx } from '../core/migrate';
 import { AUTOMATION_PARAMS } from '../core/automation';
 import { addSection, deleteSection, duplicateSection, moveSection, reorderSections } from '../core/arrange';
@@ -177,6 +177,39 @@ export function duplicateSelected() {
   commit((d) => { d.clips.push(...copies); });
   ui.set({ selectedClipIds: copies.map((c) => c.id) });
 }
+/**
+ * Clip clipboard (Ctrl+C / Ctrl+V). Copies are kept in the app, not the system clipboard; audio copies reference
+ * the same original recording (nothing is re-stored). Paste lands right after what was copied, on the same rows, and
+ * every further paste continues after the previous one.
+ */
+let clipboard: { clips: Clip[]; span: number; nextStart: number; from: number } | null = null;
+
+export function copySelected(): number {
+  const ids = ui.get().selectedClipIds;
+  const clips = getProject().clips.filter((c) => ids.includes(c.id));
+  if (!clips.length) { toast('Select a clip to copy (click it in the timeline)'); return 0; }
+  const from = Math.min(...clips.map((c) => c.start));
+  const end = Math.max(...clips.map((c) => c.start + c.length));
+  clipboard = { clips: JSON.parse(JSON.stringify(clips)), span: end - from, nextStart: end, from };
+  toast(`Copied ${clips.length} clip${clips.length > 1 ? 's' : ''} — Ctrl+V pastes right after`, 'info', 2500);
+  return clips.length;
+}
+
+export function pasteClipboard(): number {
+  if (!clipboard) { toast('Nothing copied yet — select a clip and press Ctrl+C'); return 0; }
+  const p = getProject();
+  const cb = clipboard;
+  const shift = cb.nextStart - cb.from;
+  const copies = cb.clips
+    .filter((c) => p.tracks.some((t) => t.id === c.trackId))
+    .map((c) => { const x = duplicateClip(c); x.start = c.start + shift; return x; });
+  if (!copies.length) { toast('The row these clips came from was deleted', 'error'); return 0; }
+  commit((d) => { d.clips.push(...copies); });
+  cb.nextStart += cb.span;
+  ui.set({ selectedClipIds: copies.map((c) => c.id) });
+  return copies.length;
+}
+
 export function splitSelectedAt(beat = ui.get().playhead) {
   const p = getProject();
   const sel = ui.get().selectedClipIds;

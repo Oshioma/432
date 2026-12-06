@@ -256,6 +256,7 @@ export function HelpDialog() {
         <tr><td><kbd>R</kbd></td><td>Record onto armed tracks</td></tr>
         <tr><td><kbd>A W S E D F T G Y H U J K O L P ;</kbd></td><td>Play notes (when ⌨ Keys is on) · <kbd>Z</kbd>/<kbd>X</kbd> octave · <kbd>C</kbd>/<kbd>V</kbd> velocity</td></tr>
         <tr><td><kbd>Delete</kbd></td><td>Delete selected notes or clips</td></tr>
+        <tr><td><kbd>Ctrl/⌘ C</kbd> · <kbd>Ctrl/⌘ V</kbd></td><td>Copy selected clips · paste right after them on the same rows (press again to keep adding copies)</td></tr>
         <tr><td><kbd>Ctrl/⌘ D</kbd></td><td>Duplicate selected clips</td></tr>
         <tr><td><kbd>Ctrl/⌘ E</kbd></td><td>Split at playhead</td></tr>
         <tr><td><kbd>Ctrl/⌘ Z</kbd> · <kbd>Ctrl/⌘ ⇧ Z</kbd></td><td>Undo · redo</td></tr>

@@ -30,6 +30,8 @@ function useShortcuts() {
       if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? C.redo() : C.undo(); return; }
       if (mod && e.code === 'KeyY') { e.preventDefault(); C.redo(); return; }
       if (mod && e.code === 'KeyD') { e.preventDefault(); C.duplicateSelected(); return; }
+      if (mod && e.code === 'KeyC' && !e.shiftKey) { if (ui.get().selectedClipIds.length) { e.preventDefault(); C.copySelected(); } return; }
+      if (mod && e.code === 'KeyV' && !e.shiftKey) { e.preventDefault(); C.pasteClipboard(); return; }
       if (mod && e.code === 'KeyE' && e.shiftKey) { e.preventDefault(); ui.set({ dialog: 'export' }); return; }
       if (mod && e.code === 'KeyE') { e.preventDefault(); C.splitSelectedAt(); return; }
       if (mod && e.code === 'KeyS') { e.preventDefault(); void C.saveNowWithFeedback(); return; }

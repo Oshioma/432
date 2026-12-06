@@ -401,3 +401,20 @@ kits pass). `stages.cjs 7` 18/18: badge neutral on an empty song, green once a b
 older kit; clicking lists Kick and Snare in the Tuning View; Fix all turns it green with the pop-up; plus the earlier
 drum and export checks. Regression: stages 1, 2, 3, 5, 6 (10, 18, 23, 31, 31 — all pass), `e2e.cjs` 21/21. All four
 demos show the green badge.
+
+## Stage 8 — Copy and paste clips (Ctrl+C / Ctrl+V) · ✅
+
+- **Ctrl/⌘+C** copies the selected clips: audio, MIDI or drum patterns, one or several across rows.
+- **Ctrl/⌘+V** pastes them right after the copied block, on the same rows. Each further Ctrl+V continues after the
+  previous paste (C, V, V, V → three copies in a row). Clips from several rows keep their relative positions.
+- Audio copies reference the same original recording (nothing re-stored, nothing re-uploaded); MIDI notes get new ids,
+  so copies are independent. Undo removes a paste. With nothing selected, Ctrl+C is left to the browser (text copy).
+  Listed in the help (?). In-app clipboard (`copySelected` / `pasteClipboard` in `src/app/controller.ts`).
+
+Checks: `node scripts/stages.cjs 8` **8/8**, using real key presses:
+- MIDI: C then V ×3 → copies at beats 4, 8, 12 with identical, independent notes;
+- audio (2 s at 120 BPM): V ×2 → beats 4 and 8 on the same recording (stored count unchanged), each copy renders as
+  loud as the original;
+- a two-row copy pastes both at beat 4; undo removes the paste; the help lists the shortcut.
+
+Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
