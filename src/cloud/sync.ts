@@ -89,6 +89,23 @@ export async function backupProject(projectId: string): Promise<void> {
   const user = syncStore.get().user;
   if (!supabase || !user) return;
   if (running.has(projectId)) { rerun.add(projectId); return; }
+  // tabs of one browser share IndexedDB: back up one project in one tab at a time, so two tabs never race the
+  // same base revision (which looked like a conflict "between two devices")
+  const locks = (navigator as Navigator & { locks?: LockManager }).locks;
+  if (locks) { await locks.request(`432studio-backup:${projectId}`, () => backupLocked(projectId, user)); return; }
+  await backupLocked(projectId, user);
+}
+
+/** same content apart from the edit time (key order ignored) */
+function sameContent(a: unknown, b: unknown): boolean {
+  const canon = (v: unknown): unknown => Array.isArray(v) ? v.map(canon)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v as object).filter((k) => k !== 'updatedAt').sort().map((k) => [k, canon((v as Record<string, unknown>)[k])]))
+    : v;
+  return JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+}
+
+async function backupLocked(projectId: string, user: { id: string }): Promise<void> {
+  if (running.has(projectId)) { rerun.add(projectId); return; }
   const meta0 = await idb.getSync(projectId);
   if (meta0.cloudOwner !== user.id || meta0.conflict) { await refreshStatus(projectId); return; }
   if (!navigator.onLine) { await refreshStatus(projectId); return; }
@@ -108,6 +125,13 @@ export async function backupProject(projectId: string): Promise<void> {
       // local "uploaded" marks were stale (e.g. objects removed); upload again once
       for (const id of res.missing as string[]) { await idb.markUploadedClear(user.id, id); await uploadAsset(user.id, id); }
       res = await rpcSave(project, meta.cloudRev, assets);
+    }
+    // A "conflict" whose cloud copy was written by this same browser (another tab; shared device id and storage)
+    // or that holds identical content is not a real conflict: continue on top of that revision.
+    const me = await deviceId();
+    for (let i = 0; i < 3 && res.status === 'conflict' && (res.device_id === me || sameContent(res.data, project)); i++) {
+      if (sameContent(res.data, project)) { res = { status: 'ok', revision: res.revision }; break; }
+      res = await rpcSave(project, res.revision, assets);
     }
     const m = await idb.getSync(projectId);
     if (res.status === 'ok') {
@@ -246,6 +270,12 @@ export async function pull(projectId: string): Promise<'none' | 'updated' | 'con
   if (m.cloudOwner !== u || m.conflict) return 'none';
   const { data, error } = await supabase.from('projects').select('revision,data,updated_at,device_id').eq('id', projectId).maybeSingle();
   if (error || !data || data.revision <= m.cloudRev) return 'none';
+  // written by this browser (another tab — local storage already has it or newer), or identical: nothing to pull
+  const local = await idb.getProject(projectId);
+  if (data.device_id === (await deviceId()) || (local && sameContent(data.data, local))) {
+    if (m.localRev > m.syncedRev) scheduleBackup(projectId, 300);
+    return 'none';
+  }
   if (m.localRev > m.syncedRev) {
     m.conflict = { revision: data.revision, data: data.data, updatedAt: data.updated_at, device: data.device_id };
     await idb.putSync(m);
@@ -307,6 +337,24 @@ export async function signOut() {
 }
 
 let started = false;
+/** Clear stored "conflicts" that were not real: the cloud copy came from this browser, or matches the local copy. */
+export async function healFalseConflicts(): Promise<number> {
+  const me = await deviceId();
+  let healed = 0;
+  for (const m of await idb.allSync()) {
+    if (!m.conflict) continue;
+    const local = await idb.getProject(m.projectId);
+    if (m.conflict.device !== me && !(local && sameContent(m.conflict.data, local))) continue;
+    m.conflict = null;
+    m.lastError = null;
+    await idb.putSync(m);
+    await refreshStatus(m.projectId);
+    healed++;
+    if (uidOrNull() && m.cloudOwner === uidOrNull()) scheduleBackup(m.projectId, 300);
+  }
+  return healed;
+}
+
 export async function startSync() {
   if (started) return;
   started = true;
@@ -326,6 +374,7 @@ export async function startSync() {
   const { data } = await supabase.auth.getSession();
   const setUser = (s: typeof data.session) => syncStore.set({ user: s?.user ? { id: s.user.id, email: s.user.email ?? '' } : null, authReady: true });
   setUser(data.session);
+  await healFalseConflicts().catch(() => 0);
   supabase.auth.onAuthStateChange((_e, session) => {
     const prev = uidOrNull();
     setUser(session);

@@ -302,3 +302,22 @@ loop, kept as a take where you played it”.
 
 Checks: reproduced on the old build (0 clips plus the error), fixed build keeps 1 take that plays back (peak 0.76).
 New Stage 6 check added; `stages.cjs 3,6` 54/54, unit tests 47/47.
+
+## Fix — false “changed on two devices” after New project
+
+Reported on the live site with several studio tabs open: New project showed the conflict dialog, both columns identical
+and edited 1 s apart. Backups of one project could run concurrently: two tabs (they share IndexedDB) or a new-project
+backup racing the first-edit backup in one tab. They sent the same base revision, so the slower one was refused as a
+conflict. Fix (`src/cloud/sync.ts`):
+- Backups take a cross-tab Web Lock per project and re-check the shared state inside it.
+- A refused save whose cloud copy was written by this same browser (same device id) is rebased and retried. A refused
+  save with identical content (ignoring the edit time) is accepted. `pull()` on focus applies the same rule.
+- `healFalseConflicts()` at start-up clears false conflicts already stored in a browser. The dialog closes if the
+  conflict clears.
+- Real conflicts (another browser or device with different content) still show the choose dialog.
+
+Checks: new `scripts/cloud-multitab.cjs` (one profile, 4 tabs, New project ×3). Old build: 3/3 rounds showed the false
+conflict and the cloud missed the last edit. Fixed build: 3/3 clean, cloud has every edit. A stored false conflict
+(old build) is cleared on load by the fixed build. Regression: `cloud-e2e.cjs` 15/15 (a real two-device conflict is still
+detected, “Keep both” still works, account isolation holds) and `cloud-stage4.cjs` 10/10. Unit tests 47/47.
+The two temporary accounts and their rows/objects were deleted; 1 real user and 2 cron jobs remain.

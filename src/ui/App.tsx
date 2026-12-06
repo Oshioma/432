@@ -123,7 +123,7 @@ export function App() {
     window.addEventListener('drop', prevent);
     return () => { window.removeEventListener('dragover', prevent); window.removeEventListener('drop', prevent); };
   }, []);
-  useEffect(() => { if (conflict) ui.set({ dialog: 'conflict' }); }, [conflict]);
+  useEffect(() => { if (conflict) ui.set({ dialog: 'conflict' }); else if (ui.get().dialog === 'conflict') ui.set({ dialog: null }); }, [conflict]);
 
   if (error) return <div style={{ padding: 40 }}><h2>432 Studio couldn't start</h2><p>{error}</p><p className="dim">This app needs a modern browser with Web Audio and IndexedDB (and not a private window that blocks storage).</p></div>;
   if (!project) return <div style={{ padding: 40 }} className="dim">Loading 432 Studio…</div>;
