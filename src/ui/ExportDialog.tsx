@@ -13,27 +13,31 @@ const ISSUE_TEXT: Record<TuningIssue['kind'], string> = {
   'clip-unknown': 'source tuning unknown',
   'sampler-unknown': 'sampler: source tuning unknown',
   'pad-unknown': 'pitched pad sample: source tuning unknown',
+  'pad-offgrid': 'drum not on the 432 grid',
 };
 
 /** Pre-export check: anything pitched that is not confirmed at A4 = 432 Hz, with one-click fixes. */
-export function TuningCheck() {
+export function TuningCheck({ context = 'export' }: { context?: 'export' | 'song' }) {
   const project = useStore(projectStore, (s) => s.project);
   if (!project) return null;
   const issues = tuningIssues(project);
+  // the top-bar badge confirms “✓ Whole song at A4 = 432 Hz” when this clears the last item
   const fix = (list: TuningIssue[], f?: TuningFix) => commit((d) => { for (const i of list) applyTuningFix(d, i, f ?? defaultFix(i)); });
   if (!issues.length)
-    return <div className="box small" data-testid="tuning-check-ok">✓ Tuning check: every pitched sound in the song plays at A4 = 432 Hz.</div>;
+    return <div className="box small" data-testid="tuning-check-ok">✓ {context === 'export' ? 'Tuning check: every' : 'Every'} pitched sound in the song plays at A4 = 432 Hz.</div>;
   return (
     <section className="box" data-testid="tuning-check" style={{ borderColor: 'var(--warn, #c9a227)' }}>
-      <h4>Tuning check · {issues.length} sound{issues.length > 1 ? 's' : ''} not confirmed at 432 Hz</h4>
-      <span className="small dim">These would export at whatever pitch they were made. Most imported samples and loops are tuned to 440 Hz;
-        recordings made here follow the 432 backing you played to.</span>
+      <h4>{context === 'export' ? 'Tuning check · ' : 'To check · '}{issues.length} sound{issues.length > 1 ? 's' : ''} not confirmed at 432 Hz</h4>
+      <span className="small dim">{context === 'export' ? 'These would export at whatever pitch they were made. ' : ''}Most imported samples and loops are tuned to 440 Hz;
+        recordings made here follow the 432 backing you played to; drums snap to their nearest 432 note without changing their sound.</span>
       <div className="col" style={{ gap: 4 }}>
         {issues.map((i) => (
           <div key={i.key} className="row small gap" data-testid="tuning-issue" style={{ flexWrap: 'wrap' }}>
             <span><b>{i.name}</b> <span className="faint">on {i.trackName} — {ISSUE_TEXT[i.kind]}</span></span>
             <span style={{ flex: 1 }} />
-            {i.kind === 'clip-440'
+            {i.kind === 'pad-offgrid'
+              ? <button data-testid="fix-snap" onClick={() => fix([i])}>Snap to 432</button>
+              : i.kind === 'clip-440'
               ? <button data-testid="fix-convert" onClick={() => fix([i], '440')}>Convert 440 → 432</button>
               : <>
                 <button data-testid="fix-440" onClick={() => fix([i], '440')}>It’s 440 → convert</button>
@@ -45,7 +49,7 @@ export function TuningCheck() {
       </div>
       <div className="row gap">
         <button className="primary" data-testid="fix-all" onClick={() => fix(issues)}>Fix all</button>
-        <span className="small faint">Imported audio → treated as 440 Hz and converted · recordings made here → marked 432 Hz. You can still export without fixing.</span>
+        <span className="small faint">Imported audio → treated as 440 Hz and converted · recordings made here → marked 432 Hz · drums → snapped to their nearest 432 note.{context === 'export' ? ' You can still export without fixing.' : ''}</span>
       </div>
     </section>
   );

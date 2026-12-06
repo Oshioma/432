@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newEmptyProject, makeTrack, makeAudioClip, makeDrumClip, makeMidiClip } from '../src/core/project';
+import { newEmptyProject, makeTrack, makeAudioClip, makeDrumClip, makeMidiClip, DRUM_KITS } from '../src/core/project';
 import { tuningIssues, applyTuningFix, defaultFix } from '../src/core/tuningCheck';
 import { DESIGNED_HZ, canPitch, keyNoteNear, nearestNote, padBodyHz, kitTuning, snapPadTo432 } from '../src/core/drumPitch';
 import { midiToFreq, noteName } from '../src/core/tuning';
@@ -23,14 +23,17 @@ describe('drum pitch', () => {
     expect(canPitch('kick')).toBe(true); expect(canPitch('akick')).toBe(true); expect(canPitch('808')).toBe(true);
     const t = makeTrack('drums', 0, 'Kit');
     const kick = t.drums!.pads.find((p) => p.voice === 'kick')!;
-    expect(padBodyHz(kick)).toBe(48);
-    expect(padBodyHz({ ...kick, pitched: true, rootNote: 31, tuneCents: 0 })).toBeCloseTo(48.11, 2);
+    expect(padBodyHz(kick)).toBeCloseTo(48.11, 2); // new kits: kick already on G1
+    expect(padBodyHz({ ...kick, pitched: false })).toBe(48); // a kit saved before: designed 48 Hz
   });
 });
 
 describe('all beats at 432', () => {
-  it('Electronic kit: kick and snare (designed pitch) are off the grid; hats/claps fine; snapping fixes all', () => {
-    const pads = makeTrack('drums', 0, 'Kit').drums!.pads;
+  it('new kits start with all beats at 432', () => {
+    for (const kit of ['Electronic', 'Acoustic', 'Hand Percussion']) expect(kitTuning(DRUM_KITS[kit]()).allAt432).toBe(true);
+  });
+  it('a kit saved before (kick and snare unpitched): both off the grid; hats/claps fine; snapping fixes all', () => {
+    const pads = makeTrack('drums', 0, 'Kit').drums!.pads.map((p) => ({ ...p, pitched: p.voice === 'kick' || p.voice === 'snare' ? false : p.pitched }));
     const k = kitTuning(pads);
     expect(k.offGrid.map((i) => pads[i].name)).toEqual(['Kick', 'Snare']);
     expect(k.allAt432).toBe(false);
@@ -88,5 +91,31 @@ describe('export tuning check', () => {
     expect(tuningIssues(p)).toEqual([]);
     p.clips = [makeMidiClip(s.id, 0, 4), makeDrumClip(d.id, 0, d.drums!.pads.length, 4)];
     expect(tuningIssues(p).map((i) => i.kind)).toEqual(['sampler-unknown', 'pad-unknown']);
+  });
+});
+
+import { songTuning } from '../src/core/tuningCheck';
+describe('whole-song 432 badge', () => {
+  it('empty song → empty; drums only (new kit) → ok; an old unpitched kick → check; snap → ok', () => {
+    const p = newEmptyProject('Song');
+    expect(songTuning(p).state).toBe('empty');
+    const d = p.tracks.find((t) => t.kind === 'drums')!;
+    p.clips = [makeDrumClip(d.id, 0, d.drums!.pads.length, 4)];
+    expect(songTuning(p).state).toBe('ok');
+    d.drums!.pads[0].pitched = false;
+    const s = songTuning(p);
+    expect([s.state, s.issues.map((i) => [i.kind, i.name])]).toEqual(['check', [['pad-offgrid', 'Kick']]]);
+    const fixed = clone(p);
+    for (const i of s.issues) applyTuningFix(fixed, i, defaultFix(i));
+    expect(songTuning(fixed).state).toBe('ok');
+  });
+  it('only unpitched sounds → empty (nothing to tune); a muted 440 clip does not count', () => {
+    const p = newEmptyProject('Perc');
+    const a = p.tracks.find((t) => t.kind === 'audio')!;
+    p.clips = [{ ...makeAudioClip(a.id, 'x', 0, 4, 'shaker.wav'), pitchClass: 'unpitched' } as AudioClip];
+    expect(songTuning(p).state).toBe('empty');
+    const m = makeTrack('audio', 5, 'Muted'); m.mute = true; p.tracks.push(m);
+    p.clips.push({ ...makeAudioClip(m.id, 'y', 0, 4, 'old.wav'), sourceTuning: '440', convert440: false } as AudioClip);
+    expect(songTuning(p).state).toBe('empty');
   });
 });

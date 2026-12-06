@@ -9,6 +9,30 @@ stages[7] = async (browser) => {
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
 
+  // ---- whole-song badge on the A4 = 432 Hz pill
+  const badge = () => H(page, () => { const b = document.querySelector('[data-testid=badge432]'); return { state: b.dataset.state, text: b.textContent.trim() }; });
+  const b0 = await badge();
+  await H(page, () => { const H = window.__432; const d = H.getProject().tracks.find((x) => x.kind === 'drums'); H.commit((p) => { const steps = d.drums.pads.map(() => Array(16).fill(0)); steps[0][0] = 1; steps[1][4] = 1; p.clips.push({ id: 'beat', type: 'drums', trackId: d.id, start: 0, length: 4, name: 'Beat', steps, patternOffset: 0 }); }); });
+  const b1 = await badge();
+  ok('Song badge: empty song is neutral; a new kit puts the whole song at 432 straight away', b0.state === 'empty' && b1.state === 'ok' && /✓A4 = 432 Hz· whole song/.test(b1.text), `${JSON.stringify(b0)} → ${JSON.stringify(b1)}`);
+  // an older saved kit: kick and snare unpitched at their designed pitch (off the 432 grid)
+  await H(page, () => window.__432.commit((p) => { p.tracks.find((x) => x.kind === 'drums').drums.pads.forEach((x) => { if (x.voice === 'kick' || x.voice === 'snare') x.pitched = false; }); }));
+  const b2 = await badge();
+  await page.click('[data-testid=badge432]');
+  await page.waitForSelector('.dialog [data-testid=tuning-check]');
+  const listed = await page.$$eval('.dialog [data-testid=tuning-issue]', (els) => els.map((e) => e.textContent.trim().split(' on ')[0]));
+  ok('Off-grid beats turn it amber (“2 to check”); clicking opens the Tuning View listing them', b2.state === 'check' && /2 to check/.test(b2.text) && listed.join(',') === 'Kick,Snare', `${JSON.stringify(b2)} · listed ${listed.join(', ')}`);
+  await page.click('.dialog [data-testid=fix-all]');
+  await page.waitForSelector('.dialog [data-testid=tuning-check-ok]');
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some((t) => /Whole song at A4 = 432 Hz/.test(t.textContent)), null, { timeout: 3000 }).catch(() => {});
+  const b3 = await badge();
+  const songToast = await H(page, () => [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | '));
+  await page.screenshot({ path: require('path').join(require('../stages.cjs').outDir, 'stage7-song-badge.png'), clip: await page.locator('[data-testid=badge432]').boundingBox().then((b) => ({ x: b.x - 260, y: Math.max(0, b.y - 12), width: b.width + 272, height: b.height + 24 })) });
+  ok('Fix all in the Tuning View snaps them: badge green again with “✓ Whole song at A4 = 432 Hz”', b3.state === 'ok' && /Whole song at A4 = 432 Hz/.test(songToast), `${JSON.stringify(b3)} · ${songToast}`);
+  await page.keyboard.press('Escape');
+  // back to the older kit for the pad-panel checks below
+  await H(page, () => window.__432.commit((p) => { p.clips = []; p.tracks.find((x) => x.kind === 'drums').drums.pads.forEach((x) => { if (x.voice === 'kick' || x.voice === 'snare') { x.pitched = false; x.rootNote = x.voice === 'kick' ? 36 : 38; } }); }));
+
   // body frequency of one hit of pad `i` on the drum track, measured on the offline render (same engine as export)
   const kickHz = (i) => H(page, async (pad) => {
     const H = window.__432; const P = JSON.parse(JSON.stringify(H.getProject()));
@@ -70,6 +94,9 @@ stages[7] = async (browser) => {
   // ---- acoustic kick now honours Pitched (it used to stay at 58 Hz whatever the checkbox said)
   await H(page, () => { const H = window.__432; H.C.setDrumKit(H.getProject().tracks.find((x) => x.kind === 'drums').id, 'Acoustic'); });
   await page.waitForFunction(() => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0].voice === 'akick');
+  const akDefault = await H(page, () => { const k = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0]; return [k.pitched, k.rootNote]; });
+  ok('New Acoustic kit starts with its kick on the 432 grid (A#1)', akDefault[0] === true && akDefault[1] === 34, JSON.stringify(akDefault));
+  await H(page, () => window.__432.commit((d) => { d.tracks.find((x) => x.kind === 'drums').drums.pads[0].pitched = false; }));
   const ak0 = await kickHz(0);
   await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; p.pitched = true; p.rootNote = 33; p.tuneCents = 0; })); // A1 = 54 Hz
   const ak1 = await kickHz(0);

@@ -78,6 +78,11 @@ a { color: var(--gold2); }
 .badge432:hover { background: #30270f; }
 .badge432 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .badge432 .warn { color: var(--warn); font-weight: 600; font-size: 11px; }
+/* whole song on the 432 grid: green tick, same gold shape */
+.badge432.ok { border-color: #3f9c7c; background: #10241d; color: #9ff0d4; }
+.badge432.ok:hover { background: #163328; }
+.badge432 .tick { color: #5fe0b0; font-weight: 900; }
+.badge432 .okt { color: #9ff0d4; font-weight: 600; font-size: 11px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; border: 1px solid var(--line2); white-space: nowrap; font-size: 12px; background: var(--bg3); }
 .pill .d { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .pill.backed-up .d { background: var(--green); }

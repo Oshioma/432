@@ -1,14 +1,13 @@
-import { tuningIssues } from '../core/tuningCheck';
+import { tuningIssues, songTuning } from '../core/tuningCheck';
 import React from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit, undo, redo } from '../store/projectStore';
-import { ui } from '../store/ui';
+import { ui, toast } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
 import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
 import { DEMOS } from '../audio/demos';
 import { FilePick, Menu, useMenu } from './common';
-import { projectStatusSummary } from '../core/tuningStatus';
 
 function Position() {
   const beat = useStore(ui, (s) => s.playhead);
@@ -48,9 +47,15 @@ export function TopBar() {
   const s = useStore(ui, (x) => ({ playing: x.playing, recording: x.recording, metronome: x.metronome, typing: x.typing, exporting: x.exporting, inputLevel: x.inputLevel, octave: x.octave, countIn: x.countIn }));
   const user = useStore(syncStore, (x) => x.user);
   const fileMenu = useMenu();
+  const song = project ? songTuning(project) : { state: 'empty' as const, issues: [] };
+  // pop up a confirmation when an edit turns the whole song green (not when switching to another song)
+  const prevSong = React.useRef<{ id: string; state: string } | null>(null);
+  React.useEffect(() => {
+    const prev = prevSong.current;
+    if (project && prev && prev.id === project.id && prev.state === 'check' && song.state === 'ok') toast('✓ Whole song at A4 = 432 Hz', 'ok', 4000);
+    prevSong.current = project ? { id: project.id, state: song.state } : null;
+  }, [project?.id, song.state]);
   if (!project) return <div className="topbar" />;
-  const summary = projectStatusSummary(project);
-  const unknown = summary.reduce((n, t) => n + (t.status.tone === 'unknown' ? 1 : 0) + t.clips.filter((c) => c.status.tone === 'unknown' || c.status.tone === 'warn').length, 0);
 
   return (
     <div className="topbar">
@@ -101,8 +106,15 @@ export function TopBar() {
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
       <button className="ghost" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
-      <span className="badge432" onClick={() => ui.set({ dialog: 'tuning' })} title="A4 = 432 Hz · 12-TET. Click for the tuning status of every track and clip." data-testid="badge432">
-        <span className="dot" />A4 = 432 Hz{unknown > 0 && <span className="warn">· {unknown} unverified</span>}
+      <span className={`badge432 ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
+        title={song.state === 'ok'
+          ? 'Whole song at A4 = 432 Hz: every sound with a musical note is set to play on the 432 grid (built-in instruments, drums on their 432 notes, audio marked 432 or converted from 440). Unpitched sounds need no tuning. Audio is judged by its label, not measured. Click for details.'
+          : song.state === 'check'
+          ? `A4 = 432 Hz is the project tuning, but ${song.issues.length} sound${song.issues.length > 1 ? 's are' : ' is'} not confirmed at 432: ${song.issues.slice(0, 6).map((i) => i.name).join(', ')}${song.issues.length > 6 ? '…' : ''}. Click to check them.`
+          : 'A4 = 432 Hz · 12-TET project tuning. Nothing with a musical note in the song yet. Click for the tuning view.'}>
+        {song.state === 'ok' ? <span className="tick">✓</span> : <span className="dot" />}A4 = 432 Hz
+        {song.state === 'ok' && <span className="okt">· whole song</span>}
+        {song.state === 'check' && <span className="warn">· {song.issues.length} to check</span>}
       </span>
     </div>
   );

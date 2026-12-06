@@ -378,3 +378,26 @@ Checks run:
 Checks: unit tests 55/55; `stages.cjs 7` 14/14 (badge lists Kick, Snare → ticking Kick shows “✓ on 432 · G1” and
 leaves Snare → Snap all: kick measured 48.11 Hz, snare on F#3, badge and pop-up confirm); stages 2 and 5 still 18/18
 and 31/31.
+
+### Stage 7 follow-up — whole-song 432 badge
+
+- The top-bar **A4 = 432 Hz** badge shows the song's state:
+  - green **“✓ A4 = 432 Hz · whole song”**: every sound with a musical note is set to play on the 432 grid;
+  - amber **“A4 = 432 Hz · N to check”**: the tooltip names what is unconfirmed;
+  - neutral: nothing with a note yet.
+
+  Clicking opens the Tuning View with a **To check** list and the same one-click fixes as the export check. Turning
+  green pops up **“✓ Whole song at A4 = 432 Hz”**, but not when switching songs.
+- One rule (`songTuning()` / `tuningIssues()` in `src/core/tuningCheck.ts`) drives the badge, the Tuning View list
+  and the export check, so a green badge means Export WAV goes straight through. It now also covers drum kits that
+  aren't “All beats at 432” (fix: Snap to 432).
+- Audio is judged by its label (432, or 440 converted), not measured. The tooltip says so.
+- **New kits start with all beats at 432:** electronic kick G1 (4 ¢ from its designed 48 Hz), snare F#3 (32 ¢ from
+  185 Hz, body tone under the noise), acoustic kick A#1 (8 ¢ from 58 Hz). Kits in saved projects are unchanged; the
+  badge offers Snap to 432. Pads are triggered by position, not root note, so keyboard/MIDI mapping is unaffected.
+
+Checks: unit tests 58/58 (empty → ok → check → fixed; unpitched-only and muted 440 audio stay neutral; all three new
+kits pass). `stages.cjs 7` 18/18: badge neutral on an empty song, green once a beat is added, amber “2 to check” with an
+older kit; clicking lists Kick and Snare in the Tuning View; Fix all turns it green with the pop-up; plus the earlier
+drum and export checks. Regression: stages 1, 2, 3, 5, 6 (10, 18, 23, 31, 31 — all pass), `e2e.cjs` 21/21. All four
+demos show the green badge.

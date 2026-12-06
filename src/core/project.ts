@@ -54,11 +54,13 @@ const pad = (name: string, voice: DrumPad['voice'], pitched: boolean, rootNote: 
   id: uid('pad'), name, voice, pitched, rootNote, tuneCents: 0, gain, decay, assetId: null, sourceTuning: '432',
 });
 
-/** Built-in kits; every sound is synthesized in the browser (see SOUNDS.md for provenance). */
+/** Built-in kits; every sound is synthesized in the browser (see SOUNDS.md for provenance).
+ *  New kits start with every drum that has a note on the A4 = 432 Hz grid (“All beats at 432”); kits saved in
+ *  earlier projects are left as they were. */
 export const DRUM_KITS: Record<string, () => DrumPad[]> = {
   Electronic: () => defaultDrumPads(),
   Acoustic: () => [
-    pad('Kick', 'akick', false, 36, 0.38),
+    pad('Kick', 'akick', true, 34, 0.38), // on the 432 grid at A#1 (58.27 Hz), 8 ¢ from its designed 58 Hz
     pad('Snare', 'asnare', false, 38, 0.2),
     pad('Rim', 'rim', false, 37, 0.05, 0.7),
     pad('Hat', 'ahat', false, 42, 0.07, 0.6),
@@ -82,8 +84,8 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
 export function defaultDrumPads(): DrumPad[] {
   const p = pad;
   return [
-    p('Kick', 'kick', false, 36, 0.45),
-    p('Snare', 'snare', false, 38, 0.22),
+    p('Kick', 'kick', true, 31, 0.45), // on the 432 grid at G1 (48.11 Hz), 4 ¢ from its designed 48 Hz
+    p('Snare', 'snare', true, 54, 0.22), // body tone on F#3 (181.6 Hz), nearest note to its designed 185 Hz
     p('Clap', 'clap', false, 39, 0.25),
     p('Closed Hat', 'hat', false, 42, 0.06),
     p('Open Hat', 'openhat', false, 46, 0.35),

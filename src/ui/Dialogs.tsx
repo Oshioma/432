@@ -5,6 +5,7 @@ import { projectStore, commit } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
 import { idb, type SyncMeta } from '../store/db';
 import { projectStatusSummary } from '../core/tuningStatus';
+import { TuningCheck } from './ExportDialog';
 import { CENTS_440_TO_432 } from '../core/tuning';
 import type { Project } from '../core/types';
 import * as C from '../app/controller';
@@ -66,6 +67,7 @@ export function TuningDialog() {
         Reference fixed at <b>A4 = 432 Hz</b>, 12-tone equal temperament: f(n) = 432 × 2<sup>(n − 69)/12</sup>. MIDI notes stay standard note numbers;
         the tuning is applied when sound is generated. 440 → 432 conversion = {fmtCents(CENTS_440_TO_432)}.
       </div>
+      <TuningCheck context="song" />
       <KeyReference />
       <table>
         <thead><tr><th>Track</th><th>Status</th><th>Details</th></tr></thead>
