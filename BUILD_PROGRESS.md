@@ -291,3 +291,14 @@ Unverified (needs a person, a device or the dashboard):
 
 Next: none — all six stages and the acceptance session are complete. Remaining work is the device and production
 checks above.
+
+## Fix — short recordings with the loop on were discarded
+
+Reported on the live site: with the loop on, recording an audio track for less than most of one loop pass showed
+“Loop recording was too short for a full pass” and **dropped the recording**. Loop recording only kept passes covering
+≥ 75 % of the loop (≥ 50 % for the last pass). Now nothing is thrown away: if no pass qualifies, the longest
+partial pass is kept as a take, aligned to where it was played. The message says “Recorded 1.5 s — shorter than the
+loop, kept as a take where you played it”.
+
+Checks: reproduced on the old build (0 clips plus the error), fixed build keeps 1 take that plays back (peak 0.76).
+New Stage 6 check added; `stages.cjs 3,6` 54/54, unit tests 47/47.

@@ -626,8 +626,15 @@ async function finishRecording(st: RecState) {
         const to = Math.min(recEndT, i + 1 < starts.length ? starts[i + 1] : recEndT);
         passes.push({ offset: fileTimeOfCtx(ts), covered: Math.max(0, to - from) / Lsec });
       });
-      const keep = passes.filter((ps, i) => ps.covered >= (i === passes.length - 1 ? 0.5 : 0.75));
-      if (!keep.length) { toast('Loop recording was too short for a full pass', 'error'); return; }
+      let keep = passes.filter((ps, i) => ps.covered >= (i === passes.length - 1 ? 0.5 : 0.75));
+      let partial = false;
+      // never throw a recording away: a short recording becomes one (partial) take, aligned where it was played
+      if (!keep.length) {
+        const best = passes.reduce((x, y) => (y.covered > x.covered ? y : x), passes[0]);
+        if (!best || best.covered <= 0) { toast('The recording was empty', 'error'); return; }
+        keep = [best];
+        partial = true;
+      }
       let clipId = '';
       commit((d) => {
         let c = d.clips.find((x) => x.type === 'audio' && x.trackId === trackId && Math.abs(x.start - st.loopRec!.start) < 1e-6 && Math.abs(x.length - L) < 1e-6 && x.recorded) as AudioClip | undefined;
@@ -645,7 +652,8 @@ async function finishRecording(st: RecState) {
         clipId = c.id;
       });
       newClipIds.push(clipId);
-      toast(`Recorded ${keep.length} take${keep.length > 1 ? 's' : ''} over the loop — comp them in the clip editor`, 'ok', 6000);
+      if (partial) toast(`Recorded ${(take.duration).toFixed(1)} s — shorter than the loop, kept as a take where you played it`, 'ok', 6000);
+      else toast(`Recorded ${keep.length} take${keep.length > 1 ? 's' : ''} over the loop — comp them in the clip editor`, 'ok', 6000);
     } else {
       const takeBeat = beatAt(take.startTime - latency);
       let start = takeBeat, offset = 0;

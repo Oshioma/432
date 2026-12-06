@@ -304,6 +304,23 @@ stages[6] = async (browser) => {
     await ctx.close();
   }
 
+  // =============== a short recording with the loop on is kept (it used to be discarded: "too short for a full pass")
+  await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
+  await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
+  await page.click('[data-testid=add-audio]');
+  await H(page, () => { const H = window.__432; H.commit((d) => { d.tracks.forEach((x) => { x.armed = x.kind === 'audio'; }); d.recording.countInBars = 0; d.recording.loopTakes = true; d.bpm = 120; d.loop = { enabled: true, start: 0, end: 32 }; }); H.ui.set({ playhead: 0 }); H.engine.setPosition(0); });
+  await page.click('[data-testid=record]'); await sleep(1500);
+  await page.click('[data-testid=stop]');
+  await page.waitForFunction(() => !window.__432.ui.get().recording, null, { timeout: 30000 }); await H(page, () => window.__432.recordingSettled());
+  const shortLoop = await H(page, async () => {
+    const H = window.__432; const P = H.getProject(); const c = P.clips.find((x) => x.type === 'audio');
+    const toast = document.querySelector('.toast')?.textContent ?? '';
+    if (!c) return { clip: false, toast };
+    const b = await H.renderProject(P, { from: 0, to: 4, tail: 0 }); const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+    return { clip: true, takes: c.takes?.length ?? 0, peak: pk, toast };
+  });
+  ok('Short recording with the loop on is kept as a take and plays back (not discarded)', shortLoop.clip && shortLoop.takes === 1 && shortLoop.peak > 0.01 && !/too short/.test(shortLoop.toast), JSON.stringify(shortLoop));
+
   // =============== long recording + reload recovery
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
