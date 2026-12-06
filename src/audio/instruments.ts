@@ -283,35 +283,49 @@ export function drumHit(
       if (k.click) noiseSrc('bandpass', k.clickHz ?? 8000, 1.5, k.click, 0.004, when, dst);
       break;
     }
-    case 'shaker': {
-      const s = ctx.createBufferSource();
-      s.buffer = noise(ctx); s.loop = true;
-      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 6200; f.Q.value = 1.4;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(0.5, when + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + 0.02 + dec);
-      s.connect(f).connect(g).connect(out);
-      s.start(when); s.stop(when + dec + 0.08);
-      sources.push(s);
+    case 'shaker': { // defaults reproduce the original shaker: one band-passed noise shake, 20 ms attack
+      const k = pad.shape ?? {}, dst = driveTo(k.drive);
+      const att = k.attack ?? 0.02, n = Math.max(1, Math.round(k.bursts ?? 1)), sp = k.spread ?? 0.06;
+      const shake = (t: number, peak: number) => {
+        const s = ctx.createBufferSource();
+        s.buffer = noise(ctx); s.loop = true;
+        const f = ctx.createBiquadFilter(); f.type = k.noiseType ?? 'bandpass'; f.frequency.value = k.noiseHz ?? 6200; f.Q.value = k.noiseQ ?? 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + att);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec);
+        s.connect(f).connect(g).connect(dst);
+        s.start(t); s.stop(t + att + dec + 0.08);
+        sources.push(s);
+      };
+      // extra shakes (a flick back and forth) get quieter each time
+      for (let i = 0; i < n; i++) shake(when + i * sp, 0.5 * (k.noise ?? 1) * Math.pow(0.7, i));
+      if (k.metal) metal(5000, 0.2 * k.metal, dec, when, k.metalRatio ?? 1, dst); // jingles
+      if (k.click) noiseSrc('bandpass', k.clickHz ?? 5000, 1.5, k.click, 0.005, when, dst);
+      end = Math.max(end, when + (n - 1) * sp + att + dec + 0.08);
       break;
     }
-    case 'tom': {
+    case 'tom': { // defaults reproduce the original tom: a sine dropping a fifth onto the note
       const f = padFreq(pad);
-      tone('sine', f * 1.5, f, 0.05, 0.9, dec);
+      const k = pad.shape ?? {}, dst = driveTo(k.drive);
+      tone(k.wave ?? 'sine', f * (k.startRatio ?? 1.5), f, k.sweep ?? 0.05, (k.body ?? 0.9) * (k.drive ? 0.85 : 1), dec, dst);
+      if (k.ring) tone('sine', f * 2, f * 2, 0.01, 0.4 * k.ring, dec * 0.6, dst); // octave overtone: same note, stays on the grid
+      if (k.noise) noiseSrc(k.noiseType ?? 'bandpass', k.noiseHz ?? 1200, k.noiseQ ?? 0.8, 0.5 * k.noise, Math.min(0.08, dec), when, dst); // skin / shell
+      if (k.click) noiseSrc('bandpass', k.clickHz ?? 3000, 1.2, k.click, 0.006, when, dst); // stick
       break;
     }
     case '808': {
       const f = padFreq(pad);
       const k = pad.shape ?? {}; // defaults reproduce the original 808
       const o = ctx.createOscillator();
-      o.type = 'sine';
+      o.type = k.wave ?? 'sine';
       o.frequency.setValueAtTime(f * (k.startRatio ?? 2), when);
       o.frequency.exponentialRampToValueAtTime(f, when + (k.sweep ?? 0.04));
       const sh = ctx.createWaveShaper();
       const curve = new Float32Array(1024), amt = k.drive ? 1.8 + k.drive * 6 : 1.8, norm = k.drive ? Math.tanh(amt) : 1;
       for (let i = 0; i < 1024; i++) { const x = (i / 1023) * 2 - 1; curve[i] = Math.tanh(amt * x) / norm; }
       if (k.click) noiseSrc('lowpass', k.clickHz ?? 2500, 0.5, k.click, 0.012);
+      if (k.knock) tone('sine', f * 4, f * 2, 0.015, 0.5 * k.knock, Math.min(0.09, dec)); // octave knock: same note
       sh.curve = curve;
       const g = ctx.createGain();
       env(g, when, 0.9, dec, 0.003);

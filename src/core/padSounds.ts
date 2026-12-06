@@ -393,7 +393,141 @@ const OPEN_DEFS: [string, Def[]][] = [
   ]],
 ];
 
-export type SoundFamily = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat';
+// ---- shaker (noise, no note), tom (always pitched, on 432 notes) and the 808 pad's bass library (pitched)
+const sk = (name: string, desc: string, decay: number, shape?: KickShape, gain = 0.75): Def => ({ name, desc, voice: 'shaker', rootNote: 70, decay, gain, shape });
+const tm = (name: string, desc: string, rootNote: number, decay: number, shape?: KickShape, gain = 0.8): Def => ({ name, desc, voice: 'tom', rootNote, decay, gain, shape });
+const bs = (name: string, desc: string, rootNote: number, decay: number, shape?: KickShape, gain = 0.8): Def => ({ name, desc, voice: '808', rootNote, decay, gain, shape });
+
+const SHAKER_DEFS: [string, Def[]][] = [
+  ['Egg', [
+    sk('Eggshell', 'the original shaker', 0.12), sk('Pebble', 'small and tight', 0.07, { noiseHz: 7000 }), sk('Quail', 'bright and quick', 0.06, { noiseHz: 8500, attack: 0.01 }),
+    sk('Hatch', 'softer, longer', 0.18, { noiseHz: 5500, noise: 0.8 }), sk('Yolk', 'round and warm', 0.14, { noiseHz: 4500, noiseQ: 1 }), sk('Nest', 'two quick shakes', 0.08, { bursts: 2, spread: 0.05 }),
+    sk('Speckle', 'crisp with a tick', 0.08, { click: 0.3, noiseHz: 7500 }), sk('Robin', 'light and airy', 0.1, { noiseType: 'highpass', noiseHz: 6000, noiseQ: 0.7, noise: 0.7 }), sk('Omelette', 'loose and long', 0.25, { attack: 0.04, noise: 0.9 }),
+  ]],
+  ['Maraca', [
+    sk('Maracas', 'pair of maracas', 0.1, { bursts: 2, spread: 0.035, noiseHz: 5000 }), sk('Gourd', 'dry, woody seeds', 0.12, { noiseHz: 4000, noiseQ: 1.2 }), sk('Calabash', 'big and full', 0.2, { noiseHz: 3800, noiseQ: 0.9 }),
+    sk('Seedpod', 'tiny, bright seeds', 0.06, { noiseHz: 8000, noiseQ: 1.8 }), sk('Chachacha', 'three quick shakes', 0.06, { bursts: 3, spread: 0.04 }), sk('Bolero', 'slow, soft shake', 0.22, { attack: 0.05, noise: 0.75 }),
+    sk('Mambo', 'punchy pair', 0.08, { bursts: 2, spread: 0.03, click: 0.25 }), sk('Guaracha', 'bright, lively', 0.09, { noiseHz: 7000, bursts: 2, spread: 0.045 }), sk('Pachanga', 'loud and wide', 0.12, { noiseQ: 0.8, noise: 1.15 }),
+  ]],
+  ['Jingle', [
+    sk('Tambourine', 'shake with jingles', 0.2, { metal: 0.6, noiseHz: 7000 }), sk('Jingle Ring', 'mostly jingles', 0.25, { metal: 0.9, noise: 0.4 }), sk('Sleigh', 'bright bell shake', 0.3, { metal: 0.7, metalRatio: 1.4, noise: 0.5 }),
+    sk('Zill', 'tiny high jingle', 0.12, { metal: 0.6, metalRatio: 1.8, noise: 0.3 }), sk('Timbrel', 'soft jingle ring', 0.3, { metal: 0.4, noise: 0.7 }), sk('Riq', 'quick, crisp jingles', 0.1, { metal: 0.7, click: 0.3 }),
+    sk('Pandeiro', 'jingles and a thump', 0.15, { metal: 0.5, click: 0.4, clickHz: 1200 }), sk('Tinsel', 'sparkly and long', 0.4, { metal: 0.5, metalRatio: 1.3, noiseHz: 8500 }), sk('Bell Shake', 'low bells', 0.3, { metal: 0.8, metalRatio: 0.8, noise: 0.4 }),
+  ]],
+  ['Grain', [
+    sk('Rice', 'fine and bright', 0.1, { noiseHz: 8000, noiseQ: 1.6 }), sk('Lentil', 'medium grains', 0.12, { noiseHz: 5500 }), sk('Millet', 'tiny grains, soft', 0.08, { noiseHz: 9000, noise: 0.7 }),
+    sk('Quinoa', 'crisp tick', 0.07, { noiseHz: 7500, click: 0.3 }), sk('Barley', 'dark and grainy', 0.14, { noiseHz: 3500, noiseQ: 1.1 }), sk('Couscous', 'smooth wash', 0.2, { noiseType: 'highpass', noiseHz: 5000, noiseQ: 0.6, noise: 0.8 }),
+    sk('Poppy', 'very short', 0.04, { noiseHz: 9500, attack: 0.005 }), sk('Sesame', 'two light shakes', 0.06, { bursts: 2, spread: 0.04, noiseHz: 8500 }), sk('Oat', 'soft and round', 0.16, { noiseHz: 4200, noise: 0.85 }),
+  ]],
+  ['Club Shake', [
+    sk('Velvet Rope', 'smooth house shaker', 0.1, { noiseHz: 6500 }), sk('Afterhours', 'long and dark', 0.25, { noiseHz: 4500, noise: 0.85 }), sk('VIP', 'crisp and bright', 0.07, { noiseHz: 8500, click: 0.2 }),
+    sk('Cloakroom', 'muffled', 0.12, { noiseType: 'lowpass', noiseHz: 5000, noiseQ: 0.7 }), sk('Lightshow', 'shaker with a sparkle', 0.15, { metal: 0.3, noiseHz: 7500 }), sk('Glowstick', 'quick double', 0.06, { bursts: 2, spread: 0.03, noiseHz: 7000 }),
+    sk('Doorman', 'heavy and driven', 0.1, { drive: 0.5, noiseHz: 5000 }), sk('Last Call', 'slow swell', 0.3, { attack: 0.08 }), sk('Encore', 'loud, wide', 0.12, { noiseQ: 0.7, noise: 1.2 }),
+  ]],
+  ['Tape Shake', [
+    sk('Reel', 'warm tape shaker', 0.12, { noiseType: 'lowpass', noiseHz: 6000, noiseQ: 0.7, drive: 0.3 }), sk('Hiss Shake', 'airy, hissy', 0.15, { noiseType: 'highpass', noiseHz: 7000, noiseQ: 0.6 }), sk('Dropout', 'short and dull', 0.06, { noiseHz: 4000, drive: 0.4 }),
+    sk('Wow', 'slow and soft', 0.22, { attack: 0.05, noiseHz: 4500, noise: 0.8 }), sk('Flutter', 'three quick shakes', 0.05, { bursts: 3, spread: 0.03, noiseHz: 5500 }), sk('Spool', 'crunchy', 0.1, { drive: 0.6, noiseHz: 5500 }),
+    sk('Leader Tape', 'thin and bright', 0.08, { noiseHz: 9000, noiseQ: 2 }), sk('Rewind', 'swelling', 0.25, { attack: 0.1, noiseHz: 6000 }), sk('Erase Head', 'dark, lo-fi', 0.12, { noiseType: 'lowpass', noiseHz: 3500, drive: 0.5 }),
+  ]],
+  ['Samba Shake', [
+    sk('Ganza', 'metal tube shaker', 0.1, { metal: 0.3, noiseHz: 7000, noiseQ: 1.2 }), sk('Caxixi', 'woven basket shaker', 0.09, { noiseHz: 5000, click: 0.3, clickHz: 2000 }), sk('Chocalho', 'big jingle shaker', 0.2, { metal: 0.6, noiseHz: 6500 }),
+    sk('Batucada', 'loud and driving', 0.1, { noise: 1.2, drive: 0.3 }), sk('Bossa Shake', 'gentle and soft', 0.14, { noise: 0.7, noiseHz: 5500 }), sk('Frevo', 'fast double', 0.05, { bursts: 2, spread: 0.025, noiseHz: 7500 }),
+    sk('Forro', 'bright and snappy', 0.07, { noiseHz: 8000, click: 0.25 }), sk('Maracatu', 'heavy and low', 0.15, { noiseHz: 3800, noiseQ: 0.9, drive: 0.3 }), sk('Carnaval', 'jingles and shake', 0.18, { metal: 0.45, bursts: 2, spread: 0.04 }),
+  ]],
+  ['Rainmaker', [
+    sk('Rainstick', 'long trickle', 0.6, { attack: 0.1, noiseHz: 6000, noise: 0.8 }), sk('Monsoon', 'heavy, long wash', 0.8, { attack: 0.06, noiseQ: 0.7 }), sk('Seashore', 'slow wave', 0.7, { attack: 0.25, noiseHz: 4500 }),
+    sk('Hailstones', 'bright scatter', 0.25, { bursts: 4, spread: 0.05, noiseHz: 8500 }), sk('Downpour', 'loud wash', 0.5, { noise: 1.1, noiseQ: 0.6 }), sk('Pebble Beach', 'gritty scatter', 0.2, { bursts: 3, spread: 0.06, noiseHz: 4500 }),
+    sk('Sandglass', 'soft trickle', 0.45, { attack: 0.08, noiseHz: 7500, noise: 0.6 }), sk('Waterfall', 'big, dark wash', 0.9, { noiseType: 'lowpass', noiseHz: 5000, noiseQ: 0.6 }), sk('Dunes', 'slow, sandy swell', 0.6, { attack: 0.2, noiseHz: 3500 }),
+  ]],
+];
+
+const TOM_DEFS: [string, Def[]][] = [
+  ['Rack Toms', [
+    tm('Rack Tom', 'the original tom', 45, 0.35), tm('High Rack', 'high and short', 52, 0.3, { noise: 0.3, click: 0.2 }), tm('Mid Rack', 'mid tom with a bit of skin', 48, 0.35, { noise: 0.3 }),
+    tm('Low Rack', 'low rack tom', 43, 0.4, { noise: 0.25 }), tm('Studio Tom', 'clean, close-miked', 47, 0.35, { startRatio: 1.3, noise: 0.35, click: 0.25 }), tm('Dry Tom', 'short, muffled', 45, 0.18, { startRatio: 1.2, noise: 0.4 }),
+    tm('Ringing Tom', 'open, ringing', 48, 0.6, { ring: 0.5 }), tm('Muffled Tom', 'dark and dead', 43, 0.2, { wave: 'triangle', noise: 0.3, noiseHz: 600 }), tm('Stick Tom', 'loud stick attack', 50, 0.3, { click: 0.6 }),
+  ]],
+  ['Floor Toms', [
+    tm('Floor Thunder', 'big, open floor tom', 40, 0.7, { noise: 0.3, ring: 0.2 }), tm('Deep Floor', 'very low, long', 38, 0.8, { startRatio: 1.4 }), tm('Big Floor', 'huge floor tom', 40, 0.6, { noise: 0.4, drive: 0.2 }),
+    tm('Low Floor', 'low and round', 41, 0.5), tm('Dead Floor', 'muffled floor tom', 40, 0.25, { startRatio: 1.2, noise: 0.4, noiseHz: 700 }), tm('Boomy Floor', 'boomy and long', 38, 1.0, { sweep: 0.08 }),
+    tm('Rumble Floor', 'driven, rumbling', 40, 0.7, { drive: 0.5 }), tm('Gong Drum', 'huge, slow', 36, 1.2, { startRatio: 1.3, ring: 0.3 }), tm('Bass Tom', 'low with a stick', 43, 0.45, { click: 0.4, noise: 0.2 }),
+  ]],
+  ['Electro Toms', [
+    tm('Laser Tom', 'long pitch dive', 48, 0.4, { startRatio: 3, sweep: 0.15 }), tm('Pew', 'fast zap down', 55, 0.25, { startRatio: 4, sweep: 0.06 }), tm('Synth Drop', 'triangle synth tom', 45, 0.45, { wave: 'triangle', startRatio: 2.5, sweep: 0.12 }),
+    tm('Bloop', 'short, round blip', 52, 0.15, { startRatio: 1.8, sweep: 0.03 }), tm('Blip Tom', 'tiny high blip', 60, 0.12, { startRatio: 2, sweep: 0.02 }), tm('Rocket', 'slow dive, driven', 45, 0.5, { startRatio: 3.5, sweep: 0.2, drive: 0.4 }),
+    tm('Dive Tom', 'deep dive', 40, 0.6, { startRatio: 2.8, sweep: 0.18 }), tm('Space Tom', 'dive with a ring', 50, 0.5, { startRatio: 2.5, sweep: 0.12, ring: 0.3 }), tm('Robo Tom', 'driven triangle', 47, 0.3, { wave: 'triangle', drive: 0.6 }),
+  ]],
+  ['Tribal', [
+    tm('Djun', 'deep rope drum', 38, 0.5, { noise: 0.3, click: 0.3 }), tm('Talking Drum', 'bending pitch', 50, 0.35, { startRatio: 1.35, sweep: 0.12 }), tm('Log Drum', 'woody, hollow', 55, 0.25, { startRatio: 1.1, click: 0.3, ring: 0.3 }),
+    tm('Frame Drum', 'thin skin, open', 45, 0.5, { noise: 0.45, noiseHz: 900 }), tm('Hand Tom', 'played with the hand', 48, 0.3, { startRatio: 1.25, noise: 0.35 }), tm('Ceremony', 'big and slow', 40, 0.9, { noise: 0.3, sweep: 0.07 }),
+    tm('Bata', 'bright hand drum', 57, 0.2, { click: 0.4, noise: 0.3 }), tm('Udu', 'clay pot, round', 50, 0.4, { startRatio: 1.2, sweep: 0.08, wave: 'triangle' }), tm('Kanjira', 'small frame drum', 59, 0.25, { startRatio: 1.4, noise: 0.4, noiseHz: 2000 }),
+  ]],
+  ['Concert', [
+    tm('Timpano', 'orchestral kettle drum', 40, 1.2, { startRatio: 1.15, ring: 0.35, noise: 0.2 }), tm('Kettle', 'high kettle drum', 45, 1.0, { startRatio: 1.15, ring: 0.3 }), tm('Concert High', 'concert tom, high', 55, 0.5, { noise: 0.25 }),
+    tm('Concert Mid', 'concert tom, mid', 50, 0.55, { noise: 0.25 }), tm('Concert Low', 'concert tom, low', 45, 0.6, { noise: 0.25 }), tm('Marching Tom', 'crisp and loud', 52, 0.3, { click: 0.5, noise: 0.35 }),
+    tm('Field Drum', 'military field drum', 48, 0.35, { noise: 0.5, noiseHz: 2500 }), tm('Symphony', 'big orchestral hit', 38, 1.4, { ring: 0.3, sweep: 0.08 }), tm('Overture', 'soft and swelling', 43, 0.9, { startRatio: 1.1, noise: 0.15 }),
+  ]],
+  ['Disco Drops', [
+    tm('Disco Tom', 'the falling disco tom', 50, 0.45, { startRatio: 2.2, sweep: 0.15 }), tm('Drop Tom', 'quick falling tom', 52, 0.3, { startRatio: 2, sweep: 0.08 }), tm('Funk Tom', 'tight funk tom', 47, 0.25, { click: 0.4, noise: 0.25 }),
+    tm('Boogie', 'falling and ringing', 48, 0.5, { startRatio: 2, sweep: 0.12, ring: 0.25 }), tm('Glide Tom', 'long fall', 45, 0.6, { startRatio: 2.5, sweep: 0.25 }), tm('Slide Down', 'slow slide', 43, 0.7, { startRatio: 1.8, sweep: 0.3 }),
+    tm('Roller Disco', 'high fall', 57, 0.35, { startRatio: 2.2, sweep: 0.1 }), tm('Groove Tom', 'round and warm', 45, 0.4, { startRatio: 1.6, sweep: 0.06, noise: 0.2 }), tm('Mirror Tom', 'shiny, ringing', 52, 0.5, { ring: 0.45, startRatio: 1.8 }),
+  ]],
+  ['Dub Toms', [
+    tm('Dub Tom', 'deep and echoey', 43, 0.8, { noise: 0.2 }), tm('Echo Tom', 'long ringing tail', 45, 1.0, { ring: 0.3 }), tm('Rockers', 'punchy reggae tom', 48, 0.35, { click: 0.4 }),
+    tm('Skank Tom', 'short off-beat tom', 52, 0.2, { startRatio: 1.3, noise: 0.3 }), tm('Roots Tom', 'warm and round', 45, 0.5, { wave: 'triangle' }), tm('Dread Tom', 'low and driven', 40, 0.6, { drive: 0.4 }),
+    tm('Sound Clash', 'loud, distorted', 47, 0.4, { drive: 0.8, click: 0.3 }, 0.7), tm('Yard Tom', 'dry and woody', 50, 0.25, { startRatio: 1.15, click: 0.35 }), tm('Version', 'drop with a long tail', 43, 0.9, { startRatio: 2, sweep: 0.1 }),
+  ]],
+  ['Taiko', [
+    tm('Taiko', 'big Japanese drum', 38, 1.0, { noise: 0.4, click: 0.3 }), tm('Odaiko', 'giant, very low', 33, 1.4, { noise: 0.35, sweep: 0.08 }), tm('Shime', 'small, tight, high', 60, 0.2, { click: 0.5, noise: 0.3 }),
+    tm('Okedo', 'barrel drum, mid', 45, 0.5, { noise: 0.4 }), tm('Hira', 'flat drum, open', 48, 0.6, { noise: 0.3, ring: 0.2 }), tm('Matsuri', 'festival drum, bright', 52, 0.35, { click: 0.4, noise: 0.35 }),
+    tm('Kumi', 'ensemble hit', 40, 0.8, { noise: 0.45, drive: 0.2 }), tm('Thunder Drum', 'huge and driven', 36, 1.2, { drive: 0.4, noise: 0.3 }), tm('Temple', 'deep, ringing', 38, 1.3, { ring: 0.35 }),
+  ]],
+];
+
+const BASS808_DEFS: [string, Def[]][] = [
+  ['Trap Bass', [
+    bs('Original 808', 'the original 808', 33, 1.1), bs('Big Trap', 'huge, long boom', 31, 1.6), bs('Trap Sub', 'pure deep sub', 28, 1.4, { startRatio: 1.5 }),
+    bs('Trap Glide', 'slides down into the note', 33, 1.2, { startRatio: 3, sweep: 0.15 }), bs('Trap Knock', 'knock on top', 31, 1.0, { knock: 0.5, click: 0.2 }), bs('Trap Long', 'very long tail', 29, 2.0),
+    bs('Trap Short', 'short and tight', 33, 0.5, { click: 0.2 }), bs('Trap Dirty', 'gritty, driven', 31, 1.2, { drive: 0.7 }, 0.7), bs('Trap Smooth', 'soft, round attack', 33, 1.2, { startRatio: 1.3, sweep: 0.06 }),
+  ]],
+  ['Drill Bass', [
+    bs('Drill Slide', 'long slide down', 34, 1.2, { startRatio: 4, sweep: 0.2 }), bs('Drill Sub', 'deep drill sub', 29, 1.3), bs('Drill Long', 'long and steady', 31, 1.8, { startRatio: 1.6 }),
+    bs('Drill Punch', 'punchy attack', 33, 0.9, { click: 0.4, knock: 0.3 }), bs('Drill Grit', 'driven drill 808', 31, 1.1, { drive: 0.8 }, 0.7), bs('Drill Bounce', 'quick slide, short', 36, 0.7, { startRatio: 2.5, sweep: 0.08 }),
+    bs('Drill Low', 'low E drill bass', 28, 1.5), bs('Drill High', 'higher, cutting', 38, 1.0, { drive: 0.3 }), bs('Drill Glide', 'slow glide', 33, 1.4, { startRatio: 3, sweep: 0.3 }),
+  ]],
+  ['Deep Sub', [
+    bs('Sub Ocean', 'deep, smooth sub', 28, 1.6, { startRatio: 1.2, sweep: 0.03 }), bs('Sub Cave', 'dark and long', 29, 2.0, { startRatio: 1.3 }), bs('Sub Earth', 'felt, not heard', 28, 1.4, { startRatio: 1.1 }),
+    bs('Sub Cloud', 'soft attack sub', 31, 1.5, { startRatio: 1.2, sweep: 0.08 }), bs('Sub Pressure', 'steady pressure', 29, 1.8), bs('Sub Basement', 'low and dark', 28, 1.2, { wave: 'triangle', startRatio: 1.4 }),
+    bs('Sub Velvet', 'warm triangle sub', 31, 1.4, { wave: 'triangle', startRatio: 1.3 }), bs('Sub Abyss', 'longest, deepest', 28, 2.4, { startRatio: 1.2 }), bs('Sub Hum', 'short sub hum', 33, 0.8, { startRatio: 1.1 }),
+  ]],
+  ['Fuzz Bass', [
+    bs('Fuzz Tone', 'fuzzed 808', 33, 1.0, { drive: 0.8 }, 0.7), bs('Overdrive 808', 'overdriven and loud', 31, 1.2, { drive: 1 }, 0.65), bs('Clipped', 'hard-clipped', 33, 0.9, { drive: 1, click: 0.2 }, 0.65),
+    bs('Crushed', 'triangle, crushed', 31, 1.0, { wave: 'triangle', drive: 0.9 }, 0.65), bs('Blown', 'blown-out speaker', 29, 1.3, { drive: 1, knock: 0.3 }, 0.6), bs('Saturated', 'warm saturation', 33, 1.2, { drive: 0.5 }),
+    bs('Burnt Sub', 'low and burnt', 28, 1.4, { drive: 0.7 }, 0.7), bs('Distortion', 'distorted slide', 33, 1.1, { drive: 0.9, startRatio: 3, sweep: 0.12 }, 0.65), bs('Torn', 'ripped and short', 36, 0.6, { drive: 1, click: 0.3 }, 0.65),
+  ]],
+  ['Punch Bass', [
+    bs('Punch Short', 'short punchy bass', 33, 0.45, { click: 0.4 }), bs('Thump Bass', 'thumping low bass', 31, 0.6, { knock: 0.3 }), bs('Knock Bass', 'knock on top', 33, 0.7, { knock: 0.6 }),
+    bs('Snap Bass', 'snappy attack', 36, 0.5, { click: 0.6, clickHz: 4000 }), bs('Pluck Bass', 'plucked and short', 38, 0.35, { startRatio: 3, sweep: 0.02 }), bs('Stab Bass', 'driven stab', 34, 0.4, { drive: 0.5, click: 0.3 }),
+    bs('Jab', 'tiny, quick', 36, 0.25, { click: 0.5 }), bs('Hook', 'quick slide in', 33, 0.6, { startRatio: 3, sweep: 0.05, click: 0.3 }), bs('Uppercut', 'big punch, driven', 31, 0.8, { drive: 0.6, knock: 0.4 }, 0.7),
+  ]],
+  ['Phonk', [
+    bs('Phonk Sub', 'dark, distorted phonk bass', 31, 1.3, { drive: 0.7 }, 0.7), bs('Memphis', 'gritty, lo-fi', 33, 1.1, { wave: 'triangle', drive: 0.6 }, 0.7), bs('Drift', 'long slide, driven', 31, 1.5, { startRatio: 3, sweep: 0.25, drive: 0.5 }, 0.7),
+    bs('Cassette 808', 'warm tape 808', 33, 1.0, { wave: 'triangle', drive: 0.3 }), bs('Haunted', 'dark and long', 28, 1.8, { drive: 0.4 }), bs('Nightcall', 'deep with a knock', 29, 1.4, { knock: 0.4, drive: 0.3 }),
+    bs('Tape Sub', 'soft tape sub', 31, 1.2, { wave: 'triangle', startRatio: 1.4 }), bs('Chopped Sub', 'short, chopped', 33, 0.4, { drive: 0.5 }), bs('Slowed', 'very long, slow drop', 29, 2.2, { startRatio: 2, sweep: 0.2 }),
+  ]],
+  ['Jersey', [
+    bs('Jersey Sub', 'bouncy club sub', 33, 0.7), bs('Jersey Bounce', 'short and bouncy', 36, 0.4, { click: 0.3 }), bs('Jersey Short', 'very short', 34, 0.3, { click: 0.4 }),
+    bs('Jersey Long', 'long club 808', 31, 1.2), bs('Jersey Grit', 'driven club bass', 33, 0.7, { drive: 0.6 }, 0.7), bs('Jersey Glide', 'quick glide', 33, 0.8, { startRatio: 2.5, sweep: 0.1 }),
+    bs('Jersey Punch', 'punch and knock', 34, 0.5, { knock: 0.4, click: 0.3 }), bs('Jersey Deep', 'deep club sub', 29, 1.0), bs('Jersey High', 'higher, cutting', 38, 0.6, { drive: 0.3 }),
+  ]],
+  ['Slide Bass', [
+    bs('Long Slide', 'slow slide into the note', 33, 1.4, { startRatio: 3, sweep: 0.35 }), bs('Short Slide', 'quick slide', 33, 0.7, { startRatio: 2.5, sweep: 0.08 }), bs('Deep Slide', 'slide into low E', 28, 1.6, { startRatio: 3, sweep: 0.3 }),
+    bs('Fast Slide', 'very fast drop', 31, 1.0, { startRatio: 4, sweep: 0.05 }), bs('Dive', 'big dive', 29, 1.4, { startRatio: 5, sweep: 0.3 }), bs('Swoop', 'smooth swoop', 33, 1.2, { startRatio: 2, sweep: 0.2 }),
+    bs('Glide Down', 'glide, slightly driven', 31, 1.3, { startRatio: 3, sweep: 0.25, drive: 0.3 }), bs('Plunge', 'steep plunge', 34, 1.0, { startRatio: 6, sweep: 0.15 }), bs('Freefall', 'long freefall', 29, 2.0, { startRatio: 4, sweep: 0.35 }),
+  ]],
+];
+
+export type SoundFamily = 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | 'bass808';
 type Category = { name: string; sounds: PadSound[] };
 
 // ---- names: every instrument has its own category names and sound names (never the kick's).
@@ -445,11 +579,16 @@ export const LIBRARIES: Record<SoundFamily, { label: string; categories: Categor
   clap: { label: 'Clap', categories: build('clap', CLAP_DEFS), sounds: [] },
   hat: { label: 'Closed Hat', categories: build('hat', HAT_DEFS), sounds: [] },
   openhat: { label: 'Open Hat', categories: build('openhat', OPEN_DEFS), sounds: [] },
+  shaker: { label: 'Shaker', categories: build('shaker', SHAKER_DEFS), sounds: [] },
+  tom: { label: 'Tom', categories: build('tom', TOM_DEFS), sounds: [] },
+  bass808: { label: '808', categories: build('bass808', BASS808_DEFS), sounds: [] },
 };
 export const SOUND_FAMILIES = Object.keys(LIBRARIES) as SoundFamily[];
 for (const l of Object.values(LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);
 export const KICK_CATEGORIES = LIBRARIES.kick.categories;
 export const KICK_SOUNDS = LIBRARIES.kick.sounds;
+const FAMILY_VOICE: Record<SoundFamily, DrumVoice> = { kick: 'kick', snare: 'snare', clap: 'clap', hat: 'hat', openhat: 'openhat', shaker: 'shaker', tom: 'tom', bass808: '808' };
+
 export const CUSTOM_CATEGORY = 'Custom';
 export const CUSTOM_SLOTS = 9;
 
@@ -460,7 +599,7 @@ export type CustomSound = CustomKick;
 export function customSound(c: CustomSound, family: SoundFamily = 'kick'): PadSound {
   const p = c.pad;
   const n = p.rootNote ?? 31;
-  return { key: `custom:${c.id}`, name: c.name, desc: p.voice === 'sample' ? 'your sample' : `your saved ${LIBRARIES[family].label.toLowerCase()}${p.pitched ? ' · ' + NOTE[n % 12] + (Math.floor(n / 12) - 1) : ''}`, voice: p.voice ?? family, rootNote: n, decay: p.decay ?? 0.3, gain: p.gain ?? 0.8, shape: p.shape, pad: p };
+  return { key: `custom:${c.id}`, name: c.name, desc: p.voice === 'sample' ? 'your sample' : `your saved ${LIBRARIES[family].label.toLowerCase()}${p.pitched ? ' · ' + NOTE[n % 12] + (Math.floor(n / 12) - 1) : ''}`, voice: p.voice ?? FAMILY_VOICE[family], rootNote: n, decay: p.decay ?? 0.3, gain: p.gain ?? 0.8, shape: p.shape, pad: p };
 }
 
 /** What gets saved into a custom slot: everything about the sound, nothing about its place in the kit. */
@@ -478,6 +617,9 @@ export function familyOf(pad: DrumPad): SoundFamily | null {
   if (pad.voice === 'clap' || /clap/i.test(n)) return 'clap';
   if (pad.voice === 'openhat' || (/hat/i.test(n) && /open/i.test(n))) return 'openhat';
   if (pad.voice === 'hat' || pad.voice === 'ahat' || /hat/i.test(n)) return 'hat';
+  if (pad.voice === 'shaker' || /shaker/i.test(n)) return 'shaker';
+  if (pad.voice === 'tom' || /\btom\b/i.test(n)) return 'tom';
+  if (pad.voice === '808' || /808/.test(n)) return 'bass808';
   if (pad.preset) for (const f of SOUND_FAMILIES) if (LIBRARIES[f].sounds.some((s) => s.key === pad.preset)) return f;
   return null;
 }

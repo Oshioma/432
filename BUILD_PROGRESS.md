@@ -466,3 +466,20 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Custom slots and cross-device sync now cover clap, closed hat and open hat too (`custom_sounds_family_check` widened; migration `20261206150000_custom_sounds_more_families.sql`).
 - Fixed: switching from a pad showing a category the next pad doesn't have (e.g. Kick “Latin” → Snare) briefly crashed the panel; it now falls back to that pad's own category. Long names no longer split mid-word on small pads.
 - Tests: stage 12 13/13 (all 216 clap/hat sounds kept and exported audibly). Stage 9 12/12 (72 kicks on their notes). Stage 11 5/5 (72 snares on their notes). Unit tests 59/59.
+
+## Stage 13 — Shaker, tom & 808 libraries
+
+- **Shaker:** Egg · Maraca · Jingle · Grain · Club Shake · Tape Shake · Samba Shake · Rainmaker. **Tom:** Rack Toms · Floor Toms · Electro Toms · Tribal · Concert · Disco Drops · Dub Toms · Taiko. **808:** Trap Bass · Drill Bass · Deep Sub · Fuzz Bass · Punch Bass · Phonk · Jersey · Slide Bass. Each has 9 sounds per category (72 each) plus Custom. All names are unique across the 8 instruments (576 sounds).
+- The original sounds are unchanged as the first pad of each instrument: Eggshell, Rack Tom and Original 808.
+- New voice `shape`s:
+  - shaker: attack (swell), bursts and spacing, noise filter, jingles (metal), click, drive;
+  - tom: start ratio and slide time, sine/triangle body, octave ring, skin noise, stick click, drive;
+  - 808: adds wave and an octave knock to the existing slide, click and drive.
+  - With no shape, each sounds exactly as before.
+- Toms and 808s are always pitched: every one is on a 432 grid note (808 E1–D2, toms C2–C4), measured after the slide lands. Shakers show no note.
+- Custom slots and cross-device sync now cover shaker, tom and 808 (family `bass808`; migration `20261206180000_custom_sounds_shaker_tom_808.sql`).
+- Tests:
+  - stage 13 passes 13/13: all 216 shakers, toms and 808s are kept and exported audibly, and 144 toms and 808s are measured within ±35 ¢ of their note;
+  - stages 9–12 pass 41/41;
+  - unit tests 59/59;
+  - e2e is green.
