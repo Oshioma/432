@@ -106,15 +106,20 @@ export function scheduleEvent(
 
 export interface ExportOptions {
   sampleRate?: number; bitDepth?: 16 | 24; from?: number; to?: number;
+  /** false = bypass the master limiter (and its ceiling); default true */
+  limiter?: boolean;
   /** seconds rendered after the last beat; default = long enough for reverb / delay tails */
   tail?: number;
   /**
-   * Render one track only (a stem), always unmuted and ignoring solo.
-   * dry: the channel strip (EQ, compressor, fader, pan, automation) with no shared reverb/delay and no master bus.
-   * processed: the channel plus its own share of the shared reverb/delay returns and the master volume, before the
-   * limiter — so processed stems sum to the pre-limiter mix.
+   * Stems (all the same length, starting at `from`, so they line up at zero in any DAW):
+   * dry       — one track's channel strip (EQ, compressor, fader, pan, its automation), no shared reverb/delay,
+   *             no master volume or limiter. Mute/solo ignored: a stem is always complete.
+   * processed — the same plus that track's own share of the shared reverb/delay returns, through the master
+   *             volume, before the limiter. Processed stems sum to the mix before the limiter.
+   * fx        — only the shared reverb + delay returns fed by every audible track (no dry signal, no master).
+   *             Dry stems + the FX stem sum to the mix before master volume and limiter.
    */
-  stem?: { trackId: string; mode: 'dry' | 'processed' };
+  stem?: { trackId: string; mode: 'dry' | 'processed' } | { mode: 'fx' };
 }
 
 /** Seconds needed after the end for the shared reverb and delay to die away (−60 dB). */
@@ -140,27 +145,25 @@ export async function renderProject(p: Project, opts: ExportOptions = {}): Promi
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   const stem = opts.stem;
   const g = createMixGraph(ctx, ctx.destination, p);
-  if (stem) {
-    // a stem is that track's channel alone, with mute/solo ignored (stems are always complete)
-    const solo: Project = { ...p, tracks: p.tracks.map((t) => (t.id === stem.trackId ? { ...t, muted: false, solo: false } : { ...t, muted: true, solo: false })) };
-    if (stem.mode === 'dry') {
-      // dry: channel strip (EQ, comp, fader, pan, automation) straight to the file, no shared FX and no master limiter
-      for (const t of solo.tracks) g.channels.set(t.id, buildChannel(g, ctx.destination, false));
-    } else {
-      // processed: other tracks are silent, so the shared returns carry only this track's sends; skip the limiter
-      g.masterVol.disconnect(); g.masterVol.connect(ctx.destination);
-    }
-    applyMixer(g, solo, false, from);
-    scheduleAutomation(g, solo, from, Infinity, (b) => beatsToSec(b - from, p.bpm));
-    p = solo;
-  } else {
-    applyMixer(g, p, false, from);
-    scheduleAutomation(g, p, from, Infinity, (b) => beatsToSec(b - from, p.bpm));
+  const timeOf = (b: number) => beatsToSec(b - from, p.bpm);
+  if (opts.limiter === false && !stem) { g.masterVol.disconnect(); g.masterVol.connect(ctx.destination); }
+  let only: string | null = null;
+  if (stem?.mode === 'fx') {
+    const sink = ctx.createGain(); // dry outputs go nowhere; sends still feed the shared returns
+    for (const t of p.tracks) g.channels.set(t.id, buildChannel(g, sink, true));
+    g.master.disconnect(); g.master.connect(ctx.destination);
+  } else if (stem) {
+    only = stem.trackId;
+    p = { ...p, tracks: p.tracks.map((t) => ({ ...t, mute: t.id !== stem.trackId, solo: false })) };
+    if (stem.mode === 'dry') for (const t of p.tracks) g.channels.set(t.id, buildChannel(g, ctx.destination, false));
+    else { g.masterVol.disconnect(); g.masterVol.connect(ctx.destination); }
   }
+  applyMixer(g, p, false, from);
+  scheduleAutomation(g, p, from, Infinity, timeOf);
   const events = collectEvents(p, from, to, { ongoingAt: from, assetDurations: durations, clampEnd: to });
   const tracks = new Map(p.tracks.map((t) => [t.id, t]));
   for (const ev of events) {
-    if (stem && ev.trackId !== stem.trackId) continue;
+    if (only && ev.trackId !== only) continue;
     const tr = tracks.get(ev.trackId);
     const ch: Channel | undefined = g.channels.get(ev.trackId);
     if (!tr || !ch) continue;
@@ -169,11 +172,49 @@ export async function renderProject(p: Project, opts: ExportOptions = {}): Promi
   return ctx.startRendering();
 }
 
-export function wavBlob(buf: AudioBuffer, bitDepth: 16 | 24 = 16): Blob {
+export const tuningInfo = (title: string, extra = '') => ({
+  INAM: title.slice(0, 200),
+  ICMT: `Tuning: A4 = 432 Hz (12-TET), rendered by 432 Studio.${extra ? ' ' + extra : ''}`,
+  ISFT: '432 Studio',
+});
+
+export function wavBlob(buf: AudioBuffer, bitDepth: 16 | 24 = 16, info?: Record<string, string>): Blob {
   const chans = [buf.getChannelData(0), buf.getChannelData(1)];
-  return new Blob([encodeWav(chans, buf.sampleRate, bitDepth)], { type: 'audio/wav' });
+  return new Blob([encodeWav(chans, buf.sampleRate, bitDepth, info)], { type: 'audio/wav' });
 }
 
 export async function exportWav(p: Project, opts: ExportOptions = {}): Promise<Blob> {
-  return wavBlob(await renderProject(p, opts), opts.bitDepth ?? 16);
+  return wavBlob(await renderProject(p, opts), opts.bitDepth ?? 16, tuningInfo(p.name));
+}
+
+export interface StemResult { name: string; blob: Blob; trackId: string | null; muted: boolean }
+
+/**
+ * Time-aligned stems: every file starts at `from` and has the same length (including the effect tail), so
+ * they line up when dropped at bar 1 in a DAW. Tracks with no clips are skipped.
+ */
+export async function renderStems(p: Project, mode: 'dry' | 'processed', opts: ExportOptions = {}, onProgress?: (i: number, n: number) => void): Promise<StemResult[]> {
+  const to = opts.to ?? Math.max(projectEndBeat(p), 1);
+  const tail = opts.tail ?? effectTail(p);
+  const base = { ...opts, to, tail };
+  const used = p.tracks.filter((t) => p.clips.some((c) => c.trackId === t.id));
+  const anySolo = p.tracks.some((t) => t.solo);
+  const out: StemResult[] = [];
+  const pad = String(used.length + 1).length;
+  let i = 0;
+  const n = used.length + (mode === 'dry' ? 1 : 0);
+  for (const t of used) {
+    onProgress?.(i, n);
+    const buf = await renderProject(p, { ...base, stem: { trackId: t.id, mode } });
+    const muted = t.mute || (anySolo && !t.solo);
+    const name = `${String(++i).padStart(pad, '0')} ${t.name.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60)} (${mode}).wav`;
+    out.push({ name, trackId: t.id, muted, blob: wavBlob(buf, opts.bitDepth ?? 24, tuningInfo(`${p.name} — ${t.name}`, `Stem (${mode}), starts at bar 1.`)) });
+  }
+  if (mode === 'dry') {
+    onProgress?.(i, n);
+    const buf = await renderProject(p, { ...base, stem: { mode: 'fx' } });
+    out.push({ name: `${String(++i).padStart(pad, '0')} FX returns (reverb + delay).wav`, trackId: null, muted: false, blob: wavBlob(buf, opts.bitDepth ?? 24, tuningInfo(`${p.name} — FX returns`, 'Shared reverb and delay returns only.')) });
+  }
+  onProgress?.(n, n);
+  return out;
 }

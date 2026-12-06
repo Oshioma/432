@@ -194,3 +194,94 @@ the mixer with many tracks on low-end machines.
 
 Next: Stage 6 — stems/MIDI export with tuning info, playback/export consistency tests, session robustness, shortcuts,
 error feedback, deployment.
+
+## Stage 6 — Export, performance and hosted release · ✅ complete
+
+Built:
+- **Export dialog** (`src/ui/ExportDialog.tsx`, Ctrl+Shift+E, “Export…” in the top bar; choices survive a refresh):
+  - **Stereo mix WAV**, 44.1/48 kHz, 16/24-bit, with the reverb/delay tail. A RIFF `LIST/INFO` chunk carries
+    “Tuning: A4 = 432 Hz” (`src/dsp/wav.ts`).
+  - **Stems** (zip, one WAV per track, all from bar 1 and the same length, README explaining how shared effects
+    are handled):
+    - *processed*: each track with its own share of the shared reverb/delay; the stems sum to the mix before the
+      limiter;
+    - *dry*: channel strip only, plus one “FX returns” stem.
+    - Mute/solo is ignored for stems, and the README lists what was muted.
+  - **Standard MIDI File** (`src/core/midiExport.ts`): built from the same event collector as playback, so sections,
+    swing and trims match what you hear. Includes tempo, time signature and section markers; drums go to GM channel 10.
+    Tuning is written three ways: a text/marker “A4 = 432 Hz”, an MTS master-fine-tuning SysEx, and an RPN 1 fine-tune
+    of −31.77 ¢ on each channel. A “How to open it at 432 Hz” dialog gives Logic, Ableton, other-DAW and hardware steps.
+- **Playback/export consistency:** one mix graph (`src/audio/mixer.ts`) is used live and offline. Noise voices use a
+  deterministic start offset, so a stem null-test and playback-vs-export comparison are exact.
+- **Reliability:**
+  - Save failures (e.g. storage full) raise an explained toast and retry with backoff.
+  - A localStorage journal written on pagehide recovers an edit made just before a reload.
+  - A reload during recording reopens the project intact.
+- **Feedback** (`src/lib/errors.ts`): unsupported file types, failed decodes, corrupt MIDI, a denied microphone, and
+  an incomplete backup (names the missing audio).
+- **Shortcuts** (listed under `?`): Ctrl+Shift+E, Ctrl+S, Home/Enter, End, ←/→ (⇧ = beat), M (metronome),
+  ⇧M (mixer), Q (quantise), L (loop).
+- **Deployment** (`DEPLOY.md`):
+  - Supabase URL/key set for Production only; preview builds disable the cloud client.
+  - Migrations and the two Supabase cron jobs.
+  - Auth Site URL / redirect URLs.
+  - Custom domain 432.oshioma.com, plus run and deploy commands.
+
+Checks run:
+- Unit tests 47/47 (`tests/stage6.test.ts`):
+  - MIDI tempo/notes/swing/GM drums;
+  - tuning text, SysEx 5590 and RPN;
+  - round-trip note 69;
+  - the WAV INFO chunk leaves readers unaffected;
+  - unsupported-file messages.
+- `node scripts/stages.cjs 6` **30/30** in headless Chromium:
+  - **Exports:**
+    - the mix WAV includes a 4 s tail;
+    - processed stems null against the mix at 115 dB;
+    - dry stems plus FX returns null at 51 dB;
+    - exported note 69 renders at 432.02 / 432.07 / 432.31 Hz on three instruments.
+  - **WAV respects** trims, fades, volume/pan, mute/solo, automation and EQ/compressor.
+  - **Playback vs export:** 16th-note envelope correlation 0.90, level difference 0.28 dB.
+  - **Session:** seeking in a 9-track session, loop wraps, Space ×16 stop/restart, every shortcut.
+  - **Errors and recovery:** all six error messages above; a 62 s recording; reload recovery (including mid-recording).
+- Regression: Stages 1, 2, 3 and 5 (10/10, 18/18, 23/23, 31/31) and `scripts/e2e.cjs` 20/20.
+- `scripts/cloud-stage4.cjs` **10/10** against the live Supabase project, with a temporary account deleted afterwards.
+  It covers the interrupted upload (offline mid-backup is not reported “Backed up”; the retry finishes after
+  reconnecting), uploads that don't repeat for edits, and a fresh-profile restore.
+
+## Final acceptance session · ✅ 15/15
+
+`scripts/acceptance.cjs`, headless Chromium with a fake microphone, local production build against the live Supabase
+project. The temporary account and all its rows and storage objects were deleted afterwards; the project was verified
+at 0 users, projects and objects, with 2 cron jobs.
+
+1. Empty project.
+2. Imported a 120 BPM drum loop, tempo-matched to 8 beats.
+3. Recorded live percussion from the mic.
+4. Chopped it into 9 pads and built a pattern.
+5. Wrote a 10-note MIDI bassline.
+6. Recorded 3 vocal takes and comped them (1 → 3 → 2).
+7. Retuned a known 440 Hz sample: measured 432.00 Hz, duration kept.
+8. Built sections Intro → Groove → Groove 2 → Vocal and automated the transition (2 lanes).
+9. Signed in and backed up. The revision manifest lists all 4 originals.
+10. Reopened in a fresh browser profile. The project is identical (canonical JSON), with 3 takes and 3 comp segments,
+    and renders audio.
+11. Exported from the fresh profile:
+    - stereo WAV, 5.5 MB, tagged;
+    - 5 processed stems with identical audio length, plus README;
+    - MIDI with the bassline (the repeated section adds 4 notes, 14 total), drums and the 432 tuning data.
+
+No page errors in either profile.
+
+Unverified (needs a person, a device or the dashboard):
+- a real microphone/audio interface and latency on hardware;
+- a physical MIDI controller (hot-plug, stuck notes);
+- magic-link email delivery (SMTP), and the Supabase Auth Site URL / redirect URLs set to https://432.oshioma.com in
+  the dashboard;
+- a real Vercel preview deployment from a branch (isolation verified at build level only);
+- the exports opened in Logic/Ableton;
+- how the mix sounds on monitors;
+- performance on low-end machines.
+
+Next: none — all six stages and the acceptance session are complete. Remaining work is the device and production
+checks above.

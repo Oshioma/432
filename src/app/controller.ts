@@ -5,7 +5,9 @@ import { clipStretch } from '../core/audioSpec';
 import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { DEMOS } from '../audio/demos';
-import { exportWav, renderProject } from '../audio/render';
+import { exportWav, renderProject, renderStems, type StemResult } from '../audio/render';
+import { exportMidiFile } from '../core/midiExport';
+import { zip as zipAsync } from 'fflate';
 import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
@@ -20,13 +22,14 @@ import { AUTOMATION_PARAMS } from '../core/automation';
 import { addSection, deleteSection, duplicateSection, moveSection, reorderSections } from '../core/arrange';
 import { isSamplePack, readSamplePack } from '../store/samplePack';
 import { idb } from '../store/db';
-import { commit, getProject, onProjectChange, projectStore, redo, saveNow, setOpenProject, undo } from '../store/projectStore';
+import { commit, getProject, onProjectChange, projectStore, recoverJournal, redo, saveErrorListeners, saveNow, setOpenProject, undo } from '../store/projectStore';
+import { describeError, unsupportedFileMessage } from '../lib/errors';
 import { createBackup, download, readBackup, safeName } from '../store/backup';
 import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
 import { supabase } from '../cloud/supabase';
-import { syncStore, resolveConflict, uploadStats, cloudRevisions } from '../cloud/sync';
+import { syncStore, resolveConflict, uploadStats, cloudRevisions, enableBackup } from '../cloud/sync';
 
 const engine = () => getEngine();
 
@@ -34,13 +37,24 @@ const engine = () => getEngine();
 export async function boot() {
   const e = engine();
   onProjectChange((p) => e.setProject(p));
+  saveErrorListeners.add((err) => {
+    if (err) toast(describeError(err, 'save'), 'error', 15000);
+    else toast('Saving works again — your latest changes are stored on this device', 'ok', 4000);
+  });
   e.on(({ playing, beat }) => {
     const s = ui.get();
     if (s.playing !== playing || Math.abs(s.playhead - beat) > 1e-4) ui.set({ playing, playhead: beat });
   });
   await startSync();
   const last = await idb.kvGet<string>('lastProjectId');
-  const p = last ? await idb.getProject(last) : undefined;
+  let p = last ? await idb.getProject(last) : undefined;
+  const journal = recoverJournal(p, last ?? undefined);
+  if (journal) {
+    p = journal;
+    await idb.putProject(journal);
+    const m = await idb.getSync(journal.id); m.localRev += 1; await idb.putSync(m);
+    toast('Recovered your last edit from before the page reloaded', 'ok', 4000);
+  }
   if (p) await openProjectObject(p);
   else {
     const any = (await idb.listProjects()).sort((a, b) => b.updatedAt - a.updatedAt)[0];
@@ -185,20 +199,24 @@ export function splitSelectedAt(beat = ui.get().playhead) {
 export async function importFiles(files: File[], target?: { trackId?: string; beat?: number }) {
   for (const f of files) {
     const lower = f.name.toLowerCase();
+    const unsupported = unsupportedFileMessage(f.name);
+    if (unsupported && !f.type.startsWith('audio/')) { toast(unsupported, 'error', 9000); continue; }
     try {
       if (lower.endsWith('.mid') || lower.endsWith('.midi')) await importMidi(f, target?.beat ?? ui.get().playhead);
       else if (lower.endsWith('.zip') && !lower.endsWith('.432studio.zip') && (await isSamplePack(f))) await loadSamplePack(f, target?.trackId);
       else if (lower.endsWith('.zip') || lower.endsWith('.432studio')) await restoreBackup(f);
       else await importAudio(f, target);
     } catch (e) {
-      toast(`Could not import “${f.name}”: ${(e as Error).message || 'unsupported or corrupt file'}`, 'error', 8000);
+      toast(`Could not import “${f.name}”: ${describeError(e, 'general') || 'unsupported or corrupt file'}`, 'error', 9000);
     }
   }
 }
 
 async function importMidi(f: File, beat: number) {
   const p = getProject();
-  const r = importMidiFile(await f.arrayBuffer(), p, Math.max(0, Math.floor(beat / p.beatsPerBar) * p.beatsPerBar));
+  let r: ReturnType<typeof importMidiFile>;
+  try { r = importMidiFile(await f.arrayBuffer(), p, Math.max(0, Math.floor(beat / p.beatsPerBar) * p.beatsPerBar)); }
+  catch { throw new Error('not a valid Standard MIDI File (it could not be parsed).'); }
   if (!r.clips.length) { toast('That MIDI file has no notes', 'error'); return; }
   commit((d) => {
     d.tracks.push(...r.tracks);
@@ -253,16 +271,73 @@ export async function loadPadSample(trackId: string, padIndex: number, f: File) 
 }
 
 // ------------------------------------------------------------------ export / backup
-export async function exportSong() {
+export async function exportSong(opts: { bitDepth?: 16 | 24; sampleRate?: number } = {}) {
   const p = getProject();
   if (!p.clips.length) { toast('Nothing to export yet — add some clips first', 'error'); return; }
   ui.set({ exporting: true, busy: 'Rendering WAV…' });
   try {
-    const blob = await exportWav(p, { bitDepth: 16 });
+    const blob = await exportWav(p, { bitDepth: opts.bitDepth ?? 16, sampleRate: opts.sampleRate ?? 44100 });
     download(blob, `${safeName(p.name)}-432Hz.wav`);
     toast(`Exported ${safeName(p.name)}-432Hz.wav (${(blob.size / 1048576).toFixed(1)} MB)`, 'ok');
   } catch (e) { toast(`Export failed: ${(e as Error).message}`, 'error'); }
   finally { ui.set({ exporting: false, busy: null }); }
+}
+
+const STEMS_README = (p: Project, mode: 'dry' | 'processed', files: StemResult[], sr: number, bits: number) => `432 Studio stems — ${p.name}
+Tuning: A4 = 432 Hz (12-TET). Tempo ${p.bpm} BPM, ${p.beatsPerBar}/4. ${sr} Hz, ${bits}-bit WAV.
+
+ALIGNMENT
+Every file starts at bar 1 (time 0) and all files have exactly the same length, including the effect tail.
+Import them all at the very start of an empty DAW project and they line up sample-accurately.
+
+HOW SHARED EFFECTS ARE HANDLED (${mode})
+The reverb and delay in 432 Studio are shared buses fed by each track's send.
+${mode === 'dry'
+    ? `- Each track stem is DRY: its EQ, compressor, fader, pan and automation are applied, but it contains no reverb or
+  delay and no master volume/limiter.
+- "FX returns (reverb + delay).wav" contains the shared reverb and delay returns for the whole mix (only the wet
+  signal). Dry stems + the FX returns stem add up to the mix before master volume and the limiter.
+- Use this to re-do the space in another DAW: mute the FX stem and add your own reverb/delay.`
+    : `- Each track stem is PROCESSED: its channel strip plus its own share of the shared reverb and delay (rendered by
+  feeding only that track into the effects), through the master volume, before the limiter.
+- Because the effects are linear, the processed stems add up to the mix before the master limiter. The limiter is
+  not baked into any stem — add your own bus limiter if needed.`}
+- Mute/solo is ignored for stems (every stem is complete). Muted in the mix: ${files.filter((f) => f.muted).map((f) => f.name).join(', ') || 'none'}.
+
+FILES
+${files.map((f) => '- ' + f.name).join('\n')}
+
+MIDI
+Use "Export MIDI" for the note data. To hear it at the right pitch in another DAW, set the instrument / project
+master tuning to A4 = 432 Hz (or −31.77 cents).
+`;
+
+export async function exportStems(mode: 'dry' | 'processed', opts: { bitDepth?: 16 | 24; sampleRate?: number } = {}) {
+  const p = getProject();
+  if (!p.clips.length) { toast('Nothing to export yet — add some clips first', 'error'); return; }
+  ui.set({ exporting: true, busy: 'Rendering stems…' });
+  try {
+    const sr = opts.sampleRate ?? 44100, bits = opts.bitDepth ?? 24;
+    const stems = await renderStems(p, mode, { sampleRate: sr, bitDepth: bits }, (i, n) => ui.set({ busy: `Rendering stems… ${i}/${n}` }));
+    const files: Record<string, Uint8Array> = {};
+    for (const s of stems) files[s.name] = new Uint8Array(await s.blob.arrayBuffer());
+    files['README.txt'] = new TextEncoder().encode(STEMS_README(p, mode, stems, sr, bits));
+    const zipped = await new Promise<Uint8Array>((res, rej) => zipAsync(files, { level: 0 }, (e, d) => (e ? rej(e) : res(d))));
+    const blob = new Blob([zipped as Uint8Array<ArrayBuffer>], { type: 'application/zip' });
+    download(blob, `${safeName(p.name)}-stems-${mode}-432Hz.zip`);
+    toast(`Exported ${stems.length} time-aligned ${mode} stems (${(blob.size / 1048576).toFixed(1)} MB)`, 'ok');
+    return stems.map((s) => s.name);
+  } catch (e) { toast(`Stem export failed: ${(e as Error).message}`, 'error'); }
+  finally { ui.set({ exporting: false, busy: null }); }
+}
+
+export function exportMidi() {
+  const p = getProject();
+  if (!p.clips.some((c) => c.type !== 'audio')) { toast('No MIDI or drum clips to export (audio clips are exported as WAV/stems)', 'error'); return; }
+  const bytes = exportMidiFile(p);
+  download(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'audio/midi' }), `${safeName(p.name)}-A432.mid`);
+  toast('Exported MIDI — set A4 = 432 Hz in your DAW when you open it (see Export → MIDI tuning)', 'ok', 7000);
+  ui.set({ dialog: 'midi-tuning' });
 }
 
 export async function downloadBackup() {
@@ -693,11 +768,11 @@ function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
-    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled,
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
-  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject };
+  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject, enableBackup };
 }
 
 // ------------------------------------------------------------------ pad sampler / slicer
@@ -826,7 +901,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, loadSamplePack, newProject, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits
@@ -981,4 +1056,20 @@ export async function loadSamplePack(f: File, trackId?: string) {
     return tid!;
   } catch (e) { toast(`Sample pack: ${(e as Error).message}`, 'error', 8000); return null; }
   finally { ui.set({ busy: null }); }
+}
+
+// ------------------------------------------------------------------ shortcuts helpers
+export const currentProject = () => projectStore.get().project;
+export const songEnd = () => projectEndBeat(getProject());
+export async function saveNowWithFeedback() {
+  if (await saveNow()) toast('Saved on this device' + (syncStore.get().user ? ' · cloud backup follows automatically' : ''), 'ok', 2500);
+  else toast('Save failed — see the storage message; your edits are kept in memory and will be retried', 'error', 8000);
+}
+/** Q: quantise the selected MIDI clip's selected notes (or all) to 1/16 at 100 %. */
+export function quantizeSelection() {
+  const id = ui.get().selectedClipIds.at(-1);
+  const c = id ? getProject().clips.find((x) => x.id === id) : undefined;
+  if (c?.type !== 'midi') { toast('Select a MIDI clip to quantise (Q)', 'info', 2500); return; }
+  quantizeNotes(c.id, 0.25, 1, ui.get().selectedNoteIds);
+  toast('Quantised to 1/16', 'ok', 1500);
 }

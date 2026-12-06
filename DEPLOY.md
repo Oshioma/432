@@ -26,13 +26,15 @@ emails per hour); configure custom SMTP under **Authentication → Emails** befo
 
 Public browser config (safe to expose; access is enforced by RLS):
 
-| Name | Value |
-| --- | --- |
-| `VITE_SUPABASE_URL` | `https://hwuyjmecdybejsvvjekd.supabase.co` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` (Supabase → Settings → API keys) |
+| Name | Value | Vercel scope |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | `https://hwuyjmecdybejsvvjekd.supabase.co` | **Production only** |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` (Supabase → Settings → API keys) | **Production only** |
 
-They're committed in `.env.production` and also set on the Vercel project. Never put a
-`service_role`/secret key in a `VITE_` variable.
+* Preview deployments get **no** Supabase variables, and the build also switches the cloud client off when
+  `VERCEL_ENV=preview` (the app shows “Preview · cloud off”), so previews can never read or write production data.
+* Local builds read `.env.local` (gitignored; copy `.env.example`). `.env.development` holds the dev defaults.
+* Never put a `service_role`/secret key in a `VITE_` variable — everything `VITE_` ships to the browser.
 
 ## 3. Vercel
 
@@ -57,7 +59,34 @@ vercel --prod
 
 Microphone recording and Web MIDI need HTTPS (or localhost), which Vercel provides.
 
-## 5. After deploying, check on a real device
+## 5. Supabase migrations and scheduled jobs
+
+`supabase/migrations/` (all applied to `hwuyjmecdybejsvvjekd`): schema + RLS + private `audio` bucket, the
+`save_project` RPC (atomic revision check, refuses saves whose audio is not yet uploaded), revision manifests.
+Scheduled jobs run **in Supabase** with `pg_cron`:
+
+| Job | Schedule (UTC) | Purpose |
+| --- | --- | --- |
+| `432studio-purge-deleted-projects` | `17 3 * * *` | removes projects soft-deleted > 30 days ago |
+| `432studio-prune-revision-manifests` | `41 3 * * *` | keeps the newest 50 manifests per project and the last 30 days |
+
+## 6. Run, build and deploy commands
+
+```bash
+npm ci
+npm run dev                 # http://localhost:5173
+npm test                    # unit tests (vitest)
+npm run build && npx vite preview --port 4173
+node scripts/stages.cjs all http://localhost:4173 test-results   # browser checks for stages 1–3, 5, 6
+node scripts/e2e.cjs http://localhost:4173                         # original end-to-end checkpoint
+git push origin main        # production deploy (Vercel builds main automatically)
+```
+
+Cloud checks need a temporary account: `A_EMAIL=… A_PASS=… node scripts/cloud-stage4.cjs` and the full final session
+`A_EMAIL=… A_PASS=… node scripts/acceptance.cjs http://localhost:4173 test-results/acceptance` (delete the account,
+its rows and storage objects afterwards).
+
+## 7. After deploying, check on a real device
 
 * Open the site, allow the microphone, arm an audio track and record a take.
 * Plug in a MIDI controller (Chrome/Edge) and play the selected instrument.

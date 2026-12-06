@@ -1,4 +1,5 @@
 import { RecordDialog } from './RecordDialog';
+import { ExportDialog, MidiTuningDialog } from './ExportDialog';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit } from '../store/projectStore';
@@ -29,8 +30,25 @@ function useShortcuts() {
       if (mod && e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? C.redo() : C.undo(); return; }
       if (mod && e.code === 'KeyY') { e.preventDefault(); C.redo(); return; }
       if (mod && e.code === 'KeyD') { e.preventDefault(); C.duplicateSelected(); return; }
+      if (mod && e.code === 'KeyE' && e.shiftKey) { e.preventDefault(); ui.set({ dialog: 'export' }); return; }
       if (mod && e.code === 'KeyE') { e.preventDefault(); C.splitSelectedAt(); return; }
+      if (mod && e.code === 'KeyS') { e.preventDefault(); void C.saveNowWithFeedback(); return; }
       if (mod) return;
+      const st = ui.get();
+      const p = C.currentProject();
+      if (e.code === 'Home' || (e.code === 'Enter' && !e.shiftKey)) { e.preventDefault(); C.seek(0); return; }
+      if (e.code === 'End' && p) { e.preventDefault(); C.seek(C.songEnd()); return; }
+      if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && p) {
+        e.preventDefault();
+        const step = e.shiftKey ? 1 : p.beatsPerBar, dir = e.code === 'ArrowLeft' ? -1 : 1;
+        C.seek(Math.max(0, (Math.round(st.playhead / step) + dir) * step));
+        return;
+      }
+      if (e.code === 'Slash' && e.shiftKey) { ui.set({ dialog: 'help' }); return; }
+      if (e.code === 'KeyM' && e.shiftKey) { ui.set({ editorTab: st.editorTab === 'mixer' ? 'clip' : 'mixer' }); return; }
+      if (e.code === 'KeyM') { C.setMetronome(!st.metronome); return; }
+      if (e.code === 'KeyQ') { C.quantizeSelection(); return; }
+      if (e.code === 'KeyL' && !st.typing && p) { commit((d) => { d.loop.enabled = !d.loop.enabled; }); return; }
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) void C.togglePlay(); return; }
       if (e.code === 'Delete' || e.code === 'Backspace') {
         e.preventDefault();
@@ -122,6 +140,8 @@ export function App() {
       {dialog === 'help' && <HelpDialog />}
       {dialog === 'record' && <RecordDialog />}
       {dialog === 'sections' && <SectionsDialog />}
+      {dialog === 'export' && <ExportDialog />}
+      {dialog === 'midi-tuning' && <MidiTuningDialog />}
       <Toasts />
     </div>
   );

@@ -1,3 +1,4 @@
+import { describeError } from '../lib/errors';
 import { idb } from '../store/db';
 import { sha256Hex } from '../lib/hash';
 import { estimateInWorker, renderInWorker } from '../dsp/client';
@@ -28,7 +29,8 @@ export function getDecoded(id: string): Promise<AudioBuffer> {
     p = (async () => {
       const a = await idb.getAsset(id);
       if (!a) throw new Error('Audio asset missing on this device');
-      return dctx().decodeAudioData(await a.blob.arrayBuffer());
+      try { return await dctx().decodeAudioData(await a.blob.arrayBuffer()); }
+      catch (e) { throw new Error(describeError(e, 'decode', a.name)); }
     })();
     decoded.set(id, p);
     p.then((v) => { resolved.set(id, v); emit(); }, () => decoded.delete(id));
@@ -116,7 +118,11 @@ export async function addAsset(blob: Blob, name: string): Promise<AssetMeta> {
   const id = await sha256Hex(bytes);
   const existing = await idb.assetMeta(id);
   if (existing) return existing;
-  const buf = await dctx().decodeAudioData(bytes.slice(0));
+  if (!bytes.byteLength) throw new Error(`“${name}” is empty (0 bytes).`);
+  let buf: AudioBuffer;
+  try { buf = await dctx().decodeAudioData(bytes.slice(0)); }
+  catch (e) { throw new Error(describeError(e, 'decode', name)); }
+  if (!buf.length) throw new Error(`“${name}” decoded to no audio.`);
   const meta: AssetMeta = {
     id, name, mime: blob.type || guessMime(name), size: bytes.byteLength, duration: buf.duration,
     sampleRate: buf.sampleRate, channels: buf.numberOfChannels, createdAt: Date.now(),

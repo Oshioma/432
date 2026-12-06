@@ -257,6 +257,14 @@ export function HelpDialog() {
         <tr><td><kbd>Ctrl/⌘ D</kbd></td><td>Duplicate selected clips</td></tr>
         <tr><td><kbd>Ctrl/⌘ E</kbd></td><td>Split at playhead</td></tr>
         <tr><td><kbd>Ctrl/⌘ Z</kbd> · <kbd>Ctrl/⌘ ⇧ Z</kbd></td><td>Undo · redo</td></tr>
+        <tr><td><kbd>Ctrl/⌘ S</kbd></td><td>Save now (projects also save automatically)</td></tr>
+        <tr><td><kbd>Ctrl/⌘ ⇧ E</kbd></td><td>Export dialog (mix WAV, stems, MIDI)</td></tr>
+        <tr><td><kbd>Home</kbd> / <kbd>Enter</kbd> · <kbd>End</kbd></td><td>Go to start · go to end of song</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> (<kbd>⇧</kbd>)</td><td>Move the playhead by a bar (by a beat)</td></tr>
+        <tr><td><kbd>M</kbd> · <kbd>⇧ M</kbd></td><td>Metronome · show/hide the mixer</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Loop on/off (when ⌨ Keys is off)</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>Quantise selected notes (or the whole selected MIDI clip) to 1/16</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This help</td></tr>
         <tr><td>Alt-drag</td><td>Copy clips or notes while dragging</td></tr>
         <tr><td>Double-click lane</td><td>New MIDI / drum clip</td></tr>
       </tbody></table>

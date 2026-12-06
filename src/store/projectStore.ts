@@ -19,27 +19,66 @@ export function onProjectSaved(fn: (projectId: string) => void) { savedListeners
 let saveTimer: number | null = null;
 let pendingSave: Project | null = null;
 
+let saveFailures = 0;
+export const saveErrorListeners = new Set<(e: unknown) => void>();
 async function flushSave() {
   if (saveTimer != null) { clearTimeout(saveTimer); saveTimer = null; }
   const p = pendingSave;
   pendingSave = null;
   if (!p) return;
-  await idb.putProject(p);
+  try { await idb.putProject(p); }
+  catch (e) {
+    // keep the edit pending (unless a newer one replaced it) and retry with backoff; tell the user once per burst
+    if (!pendingSave) pendingSave = p;
+    if (saveFailures++ === 0) saveErrorListeners.forEach((f) => f(e));
+    saveTimer = window.setTimeout(() => void flushSave().catch(() => {}), Math.min(30000, 1000 * 2 ** Math.min(5, saveFailures)));
+    throw e;
+  }
+  if (saveFailures) { saveFailures = 0; saveErrorListeners.forEach((f) => f(null)); }
+  clearJournal(p.id);
   const m = await idb.getSync(p.id);
   m.localRev += 1;
   await idb.putSync(m);
   savedListeners.forEach((f) => f(p.id));
 }
-export const saveNow = flushSave;
+/** Flush pending edits to IndexedDB now. Resolves false (never throws) when storage refuses the write. */
+export const saveNow = (): Promise<boolean> => flushSave().then(() => true, () => false);
 
 function scheduleSave(p: Project) {
   pendingSave = p;
   if (saveTimer != null) clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => void flushSave(), 200);
+  saveTimer = window.setTimeout(() => void flushSave().catch(() => {}), 200);
+}
+/**
+ * Reload journal: IndexedDB writes are asynchronous and may not finish while a page unloads, so the pending
+ * edit is also written synchronously to localStorage on pagehide. At the next open, a journal newer than the
+ * stored project wins and is saved properly. (Project JSON only — audio is already in IndexedDB.)
+ */
+const JOURNAL = '432studio:journal';
+function writeJournal() {
+  const p = pendingSave;
+  if (!p) return;
+  try { localStorage.setItem(JOURNAL, JSON.stringify(p)); } catch { /* storage full: IndexedDB flush may still win */ }
+}
+function clearJournal(id: string) {
+  try { const j = localStorage.getItem(JOURNAL); if (j && (JSON.parse(j) as Project).id === id) localStorage.removeItem(JOURNAL); } catch { /* */ }
+}
+/** A journalled edit that never reached IndexedDB, if it is newer than `stored`. */
+export function recoverJournal(stored: Project | undefined, id?: string): Project | null {
+  try {
+    const j = localStorage.getItem(JOURNAL);
+    if (!j) return null;
+    const p = JSON.parse(j) as Project;
+    if (id && p.id !== id) return null;
+    if (stored && stored.id === p.id && stored.updatedAt >= p.updatedAt) { localStorage.removeItem(JOURNAL); return null; }
+    return p;
+  } catch { return null; }
 }
 if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', () => void flushSave());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushSave(); });
+  window.addEventListener('pagehide', writeJournal);
+  window.addEventListener('beforeunload', writeJournal);
+  window.addEventListener('pagehide', () => void flushSave().catch(() => {}));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flushSave().catch(() => {}); });
 }
 
 function publish(p: Project, structural = true) {

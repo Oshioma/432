@@ -184,7 +184,8 @@ export function drumHit(
     const g = ctx.createGain();
     env(g, t, peak, decay);
     s.connect(f).connect(g).connect(out);
-    s.start(t, Math.random() * 0.5);
+    // deterministic noise phase per pad, so playback, exports and stems are sample-identical
+    s.start(t, (pad.rootNote * 0.0371 + freq * 1e-5) % 0.5);
     s.stop(t + decay + 0.05);
     sources.push(s);
   };

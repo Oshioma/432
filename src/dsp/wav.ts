@@ -1,13 +1,33 @@
-/** Interleaved PCM WAV encoder (16 or 24-bit). */
-export function encodeWav(channels: Float32Array[], sampleRate: number, bitDepth: 16 | 24 = 16): ArrayBuffer {
+/** RIFF LIST/INFO chunk (title, comment, software): carries "A4 = 432 Hz" in exported files. */
+function infoChunk(info: Record<string, string>): Uint8Array {
+  const parts: number[] = [];
+  const enc = new TextEncoder();
+  for (const [k, val] of Object.entries(info)) {
+    if (!/^[A-Z]{4}$/.test(k) || !val) continue;
+    const b = Array.from(enc.encode(val)); b.push(0); // size counts the NUL terminator …
+    const n = b.length;
+    if (n & 1) b.push(0); // … but not the pad byte
+    parts.push(...Array.from(k, (c) => c.charCodeAt(0)), n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255, ...b);
+  }
+  if (!parts.length) return new Uint8Array(0);
+  const body = [...Array.from('INFO', (c) => c.charCodeAt(0)), ...parts];
+  const L = body.length;
+  return new Uint8Array([...Array.from('LIST', (c) => c.charCodeAt(0)), L & 255, (L >> 8) & 255, (L >> 16) & 255, (L >>> 24) & 255, ...body]);
+}
+
+/** Interleaved PCM WAV encoder (16 or 24-bit), with optional RIFF INFO tags after the audio data. */
+export function encodeWav(channels: Float32Array[], sampleRate: number, bitDepth: 16 | 24 = 16, info?: Record<string, string>): ArrayBuffer {
   const nCh = channels.length;
   const len = channels[0].length;
   const bps = bitDepth / 8;
   const dataLen = len * nCh * bps;
-  const buf = new ArrayBuffer(44 + dataLen);
+  const pad = dataLen & 1;
+  const list = info ? infoChunk(info) : new Uint8Array(0);
+  const buf = new ArrayBuffer(44 + dataLen + pad + list.length);
   const v = new DataView(buf);
   const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); str(8, 'WAVE');
+  new Uint8Array(buf, 44 + dataLen + pad).set(list);
+  str(0, 'RIFF'); v.setUint32(4, 36 + dataLen + pad + list.length, true); str(8, 'WAVE');
   str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
   v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * nCh * bps, true);
   v.setUint16(32, nCh * bps, true); v.setUint16(34, bitDepth, true);
