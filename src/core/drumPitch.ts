@@ -51,3 +51,31 @@ export function keyNoteNear(hz: number, tonic: number): number {
 export function describeNote(n: number): string {
   return `${noteName(n)} (${midiToFreq(n).toFixed(2)} Hz)`;
 }
+
+/**
+ * Is every beat of a drum kit at A4 = 432 Hz?
+ * - offGrid: pads with a definite note that is not exactly on the 432 grid — an unpitched kick/snare at its
+ *   designed pitch (e.g. 48 Hz, 4 ¢ off G1) or a pitched pad detuned with Tune;
+ * - unknown: pitched sample pads whose source tuning is unknown (choose 432 or 440 for them);
+ * Pads with no definite pitch (hats, claps…) and unpitched sample slices play as designed/recorded and count as fine.
+ */
+export function kitTuning(pads: DrumPad[]): { offGrid: number[]; unknown: number[]; allAt432: boolean } {
+  const offGrid: number[] = [], unknown: number[] = [];
+  pads.forEach((pad, i) => {
+    if (pad.voice === 'sample') { if (pad.pitched && pad.sourceTuning === 'unknown') unknown.push(i); return; }
+    const pitched = pad.pitched || ALWAYS_PITCHED.includes(pad.voice);
+    if (pitched) { if (pad.tuneCents !== 0) offGrid.push(i); return; }
+    if (DESIGNED_HZ[pad.voice] != null) offGrid.push(i);
+  });
+  return { offGrid, unknown, allAt432: !offGrid.length && !unknown.length };
+}
+
+/** Snap a pad onto the 432 grid without changing its sound more than necessary (call on a draft). */
+export function snapPadTo432(pad: DrumPad) {
+  if (pad.voice === 'sample') return;
+  const designed = DESIGNED_HZ[pad.voice];
+  if (!pad.pitched && !ALWAYS_PITCHED.includes(pad.voice) && designed != null) { pad.pitched = true; pad.rootNote = nearestNote(designed); pad.tuneCents = 0; return; }
+  const hz = padBodyHz(pad);
+  if (hz != null) pad.rootNote = nearestNote(hz);
+  pad.tuneCents = 0;
+}

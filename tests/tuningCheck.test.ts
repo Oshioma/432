@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newEmptyProject, makeTrack, makeAudioClip, makeDrumClip, makeMidiClip } from '../src/core/project';
 import { tuningIssues, applyTuningFix, defaultFix } from '../src/core/tuningCheck';
-import { DESIGNED_HZ, canPitch, keyNoteNear, nearestNote, padBodyHz } from '../src/core/drumPitch';
+import { DESIGNED_HZ, canPitch, keyNoteNear, nearestNote, padBodyHz, kitTuning, snapPadTo432 } from '../src/core/drumPitch';
 import { midiToFreq, noteName } from '../src/core/tuning';
 import type { AudioClip, Project } from '../src/core/types';
 
@@ -25,6 +25,28 @@ describe('drum pitch', () => {
     const kick = t.drums!.pads.find((p) => p.voice === 'kick')!;
     expect(padBodyHz(kick)).toBe(48);
     expect(padBodyHz({ ...kick, pitched: true, rootNote: 31, tuneCents: 0 })).toBeCloseTo(48.11, 2);
+  });
+});
+
+describe('all beats at 432', () => {
+  it('Electronic kit: kick and snare (designed pitch) are off the grid; hats/claps fine; snapping fixes all', () => {
+    const pads = makeTrack('drums', 0, 'Kit').drums!.pads;
+    const k = kitTuning(pads);
+    expect(k.offGrid.map((i) => pads[i].name)).toEqual(['Kick', 'Snare']);
+    expect(k.allAt432).toBe(false);
+    const copy = JSON.parse(JSON.stringify(pads));
+    k.offGrid.forEach((i) => snapPadTo432(copy[i]));
+    expect(kitTuning(copy).allAt432).toBe(true);
+    expect(copy[0].rootNote).toBe(31); // kick → G1
+  });
+  it('a Tune offset takes a pad off the grid; snapping moves it to the nearest note', () => {
+    const pads = makeTrack('drums', 0, 'Kit').drums!.pads.map((p) => ({ ...p }));
+    const tom = pads.find((p) => p.voice === 'tom')!;
+    tom.tuneCents = 70;
+    expect(kitTuning(pads).offGrid).toContain(pads.indexOf(tom));
+    const root = tom.rootNote;
+    snapPadTo432(tom);
+    expect([tom.rootNote, tom.tuneCents]).toEqual([root + 1, 0]);
   });
 });
 

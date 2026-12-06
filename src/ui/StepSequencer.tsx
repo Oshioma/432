@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
-import { ui } from '../store/ui';
+import { ui, toast } from '../store/ui';
 import { getEngine } from '../audio/engine';
 import * as C from '../app/controller';
 import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
-import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
+import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, kitTuning, snapPadTo432, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
 import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
@@ -27,18 +27,52 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const bodyHz = padBodyHz(pad);
   const tonic = songTonic(project);
   const keyName = `${NOTE_NAMES[tonic]} ${(project.key ?? { mode: 'minor' }).mode}${project.key ? '' : ' (default)'}`;
-  const matchKey = () => { if (bodyHz != null) upd((p) => { p.rootNote = keyNoteNear(bodyHz, tonic); p.tuneCents = 0; p.pitched = true; }); };
+  const kit = kitTuning(track.drums!.pads);
+  // tuning edits: confirm when this change puts every beat of the kit on the 432 grid
+  const updTuning = (fn: (p: DrumPad) => void, key?: string) => {
+    const wasAll = kit.allAt432;
+    upd(fn, key);
+    const t = projectStore.get().project?.tracks.find((x) => x.id === track.id);
+    if (!wasAll && t?.drums && kitTuning(t.drums.pads).allAt432) toast(`✓ All beats on ${track.name} are at A4 = 432 Hz`, 'ok', 4000);
+  };
+  const snapAll = () => {
+    const wasAll = kit.allAt432;
+    commit((d) => { const t = d.tracks.find((x) => x.id === track.id); kit.offGrid.forEach((i) => { const p = t?.drums?.pads[i]; if (p) snapPadTo432(p as DrumPad); }); });
+    const t = projectStore.get().project?.tracks.find((x) => x.id === track.id);
+    if (!wasAll && t?.drums && kitTuning(t.drums.pads).allAt432) toast(`✓ All beats on ${track.name} are at A4 = 432 Hz`, 'ok', 4000);
+  };
+  const onGrid = pad.voice !== 'sample' && (pad.pitched || fixedPitch) && pad.tuneCents === 0;
+  const padNote = pad.voice === 'sample' && pad.pitched
+    ? (pad.sourceTuning === 'unknown' ? { tone: 'unknown', text: 'source tuning? (choose below)' } : { tone: 'ok', text: `✓ on 432 · ${noteName(pad.rootNote)}` })
+    : onGrid ? { tone: 'ok', text: `✓ on 432 · ${noteName(pad.rootNote)}` }
+    : (pad.pitched || fixedPitch) && pad.tuneCents !== 0 ? { tone: 'warn', text: `${pad.tuneCents > 0 ? '+' : '−'}${Math.abs(pad.tuneCents)} ¢ off the 432 grid` }
+    : null;
+  const matchKey = () => { if (bodyHz != null) updTuning((p) => { p.rootNote = keyNoteNear(bodyHz, tonic); p.tuneCents = 0; p.pitched = true; }); };
   return (
     <div className="col padpanel">
-      <div className="row"><b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span></div>
+      <div className="row"><b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span>
+        <span style={{ marginLeft: 'auto' }} />
+        {kit.allAt432
+          ? <span className="status ok" data-testid="kit-432" title="Every drum with a note is exactly on the A4 = 432 Hz grid; hats, claps and other unpitched sounds need no tuning.">✓ All beats at 432</span>
+          : <span className="row small gap" data-testid="kit-not-432">
+              <span className="status warn" title={[
+                kit.offGrid.length ? `Not on the 432 grid: ${kit.offGrid.map((i) => track.drums!.pads[i].name).join(', ')}` : '',
+                kit.unknown.length ? `Sample source tuning unknown: ${kit.unknown.map((i) => track.drums!.pads[i].name).join(', ')}` : '',
+              ].filter(Boolean).join(' · ')}>
+                {kit.offGrid.length + kit.unknown.length} beat{kit.offGrid.length + kit.unknown.length > 1 ? 's' : ''} not at 432: {[...kit.offGrid, ...kit.unknown].map((i) => track.drums!.pads[i].name).join(', ')}
+              </span>
+              {kit.offGrid.length > 0 && <button data-testid="kit-snap" onClick={snapAll} title="Tick Pitched on each at its nearest note (sound unchanged) and zero any Tune offset">Snap all to 432</button>}
+            </span>}
+      </div>
       <label className="row small">
         <input type="checkbox" data-testid="pad-pitched" checked={pad.pitched || fixedPitch} disabled={!pitchedAllowed || fixedPitch}
-          onChange={(e) => upd((p) => {
+          onChange={(e) => updTuning((p) => {
             p.pitched = e.target.checked;
             // start from the note the sound already has, so ticking the box doesn't change it — only snaps it to the 432 grid
             if (p.pitched && designed != null) { p.rootNote = nearestNote(designed); p.tuneCents = 0; }
           })} />
         Pitched (follows 432 tuning)
+        {padNote && <span className={`status ${padNote.tone}`} data-testid="pad-432" style={{ marginLeft: 'auto' }}>{padNote.text}</span>}
       </label>
       {!pad.pitched && !fixedPitch && (
         <span className="small faint" data-testid="pad-pitch-hint">
@@ -51,7 +85,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
       {(pad.pitched || fixedPitch) && (
         <>
           <label className="row small">Root note
-            <select value={pad.rootNote} onChange={(e) => upd((p) => { p.rootNote = parseInt(e.target.value); })}>
+            <select value={pad.rootNote} onChange={(e) => updTuning((p) => { p.rootNote = parseInt(e.target.value); })}>
               {Array.from({ length: 61 }, (_, i) => i + 24).map((n) => <option key={n} value={n}>{noteName(n)}</option>)}
             </select>
             <span className="faint mono">{pad.voice === 'sample' ? '' : `${(midiToFreq(pad.rootNote) * centsToRatio(pad.tuneCents)).toFixed(2)} Hz`}</span>
@@ -64,10 +98,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
               <span className="faint">{keyName} → {noteName(keyNoteNear(bodyHz, tonic))}</span>
             </div>
           )}
-          <Knob label="Tune" min={-100} max={100} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />
+          <Knob label="Tune" min={-100} max={100} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => updTuning((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />
           {pad.voice === 'sample' && (
             <label className="row small">Sample source
-              <select value={pad.sourceTuning} onChange={(e) => upd((p) => { p.sourceTuning = e.target.value as DrumPad['sourceTuning']; })}>
+              <select value={pad.sourceTuning} onChange={(e) => updTuning((p) => { p.sourceTuning = e.target.value as DrumPad['sourceTuning']; })}>
                 <option value="unknown">Unknown</option><option value="432">432 Hz</option><option value="440">440 Hz (convert)</option>
               </select>
             </label>

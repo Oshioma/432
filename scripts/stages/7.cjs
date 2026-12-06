@@ -39,8 +39,13 @@ stages[7] = async (browser) => {
   await page.waitForSelector('[data-testid=pad-pitch-hint]');
   const hint = await page.textContent('[data-testid=pad-pitch-hint]');
   ok('Unpitched kick shows its designed pitch and the closest 432 note', /48 Hz/.test(hint) && /G1 \(48\.11 Hz\)/.test(hint), hint.trim());
+  const kitBefore = await page.textContent('[data-testid=kit-not-432]');
+  ok('Kit badge lists the beats not yet at 432 (Electronic kit: Kick, Snare)', /2 beats not at 432: Kick, Snare/.test(kitBefore), kitBefore.trim());
   const before = await kickHz(0);
   await page.check('[data-testid=pad-pitched]');
+  const confirm1 = await page.textContent('[data-testid=pad-432]');
+  const kitMid = await page.textContent('[data-testid=kit-not-432]');
+  ok('Clicking Pitched shows “✓ on 432 · G1” beside it; the badge now lists only Snare', /✓ on 432 · G1/.test(confirm1) && /1 beat not at 432: Snare/.test(kitMid), `${confirm1} | ${kitMid.trim()}`);
   const pad0 = await H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); return t.drums.pads[0]; });
   const after = await kickHz(0);
   ok('Ticking Pitched starts at the nearest note (G1), so the kick sounds the same but sits on the 432 grid',
@@ -53,6 +58,14 @@ stages[7] = async (browser) => {
   ok('Match song key (D minor) moves the kick to the nearest D: D1 (36.04 Hz; D2 is further away)', matched === 26 && Math.abs(mHz - 36.04) < 0.6, `root ${matched} · ${mHz.toFixed(2)} Hz`);
   await page.uncheck('[data-testid=pad-pitched]');
   ok('Unticking returns the kick to its designed 48 Hz', Math.abs((await kickHz(0)) - 48) < 0.6);
+  await page.click('[data-testid=kit-snap]');
+  await page.waitForSelector('[data-testid=kit-432]');
+  const snap = await H(page, () => ({ pads: window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads.slice(0, 2).map((p) => [p.name, p.pitched, p.rootNote, p.tuneCents]), toast: [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | '), badge: document.querySelector('[data-testid=kit-432]').textContent }));
+  const kickAfterSnap = await kickHz(0);
+  ok('Snap all puts every beat on the 432 grid without changing the sound, and confirms “All beats at 432”',
+    /✓ All beats at 432/.test(snap.badge) && /All beats on .* are at A4 = 432 Hz/.test(snap.toast) && Math.abs(kickAfterSnap - 48.11) < 0.6 && snap.pads[1][1] === true && snap.pads[1][2] === 54 && snap.pads[1][3] === 0, // snare 185 Hz → nearest F#3 (181.6 Hz, 32 ¢); its body is mostly noise, so the setting is checked
+    `${JSON.stringify(snap.pads)} · kick ${kickAfterSnap.toFixed(2)} Hz · snare → F#3 · ${snap.toast}`);
+  await page.screenshot({ path: require('path').join(require('../stages.cjs').outDir, 'stage7-all-beats-432.png'), clip: await page.locator('.padpanel').first().boundingBox().then((b) => ({ x: b.x - 10, y: b.y - 10, width: Math.max(b.width + 20, 520), height: b.height + 20 })) });
 
   // ---- acoustic kick now honours Pitched (it used to stay at 58 Hz whatever the checkbox said)
   await H(page, () => { const H = window.__432; H.C.setDrumKit(H.getProject().tracks.find((x) => x.kind === 'drums').id, 'Acoustic'); });

@@ -364,3 +364,17 @@ Checks run:
     and the top-bar button exports directly.
 - Regression: stages 1, 2, 3, 5, 6 (10/10, 18/18, 23/23, 31/31, 31/31); `scripts/e2e.cjs` 21/21 (it now confirms the
   tuning check before exporting).
+
+### Stage 7 follow-up — “All beats at 432” confirmation
+
+- Beside the Pitched checkbox, on the right: “✓ on 432 · G1” as soon as a pad is on the grid; “+20 ¢ off the 432 grid”
+  when Tune moves it off; “source tuning?” for a pitched sample of unknown tuning.
+- At the top right of the pad panel, a kit badge: **“✓ All beats at 432”**, or “2 beats not at 432: Kick, Snare” with
+  **Snap all to 432**. Snapping ticks Pitched at each drum's nearest note and zeroes Tune, so the sound doesn't change.
+  Hats, claps and unpitched slices count as fine.
+- A pop-up “✓ All beats on Drums are at A4 = 432 Hz” when a change puts the last beat on the grid.
+- Rule in `kitTuning()` / `snapPadTo432()` (`src/core/drumPitch.ts`).
+
+Checks: unit tests 55/55; `stages.cjs 7` 14/14 (badge lists Kick, Snare → ticking Kick shows “✓ on 432 · G1” and
+leaves Snare → Snap all: kick measured 48.11 Hz, snare on F#3, badge and pop-up confirm); stages 2 and 5 still 18/18
+and 31/31.
