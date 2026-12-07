@@ -8,7 +8,7 @@ const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const LIBS = [{ fam: 'synthbass', track: 'Bass', label: 'Bass', count: 11 }, { fam: 'keys', track: 'Keys', label: 'Keys', count: 9 }, { fam: 'synthpad', track: 'Keys', label: 'Pad', count: 9 }];
+const LIBS = [{ fam: 'synthbass', track: 'Bass', label: 'Bass', count: 12 }, { fam: 'keys', track: 'Keys', label: 'Keys', count: 16 }, { fam: 'synthpad', track: 'Keys', label: 'Pad', count: 13 }];
 
 stages[16] = async (browser) => {
   const { page, errors } = await open(browser);
@@ -39,11 +39,14 @@ stages[16] = async (browser) => {
     await page.waitForFunction(() => { const s = window.__432.engine.synthPreview?.synth; return s && s.sample.zones.every((z) => window.__432.engine.buffers?.has?.(z.assetId) ?? true); });
     const during = await synth();
     ok(`${L.label}: “Recorded” chip after Reggae (${names.length} instruments); click previews “${names[0]}” without changing the song`,
-      chips.slice(-3).join(',') === 'Reggae,Recorded,Custom' && names.length === L.count && JSON.stringify(before) === JSON.stringify(during), names.join(', '));
+      chips.slice(-3).join(',') === (L.fam === 'synthbass' ? 'Reggae,Recorded,Custom' : 'Recorded,Lo-fi,Custom') && names.length === L.count && JSON.stringify(before) === JSON.stringify(during), names.join(', '));
     await page.keyboard.press('Escape');
 
+    for (const cat of L.fam === 'synthbass' ? ['Recorded'] : ['Recorded', 'Lo-fi']) {
+    await page.click(`[data-testid="${L.fam}cat-${cat}"]`);
+    const catNames = cat === 'Recorded' ? names : await page.$$eval('[data-testid=synth-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));
     const bad = [], rows = [], loops = [];
-    for (const n of names) {
+    for (const n of catNames) {
       await page.dblclick(`[data-testid="sound-${n}"]`);
       await page.waitForFunction(({ id, n }) => window.__432.getProject().tracks.find((x) => x.id === id).synth.preset === n, { id: tid, n });
       const s = await synth();
@@ -51,8 +54,9 @@ stages[16] = async (browser) => {
       zonesTotal += zones.length;
       zones.forEach((z) => allIds.add(z.assetId));
       const stored = await H(page, async (ids) => (await Promise.all(ids.map((id) => window.__432.idb.assetMeta(id)))).every(Boolean), zones.map((z) => z.assetId));
-      const mid = zones[Math.floor(zones.length / 2) - 1];
-      const notes = [zones[0].note, mid.note + 1, zones[zones.length - 1].note];
+      const mid = zones[Math.max(0, Math.floor(zones.length / 2) - 1)];
+      // Lo-fi: one recording — its own note, a fifth above and an octave below (stretched)
+      const notes = zones.length === 1 ? [zones[0].note, zones[0].note + 7, zones[0].note - 12] : [zones[0].note, mid.note + 1, zones[zones.length - 1].note];
       const loop = zones.some((z) => z.loopEnd);
       const m = await H(page, async ({ id, notes, loop, vib }) => {
         const H = window.__432;
@@ -105,11 +109,14 @@ stages[16] = async (browser) => {
         if (r.peak < 0.02 || Math.abs(r.cents) > 10 || r.oddEven < 0.1) bad.push(`${n} note ${r.note}: peak ${r.peak.toFixed(3)}, ${r.cents.toFixed(1)} ¢ (partial ${r.h}), odd/even ${r.oddEven.toFixed(2)}`);
       }
       if (loop) { const r = m[3]; loops.push(`${n} ${(r.late / r.early).toFixed(2)}`); if (r.late < 0.3 * r.early) bad.push(`${n}: held note fades (${(r.late / r.early).toFixed(2)})`); }
-      if (!stored || s.role !== L.fam || zones.length < 5) bad.push(`${n} (stored ${stored}, role ${s.role}, ${zones.length} zones)`);
+      if (!stored || s.role !== L.fam || zones.length < (cat === 'Lo-fi' ? 1 : 4)) bad.push(`${n} (stored ${stored}, role ${s.role}, ${zones.length} zones)`);
     }
-    ok(`${L.label}: all ${L.count} recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
+    if (cat === 'Recorded') ok(`${L.label}: all ${L.count} recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
       bad.length === 0, bad.length ? 'BAD ' + bad.join(' | ') : rows.join(', '));
-    ok(`${L.label}: sustaining instruments keep sounding past the 4 s recordings (seamless loop)`, loops.length > 0 && !bad.some((b) => b.includes('fades')), loops.join(', '));
+    else ok(`${L.label} › Lo-fi: ${catNames.length} one-recording sounds, kept and stretched over the keyboard stay on the 432 grid (own note, a fifth up, an octave down; ±10 ¢)`,
+      catNames.length === 9 && bad.length === 0, bad.length ? 'BAD ' + bad.join(' | ') : rows.join(', '));
+    ok(`${L.label} › ${cat}: sustaining sounds keep sounding past the 4 s recordings (seamless loop)`, (cat === 'Lo-fi' && L.fam === 'keys') || (loops.length > 0 && !bad.some((b) => b.includes('fades'))), loops.join(', ') || 'none loop (plucked/struck)');
+    }
 
     // Custom: a recorded instrument saves with its zones and comes back
     const last = await synth();

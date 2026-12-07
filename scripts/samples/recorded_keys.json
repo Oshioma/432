@@ -89,6 +89,18 @@
           "lib": "vsco2",
           "dir": "Strings/Solo Contrabass/Pizz",
           "pattern": "BKCtbss_Pizz_{n}_v1_rr1.wav"
+        },
+        {
+          "name": "Bassoon",
+          "desc": "real bassoon, held notes",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Bassoon/sus",
+          "pattern": "PSBassoon_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            34,
+            62
+          ]
         }
       ]
     },
@@ -156,6 +168,75 @@
             44,
             76
           ]
+        },
+        {
+          "name": "Rosewood Xylophone",
+          "desc": "real xylophone, medium mallets",
+          "dir": "Xylophone",
+          "pattern": "Xylo_Medium_{n}_ff_01_far.wav",
+          "range": [
+            55,
+            96
+          ]
+        },
+        {
+          "name": "Bright Glockenspiel",
+          "desc": "real glockenspiel",
+          "dir": "Glockenspiel",
+          "pattern": "glock_medium_{n}_01.wav",
+          "range": [
+            60,
+            100
+          ],
+          "mode": "bar"
+        },
+        {
+          "name": "Gourd Balafon",
+          "desc": "real West African wooden xylophone",
+          "dir": "Balafon",
+          "pattern": "EthnicXylo_hardM_{n}_vl2_rr1_Mid.wav",
+          "range": [
+            48,
+            90
+          ],
+          "mode": "bar"
+        },
+        {
+          "name": "Thumb Kalimba",
+          "desc": "real thumb piano (mbira), Kenya",
+          "dir": "Kalimba, Kenya",
+          "pattern": "Mbira6_Normal_MainSpirit_{n}_k*_vl3_rr2.wav",
+          "range": [
+            40,
+            90
+          ],
+          "mode": "bar"
+        },
+        {
+          "name": "Plucked Psaltery",
+          "desc": "real psaltery, plucked",
+          "dir": "Psaltery, Bowed and Plucked",
+          "pattern": "BowedPsaltery_{n}_Main_Pluck_rr1.wav",
+          "range": [
+            55,
+            92
+          ]
+        },
+        {
+          "name": "Wine Glasses",
+          "desc": "real rubbed wine glasses",
+          "dir": "Wine Glasses",
+          "pattern": "glass*_{n}_*_1_Decay.wav",
+          "range": [
+            55,
+            92
+          ]
+        },
+        {
+          "name": "Clavisynth",
+          "desc": "recorded vintage keyboard synth, clav-like",
+          "dir": "Clavisynth",
+          "pattern": "Clavisynth_{n}_vl2.wav"
         }
       ]
     },
@@ -272,6 +353,68 @@
             55,
             86
           ]
+        },
+        {
+          "name": "Trumpet",
+          "desc": "real trumpet, held notes",
+          "lib": "vsco2",
+          "dir": "Brass/Trumpet/sus",
+          "pattern": "Sum_SHTrumpet_sus_{n}_v1_rr1.wav",
+          "loop": true,
+          "range": [
+            52,
+            84
+          ]
+        },
+        {
+          "name": "Trombone",
+          "desc": "real tenor trombone, held notes",
+          "lib": "vsco2",
+          "dir": "Brass/Tenor Trombone/sus",
+          "pattern": "tenortbn_sus_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            38,
+            72
+          ]
+        },
+        {
+          "name": "Harmonica",
+          "desc": "real harmonica, soft held notes",
+          "dir": "Harmonica-Hohner-Special20-C",
+          "pattern": "Hohner-Special20_Soft_{n}.wav",
+          "loop": true,
+          "range": [
+            48,
+            96
+          ]
+        },
+        {
+          "name": "Ocarina",
+          "desc": "real clay ocarina, held notes",
+          "dir": "Ocarina, Typical",
+          "pattern": "StdOcarina_Sus_{n}.wav",
+          "loop": true,
+          "range": [
+            55,
+            90
+          ]
+        }
+      ]
+    },
+    "lofi": {
+      "range": [
+        24,
+        96
+      ],
+      "sounds": [
+        {
+          "name": "Didgeridoo",
+          "desc": "real didgeridoo drone",
+          "dir": "Didgeridoo",
+          "file": "Didgeridoo1_Sus2_Main.wav",
+          "label": 36,
+          "loop": true
         }
       ]
     }

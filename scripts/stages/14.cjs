@@ -8,8 +8,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const LIBS = [
   { fam: 'synthbass', track: 'Bass', original: 'Deep Bass', cats: 'Sub Bass,Analog Bass,Pluck & Pick,Acid Line,Funk Bass,Growl,FM Bass,House Bass,Retro,Reggae,Recorded,Custom', notes: [33] },
-  { fam: 'keys', track: 'Keys', original: 'Soft Keys', cats: 'Soft Keys,Electric Piano,Organ,Bells,Mallets,Clav & Funk,Stabs,Leads,Retro,Reggae,Recorded,Custom', notes: [57, 60, 64] },
-  { fam: 'synthpad', track: 'Keys', original: null, cats: 'Warm Pads,Strings,Air & Choir,Dark Pads,Bright Pads,Evolving,Glass,Drones,Retro,Reggae,Recorded,Custom', notes: [57, 60, 64] },
+  { fam: 'keys', track: 'Keys', original: 'Soft Keys', cats: 'Soft Keys,Electric Piano,Organ,Bells,Mallets,Clav & Funk,Stabs,Leads,Retro,Reggae,Recorded,Lo-fi,Custom', notes: [57, 60, 64] },
+  { fam: 'synthpad', track: 'Keys', original: null, cats: 'Warm Pads,Strings,Air & Choir,Dark Pads,Bright Pads,Evolving,Glass,Drones,Retro,Reggae,Recorded,Lo-fi,Custom', notes: [57, 60, 64] },
 ];
 
 stages[14] = async (browser) => {
@@ -56,7 +56,7 @@ stages[14] = async (browser) => {
 
     const chips = await page.$$eval('[data-testid=synth-sounds] .soundcats .chip', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
     const cats = {};
-    for (const c of chips.slice(0, -1).filter((c) => c !== 'Recorded')) { /* Recorded: stage 16 */ await page.click(`[data-testid="${L.fam}cat-${c}"]`); cats[c] = await page.$$eval('[data-testid=synth-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim())); }
+    for (const c of chips.slice(0, -1).filter((c) => c !== 'Recorded' && c !== 'Lo-fi')) { /* Recorded: stage 16 */ await page.click(`[data-testid="${L.fam}cat-${c}"]`); cats[c] = await page.$$eval('[data-testid=synth-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim())); }
     const names = Object.values(cats).flat();
     const keptBefore = await page.textContent('[data-testid=synth-sounds] .soundpad.kept .sname').catch(() => null);
     if (L.original) await page.click(`[data-testid="${L.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(L.original))}"]`);

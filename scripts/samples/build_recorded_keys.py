@@ -34,15 +34,17 @@ slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 
 def pattern_rx(p):
-    return re.compile('^' + re.escape(p).replace(r'\{n\}', r'(?P<n>[A-Ga-g](?:#|b)?-?\d)').replace(r'\[12\]', '[12]') + '$')
+    return re.compile('^' + re.escape(p).replace(r'\{n\}', r'(?P<n>[A-Ga-g](?:#|b)?-?\d)').replace(r'\[12\]', '[12]').replace(r'\*', '[^/]*') + '$')
 
 
 def zones_for(fam, s, files):
     """[(labelled midi note, path)] for one instrument: candidates around its range (labels can be an octave off).
     `files` are '<lib>:<path in that library>'."""
     lo, hi = s.get('range', man['families'][fam]['range'])
-    rx, found = pattern_rx(s['pattern']), {}
     lib = s.get('lib', 'vcsl') + ':'
+    if 'file' in s:  # one unlabelled recording (a drone): `label` is only a guess near its pitch
+        return [(s['label'], f) for f in files if f.startswith(lib) and f.endswith('/' + s['dir'] + '/' + s['file'])]
+    rx, found = pattern_rx(s['pattern']), {}
     for f in files:
         if not f.startswith(lib) or '/' + s['dir'] + '/' not in '/' + f[len(lib):]: continue
         m = rx.match(f.rsplit('/', 1)[1])
@@ -90,12 +92,22 @@ def centroid_near(spec, df, f, cents):
     return (float(np.sum(w * np.arange(lo, hi))) / float(np.sum(w)) * df, float(spec[lo:hi].max())) if w.sum() > 0 else (None, 0.0)
 
 
-def fundamental(x, guess, vib=False):
+def fundamental(x, guess, vib=False, mode='harmonic'):
     """The pitch you hear, near `guess` Hz or an octave either side of it (library labels differ by octaves):
     the highest candidate whose harmonic series explains the strong partials, refined from partials 1–4.
     vib (ensembles / vibrato): each partial is smeared into a cluster of peaks — count a cluster once, and take its
     centre (energy-weighted) as the partial's frequency."""
     spec, df = spectrum(x)
+    if mode == 'bar':
+        # bars and tines (balafon, kalimba, glockenspiel): overtones aren't a harmonic series, but the fundamental
+        # is the strongest low peak — take the strongest one near the label, an octave either side
+        best = (None, -1.0)
+        for o in (-1, 0, 1, 2):
+            f = guess * 2 ** o
+            if f < 27: continue
+            pf, m = peak_near(spec, df, f, 70)
+            if pf and m > best[1]: best = (pf, m)
+        return best[0]
     lo, hi = int(25 / df), int(5000 / df)
     s = spec[lo:hi]
     pk = np.nonzero((s[1:-1] > s[:-2]) & (s[1:-1] > s[2:]) & (s[1:-1] > 0.06 * s.max()))[0] + 1 + lo
@@ -175,7 +187,7 @@ def build(roots):
             lo, hi = s.get('range', F['range'])
             measured = []
             for label, rel in zones_for(fam, s, list(index)):
-                before = fundamental(decode(index[rel]), note_hz(label, 440.0), s.get('vibrato', False))
+                before = fundamental(decode(index[rel]), note_hz(label, 440.0), s.get('vibrato', False), s.get('mode', 'harmonic'))
                 measured.append((label, rel, before, int(round(69 + 12 * math.log2(before / 432)))))
             # the library labels one instrument consistently: keep the zones that agree with its usual octave offset
             offs = [12 * round((root - label) / 12) for label, _, _, root in measured]
@@ -220,7 +232,7 @@ def build(roots):
                                input=pcm, check=True)
                 data = open(dst, 'rb').read()
                 total += len(data)
-                after = fundamental(decode(dst), note_hz(z['root']), s.get('vibrato', False))
+                after = fundamental(decode(dst), note_hz(z['root']), s.get('vibrato', False), s.get('mode', 'harmonic'))
                 cents = 1200 * math.log2(after / note_hz(z['root']))
                 report.append(f'{fam:9} {s["name"]:20} {note_name(z["label"]):4} {z["before"]:8.2f} Hz -> {note_name(z["root"]):4} {note_hz(z["root"]):8.2f}  after {after:8.2f} ({cents:+5.1f} ¢)  {len(z["x"]) / SR:4.2f} s')
                 e = {'note': z['root'], 'file': f'/samples/recorded-keys/{os.path.basename(dst)}', 'id': hashlib.sha256(data).hexdigest(),

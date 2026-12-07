@@ -565,3 +565,18 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - stage 17 passes 7/7;
   - stages 5, 7, 14 and 15 pass 81/81;
   - unit tests pass 62/62.
+
+## Stage 16b — More recorded instruments, and Lo-fi
+
+- The Sampler stays as it is: load your own audio. Recorded instruments live in the Sounds browsers.
+- **Keys › Recorded** (16): adds Rosewood Xylophone, Bright Glockenspiel, Gourd Balafon, Thumb Kalimba (named apart from the synth Xylophone, Glockenspiel, Balafon and Kalimba), Plucked Psaltery, Wine Glasses (4 notes, all the library has) and Clavisynth.
+  - Bars and tines (balafon, kalimba, glockenspiel) have overtones that aren't a harmonic series, so the build takes their strongest low peak as the pitch (`"mode": "bar"`).
+  - Tubular bells were left out: the pitch you hear from a chime is created by the ear and isn't present as a peak, so it can't be measured and retuned reliably.
+- **Pad › Recorded** (13): adds Trumpet, Trombone, Harmonica and Ocarina, all looping.
+  - Bowed psaltery was left out: every recorded bow stroke fades within the 4 s, so no clean sustain loop exists.
+- **Bass › Recorded** (12): adds Bassoon, looping.
+  - A low tuba was left out: the free library has a 9-semitone hole in its low notes (too big a stretch), so tuba is left out of Pad too.
+- **Lo-fi** (9 in Keys, 9 in Pad): each is one recording stretched over the whole keyboard (the classic sampler wobble), softened at 5.5 kHz.
+  - They reuse the recorded files, so there is nothing extra to download, except the didgeridoo drone. It is one unlabelled VCSL recording; the build measures its pitch and retunes it to 432.
+  - They are still exactly on the 432 grid, because the recording sits on its 432 note.
+- Build: file patterns can use `*`, and a sound can be a single named file (`"file"` plus a `"label"` guess).

@@ -1060,6 +1060,84 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "fromHz": 165.033
         }
       ]
+    },
+    {
+      "name": "Bassoon",
+      "desc": "real bassoon, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-bassoon-34.flac",
+          "id": "45ab8561c20d2fc0dced6bc1cbefeba5e0c0edceab9317a37305cf290611ef31",
+          "source": "PSBassoon_A#0_v2_1.wav",
+          "measuredHz": 57.211,
+          "fromHz": 58.268,
+          "loopStart": 2.84873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 37,
+          "file": "/samples/recorded-keys/synthbass-bassoon-37.flac",
+          "id": "492c5cc157dc24c777eac8acc3da85f39c22e9e86bf8f9acb5cabe5393e8e21a",
+          "source": "PSBassoon_C#1_v2_1.wav",
+          "measuredHz": 68.036,
+          "fromHz": 69.291,
+          "loopStart": 3.100998,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthbass-bassoon-41.flac",
+          "id": "3411a1854bb101fd5e35630dcd79cd87cea817e3df77ecfc9b8e729cfcc1e9d0",
+          "source": "PSBassoon_F1_v2_1.wav",
+          "measuredHz": 85.72,
+          "fromHz": 87.308,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 45,
+          "file": "/samples/recorded-keys/synthbass-bassoon-45.flac",
+          "id": "aebbcb29966598fafebddca655ee2d3c4ac7da69fa43b60c1cccd1292c016ed5",
+          "source": "PSBassoon_A1_v2_1.wav",
+          "measuredHz": 107.999,
+          "fromHz": 110.0,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-bassoon-48.flac",
+          "id": "bbca3a1a9261b9f693b9e1ceee23b8b5edd799786d4ba374b58b1cb31dea067d",
+          "source": "PSBassoon_C2_v2_1.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.813,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthbass-bassoon-55.flac",
+          "id": "9811f2559f381f9d112d15e0b4f8faec587e9a542692b1aef091d9eed633b97e",
+          "source": "PSBassoon_G2_v2_1.wav",
+          "measuredHz": 192.436,
+          "fromHz": 196.064,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthbass-bassoon-60.flac",
+          "id": "93c211ea4a5b251f6b87f8cbcf38b52ac948eb22ea4f745ea87be2ab381cb427",
+          "source": "PSBassoon_C3_v2_1.wav",
+          "measuredHz": 256.867,
+          "fromHz": 261.65,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        }
+      ]
     }
   ],
   "keys": [
@@ -2194,6 +2272,414 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "fromHz": 622.514
         }
       ]
+    },
+    {
+      "name": "Rosewood Xylophone",
+      "desc": "real xylophone, medium mallets",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-67.flac",
+          "id": "acb945001645c8268e7ee936a69a236f4647c94ed7de4ca755045bb0e2413ba9",
+          "source": "Xylo_Medium_G3_ff_01_far.wav",
+          "measuredHz": 384.864,
+          "fromHz": 394.913
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-72.flac",
+          "id": "6c3d333d7c4b60e3b7b9b4487ca6570e53387308ea841470613d6593587de842",
+          "source": "Xylo_Medium_C4_ff_01_far.wav",
+          "measuredHz": 513.739,
+          "fromHz": 526.979
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-79.flac",
+          "id": "e3260c675f9ddb9acd701c9c680f0ea0d5825e060a819b4f49773817936f794f",
+          "source": "Xylo_Medium_G4_ff_01_far.wav",
+          "measuredHz": 769.731,
+          "fromHz": 790.231
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-84.flac",
+          "id": "597722ba73485c7fd34c7c969351b2f1edf31736f385275e83ef17e2cbe0ce58",
+          "source": "Xylo_Medium_C5_ff_01_far.wav",
+          "measuredHz": 1027.474,
+          "fromHz": 1055.847
+        },
+        {
+          "note": 91,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-91.flac",
+          "id": "7ca05d0dfda02057e92311b25e4cbe209ecd6a76cc6b178a0ab689d246cbfc99",
+          "source": "Xylo_Medium_G5_ff_01_far.wav",
+          "measuredHz": 1539.514,
+          "fromHz": 1582.571
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/keys-rosewood-xylophone-96.flac",
+          "id": "d0c7e5c1063dc2022345da85e1fee9f8da6be5dc799dbbe425d0c8ef8edba382",
+          "source": "Xylo_Medium_C6_ff_01_far.wav",
+          "measuredHz": 2054.801,
+          "fromHz": 2113.25
+        }
+      ]
+    },
+    {
+      "name": "Bright Glockenspiel",
+      "desc": "real glockenspiel",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-bright-glockenspiel-79.flac",
+          "id": "85736baa7e56b68e9075a6b5c6635dbcc04af76bfb29d6b4c69f51e225489d98",
+          "source": "glock_medium_G4_01.wav",
+          "measuredHz": 769.733,
+          "fromHz": 787.721
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-bright-glockenspiel-84.flac",
+          "id": "3b3b69b5a3234f565e9ae21efa8c5d686e19744187348dcc4d5d1a0d1bd403a2",
+          "source": "glock_medium_C5_01.wav",
+          "measuredHz": 1027.479,
+          "fromHz": 1053.644
+        },
+        {
+          "note": 91,
+          "file": "/samples/recorded-keys/keys-bright-glockenspiel-91.flac",
+          "id": "260ba6a3a7a0db8e590a7d12c233163377a79cdf511677ac03fff9883ccd8e2e",
+          "source": "glock_medium_G5_01.wav",
+          "measuredHz": 1539.474,
+          "fromHz": 1578.784
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/keys-bright-glockenspiel-96.flac",
+          "id": "59d015bf7131513285feabfddf3192cef90708bf72b77ecdbcb8db982bea6d09",
+          "source": "glock_medium_C6_01.wav",
+          "measuredHz": 2054.929,
+          "fromHz": 2111.674
+        }
+      ]
+    },
+    {
+      "name": "Gourd Balafon",
+      "desc": "real West African wooden xylophone",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 61,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-61.flac",
+          "id": "f1dc10705113e937698a5c715bf5ae6e31da9ab53558d4b391bd35ee82430d40",
+          "source": "EthnicXylo_hardM_C#3_vl2_rr1_Mid.wav",
+          "measuredHz": 272.127,
+          "fromHz": 278.898
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-66.flac",
+          "id": "bd8f6b7a71db15ef21a7a118b15053bca7e78b2f2d82b2b60b6dab1a8ede9206",
+          "source": "EthnicXylo_hardM_F3_vl2_rr1_Mid.wav",
+          "measuredHz": 363.207,
+          "fromHz": 352.94
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-72.flac",
+          "id": "ed6e11c5fed09e1d74f1b7544994a753518eae6b554e6c165eb7f3ded2610bb1",
+          "source": "EthnicXylo_hardM_C4_vl2_rr1_Mid.wav",
+          "measuredHz": 513.701,
+          "fromHz": 522.094
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-77.flac",
+          "id": "ade9f20d996c58b5bf759f32bd45dbce32b1bac5b1cb6fba43d94ff60123f6a5",
+          "source": "EthnicXylo_hardM_F4_vl2_rr1_Mid.wav",
+          "measuredHz": 685.769,
+          "fromHz": 698.794
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-84.flac",
+          "id": "8487770b4f2d0e3305d1c779d80546c892d72dd09e7fd77bfc8c3564f9e3367f",
+          "source": "EthnicXylo_hardM_C5_vl2_rr1_Mid.wav",
+          "measuredHz": 1027.623,
+          "fromHz": 1046.188
+        },
+        {
+          "note": 89,
+          "file": "/samples/recorded-keys/keys-gourd-balafon-89.flac",
+          "id": "e3a925a53ed6bf67392203f69a126ba5f3b1c1079e7a868b62a4f4251b5b8606",
+          "source": "EthnicXylo_hardM_F5_vl2_rr1_Mid.wav",
+          "measuredHz": 1371.562,
+          "fromHz": 1385.785
+        }
+      ]
+    },
+    {
+      "name": "Thumb Kalimba",
+      "desc": "real thumb piano (mbira), Kenya",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 59,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-59.flac",
+          "id": "451ce925f39ebbfb00c41dc3cfaa97472d2a3678f0062f7a2c3039cb26a803fc",
+          "source": "Mbira6_Normal_MainSpirit_B2_k8_vl3_rr2.wav",
+          "measuredHz": 242.449,
+          "fromHz": 245.795
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-62.flac",
+          "id": "3efa7937c6c9f084a93e0f4ce6fd7772a66c6a1a2b19d7daeabe0485ffe4f960",
+          "source": "Mbira6_Normal_MainSpirit_C#3_k7_vl3_rr2.wav",
+          "measuredHz": 288.324,
+          "fromHz": 280.388
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-66.flac",
+          "id": "6505fbfba88873a1b3e9156425cae7b632bf38d49c710b41d4c294aa4256abec",
+          "source": "Mbira6_Normal_MainSpirit_F#3_k10_vl3_rr2.wav",
+          "measuredHz": 363.259,
+          "fromHz": 373.143
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-69.flac",
+          "id": "1d529ad8562535691f137c32707b18a7725cdd0f2c579130e9ebde3429734e1a",
+          "source": "Mbira6_Normal_MainSpirit_G#3_k11_vl3_rr2.wav",
+          "measuredHz": 432.002,
+          "fromHz": 425.896
+        },
+        {
+          "note": 71,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-71.flac",
+          "id": "a4f9fb0f33336bdbdb68a72e859dbcd8039fcd2c4f150688ec681089ac29799d",
+          "source": "Mbira6_Normal_MainSpirit_B3_k12_vl3_rr2.wav",
+          "measuredHz": 484.905,
+          "fromHz": 499.078
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-74.flac",
+          "id": "70cfd36cedafa26768f02b85670dad3f0b6edb82d5c0b4fccc650d0d008ca88a",
+          "source": "Mbira6_Normal_MainSpirit_C#4_k2_vl3_rr2.wav",
+          "measuredHz": 576.651,
+          "fromHz": 560.928
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-76.flac",
+          "id": "59a3118a55c4c94773d670aa3f9f928d009f31710d51bf6db7df29fd8df1484f",
+          "source": "Mbira6_Normal_MainSpirit_D#4_k13_vl3_rr2.wav",
+          "measuredHz": 647.273,
+          "fromHz": 632.065
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-79.flac",
+          "id": "40f71ec2625cb01f182e3b57a8cdfe7d131cdb72139fbacbdcc2f781aca4b65b",
+          "source": "Mbira6_Normal_MainSpirit_F#4_k14_vl3_rr2.wav",
+          "measuredHz": 769.74,
+          "fromHz": 755.516
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-thumb-kalimba-81.flac",
+          "id": "4c7e7efcc59268474552d783b543e0bcb14146f3d6bf41cf47964d801943d5e2",
+          "source": "Mbira6_Normal_MainSpirit_A4_k1_vl3_rr2.wav",
+          "measuredHz": 863.991,
+          "fromHz": 861.764
+        }
+      ]
+    },
+    {
+      "name": "Plucked Psaltery",
+      "desc": "real psaltery, plucked",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-70.flac",
+          "id": "1ab4f497786d70fb0de13dd0fa690c29cb054fd393e266dcbcd6fdadebd4dda9",
+          "source": "BowedPsaltery_A#3_Main_Pluck_rr1.wav",
+          "measuredHz": 457.688,
+          "fromHz": 465.885
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-72.flac",
+          "id": "848497ad092f65f4d692040d88eaf0a1c771a47ea921c752dfa0af788d70a34a",
+          "source": "BowedPsaltery_C4_Main_Pluck_rr1.wav",
+          "measuredHz": 513.744,
+          "fromHz": 522.762
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-74.flac",
+          "id": "4d27e8f3cbf78c066d5bcfb7dd8030d1f5f1db8e03907a27a3c223aeb493d342",
+          "source": "BowedPsaltery_D4_Main_Pluck_rr1.wav",
+          "measuredHz": 576.654,
+          "fromHz": 587.198
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-78.flac",
+          "id": "8a0315d2fd630c4897a38105a19ad5169b050c596bce1834ec44bbf3c9e6ee64",
+          "source": "BowedPsaltery_F#4_Main_Pluck_rr1.wav",
+          "measuredHz": 726.544,
+          "fromHz": 739.726
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-82.flac",
+          "id": "e7bfcfe2eb2853ef0f9775f3f9e554108f47c6f676e94e6141f06b4ac048d0f9",
+          "source": "BowedPsaltery_A#4_Main_Pluck_rr1.wav",
+          "measuredHz": 915.373,
+          "fromHz": 931.981
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-84.flac",
+          "id": "2831791f289f0a815bb5cc3eace8d7ff6abe6ef44bf6bd3055b6be4a2ffa0b8f",
+          "source": "BowedPsaltery_C5_Main_Pluck_rr1.wav",
+          "measuredHz": 1027.481,
+          "fromHz": 1046.244
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-86.flac",
+          "id": "3d16f09eadb869374695a7605a0ca39a826656f30047b6f9b59349b52df0fc11",
+          "source": "BowedPsaltery_D5_Main_Pluck_rr1.wav",
+          "measuredHz": 1153.307,
+          "fromHz": 1174.393
+        },
+        {
+          "note": 88,
+          "file": "/samples/recorded-keys/keys-plucked-psaltery-88.flac",
+          "id": "8ba3712383ce081ed9655fdea4a9734e6217a8269935695077fc78d948e7127c",
+          "source": "BowedPsaltery_E5_Main_Pluck_rr1.wav",
+          "measuredHz": 1294.528,
+          "fromHz": 1317.834
+        }
+      ]
+    },
+    {
+      "name": "Wine Glasses",
+      "desc": "real rubbed wine glasses",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-wine-glasses-76.flac",
+          "id": "d3bc9fd276ae5054df40ed6491b578a7be42f9318f1064af40cd29a871c3dedf",
+          "source": "glass1_D#4_Slow_1_Decay.wav",
+          "measuredHz": 647.272,
+          "fromHz": 634.552
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-wine-glasses-78.flac",
+          "id": "7c4b3459f2294331c1e74e318618e2f33c5151c53176efba939d4760252d9400",
+          "source": "glass2_F#4_Slow_1_Decay.wav",
+          "measuredHz": 726.529,
+          "fromHz": 730.253
+        },
+        {
+          "note": 83,
+          "file": "/samples/recorded-keys/keys-wine-glasses-83.flac",
+          "id": "0352c79bfa8b0c917b0db1b6dae193653d767206b98f65d72dc22b5373cbe658",
+          "source": "glass3_A#4_Slow_1_Decay.wav",
+          "measuredHz": 969.798,
+          "fromHz": 963.288
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/keys-wine-glasses-86.flac",
+          "id": "d311c2ff4a5cbc680322fe9e6cbf1ecf223e4bdfccf0413c81a0905272ab7d90",
+          "source": "glass4_D5_Fast_1_Decay.wav",
+          "measuredHz": 1153.299,
+          "fromHz": 1180.633
+        }
+      ]
+    },
+    {
+      "name": "Clavisynth",
+      "desc": "recorded vintage keyboard synth, clav-like",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-clavisynth-60.flac",
+          "id": "5ed1857e613c3e01801b49e2ee6c00b69ae91b63dacce85430a4edb7e254b0f5",
+          "source": "Clavisynth_C2_vl2.wav",
+          "measuredHz": 256.869,
+          "fromHz": 262.099
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-clavisynth-64.flac",
+          "id": "9bf350b8780cda659c0063e4edf158cb2f962c9f3c1778b7a86adbb639b4411e",
+          "source": "Clavisynth_E2_vl2.wav",
+          "measuredHz": 323.637,
+          "fromHz": 330.264
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-clavisynth-68.flac",
+          "id": "473760daaf99e04d53db249175837f7bace93efe2965388999d5b47917d56cd8",
+          "source": "Clavisynth_G#2_vl2.wav",
+          "measuredHz": 407.756,
+          "fromHz": 415.817
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-clavisynth-72.flac",
+          "id": "6335f84c1d9a634fb2613b8bb3a965fb6dc8aa2d185d42118da5f715aabd0551",
+          "source": "Clavisynth_C3_vl2.wav",
+          "measuredHz": 513.734,
+          "fromHz": 523.879
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-clavisynth-76.flac",
+          "id": "f7b362dc61b62e343000da76719d4316e96dfb79f6d31861bffbb200aff7ac32",
+          "source": "Clavisynth_E3_vl2.wav",
+          "measuredHz": 647.275,
+          "fromHz": 660.102
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-clavisynth-80.flac",
+          "id": "6b93ffd42f394da647747cd4f355c6439a9609e50df31590a353c73f227a1e04",
+          "source": "Clavisynth_G#3_vl2.wav",
+          "measuredHz": 815.5,
+          "fromHz": 831.316
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-clavisynth-84.flac",
+          "id": "46ad14bf64caa2929ed2a054a0cfb70af79afb2fcb919a520fa3e3476e331d80",
+          "source": "Clavisynth_C4_vl2.wav",
+          "measuredHz": 1027.478,
+          "fromHz": 1047.332
+        }
+      ]
     }
   ],
   "synthpad": [
@@ -3245,6 +3731,398 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "measuredHz": 1027.467,
           "fromHz": 1044.002,
           "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Trumpet",
+      "desc": "real trumpet, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthpad-trumpet-53.flac",
+          "id": "b531a0c92cc39603d3f675ecad6516e8eea54cfe2081d9ee4f22996d147ba37b",
+          "source": "Sum_SHTrumpet_sus_F2_v1_rr1.wav",
+          "measuredHz": 171.442,
+          "fromHz": 174.959,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-trumpet-60.flac",
+          "id": "dec10f56ef30658ba7f6b4e30076bab295f303ac127db7cf825995834d26eeed",
+          "source": "Sum_SHTrumpet_sus_C3_v1_rr1.wav",
+          "measuredHz": 256.445,
+          "fromHz": 261.344,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/synthpad-trumpet-63.flac",
+          "id": "d962eca84c69f63c7d00d683c4e54154e00616dd59442d2071fca3408ee59118",
+          "source": "Sum_SHTrumpet_sus_D#3_v1_rr1.wav",
+          "measuredHz": 305.46,
+          "fromHz": 311.061,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/synthpad-trumpet-67.flac",
+          "id": "8cba42900afdd707151386f1e26a3b18feb852b090a09fd04864bbafbe15fc78",
+          "source": "Sum_SHTrumpet_sus_G3_v1_rr1.wav",
+          "measuredHz": 384.862,
+          "fromHz": 393.753,
+          "loopStart": 3.066735,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/synthpad-trumpet-70.flac",
+          "id": "52b30f5edb00acdafeba97fa8cb0f3efab0ab97d939cc9901856088b27911065",
+          "source": "Sum_SHTrumpet_sus_A#3_v1_rr1.wav",
+          "measuredHz": 229.336,
+          "fromHz": 466.402,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/synthpad-trumpet-74.flac",
+          "id": "b5a4ed55143e8d3423c783a4eaa99b19bfd5ae87f9be6e5b6cd94069ea93f2ac",
+          "source": "Sum_SHTrumpet_sus_D4_v1_rr1.wav",
+          "measuredHz": 576.649,
+          "fromHz": 587.467,
+          "loopStart": 3.045873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/synthpad-trumpet-77.flac",
+          "id": "8e5dbc579de163472555f54ab07e9bfe7a379717da785bed81045b7824de2192",
+          "source": "Sum_SHTrumpet_sus_F4_v1_rr1.wav",
+          "measuredHz": 685.752,
+          "fromHz": 700.918,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/synthpad-trumpet-81.flac",
+          "id": "ef0ba1f4aec169e4349f666d1f3aac26da9e37cb00b0ebbc59aa8b8241643a19",
+          "source": "Sum_SHTrumpet_sus_A4_v1_rr1.wav",
+          "measuredHz": 863.988,
+          "fromHz": 878.194,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-trumpet-84.flac",
+          "id": "2c92a63c63ea320a406d2e3a5f12aa157e498f3308c0124225dd4197d677b62f",
+          "source": "Sum_SHTrumpet_sus_C5_v1_rr1.wav",
+          "measuredHz": 1027.478,
+          "fromHz": 1046.89,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Trombone",
+      "desc": "real tenor trombone, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 39,
+          "file": "/samples/recorded-keys/synthpad-trombone-39.flac",
+          "id": "bdd685fb6fa2c4eb6860d031ad36a980a7c6d87cbc6ee923ad43a72d947d71f4",
+          "source": "tenortbn_sus_D#1_v2_1.wav",
+          "measuredHz": 76.367,
+          "fromHz": 77.78,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthpad-trombone-41.flac",
+          "id": "d397380c86f014a82f62b758648702c3862c6e4188137b63e6c6fbe7caee27da",
+          "source": "tenortbn_sus_F1_v2_1.wav",
+          "measuredHz": 85.72,
+          "fromHz": 87.297,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthpad-trombone-46.flac",
+          "id": "89551b7867a862e0d23370526331e31d5e08a2f464fbacbd9313209861a3f94e",
+          "source": "tenortbn_sus_A#1_v2_1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.534,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-trombone-50.flac",
+          "id": "939c9e1957897b9d4aec83a998b6180d436d9b07ef34bec95b88a9f1f8aad5d3",
+          "source": "tenortbn_sus_D2_v2_1.wav",
+          "measuredHz": 144.165,
+          "fromHz": 146.818,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthpad-trombone-53.flac",
+          "id": "948c40617ad375b18d24799fb354f91b73f3df5377012ce5e630293fca030e8f",
+          "source": "tenortbn_sus_F2_v2_1.wav",
+          "measuredHz": 171.438,
+          "fromHz": 174.598,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-trombone-60.flac",
+          "id": "954fab56968e1ac5f504137d34f8433e869d695e9125d3cb5046d7c4428ecb17",
+          "source": "tenortbn_sus_C3_v2_1.wav",
+          "measuredHz": 256.868,
+          "fromHz": 261.627,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/synthpad-trombone-63.flac",
+          "id": "086bcea8b97f2659d7b8920d7b9183b348ebfb7eb7b0e1d0286d43e219390ab9",
+          "source": "tenortbn_sus_D#3_v2_1.wav",
+          "measuredHz": 305.468,
+          "fromHz": 311.126,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/synthpad-trombone-65.flac",
+          "id": "367ae1140965dd5541dc9403337bc2bc843114812d82aeccb33df252ca5cc1d5",
+          "source": "tenortbn_sus_F3_v2_1.wav",
+          "measuredHz": 342.878,
+          "fromHz": 349.229,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Harmonica",
+      "desc": "real harmonica, soft held notes",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-harmonica-60.flac",
+          "id": "f810b925dc464928e100bba68894fd2fc929b4417d581758d110c021c3f02453",
+          "source": "Hohner-Special20_Soft_C3.wav",
+          "measuredHz": 256.872,
+          "fromHz": 261.862,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/synthpad-harmonica-64.flac",
+          "id": "bcca4ace072f87270ab86785f09381de2119de1a0a56899a222fdc4d07429af3",
+          "source": "Hohner-Special20_Soft_E3.wav",
+          "measuredHz": 323.633,
+          "fromHz": 329.605,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/synthpad-harmonica-67.flac",
+          "id": "2266160bd17db3b41eb0cd03432bc5ade522c7508fc0c1190eb4ee8fb8e1f242",
+          "source": "Hohner-Special20_Soft_G3.wav",
+          "measuredHz": 384.87,
+          "fromHz": 392.026,
+          "loopStart": 3.066735,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-harmonica-72.flac",
+          "id": "c462dd26e7331c3cddcc221535308f3b7e33980682e882f466675608d47c88a9",
+          "source": "Hohner-Special20_Soft_C4.wav",
+          "measuredHz": 513.738,
+          "fromHz": 523.638,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-harmonica-76.flac",
+          "id": "2d99eec273e02fde7cbb60956c28d5a95eb6f93fece05541ae16df0a77ffd4b9",
+          "source": "Hohner-Special20_Soft_E4.wav",
+          "measuredHz": 647.28,
+          "fromHz": 659.396,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/synthpad-harmonica-79.flac",
+          "id": "f9520e99e53da03034c5366b48db3c67c740e68f6abc16e34bf4e9a88ab926ad",
+          "source": "Hohner-Special20_Soft_G4.wav",
+          "measuredHz": 769.727,
+          "fromHz": 783.714,
+          "loopStart": 3.151179,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-harmonica-84.flac",
+          "id": "d188ce6b0fa9eb6600c2e6c451c4af958c043416834276d0d6c32026f10775d5",
+          "source": "Hohner-Special20_Soft_C5.wav",
+          "measuredHz": 1027.489,
+          "fromHz": 1047.117,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 88,
+          "file": "/samples/recorded-keys/synthpad-harmonica-88.flac",
+          "id": "21ba770d82292a9be1d0182497f68eac6fd9236ab5c7c6d896ae249efb0000dd",
+          "source": "Hohner-Special20_Soft_E5.wav",
+          "measuredHz": 1294.554,
+          "fromHz": 1318.57,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 91,
+          "file": "/samples/recorded-keys/synthpad-harmonica-91.flac",
+          "id": "60a65808ab9244c6549928f89db91bb08008ddaec0fffb8b782603e9a8c7af1f",
+          "source": "Hohner-Special20_Soft_G5.wav",
+          "measuredHz": 1539.5,
+          "fromHz": 1568.871,
+          "loopStart": 3.108957,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/synthpad-harmonica-96.flac",
+          "id": "f9c658ec265f34e4242188091dd60dc336c1fecc46e258337691ce232b04ac45",
+          "source": "Hohner-Special20_Soft_C6.wav",
+          "measuredHz": 2058.714,
+          "fromHz": 2093.127,
+          "loopStart": 3.288571,
+          "loopEnd": 3.804399
+        }
+      ]
+    },
+    {
+      "name": "Ocarina",
+      "desc": "real clay ocarina, held notes",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/synthpad-ocarina-69.flac",
+          "id": "46daa026ccc875b776c99f6a8a0f666678a4682bc695658cfbd0d1ec2aef3db3",
+          "source": "StdOcarina_Sus_A3.wav",
+          "measuredHz": 432.015,
+          "fromHz": 440.048,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 71,
+          "file": "/samples/recorded-keys/synthpad-ocarina-71.flac",
+          "id": "0b3170f713dadacbbbfee84b40f6dab87d0e08d3eafd9acce38343edf1cf809b",
+          "source": "StdOcarina_Sus_B3.wav",
+          "measuredHz": 484.892,
+          "fromHz": 493.849,
+          "loopStart": 3.422177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/synthpad-ocarina-73.flac",
+          "id": "436264f2980bf28626eb1f5523d114cefb3e40a1bddc4ca5b048f53dfb22533c",
+          "source": "StdOcarina_Sus_C#4.wav",
+          "measuredHz": 544.287,
+          "fromHz": 555.278,
+          "loopStart": 2.867664,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-ocarina-76.flac",
+          "id": "e97e0a39e048543f04501ef73e16ce19e0246d33606a53d5376c50f21e6d0935",
+          "source": "StdOcarina_Sus_E4.wav",
+          "measuredHz": 647.263,
+          "fromHz": 659.644,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/synthpad-ocarina-78.flac",
+          "id": "640a984e2547e874579401813a3312ec6a04f29bcbbeddedb6e6fa4e6eb51b37",
+          "source": "StdOcarina_Sus_F#4.wav",
+          "measuredHz": 726.514,
+          "fromHz": 743.172,
+          "loopStart": 3.413401,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/synthpad-ocarina-81.flac",
+          "id": "7d74e830e801a64ce21fdd4d2639393c2921f5606f42c185470f7837e1ef5282",
+          "source": "StdOcarina_Sus_A4.wav",
+          "measuredHz": 864.002,
+          "fromHz": 883.079,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-ocarina-84.flac",
+          "id": "82a3d92a9b48df8bfedef92c5477fd0efb3b48a28172f9f050a9aa68296d9821",
+          "source": "StdOcarina_Sus_C5.wav",
+          "measuredHz": 1027.468,
+          "fromHz": 1046.651,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    }
+  ],
+  "lofi": [
+    {
+      "name": "Didgeridoo",
+      "desc": "real didgeridoo drone",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 37,
+          "file": "/samples/recorded-keys/lofi-didgeridoo-37.flac",
+          "id": "68295bd7ce0232a2bb88b1ab272da34fda5aa5b5034ca165c50582f9829e85bc",
+          "source": "Didgeridoo1_Sus2_Main.wav",
+          "measuredHz": 68.041,
+          "fromHz": 69.317,
+          "loopStart": 3.100998,
           "loopEnd": 3.88
         }
       ]

@@ -9,9 +9,10 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded), names
   const clash: string[] = [];
   for (const f of SYNTH_FAMILIES) {
     const l = SYNTH_LIBRARIES[f];
-    expect(l.categories.length).toBe(11);
-    expect(l.categories.slice(-3).map((c) => c.name)).toEqual(['Retro', 'Reggae', 'Recorded']);
-    for (const c of l.categories) expect(c.sounds.length, `${f} ${c.name}`).toBe(f === 'synthbass' && c.name === 'Recorded' ? 11 : 9); // + electric and double bass
+    const lofi = f !== 'synthbass';
+    expect(l.categories.length).toBe(lofi ? 12 : 11);
+    expect(l.categories.slice(lofi ? -4 : -3).map((c) => c.name)).toEqual(lofi ? ['Retro', 'Reggae', 'Recorded', 'Lo-fi'] : ['Retro', 'Reggae', 'Recorded']);
+    for (const c of l.categories) expect(c.sounds.length, `${f} ${c.name}`).toBe(c.name === 'Recorded' ? ({ synthbass: 12, keys: 16, synthpad: 13 } as const)[f] : 9);
     for (const s of l.sounds) {
       if (drum.has(s.name)) clash.push(`${s.name} (${f} / drums)`);
       if (seen.has(s.name)) clash.push(`${s.name} (${f} / ${seen.get(s.name)})`);
@@ -20,7 +21,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded), names
     }
   }
   expect(clash, 'names used twice').toEqual([]);
-  expect(seen.size).toBe(299);
+  expect(seen.size).toBe(299 + 1 + 7 + 4 + 18);
   for (const name of Object.keys(SYNTH_PRESETS)) {
     const s = SYNTH_FAMILIES.flatMap((f) => SYNTH_LIBRARIES[f].sounds).find((x) => x.key === name);
     expect(s?.params, name).toEqual(SYNTH_PRESETS[name]);
@@ -32,7 +33,7 @@ test('recorded Bass and Keys: real multisamples on the 432 grid, at most one zon
     const cat = SYNTH_LIBRARIES[f].categories.find((c) => c.name === 'Recorded')!;
     for (const s of cat.sounds) {
       const z = s.params.sample!.zones;
-      expect(z.length, s.name).toBeGreaterThanOrEqual(5);
+      expect(z.length, s.name).toBeGreaterThanOrEqual(4);
       for (let i = 1; i < z.length; i++) {
         expect(z[i].note - z[i - 1].note, s.name).toBeGreaterThanOrEqual(2);
         expect(z[i].note - z[i - 1].note, `${s.name} gap`).toBeLessThanOrEqual(7);
@@ -44,5 +45,13 @@ test('recorded Bass and Keys: real multisamples on the 432 grid, at most one zon
       }
       expect(s.name + s.desc).not.toMatch(/steinway|kawai|yamaha|hohner|tx81z|knight|zuckermann/i);
     }
+  }
+});
+
+test('Lo-fi: one recording each, stretched over the keyboard', () => {
+  for (const f of ['keys', 'synthpad'] as const) {
+    const cat = SYNTH_LIBRARIES[f].categories.find((c) => c.name === 'Lo-fi')!;
+    expect(cat.sounds.length).toBe(9);
+    for (const s of cat.sounds) expect(s.params.sample!.zones.length, s.name).toBe(1);
   }
 });

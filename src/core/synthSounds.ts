@@ -365,16 +365,59 @@ const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds
  * every zone retuned so it sits exactly on the 432 grid. The files are fetched the first time the sound is clicked.
  */
 export const RECORDED_SYNTH_CATEGORY = 'Recorded';
+type Zone = (typeof RECORDED_KEYS)[string][number]['zones'][number];
+const zone = (z: Zone) => ({ note: z.note, assetId: z.id, file: z.file, ...(z.loopEnd !== undefined ? { loopStart: z.loopStart, loopEnd: z.loopEnd } : {}) });
+const sampled = (name: string, zones: Zone[], release: number, cutoff = 20000): SynthParams => ({
+  preset: name, wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
+  attack: 0.003, decay: 1, sustain: 1, release, cutoff, resonance: 0.0001, filterEnv: 0, gain: 0.9,
+  sample: { zones: zones.map(zone) },
+});
 const recordedCategory = (family: SynthFamily): Cat => ({
   name: RECORDED_SYNTH_CATEGORY,
   sounds: (RECORDED_KEYS[family] ?? []).map((r) => ({
     key: r.name, name: r.name, desc: r.desc,
-    params: {
-      preset: r.name, wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
-      attack: 0.003, decay: 1, sustain: 1, release: family === 'synthpad' ? 0.9 : r.loop ? 0.25 : 0.6, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.9,
-      sample: { zones: r.zones.map((z) => ({ note: z.note, assetId: z.id, file: z.file, ...(z.loopEnd !== undefined ? { loopStart: z.loopStart, loopEnd: z.loopEnd } : {}) })) },
-    },
+    params: sampled(r.name, r.zones, family === 'synthpad' ? 0.9 : r.loop ? 0.25 : 0.6),
   })),
+});
+
+/**
+ * “Lo-fi”: ONE recording stretched over the whole keyboard (the classic sampler sound — further from its note, the
+ * slower/faster and wobblier it gets), softened a little. Reuses the recorded files (nothing extra to download),
+ * except the didgeridoo drone. Still exactly on the 432 grid: the recording sits on its 432 note.
+ */
+export const LOFI_CATEGORY = 'Lo-fi';
+const LOFI: Partial<Record<SynthFamily, [name: string, desc: string, family: string, instrument: string, near: number][]>> = {
+  keys: [
+    ['Lo-fi Grand', 'one grand-piano note, stretched', 'keys', 'Concert Grand', 60],
+    ['Dusty Upright', 'one upright-piano note, stretched', 'keys', 'Upright Piano', 60],
+    ['Tape FM Piano', 'one FM electric-piano note, stretched', 'keys', 'FM Tine Piano', 60],
+    ['Wobble Vibes', 'one vibraphone note, stretched', 'keys', 'Vibraphone', 64],
+    ['Woody Stretch', 'one low marimba note, stretched', 'synthbass', 'Marimba Low', 55],
+    ['Crate Harpsichord', 'one harpsichord note, stretched', 'keys', 'Harpsichord', 60],
+    ['Toy Bells', 'one hand-bell note, stretched', 'keys', 'Hand Bells', 72],
+    ['Lo-fi Harp', 'one harp note, stretched', 'keys', 'Concert Harp', 60],
+    ['Zither Dust', 'one zither note, stretched', 'keys', 'Dan Tranh Zither', 62],
+  ],
+  synthpad: [
+    ['Lo-fi Strings', 'one violin-section note, stretched', 'synthpad', 'Violin Ensemble', 67],
+    ['Cello Smear', 'one cello-section note, stretched', 'synthpad', 'Cello Ensemble', 50],
+    ['Tape Flute', 'one flute note, stretched', 'synthpad', 'Concert Flute', 72],
+    ['Hazy Clarinet', 'one clarinet note, stretched', 'synthpad', 'Clarinet', 62],
+    ['Warped Oboe', 'one oboe note, stretched', 'synthpad', 'Oboe', 70],
+    ['Faded Horn', 'one French-horn note, stretched', 'synthpad', 'French Horn', 53],
+    ['Dusty Organ', 'one chamber-organ note, stretched', 'synthpad', 'Soft Chamber Organ', 60],
+    ['Recorder Haze', 'one recorder note, stretched', 'synthpad', 'Recorder Consort', 72],
+    ['Didgeridoo Drone', 'real didgeridoo drone, stretched', 'lofi', 'Didgeridoo', 0],
+  ],
+};
+const lofiCategory = (family: SynthFamily): Cat => ({
+  name: LOFI_CATEGORY,
+  sounds: (LOFI[family] ?? []).map(([name, desc, fam, inst, near]) => {
+    const r = RECORDED_KEYS[fam]?.find((x) => x.name === inst);
+    if (!r) throw new Error(`Lo-fi “${name}”: no recorded “${inst}”`);
+    const z = r.zones.reduce((a, b) => (Math.abs(b.note - near) < Math.abs(a.note - near) ? b : a));
+    return { key: name, name, desc, params: sampled(name, [z], family === 'synthpad' ? 0.9 : 0.5, 5500) };
+  }),
 });
 
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {
@@ -382,7 +425,10 @@ export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: C
   keys: { label: 'Keys', categories: build(KEYS), sounds: [], audition: [57, 60, 64] }, // A minor chord
   synthpad: { label: 'Pad', categories: build(PADS), sounds: [], audition: [57, 60, 64] },
 };
-for (const f of SYNTH_FAMILIES) if (RECORDED_KEYS[f]?.length) SYNTH_LIBRARIES[f].categories.push(recordedCategory(f));
+for (const f of SYNTH_FAMILIES) {
+  if (RECORDED_KEYS[f]?.length) SYNTH_LIBRARIES[f].categories.push(recordedCategory(f));
+  if (LOFI[f]) SYNTH_LIBRARIES[f].categories.push(lofiCategory(f));
+}
 for (const l of Object.values(SYNTH_LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);
 
 const BASS_PRESETS = ['Deep Bass', 'Round Sub', 'Solid Bass', 'Pluck Bass'];
