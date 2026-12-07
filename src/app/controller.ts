@@ -12,7 +12,7 @@ import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
-  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS,
+  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS, RECORDED_KIT_INFO,
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
@@ -29,7 +29,8 @@ import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
 import { syncCustomSounds, customSounds } from '../store/customSounds';
-import { familyOf } from '../core/padSounds';
+import { familyOf, LIBRARIES, type PadSound } from '../core/padSounds';
+import { ensureSoundAudio } from '../audio/recordedLoader';
 import { supabase } from '../cloud/supabase';
 import { syncStore, resolveConflict, uploadStats, cloudRevisions, enableBackup } from '../cloud/sync';
 
@@ -1091,18 +1092,32 @@ function fitDrumRows(d: Project, trackId: string, n: number) {
     while (c.steps.length < n) c.steps.push(new Array(16).fill(0));
   }
 }
-export function setDrumKit(trackId: string, kit: string) {
+export async function setDrumKit(trackId: string, kit: string) {
   const make = DRUM_KITS[kit];
   if (!make) return;
+  const fresh = make();
+  // recorded kits: fetch their files first (once; then they're stored like any sample)
+  const recorded = fresh.map((p) => recordedSoundOf(p)).filter((x): x is PadSound => !!x);
+  if (recorded.length) {
+    ui.set({ busy: `Loading the ${kit} kit…` });
+    try { await Promise.all(recorded.map((s) => ensureSoundAudio(s))); }
+    catch (e) { toast((e as Error).message, 'error', 6000); return; }
+    finally { ui.set({ busy: null }); }
+  }
   commit((d) => {
     const t = d.tracks.find((x) => x.id === trackId);
     if (!t?.drums) return;
-    const fresh = make();
     // replace the first 8 pads (the kit), keep any extra pads (e.g. slices) after them
-    t.drums.pads = [...fresh, ...t.drums.pads.slice(fresh.length)] as DrumPad[];
-    t.drums.kit = { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
+    t.drums.pads = [...structuredClone(fresh), ...t.drums.pads.slice(fresh.length)] as DrumPad[];
+    t.drums.kit = recorded.length ? { name: kit, ...RECORDED_KIT_INFO } : { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
     fitDrumRows(d as Project, trackId, t.drums.pads.length);
   });
+}
+/** The built-in recorded sound a pad is set to, if any. */
+function recordedSoundOf(p: DrumPad): PadSound | null {
+  const fam = familyOf(p);
+  const s = fam && p.assetId ? LIBRARIES[fam].sounds.find((x) => x.key === p.preset && x.file) : undefined;
+  return s ?? null;
 }
 export async function loadSamplePack(f: File, trackId?: string) {
   ui.set({ busy: `Loading sample pack ${f.name}…` });

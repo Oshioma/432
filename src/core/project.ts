@@ -1,7 +1,7 @@
 import { uid, uuid } from './ids';
 import { audioClipCentsOf, clipStretch } from './audioSpec';
 import { migrateProject, migrateTrack } from './migrate';
-import { LIBRARIES, withSound } from './padSounds';
+import { LIBRARIES, familyOf, withSound } from './padSounds';
 import type {
   AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackKind,
 } from './types';
@@ -81,14 +81,26 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
     pad('Cowbell', 'cowbell', true, 77, 0.3, 0.45),
   ],
   /** one drop / rockers / steppers: the electronic kit's pads, each set to a sound from its Reggae category */
-  Reggae: () => {
-    const pick: Record<string, string> = { Kick: 'One Drop', Snare: 'Cross Stick', Clap: 'Skank Clap', 'Closed Hat': 'Steppers Hat', 'Open Hat': 'Flying Hat', Shaker: 'Nyah Shaker', Tom: 'Funde', '808': 'Dub Sub' };
-    return defaultDrumPads().map((p) => {
-      const s = Object.values(LIBRARIES).flatMap((l) => l.sounds).find((x) => x.key === pick[p.name]);
-      return s ? withSound(p, s) : p;
-    });
-  },
+  Reggae: () => kitFrom({ Kick: 'One Drop', Snare: 'Cross Stick', Clap: 'Skank Clap', 'Closed Hat': 'Steppers Hat', 'Open Hat': 'Flying Hat', Shaker: 'Nyah Shaker', Tom: 'Funde', '808': 'Dub Sub' }),
+  // real recordings (each pad's Recorded category, CC0 — fetched the first time the kit is chosen)
+  'Recorded Studio': () => kitFrom({ Kick: 'Muted Bass Drum', Snare: 'Live Snare', Clap: 'Group Claps', 'Closed Hat': 'Live Hat', 'Open Hat': 'Live Open Hat', Shaker: 'Live Shaker', Tom: 'Live High Tom', '808': 'Deep Bass Drum' }),
+  'Recorded Orchestra': () => kitFrom({ Kick: 'Concert Boom', Snare: 'Rope Snare High', Clap: 'Slapstick', 'Closed Hat': 'Foot Hat', 'Open Hat': 'Suspended Cymbal', Shaker: 'Sleigh Bells', Tom: 'Mallet Low Tom', '808': 'Timpani Low' }),
+  'Recorded Hand Drums': () => kitFrom({ Kick: 'Box Kick', Snare: 'Rope Side Stick', Clap: 'Room Claps', 'Closed Hat': 'Live Hat Ghost', 'Open Hat': 'Finger Cymbal', Shaker: 'Cabasa', Tom: 'Conga', '808': 'Frame Drum Low' }),
+  'Recorded Roots Reggae': () => kitFrom({ Kick: 'Round Bass Drum', Snare: 'Real Cross Stick', Clap: 'One Clap', 'Closed Hat': 'Live Hat Soft', 'Open Hat': 'Loose Open Hat', Shaker: 'Live Tambourine', Tom: 'Quinto', '808': 'Timpani Two' }),
 };
+
+/** The electronic kit's pads, each set to the named sound from its own library. */
+function kitFrom(pick: Record<string, string>): DrumPad[] {
+  return defaultDrumPads().map((p) => {
+    const fam = familyOf(p);
+    const s = fam ? LIBRARIES[fam].sounds.find((x) => x.key === pick[p.name]) : undefined;
+    if (!s) throw new Error(`kit sound “${pick[p.name]}” not found for ${p.name}`);
+    return withSound(p, s);
+  });
+}
+
+/** Kits made of real recordings: their credit line. */
+export const RECORDED_KIT_INFO = { provenance: 'licensed' as const, author: 'Versilian Community Sample Library (VCSL)', license: 'CC0 1.0', source: 'Real recordings, https://github.com/sgossner/VCSL (see SOUNDS.md)' };
 
 export function defaultDrumPads(): DrumPad[] {
   const p = pad;

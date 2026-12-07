@@ -550,3 +550,18 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - Pads keep the instrument's balance but no note sits more than 12 dB below the loudest (`"balance": 12`). The flute's soft low register was too quiet to use otherwise.
   - Totals for all recorded Bass, Keys and Pads: 340 zones, 41 MB, downloaded only when a sound is clicked.
   - Stage 16 now also covers Pad: it passes 14/14, all pads within ±2 ¢ in the export. Stage 14 expects the Recorded chip on Pad.
+
+## Stage 17 — Recorded drum kits
+
+- Four new kits in the Kit menu, each made only of real recordings (one from each pad's Recorded category, CC0 VCSL):
+  - **Recorded Studio**: muted bass drum, live snare, group claps, live hats, shaker, high tom, deep bass drum.
+  - **Recorded Orchestra**: concert bass drum, rope-tension snare, slapstick, foot hat, suspended cymbal, sleigh bells, mallet tom, timpani.
+  - **Recorded Hand Drums**: cajon, side-stick, room claps, ghost hat, finger cymbal, cabasa, conga, frame drum.
+  - **Recorded Roots Reggae**: round bass drum, real cross-stick, single clap, soft hat, loose open hat, tambourine, quinto (funde-style), timpani.
+- Choosing a kit downloads its 8 files once (a "Loading…" note shows while it does), then plays them from the device.
+- The kit line credits "Versilian Community Sample Library (VCSL) · CC0 1.0". The kit stays "All beats at 432": the pitched recordings are already retuned.
+- `kitFrom()` builds the Reggae kit and the recorded kits from sound names, and fails loudly if a name is missing. The unit test `tests/drumKits.test.ts` checks every kit.
+- Tests:
+  - stage 17 passes 7/7;
+  - stages 5, 7, 14 and 15 pass 81/81;
+  - unit tests pass 62/62.
