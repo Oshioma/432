@@ -1,0 +1,93 @@
+{
+  "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+  "families": {
+    "kick": { "pitched": true, "range": [28, 50], "band": [35, 160], "len": 1.2, "sounds": [
+      ["Concert Boom", "orchestral bass drum, full hit", "BDrumNew_hit_v7_rr1_Sum.wav"],
+      ["Soft Mallet Kick", "bass drum, soft mallet", "BDrumNew_hit_v3_rr1_Sum.wav"],
+      ["Felt Beater", "bass drum, medium hit", "BDrumNew_hit_v5_rr1_Sum.wav"],
+      ["Big Bass Drum", "big concert bass drum, loud", "bassdrum_hit_ff.wav"],
+      ["Round Bass Drum", "concert bass drum, medium", "bassdrum_hit_mf1.wav"],
+      ["Old Bass Drum", "older bass drum, loud", "bdrum_ff_rr1.wav"],
+      ["Muted Bass Drum", "muted bass drum, tight", "bdrum_muted_fff_rr1.wav"],
+      ["Muted Thud", "muted bass drum, soft", "bdrum_muted_mp_rr1.wav"],
+      ["Box Kick", "cajon bass tone", "Cajon_hit1_fff_rr1.wav"]
+    ]},
+    "snare": { "pitched": false, "len": 0.8, "sounds": [
+      ["Live Snare", "modern snare, loud", "Snare2_HitSN_v9_rr1_Mid.wav"],
+      ["Live Snare Soft", "modern snare, medium", "Snare2_HitSN_v5_rr1_Mid.wav"],
+      ["Wires Off", "snare with the wires off", "Snare2_HitNS_v6_rr1_Mid.wav"],
+      ["Bright Snare", "second modern snare, loud", "Snare3M_HitSN_v5_rr1_Mid.wav"],
+      ["Real Cross Stick", "recorded cross-stick (one-drop)", "Snare3M_Xstick_v2_rr1_Mid.wav"],
+      ["Stick Shot", "stick on stick", "Snare3M_stick_v3_rr1_Mid.wav"],
+      ["Rope Snare Low", "rope-tension field snare, low", "RopeSnare_low_sn_Main_vl3_rr1.wav"],
+      ["Rope Snare High", "rope-tension field snare, high", "RopeSnare_hi_sn_Main_vl4_rr1.wav"],
+      ["Rope Side Stick", "rope snare side-stick", "RopeSnare_sidestick_Main_vl2_rr1.wav"]
+    ]},
+    "clap": { "pitched": false, "len": 0.6, "sounds": [
+      ["Group Claps", "a few people clapping", "Clap_rr1.wav"],
+      ["Group Claps 2", "a few people clapping, take 2", "Clap_rr2.wav"],
+      ["Group Claps 3", "a few people clapping, take 3", "Clap_rr3.wav"],
+      ["Group Claps 4", "a few people clapping, take 4", "Clap_rr5.wav"],
+      ["Room Claps", "claps in the room", "Clap_rr6.wav"],
+      ["One Clap", "a single clap, loud", "SoloClap_vl4.wav"],
+      ["One Clap Soft", "a single clap, soft", "SoloClap_vl2.wav"],
+      ["Slapstick", "wooden slapstick", "slapstick_rr1.wav"],
+      ["Slapstick Soft", "wooden slapstick, soft", "slapstick_quiet_rr1.wav"]
+    ]},
+    "hat": { "pitched": false, "len": 0.6, "sounds": [
+      ["Foot Hat", "hi-hat closed with the pedal", "HiHat_Close_rr1_Mid.wav"],
+      ["Foot Hat 2", "pedal close, take 2", "HiHat_Close_rr2_Mid.wav"],
+      ["Live Hat Loud", "closed hi-hat, loud", "HiHat_HitC_v4_rr1_Mid.wav"],
+      ["Live Hat", "closed hi-hat, medium", "HiHat_HitC_v3_rr1_Mid.wav"],
+      ["Live Hat Soft", "closed hi-hat, soft", "HiHat_HitC_v2_rr1_Mid.wav"],
+      ["Live Hat Ghost", "closed hi-hat, ghost note", "HiHat_HitC_v1_rr1_Mid.wav"],
+      ["Live Hat Alt", "closed hi-hat, loud take 2", "HiHat_HitC_v4_rr2_Mid.wav"],
+      ["Loose Live Hat", "loose hi-hat", "HiHat_HitLoose_rr1_Mid.wav"],
+      ["Open-Close Hat", "opened then closed", "HiHat_HitOC_rr5_Mid.wav"]
+    ]},
+    "openhat": { "pitched": false, "len": 2.5, "sounds": [
+      ["Live Open Hat", "open hi-hat", "HiHat_HitO_rr1_Mid.wav"],
+      ["Live Open Hat 2", "open hi-hat, take 2", "HiHat_HitO_rr2_Mid.wav"],
+      ["Loose Open Hat", "loose hi-hat, longer", "HiHat_HitLoose_rr2_Mid.wav"],
+      ["Suspended Cymbal", "suspended cymbal, mallet", "susCymb1_hit_f1.wav"],
+      ["Cymbal Stick", "suspended cymbal, stick", "susCymb1_hit_stick_f1.wav"],
+      ["Cymbal Bell", "cymbal bell", "susCymb1_hit_bell_mf1.wav"],
+      ["Dark Cymbal", "second cymbal, mallet", "susCymb2_hit_mf1.wav"],
+      ["Crash Pair", "clash cymbals, short", "cymbal_crash1_short1.wav"],
+      ["Finger Cymbal", "tiny finger cymbal", "Fing_Cymb.wav"]
+    ]},
+    "shaker": { "pitched": false, "len": 1.0, "sounds": [
+      ["Live Shaker", "small shaker, double", "Mid_ShakerDouble_Down_rr1.wav"],
+      ["Live Shaker Fast", "small shaker, fast high", "Mid_ShakerHighFaster_Up_rr1.wav"],
+      ["Live Shaker Low", "small shaker, low", "Mid_ShakerLowFaster_Down_rr1.wav"],
+      ["Shaker Slap", "shaker slapped", "Mid_Shaker_Slap_rr1.wav"],
+      ["Big Shaker", "large shaker", "LShaker_Shake1D_rr2_Mid.wav"],
+      ["Cabasa", "beaded cabasa hit", "Cabasa1_Hit_rr1_Mid.wav"],
+      ["Live Tambourine", "tambourine hit", "Tamb1_Hit_v2_rr1_Mid.wav"],
+      ["Tambourine Shake", "tambourine shake", "Tamb1_Shake_rr1_Mid.wav"],
+      ["Sleigh Bells", "sleigh bells hit", "Sleighbells_Hit_rr1_Mid.wav"]
+    ]},
+    "tom": { "pitched": true, "range": [38, 72], "band": [60, 450], "len": 1.0, "sounds": [
+      ["Live High Tom", "high tom, stick", "TomH_HitS_v4_rr1_Mid.wav"],
+      ["Live Low Tom", "low tom, stick", "TomL_HitS_v4_rr1_Mid.wav"],
+      ["Mallet High Tom", "high tom, mallet", "TomH_HitM_v3_rr1_Mid.wav"],
+      ["Mallet Low Tom", "low tom, mallet", "TomL_HitM_v3_rr1_Mid.wav"],
+      ["Conga", "conga, open", "Conga_HitN_v2_rr1_Sum.wav"],
+      ["Tumba", "low conga, open", "Tumba_HitN_v3_rr1_Sum.wav"],
+      ["Quinto", "high conga, open", "Quinto_HitN_v2_rr1_Sum.wav"],
+      ["Bongo High", "high bongo", "BongoH_Hit1_v2_rr1_Mid.wav"],
+      ["Bongo Low", "low bongo", "BongoL_Hit1_v3_rr1_Mid.wav"]
+    ]},
+    "bass808": { "pitched": true, "range": [26, 50], "band": [35, 200], "len": 2.5, "sounds": [
+      ["Timpani Low", "lowest kettle drum", "Timpani1_Hit_v4_rr1_Sum.wav"],
+      ["Timpani Two", "second kettle drum", "Timpani2_Hit_v4_rr1_Sum.wav"],
+      ["Timpani Three", "third kettle drum", "Timpani3_Hit_v4_rr1_Sum.wav"],
+      ["Timpani Four", "fourth kettle drum", "Timpani4_Hit_v4_rr1_Sum.wav"],
+      ["Timpani High", "highest kettle drum", "Timpani5_Hit_v4_rr1_Sum.wav"],
+      ["Timpani Soft", "kettle drum, soft", "Timpani2_Hit_v3_rr1_Sum.wav"],
+      ["Deep Bass Drum", "old bass drum, deep", "bdrum3_fff_rr1.wav"],
+      ["Frame Drum Low", "large hand frame drum", "HDrumL_Hit_v3_rr1_Sum.wav"],
+      ["Concert Bass Hit", "concert bass drum, loud", "bassdrum_hit_f.wav"]
+    ]}
+  }
+}

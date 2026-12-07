@@ -142,7 +142,8 @@ export class AudioEngine {
 
   /** Make sure every original and processed buffer the project needs is decoded/rendered. */
   async prepare(p: Project = this.project) {
-    const r = await prepareAudio(p, this.auditionOriginal);
+    // include the sound being previewed (a recorded pad sound isn't in the project until it's kept)
+    const r = await prepareAudio(this.padPreview || this.synthPreview ? { ...p, tracks: p.tracks.map((t) => this.withPreview(t)) } : p, this.auditionOriginal);
     this.buffers = r.buffers;
     this.durations = r.durations;
   }

@@ -15,6 +15,7 @@ import { decodedNow } from '../audio/assets';
 import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
+import { ensureSoundAudio } from '../audio/recordedLoader';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
   const project = useStore(projectStore, (s) => s.project)!;
@@ -45,12 +46,14 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   // a category chosen on another pad may not exist in this instrument's library (switching Kick → Snare): fall back
   const validCat = (c: string | null) => c && (c === CUSTOM_CATEGORY || lib?.categories.some((x) => x.name === c)) ? c : null;
   const cat = validCat(chosenCat) ?? categoryOf(kept, family ?? 'kick');
-  const preview = (snd: PadSound) => {
-    getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
+  const preview = async (snd: PadSound) => {
     setPreviewing(snd.key);
+    try { await ensureSoundAudio(snd); } catch (e) { toast((e as Error).message, 'error', 5000); setPreviewing(null); return; }
+    getEngine().padPreview = { trackId: track.id, index, pad: withSound(pad, snd) };
     void getEngine().noteOn(track.id, index, 0.9);
   };
-  const keep = (snd: PadSound) => {
+  const keep = async (snd: PadSound) => {
+    try { await ensureSoundAudio(snd); } catch (e) { toast((e as Error).message, 'error', 5000); return; }
     getEngine().padPreview = null;
     setPreviewing(null);
     commit((d) => { const t = d.tracks.find((x) => x.id === track.id); if (t?.drums) t.drums.pads[index] = withSound(t.drums.pads[index] as DrumPad, snd); });
@@ -231,10 +234,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
 }
 
 function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: {
-  snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => void; onKeep: (s: PadSound) => void; onRemove?: () => void;
+  snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => unknown; onKeep: (s: PadSound) => unknown; onRemove?: () => void;
 }) {
   // claps and hats are noise: no note to show (they need no tuning to be at 432)
-  const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : 'sample') : canPitch(snd.voice) ? noteName(snd.rootNote) : '';
+  const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : snd.file ? '' : 'sample') : canPitch(snd.voice) ? noteName(snd.rootNote) : '';
   return (
     <button title={note ? `${snd.desc} · ${note}` : snd.desc} data-testid={`sound-${snd.name}`}
       className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''}`}

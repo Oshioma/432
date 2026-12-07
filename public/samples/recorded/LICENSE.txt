@@ -1,0 +1,7 @@
+These 72 drum and percussion recordings come from the Versilian Community Sample Library (VCSL)
+https://github.com/sgossner/VCSL — released under CC0 1.0 Universal (public domain dedication).
+No attribution is required; we credit it anyway.
+
+Processing (scripts/samples/build_recorded.py): trimmed to the hit, faded, normalised to -1 dBFS, mono 16-bit FLAC.
+Kicks, toms and the 808-pad sounds were resampled so their measured body pitch sits exactly on a note of the
+A4 = 432 Hz grid (within ±3.5 cents). The original file for each sound is listed in src/core/recordedSounds.ts.

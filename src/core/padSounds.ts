@@ -1,9 +1,10 @@
 import type { DrumPad, DrumVoice, KickShape, SynthParams } from './types';
 import { canPitch } from './drumPitch';
+import { RECORDED } from './recordedSounds';
 
 /**
  * Pad sound libraries — kicks and snares (click to preview, double-click to keep). Every built-in sound is synthesized in the browser
- * (provenance: SOUNDS.md — no samples, nothing licensed) and sits on a note of the A4 = 432 Hz grid, so choosing
+ * (provenance: SOUNDS.md), except the “Recorded” category (CC0 recordings), and sits on a note of the A4 = 432 Hz grid, so choosing
  * one keeps “All beats at 432”. Root notes: E1 28 · F1 29 · G1 31 · A1 33 · A#1 34 · C2 36 · D2 38.
  * Snare notes: D3 50 · E3 52 · F3 53 · F#3 54 · G3 55 · A3 57 · B3 59 · C4 60 · D4 62.
  * Sounds are grouped in categories of 9; the “Custom” category holds the user's own saved sounds (see store/customSounds).
@@ -20,6 +21,8 @@ export interface PadSound {
   shape?: KickShape;
   /** user kicks: the full pad snapshot (tuning, sample, settings) */
   pad?: Partial<DrumPad>;
+  /** built-in recorded sounds (CC0): where the sample is served from; its asset id is pad.assetId (content hash) */
+  file?: string;
 }
 
 type Def = Omit<PadSound, 'key'>;
@@ -722,6 +725,19 @@ const build = (family: string, defs: [string, Def[]][]): Category[] => {
   }));
 };
 
+/** “Recorded”: real drums from a CC0 library (see SOUNDS.md). Pitched ones were retuned onto their 432 note. */
+export const RECORDED_CATEGORY = 'Recorded';
+const recordedCategory = (family: SoundFamily): Category => {
+  const pitched = family === 'kick' || family === 'tom' || family === 'bass808';
+  return { name: RECORDED_CATEGORY, sounds: (RECORDED[family] ?? []).map((r) => {
+    const rootNote = r.rootNote ?? FAMILY_ROOT[family];
+    const gain = 0.8, decay = r.duration;
+    const pad: Partial<DrumPad> = { voice: 'sample', pitched, rootNote, tuneCents: 0, gain, decay, assetId: r.id, sourceTuning: '432' };
+    return { key: r.name, name: r.name, desc: r.desc, voice: 'sample', rootNote, decay, gain, pad, file: r.file };
+  }) };
+};
+const FAMILY_ROOT: Record<SoundFamily, number> = { kick: 31, snare: 54, clap: 39, hat: 42, openhat: 46, shaker: 70, tom: 45, bass808: 33 };
+
 export const LIBRARIES: Record<SoundFamily, { label: string; categories: Category[]; sounds: PadSound[] }> = {
   kick: { label: 'Kick', categories: build('kick', [...KICK_DEFS, ...RETRO_REGGAE.kick]), sounds: [] },
   snare: { label: 'Snare', categories: build('snare', [...SN_DEFS, ...RETRO_REGGAE.snare]), sounds: [] },
@@ -733,7 +749,7 @@ export const LIBRARIES: Record<SoundFamily, { label: string; categories: Categor
   bass808: { label: '808', categories: build('bass808', [...BASS808_DEFS, ...RETRO_REGGAE.bass808]), sounds: [] },
 };
 export const SOUND_FAMILIES = Object.keys(LIBRARIES) as SoundFamily[];
-for (const l of Object.values(LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);
+for (const [f, l] of Object.entries(LIBRARIES)) { l.categories.push(recordedCategory(f as SoundFamily)); l.sounds = l.categories.flatMap((c) => c.sounds); }
 export const KICK_CATEGORIES = LIBRARIES.kick.categories;
 export const KICK_SOUNDS = LIBRARIES.kick.sounds;
 const FAMILY_VOICE: Record<SoundFamily, DrumVoice> = { kick: 'kick', snare: 'snare', clap: 'clap', hat: 'hat', openhat: 'openhat', shaker: 'shaker', tom: 'tom', bass808: '808' };

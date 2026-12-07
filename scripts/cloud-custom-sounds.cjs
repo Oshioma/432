@@ -1,4 +1,4 @@
-// Custom kicks / snares sync across devices: save on device 1 → appears on device 2 (with its sample audio),
+// Custom kicks / snares / Keys sounds sync across devices: save on device 1 → appears on device 2 (with its sample audio),
 // remove on device 2 → gone on device 1, guest sounds join the account at sign-in, sign-out clears this device,
 // another account never sees them. Needs two test accounts: A_EMAIL A_PASS B_EMAIL B_PASS.
 // Usage: node scripts/cloud-custom-sounds.cjs [url]
@@ -32,7 +32,9 @@ async function device(browser) {
   return { ctx, page };
 }
 const signIn = (page, email, pass) => page.evaluate(async ([e, p]) => { const { error } = await window.__432cloud.supabase.auth.signInWithPassword({ email: e, password: p }); if (error) return error.message; await new Promise((r) => setTimeout(r, 300)); await window.__432cloud.syncCustomSounds(true); return 'ok'; }, [email, pass]);
-const slots = (page) => page.evaluate(() => { const s = window.__432cloud.customSounds.get(); return { kick: s.kick.map((x) => x.sound?.name ?? null), snare: s.snare.map((x) => x.sound?.name ?? null), error: s.error }; });
+const slots = (page) => page.evaluate(() => { const s = window.__432cloud.customSounds.get(); return { kick: s.kick.map((x) => x.sound?.name ?? null), snare: s.snare.map((x) => x.sound?.name ?? null), keys: s.keys.map((x) => x.sound?.name ?? null), error: s.error }; });
+const keysTrack = (page) => page.evaluate(() => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'synth'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); return t.id; });
+const drumsTrack = (page) => page.evaluate(() => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
 const pickPad = (page, name) => page.locator('button', { hasText: new RegExp(`^${name}$`) }).first().click();
 const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(true));
 
@@ -60,10 +62,16 @@ const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(tr
   await p1.waitForFunction(() => { const H = window.__432; return H.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[1].voice === 'sample'; });
   await p1.click('[data-testid="snarecat-Custom"]');
   p1.nextName = 'Sample Snare'; await p1.click('[data-testid="custom-save-4"]'); await p1.waitForSelector('[data-testid="sound-Sample Snare"]');
+  // a Keys sound with tweaked knobs (synth libraries sync too)
+  await keysTrack(p1); await p1.waitForSelector('[data-testid=synth-sounds]');
+  await p1.evaluate(() => window.__432.commit((d) => { d.tracks.find((x) => x.kind === 'synth').synth.cutoff = 2345; }));
+  await p1.click('[data-testid="keyscat-Custom"]');
+  p1.nextName = 'Sync Keys'; await p1.click('[data-testid="custom-save-1"]'); await p1.waitForSelector('[data-testid="sound-Sync Keys"]');
   await sleep(800);
   const s1 = await slots(p1);
   const note = await p1.textContent('[data-testid=custom-sync-note]').catch(() => '');
-  ok('Signed in, device 1 shows its sounds synced (guest kick joined the account)', s1.kick[0] === 'Sync Kick' && s1.kick[2] === 'Guest Kick' && s1.snare[4] === 'Sample Snare' && !s1.error && /Synced to your account/.test(note), JSON.stringify(s1) + ' · ' + note);
+  await drumsTrack(p1); await p1.waitForSelector('[data-testid=pad-sounds]');
+  ok('Signed in, device 1 shows its sounds synced (guest kick joined the account)', s1.kick[0] === 'Sync Kick' && s1.kick[2] === 'Guest Kick' && s1.snare[4] === 'Sample Snare' && s1.keys[1] === 'Sync Keys' && !s1.error && /Synced to your account/.test(note), JSON.stringify(s1) + ' · ' + note);
 
   // ---- device 2: sign in → the same sounds, with the sample audio downloaded
   ok('Device 2 signed in as A', (await signIn(p2, A_EMAIL, A_PASS)) === 'ok');
@@ -74,6 +82,11 @@ const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(tr
   await pickPad(p2, 'Kick'); await p2.click('[data-testid="kickcat-Custom"]'); await p2.dblclick('[data-testid="sound-Sync Kick"]'); await sleep(100);
   const used = await p2.evaluate(() => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[0]; return { decay: p.decay, root: p.rootNote }; });
   ok('Double-clicking the synced kick on device 2 gives exactly the settings saved on device 1', used.decay === 0.61 && used.root === 33, JSON.stringify(used));
+  await keysTrack(p2); await p2.waitForSelector('[data-testid=synth-sounds]');
+  await p2.click('[data-testid="keyscat-Custom"]'); await p2.dblclick('[data-testid="sound-Sync Keys"]'); await sleep(100);
+  const ks = await p2.evaluate(() => { const s = window.__432.getProject().tracks.find((x) => x.kind === 'synth').synth; return { cutoff: s.cutoff, role: s.role, preset: s.preset }; });
+  ok('The Keys sound saved on device 1 arrives on device 2 with its knob settings', ks.cutoff === 2345 && ks.role === 'keys' && /^custom:/.test(ks.preset), JSON.stringify(ks));
+  await drumsTrack(p2); await p2.waitForSelector('[data-testid=pad-sounds]');
 
   // ---- remove on device 2 → gone on device 1; save on device 2 → appears on device 1
   await p2.click('[data-testid="remove-Guest Kick"]'); await p2.waitForSelector('[data-testid="custom-save-2"]');
@@ -85,11 +98,11 @@ const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(tr
   // ---- sign out on device 1: account sounds leave this device; account B never sees A's sounds
   await p1.evaluate(() => window.__432cloud.supabase.auth.signOut()); await sleep(700);
   const out = await slots(p1);
-  ok('Signing out clears the account\'s sounds from that device (they stay in the cloud)', [...out.kick, ...out.snare].every((x) => x === null), JSON.stringify(out));
+  ok('Signing out clears the account\'s sounds from that device (they stay in the cloud)', [...out.kick, ...out.snare, ...out.keys].every((x) => x === null), JSON.stringify(out));
   ok('Account B signs in on device 1', (await signIn(p1, B_EMAIL, B_PASS)) === 'ok');
   const b = await slots(p1);
   const direct = await p1.evaluate(async () => (await window.__432cloud.supabase.from('custom_sounds').select('slot')).data?.length ?? -1);
-  ok('Account B sees none of A\'s custom sounds (slots and direct table read)', [...b.kick, ...b.snare].every((x) => x === null) && direct === 0, JSON.stringify({ ...b, direct }));
+  ok('Account B sees none of A\'s custom sounds (slots and direct table read)', [...b.kick, ...b.snare, ...b.keys].every((x) => x === null) && direct === 0, JSON.stringify({ ...b, direct }));
 
   ok('No page errors', [...p1.errors, ...p2.errors].length === 0, [...p1.errors, ...p2.errors].slice(0, 3).join(' | '));
   await browser.close();

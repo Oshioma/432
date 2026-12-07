@@ -43,7 +43,7 @@ stages[11] = async (browser) => {
   await page.click('[data-testid="snarecat-Studio"]');
   const keptName = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname');
   ok('Snare has its own 8 categories (Studio … Reggaeton) + Custom, 9 snares in each, the original “Session” in use',
-    chips.join(',') === 'Studio,Machine,Concrete,Club,Street,Gated 80s,Jungle,Reggaeton,Retro,Reggae,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 90 && keptName === 'Session',
+    chips.join(',') === 'Studio,Machine,Concrete,Club,Street,Gated 80s,Jungle,Reggaeton,Retro,Reggae,Recorded,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 99 && keptName === 'Session',
     chips.join(' · ') + ' · ' + Object.entries(cats).map(([c, l]) => `${c}: ${l.length}`).join(', '));
   const show = (n) => page.click(`[data-testid="snarecat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
 
@@ -56,7 +56,7 @@ stages[11] = async (browser) => {
   // every built-in snare: keep, export, measure
   const noteHz = (m) => 432 * Math.pow(2, (m - 69) / 12);
   const rows = [];
-  for (const n of names) {
+  for (const n of names.filter((x) => !cats.Recorded.includes(x))) { // recorded snares: stage 15
     await show(n); await page.dblclick(`[data-testid="sound-${n}"]`); await sleep(50);
     const p = await snarePad(); const m = await exported();
     const cents = 1200 * Math.log2(m.hz / noteHz(p.root));

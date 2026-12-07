@@ -46,7 +46,7 @@ stages[9] = async (browser) => {
   const inUse = await page.textContent('[data-testid=pad-sounds]');
   const names = Object.values(cats).flat();
   ok('Kick shows 8 category chips + Custom, 9 kicks in each, the one in use marked',
-    chips.join(',') === 'Classic,808,Techno,House,Hip Hop,Synthwave,Drum & Bass,Latin,Retro,Reggae,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 90 && keptName === 'Classic' && /In use: Classic/.test(inUse),
+    chips.join(',') === 'Classic,808,Techno,House,Hip Hop,Synthwave,Drum & Bass,Latin,Retro,Reggae,Recorded,Custom' && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 99 && keptName === 'Classic' && /In use: Classic/.test(inUse),
     chips.join(' · ') + ' · ' + Object.entries(cats).map(([c, l]) => `${c}: ${l.length}`).join(', ') + ' · kept: ' + keptName);
   const catOf = (n) => Object.keys(cats).find((c) => cats[c].includes(n));
   const show = (n) => page.click(`[data-testid="kickcat-${catOf(n)}"]`);
@@ -87,7 +87,7 @@ stages[9] = async (browser) => {
   // ---- every sound in the list: keep it, export, measure its body pitch against its 432 note
   const noteHz = (m) => 432 * Math.pow(2, (m - 69) / 12);
   const rows = [];
-  for (const n of names) {
+  for (const n of names.filter((x) => !cats.Recorded.includes(x))) { // recorded kicks: stage 15
     await show(n);
     await page.dblclick(`[data-testid="sound-${n}"]`);
     await sleep(60);

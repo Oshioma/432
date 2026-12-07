@@ -483,3 +483,36 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - stages 9–12 pass 41/41;
   - unit tests 59/59;
   - e2e is green.
+
+## Stage 14 — Retro & Reggae everywhere, Reggae kit, Bass / Keys / Pad browser
+
+- **Retro** and **Reggae** categories on all 8 drum instruments (144 new synthesized sounds, original names). Clap's earlier “Retro” category is now “Machine Hands”.
+- **Reggae kit** in the kit picker: One Drop kick, Cross Stick, Skank Clap, Steppers Hat, Flying Hat, Nyah Shaker, Funde tom and Dub Sub 808. All beats at 432.
+- **Synth tracks browse sounds like the drum pads.** There are three libraries: Bass, Keys and Pad. Each has 8 categories, plus Retro and Reggae, with 9 sounds per category. That is 270 sounds, all with unique names.
+  - Reggae sounds include Dub Bass, Steppers Bass, Skank Organ, Bubble Organ, Skank Piano, Melodica and Dub Pad.
+  - Click to preview: the song keeps playing with the new sound, and nothing is saved.
+  - Double-click to keep.
+  - Each library has a Custom row with 9 slots. A saved slot keeps the knob settings and syncs to your account.
+  - A dropdown switches a track between Bass, Keys and Pad. The old presets keep their names and sound.
+- Fixed: a synth or sampler note shorter than its attack stayed silent until its release. The envelope is now rebuilt up to the release point.
+- Database: `custom_sounds_family_check` widened to `synthbass`, `keys`, `synthpad` (migration `20261206200000_custom_sounds_synth_families.sql`).
+
+## Stage 15 — Recorded drums (CC0)
+
+- A **Recorded** category on every drum instrument, holding 9 real recordings each (72 files, 3.2 MB):
+  - concert and muted bass drums, and a cajon;
+  - modern and rope-tension snares, including a real cross-stick;
+  - group and solo claps, and a slapstick;
+  - closed, open and loose hi-hats, and cymbals;
+  - shakers, cabasa, tambourine and sleigh bells;
+  - toms, congas and bongos;
+  - five timpani, and deep drums on the 808 pad.
+- Source: the Versilian Community Sample Library, CC0 (public domain). See `public/samples/recorded/LICENSE.txt` and SOUNDS.md.
+  - No brand names are used. Public-domain audio wouldn't make brand names safe to use: those are trademarks, not copyright.
+  - No public-domain reggae or drum-machine recordings exist, so the reggae and retro sounds are synthesized.
+- Kicks, toms and 808s were retuned onto exact 432 notes. Stage 15 measures each one in the app's own export: all are within ±0.2 Hz.
+- Each file downloads the first time it is previewed and is then stored like a sample (same content-hash id). It then works offline, exports, and travels with the project.
+- Tests:
+  - stage 15 passes 18/18;
+  - stages 9–14 are updated for 11 chips per drum instrument;
+  - the two-device sync test passes 11/11. It now includes a Keys slot, using throwaway accounts deleted afterwards along with their rows and files.
