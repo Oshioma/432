@@ -519,7 +519,7 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 
 ## Stage 16 — Recorded Bass and Keys (CC0)
 
-- A **Recorded** category in the Bass and Keys libraries: 9 real instruments each, multisampled (218 zones, 214 distinct files, 23.6 MB).
+- A **Recorded** category in the Bass and Keys libraries: 9 real instruments each, multisampled; Bass now has 11 (242 zones, 238 distinct files, 25.3 MB).
   - Bass: Concert Grand Low, Upright Piano Low, Lever Harp Low, Chapel Organ Bass, Concert Harp Low, Marimba Low, Tenor Sax Low, Soft Pedal Organ, Harpsichord Low.
   - Keys: Concert Grand, Upright Piano, Harpsichord, Concert Harp, Chapel Organ, Vibraphone, FM Tine Piano, Hand Bells, Dan Tranh Zither.
   - A recording every 2 semitones where the library has one (pianos, harpsichords, organs, sax); otherwise as sampled (harps, vibraphone and FM piano every 3–4, marimba every 4–7).
@@ -536,3 +536,8 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - stage 16 passes 10/10. Each instrument is measured in the export at its lowest zone, between two zones and its highest zone: all within ±2.5 ¢, with an octave guard. Held notes keep sounding past 4 s; Custom keeps the zones; each file downloads once;
   - unit tests pass 61/61;
   - stage 14 now expects the Recorded chip.
+- Two more real basses in Bass › Recorded, which now has 11 sounds:
+  - **Fingered Electric Bass**: Karoryfer "Black and Blue Basses", CC0. The library has a note on every semitone, so there is a zone every 2 semitones, E1–F#3.
+  - **Upright Double Bass**: plucked, from VSCO 2 Community Edition, CC0.
+  - Both libraries' licence files were read. Both are credited in `public/samples/recorded-keys/LICENSE.txt` and SOUNDS.md, though CC0 needs no credit.
+  - The build reads recordings from several libraries (`vcsl=… karoryfer=… vsco2=…`). It now also understands flat note names ("bb2") and never takes a pitch below 27 Hz.

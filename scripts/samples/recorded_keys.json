@@ -1,5 +1,9 @@
 {
-  "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+  "libraries": {
+    "vcsl": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+    "karoryfer": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+    "vsco2": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)"
+  },
   "families": {
     "synthbass": {
       "range": [
@@ -71,6 +75,20 @@
           "desc": "real harpsichord, low register",
           "dir": "Harpsichord, Flemish",
           "pattern": "HarpsiRH_Low_Far_{n}_rr1.wav"
+        },
+        {
+          "name": "Fingered Electric Bass",
+          "desc": "real electric bass guitar, played with fingers",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/reg",
+          "pattern": "darkblack_{n}_f_rr1.wav"
+        },
+        {
+          "name": "Upright Double Bass",
+          "desc": "real acoustic double bass, plucked",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Contrabass/Pizz",
+          "pattern": "BKCtbss_Pizz_{n}_v1_rr1.wav"
         }
       ]
     },

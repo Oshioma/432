@@ -12,7 +12,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded on Bass
     const recorded = f !== 'synthpad';
     expect(l.categories.length).toBe(recorded ? 11 : 10);
     expect(l.categories.slice(-3).map((c) => c.name)).toEqual(recorded ? ['Retro', 'Reggae', 'Recorded'] : [l.categories[7].name, 'Retro', 'Reggae']);
-    for (const c of l.categories) expect(c.sounds.length, `${f} ${c.name}`).toBe(9);
+    for (const c of l.categories) expect(c.sounds.length, `${f} ${c.name}`).toBe(f === 'synthbass' && c.name === 'Recorded' ? 11 : 9); // + electric and double bass
     for (const s of l.sounds) {
       if (drum.has(s.name)) clash.push(`${s.name} (${f} / drums)`);
       if (seen.has(s.name)) clash.push(`${s.name} (${f} / ${seen.get(s.name)})`);
@@ -21,7 +21,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded on Bass
     }
   }
   expect(clash, 'names used twice').toEqual([]);
-  expect(seen.size).toBe(288);
+  expect(seen.size).toBe(290);
   for (const name of Object.keys(SYNTH_PRESETS)) {
     const s = SYNTH_FAMILIES.flatMap((f) => SYNTH_LIBRARIES[f].sounds).find((x) => x.key === name);
     expect(s?.params, name).toEqual(SYNTH_PRESETS[name]);

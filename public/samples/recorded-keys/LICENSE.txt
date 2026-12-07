@@ -8,3 +8,10 @@ the library has them). Each zone's fundamental was measured and the zone resampl
 A4 = 432 Hz grid; trimmed to the onset, at most 4 s, mono 16-bit FLAC, one gain per instrument. Sustaining instruments
 (organs, saxophone, recorder) have a crossfaded loop of a whole number of cycles. The original file for each zone is
 listed in src/core/recordedKeys.ts.
+
+Two Bass instruments come from other CC0 libraries, processed the same way:
+- "Fingered Electric Bass": Karoryfer Samples, "Black and Blue Basses"
+  https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal.
+- "Upright Double Bass" (pizzicato): Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE)
+  https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal.
+No attribution is required for either; we credit them anyway.

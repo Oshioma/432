@@ -8,7 +8,7 @@ const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const LIBS = [{ fam: 'synthbass', track: 'Bass' }, { fam: 'keys', track: 'Keys' }];
+const LIBS = [{ fam: 'synthbass', track: 'Bass', count: 11 }, { fam: 'keys', track: 'Keys', count: 9 }];
 
 stages[16] = async (browser) => {
   const { page, errors } = await open(browser);
@@ -35,7 +35,7 @@ stages[16] = async (browser) => {
     await page.waitForFunction(() => { const s = window.__432.engine.synthPreview?.synth; return s && s.sample.zones.every((z) => window.__432.engine.buffers?.has?.(z.assetId) ?? true); });
     const during = await synth();
     ok(`${L.track}: “Recorded” chip after Reggae (${names.length} instruments); click previews “${names[0]}” without changing the song`,
-      chips.slice(-3).join(',') === 'Reggae,Recorded,Custom' && names.length === 9 && JSON.stringify(before) === JSON.stringify(during), names.join(', '));
+      chips.slice(-3).join(',') === 'Reggae,Recorded,Custom' && names.length === L.count && JSON.stringify(before) === JSON.stringify(during), names.join(', '));
     await page.keyboard.press('Escape');
 
     const bad = [], rows = [], loops = [];
@@ -98,7 +98,7 @@ stages[16] = async (browser) => {
       if (loop) { const r = m[3]; loops.push(`${n} ${(r.late / r.early).toFixed(2)}`); if (r.late < 0.3 * r.early) bad.push(`${n}: held note fades (${(r.late / r.early).toFixed(2)})`); }
       if (!stored || s.role !== L.fam || zones.length < 5) bad.push(`${n} (stored ${stored}, role ${s.role}, ${zones.length} zones)`);
     }
-    ok(`${L.track}: all 9 recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
+    ok(`${L.track}: all ${L.count} recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
       bad.length === 0, bad.length ? 'BAD ' + bad.join(' | ') : rows.join(', '));
     ok(`${L.track}: sustaining instruments keep sounding past the 4 s recordings (seamless loop)`, loops.length > 0 && !bad.some((b) => b.includes('fades')), loops.join(', '));
 
