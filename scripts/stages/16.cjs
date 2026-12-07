@@ -1,4 +1,4 @@
-// Stage 16 (post-release): the “Recorded” category in the Bass and Keys libraries — real CC0 instruments (VCSL),
+// Stage 16 (post-release): the “Recorded” category in the Bass, Keys and Pad libraries — real CC0 instruments (VCSL),
 // multisampled (a zone every 2 semitones where the library has one), fetched on first click and stored like any sample.
 // Click previews (song unchanged, its notes fetched), double-click keeps; every instrument renders on its A4 = 432 Hz
 // notes (lowest zone, between two zones, highest zone; ±10 ¢ measured in the export); sustaining instruments keep
@@ -8,7 +8,7 @@ const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const LIBS = [{ fam: 'synthbass', track: 'Bass', count: 11 }, { fam: 'keys', track: 'Keys', count: 9 }];
+const LIBS = [{ fam: 'synthbass', track: 'Bass', label: 'Bass', count: 11 }, { fam: 'keys', track: 'Keys', label: 'Keys', count: 9 }, { fam: 'synthpad', track: 'Keys', label: 'Pad', count: 9 }];
 
 stages[16] = async (browser) => {
   const { page, errors } = await open(browser);
@@ -23,6 +23,10 @@ stages[16] = async (browser) => {
     const tid = await H(page, (n) => window.__432.getProject().tracks.find((x) => x.name === n).id, L.track);
     await H(page, (id) => window.__432.ui.set({ selectedTrackId: id, editorTab: 'instrument' }), tid);
     await page.waitForSelector('[data-testid=synth-sounds]');
+    if (L.fam === 'synthpad') { // the Keys track browses the Pad library
+      await page.selectOption('[data-testid=synth-family]', 'synthpad');
+      await page.waitForSelector('[data-testid="synthpadcat-Recorded"]');
+    }
     const synth = () => H(page, (id) => JSON.parse(JSON.stringify(window.__432.getProject().tracks.find((x) => x.id === id).synth)), tid);
     const chips = await page.$$eval('[data-testid=synth-sounds] .soundcats .chip', (b) => b.map((x) => x.textContent.replace('✓', '').trim()));
     await page.click(`[data-testid="${L.fam}cat-Recorded"]`);
@@ -34,7 +38,7 @@ stages[16] = async (browser) => {
     await page.waitForFunction((n) => window.__432.engine?.synthPreview?.synth?.preset === n, names[0]);
     await page.waitForFunction(() => { const s = window.__432.engine.synthPreview?.synth; return s && s.sample.zones.every((z) => window.__432.engine.buffers?.has?.(z.assetId) ?? true); });
     const during = await synth();
-    ok(`${L.track}: “Recorded” chip after Reggae (${names.length} instruments); click previews “${names[0]}” without changing the song`,
+    ok(`${L.label}: “Recorded” chip after Reggae (${names.length} instruments); click previews “${names[0]}” without changing the song`,
       chips.slice(-3).join(',') === 'Reggae,Recorded,Custom' && names.length === L.count && JSON.stringify(before) === JSON.stringify(during), names.join(', '));
     await page.keyboard.press('Escape');
 
@@ -50,7 +54,7 @@ stages[16] = async (browser) => {
       const mid = zones[Math.floor(zones.length / 2) - 1];
       const notes = [zones[0].note, mid.note + 1, zones[zones.length - 1].note];
       const loop = zones.some((z) => z.loopEnd);
-      const m = await H(page, async ({ id, notes, loop }) => {
+      const m = await H(page, async ({ id, notes, loop, vib }) => {
         const H = window.__432;
         const out = [];
         for (const note of [...notes, ...(loop ? [notes[1]] : [])]) {
@@ -80,6 +84,11 @@ stages[16] = async (browser) => {
             let bf = h * want, bm = -1;
             for (let c = -40; c <= 40; c += 2) { const f = h * want * Math.pow(2, c / 1200); const v = mag(f); if (v > bm) { bm = v; bf = f; } }
             for (let step = bf * 0.0006; step >= bf * 0.000005; step /= 2) for (const f of [bf - step, bf + step]) { const v = mag(f); if (v > bm) { bm = v; bf = f; } }
+            if (vib) { // vibrato / ensembles: the partial is a cluster — its energy-weighted centre (as the build measured)
+              let sw = 0, sf = 0;
+              for (let c = -50; c <= 50; c += 2) { const f = h * want * Math.pow(2, c / 1200); const v = mag(f) ** 2; sw += v; sf += v * f; }
+              bf = sf / sw;
+            }
             parts.push({ h, m: bm, c: 1200 * Math.log2(bf / (h * want)) });
           }
           const top = Math.max(...parts.map((q) => q.m));
@@ -90,7 +99,7 @@ stages[16] = async (browser) => {
           out.push({ note, peak, cents, h: used.map((q) => q.h).join(''), oddEven });
         }
         return out;
-      }, { id: tid, notes, loop });
+      }, { id: tid, notes, loop, vib: L.fam === 'synthpad' });
       for (const r of m.slice(0, 3)) {
         rows.push(`${n} ${r.note}:${r.cents.toFixed(1)}¢`);
         if (r.peak < 0.02 || Math.abs(r.cents) > 10 || r.oddEven < 0.1) bad.push(`${n} note ${r.note}: peak ${r.peak.toFixed(3)}, ${r.cents.toFixed(1)} ¢ (partial ${r.h}), odd/even ${r.oddEven.toFixed(2)}`);
@@ -98,9 +107,9 @@ stages[16] = async (browser) => {
       if (loop) { const r = m[3]; loops.push(`${n} ${(r.late / r.early).toFixed(2)}`); if (r.late < 0.3 * r.early) bad.push(`${n}: held note fades (${(r.late / r.early).toFixed(2)})`); }
       if (!stored || s.role !== L.fam || zones.length < 5) bad.push(`${n} (stored ${stored}, role ${s.role}, ${zones.length} zones)`);
     }
-    ok(`${L.track}: all ${L.count} recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
+    ok(`${L.label}: all ${L.count} recorded instruments load, can be kept and render their 432 notes in the right octave (lowest zone, between zones, highest; ±10 ¢ in the export)`,
       bad.length === 0, bad.length ? 'BAD ' + bad.join(' | ') : rows.join(', '));
-    ok(`${L.track}: sustaining instruments keep sounding past the 4 s recordings (seamless loop)`, loops.length > 0 && !bad.some((b) => b.includes('fades')), loops.join(', '));
+    ok(`${L.label}: sustaining instruments keep sounding past the 4 s recordings (seamless loop)`, loops.length > 0 && !bad.some((b) => b.includes('fades')), loops.join(', '));
 
     // Custom: a recorded instrument saves with its zones and comes back
     const last = await synth();
@@ -111,7 +120,7 @@ stages[16] = async (browser) => {
     await page.click(`[data-testid="${L.fam}cat-Recorded"]`); await page.dblclick(`[data-testid="sound-${names[0]}"]`); await sleep(100);
     await page.click(`[data-testid="${L.fam}cat-Custom"]`); await page.dblclick(`[data-testid="sound-${savedName}"]`); await sleep(100);
     const mine = await synth();
-    ok(`${L.track}: a recorded instrument saves to Custom with all its zones`,
+    ok(`${L.label}: a recorded instrument saves to Custom with all its zones`,
       /^custom:/.test(mine.preset) && JSON.stringify(mine.sample) === JSON.stringify(last.sample), `${savedName} · ${mine.sample?.zones.length} zones`);
     await page.click(`[data-testid="remove-${savedName}"]`);
     await page.waitForSelector('[data-testid="custom-save-0"]');

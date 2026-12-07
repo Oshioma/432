@@ -9,7 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIBS = [
   { fam: 'synthbass', track: 'Bass', original: 'Deep Bass', cats: 'Sub Bass,Analog Bass,Pluck & Pick,Acid Line,Funk Bass,Growl,FM Bass,House Bass,Retro,Reggae,Recorded,Custom', notes: [33] },
   { fam: 'keys', track: 'Keys', original: 'Soft Keys', cats: 'Soft Keys,Electric Piano,Organ,Bells,Mallets,Clav & Funk,Stabs,Leads,Retro,Reggae,Recorded,Custom', notes: [57, 60, 64] },
-  { fam: 'synthpad', track: 'Keys', original: null, cats: 'Warm Pads,Strings,Air & Choir,Dark Pads,Bright Pads,Evolving,Glass,Drones,Retro,Reggae,Custom', notes: [57, 60, 64] },
+  { fam: 'synthpad', track: 'Keys', original: null, cats: 'Warm Pads,Strings,Air & Choir,Dark Pads,Bright Pads,Evolving,Glass,Drones,Retro,Reggae,Recorded,Custom', notes: [57, 60, 64] },
 ];
 
 stages[14] = async (browser) => {
@@ -61,7 +61,7 @@ stages[14] = async (browser) => {
     const keptBefore = await page.textContent('[data-testid=synth-sounds] .soundpad.kept .sname').catch(() => null);
     if (L.original) await page.click(`[data-testid="${L.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(L.original))}"]`);
     const kept = L.original ? await page.textContent('[data-testid=synth-sounds] .soundpad.kept .sname').catch(() => null) : null;
-    ok(`${L.track === 'Keys' && L.fam === 'synthpad' ? 'Pad' : L.track}: 8 categories + Retro + Reggae${L.fam === 'synthpad' ? '' : ' (+ Recorded, stage 16)'} + Custom, 9 sounds each (90)${L.original ? `, “${L.original}” shown in use` : ''}`,
+    ok(`${L.track === 'Keys' && L.fam === 'synthpad' ? 'Pad' : L.track}: 8 categories + Retro + Reggae (+ Recorded, stage 16) + Custom, 9 sounds each (90)${L.original ? `, “${L.original}” shown in use` : ''}`,
       chips.join(',') === L.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 90 && kept === L.original,
       `${chips.join(' · ')} · kept ${kept ?? keptBefore}`);
     const show = (n) => page.click(`[data-testid="${L.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);

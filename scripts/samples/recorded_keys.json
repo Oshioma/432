@@ -158,6 +158,122 @@
           ]
         }
       ]
+    },
+    "synthpad": {
+      "range": [
+        48,
+        84
+      ],
+      "balance": 12,
+      "sounds": [
+        {
+          "name": "Violin Ensemble",
+          "desc": "real violin section, bowed with vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Violin Section/susVib",
+          "pattern": "VlnEns_susVib_{n}_v2.wav",
+          "loop": true,
+          "range": [
+            55,
+            88
+          ],
+          "vibrato": true
+        },
+        {
+          "name": "Viola Ensemble",
+          "desc": "real viola section, bowed with vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Viola Section/susvib",
+          "pattern": "ViolaEns_susvib_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            48,
+            79
+          ],
+          "vibrato": true
+        },
+        {
+          "name": "Cello Ensemble",
+          "desc": "real cello section, bowed with vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Cello Section/susvib",
+          "pattern": "susvib_{n}_v3_1.wav",
+          "loop": true,
+          "range": [
+            36,
+            67
+          ],
+          "vibrato": true
+        },
+        {
+          "name": "Soft Chamber Organ",
+          "desc": "real chamber pipe organ, 4-foot stop",
+          "dir": "Renaissance Organ",
+          "pattern": "RenOrgan_4foot_Room_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "French Horn",
+          "desc": "real French horn, held notes",
+          "lib": "vsco2",
+          "dir": "Brass/F Horn/sus",
+          "pattern": "MOHorn_sus_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            41,
+            72
+          ],
+          "vibrato": true
+        },
+        {
+          "name": "Concert Flute",
+          "desc": "real flute, held without vibrato",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Flute/susNV",
+          "pattern": "LDFlute_susNV_{n}_v1_1.wav",
+          "loop": true,
+          "range": [
+            60,
+            96
+          ]
+        },
+        {
+          "name": "Clarinet",
+          "desc": "real clarinet, long held notes",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Clarinet/susLong",
+          "pattern": "DCClar_susLong_{n}_v2_rr1_sum.wav",
+          "loop": true,
+          "range": [
+            50,
+            88
+          ]
+        },
+        {
+          "name": "Oboe",
+          "desc": "real oboe, held notes",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Oboe/Sus",
+          "pattern": "Oboe_Sus_{n}_v3_Main.wav",
+          "loop": true,
+          "range": [
+            58,
+            91
+          ],
+          "vibrato": true
+        },
+        {
+          "name": "Recorder Consort",
+          "desc": "real wooden tenor recorder, held notes",
+          "dir": "Baroque Tenor Recorder",
+          "pattern": "TenRecorder_Sus_{n}_rr1_Main.wav",
+          "loop": true,
+          "range": [
+            55,
+            86
+          ]
+        }
+      ]
     }
   }
 }

@@ -84,14 +84,28 @@ def peak_near(spec, df, f, cents):
     return (k + p) * df, spec[k]
 
 
-def fundamental(x, guess):
+def centroid_near(spec, df, f, cents):
+    lo, hi = int(f * 2 ** (-cents / 1200) / df), int(f * 2 ** (cents / 1200) / df) + 1
+    w = spec[lo:hi] ** 2
+    return (float(np.sum(w * np.arange(lo, hi))) / float(np.sum(w)) * df, float(spec[lo:hi].max())) if w.sum() > 0 else (None, 0.0)
+
+
+def fundamental(x, guess, vib=False):
     """The pitch you hear, near `guess` Hz or an octave either side of it (library labels differ by octaves):
-    the highest candidate whose harmonic series explains the strong partials, refined from partials 1–4."""
+    the highest candidate whose harmonic series explains the strong partials, refined from partials 1–4.
+    vib (ensembles / vibrato): each partial is smeared into a cluster of peaks — count a cluster once, and take its
+    centre (energy-weighted) as the partial's frequency."""
     spec, df = spectrum(x)
     lo, hi = int(25 / df), int(5000 / df)
     s = spec[lo:hi]
     pk = np.nonzero((s[1:-1] > s[:-2]) & (s[1:-1] > s[2:]) & (s[1:-1] > 0.06 * s.max()))[0] + 1 + lo
-    pk = sorted(pk, key=lambda k: -spec[k])[:14]
+    pk = sorted(pk, key=lambda k: -spec[k])
+    if vib:  # one peak per cluster: skip peaks within 80 ¢ of a stronger one already taken
+        kept = []
+        for k in pk:
+            if all(abs(1200 * math.log2(k / j)) > 80 for j in kept): kept.append(k)
+        pk = kept
+    pk = pk[:14]
     peaks = []
     for k in pk:
         f, m = peak_near(spec, df, k * df, 3)
@@ -113,7 +127,7 @@ def fundamental(x, guess):
     # refine: partials 1–4 of f0 (least affected by inharmonicity), weighted by strength
     num = den = 0.0
     for h in range(1, 5):
-        pf, m = peak_near(spec, df, h * f0, 30)
+        pf, m = centroid_near(spec, df, h * f0, 50) if vib else peak_near(spec, df, h * f0, 30)
         if pf and m > 0.05 * max(mm for _, mm in peaks): num += pf * m; den += h * m
     return num / den if den else f0
 
@@ -161,7 +175,7 @@ def build(roots):
             lo, hi = s.get('range', F['range'])
             measured = []
             for label, rel in zones_for(fam, s, list(index)):
-                before = fundamental(decode(index[rel]), note_hz(label, 440.0))
+                before = fundamental(decode(index[rel]), note_hz(label, 440.0), s.get('vibrato', False))
                 measured.append((label, rel, before, int(round(69 + 12 * math.log2(before / 432)))))
             # the library labels one instrument consistently: keep the zones that agree with its usual octave offset
             offs = [12 * round((root - label) / 12) for label, _, _, root in measured]
@@ -191,6 +205,12 @@ def build(roots):
                     x[-fade:] *= np.linspace(1, 0, fade)
                 zones.append({'root': root, 'label': label, 'rel': rel, 'before': before, 'x': x, 'loop': loop})
             if dropped > 0: print(f'  {s["name"]}: {dropped} zone(s) in range dropped')
+            spread = F.get('balance')  # dB: no zone sits further than this below the loudest (pads), else natural balance
+            if spread:
+                lvl = [float(np.sqrt(np.mean(z['x'][:int(1.5 * SR)] ** 2))) for z in zones]
+                floor = max(lvl) * 10 ** (-spread / 20)
+                for z, l in zip(zones, lvl):
+                    if 0 < l < floor: z['x'] = z['x'] * (floor / l)
             gain = 10 ** (-1 / 20) / max(np.max(np.abs(z['x'])) for z in zones)
             entries = []
             for z in zones:
@@ -200,7 +220,7 @@ def build(roots):
                                input=pcm, check=True)
                 data = open(dst, 'rb').read()
                 total += len(data)
-                after = fundamental(decode(dst), note_hz(z['root']))
+                after = fundamental(decode(dst), note_hz(z['root']), s.get('vibrato', False))
                 cents = 1200 * math.log2(after / note_hz(z['root']))
                 report.append(f'{fam:9} {s["name"]:20} {note_name(z["label"]):4} {z["before"]:8.2f} Hz -> {note_name(z["root"]):4} {note_hz(z["root"]):8.2f}  after {after:8.2f} ({cents:+5.1f} ¢)  {len(z["x"]) / SR:4.2f} s')
                 e = {'note': z['root'], 'file': f'/samples/recorded-keys/{os.path.basename(dst)}', 'id': hashlib.sha256(data).hexdigest(),

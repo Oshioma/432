@@ -2195,5 +2195,1059 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
         }
       ]
     }
+  ],
+  "synthpad": [
+    {
+      "name": "Violin Ensemble",
+      "desc": "real violin section, bowed with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-55.flac",
+          "id": "a89d4f353874ff1f7fb63814dc446a81f1353320b5a71511ff50026727bb792b",
+          "source": "VlnEns_susVib_G2_v2.wav",
+          "measuredHz": 192.431,
+          "fromHz": 195.721,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-57.flac",
+          "id": "231a676921c6276c7fc5ea0bf508f15f0121a70899eafa00254725840588e1f2",
+          "source": "VlnEns_susVib_A2_v2.wav",
+          "measuredHz": 215.997,
+          "fromHz": 219.307,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 59,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-59.flac",
+          "id": "880c98e782967f0be065e1328ba3831c1f31c2925b0c6d9761a6b2ba9f06665f",
+          "source": "VlnEns_susVib_B2_v2.wav",
+          "measuredHz": 242.445,
+          "fromHz": 246.869,
+          "loopStart": 3.422177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-62.flac",
+          "id": "5e4ba99724dc21261028be9ebe1f6be26daaaf112f49b721c4d0a7ff8d1e1307",
+          "source": "VlnEns_susVib_D3_v2.wav",
+          "measuredHz": 288.335,
+          "fromHz": 293.697,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-66.flac",
+          "id": "805d12d12ef3aa2d0c3d84de966c4c7189c3335c57f90fb7bf4bde37645ecf93",
+          "source": "VlnEns_susVib_F#3_v2.wav",
+          "measuredHz": 363.296,
+          "fromHz": 370.093,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-69.flac",
+          "id": "949bf193dd561eb33da817a4eadf27385eba60e3fe19d3eca5efc3a520ddd138",
+          "source": "VlnEns_susVib_A3_v2.wav",
+          "measuredHz": 432.045,
+          "fromHz": 440.184,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-72.flac",
+          "id": "fd8b7446f804e424369ee9f903edfeec40f06f85c3526ea45dc301332f2a2767",
+          "source": "VlnEns_susVib_C4_v2.wav",
+          "measuredHz": 513.709,
+          "fromHz": 523.227,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-76.flac",
+          "id": "fe39c041331beb84e3e65263c2a3a8279f1306c9f8921ce3e05302fdcb7c2f56",
+          "source": "VlnEns_susVib_E4_v2.wav",
+          "measuredHz": 647.311,
+          "fromHz": 658.059,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-79.flac",
+          "id": "a8f2c665990886f1171b7d2edd82988d6ebe9ad7798857414d05151638e70506",
+          "source": "VlnEns_susVib_G4_v2.wav",
+          "measuredHz": 769.713,
+          "fromHz": 783.921,
+          "loopStart": 3.151179,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 83,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-83.flac",
+          "id": "406a39a9544f1eab8e8c7f3fabcd10e1f0a74749d3638f12909aa41714b3c7bf",
+          "source": "VlnEns_susVib_B4_v2.wav",
+          "measuredHz": 969.762,
+          "fromHz": 987.242,
+          "loopStart": 3.060249,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/synthpad-violin-ensemble-86.flac",
+          "id": "a2212cb2403ed527a5dd38248ea6577719fd48d5865a9e580769705c97071121",
+          "source": "VlnEns_susVib_D5_v2.wav",
+          "measuredHz": 1153.376,
+          "fromHz": 1174.775,
+          "loopStart": 3.064082,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Viola Ensemble",
+      "desc": "real viola section, bowed with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-48.flac",
+          "id": "1b01179f1cdc51ddbba4dcbc91e1db25c502c22fef5bfd868e15b7be168271d2",
+          "source": "ViolaEns_susvib_C2_v2_1.wav",
+          "measuredHz": 128.43,
+          "fromHz": 130.889,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-50.flac",
+          "id": "c0e7f8e8dd6de34f31868f5c362ba61889f59caf992f41337961a070c122feb5",
+          "source": "ViolaEns_susvib_D2_v2_1.wav",
+          "measuredHz": 144.171,
+          "fromHz": 146.597,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-52.flac",
+          "id": "d7a9501d1305f3ae6311c78ac4e9def0542e2f18a8a420364c6bf4f5f703635f",
+          "source": "ViolaEns_susvib_E2_v2_1.wav",
+          "measuredHz": 161.819,
+          "fromHz": 165.187,
+          "loopStart": 2.946848,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-55.flac",
+          "id": "bc26e467c74e135e586376547063a5a93347d3a00a025d6d5de3b5b23f56099c",
+          "source": "ViolaEns_susvib_G2_v2_1.wav",
+          "measuredHz": 192.432,
+          "fromHz": 195.217,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 59,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-59.flac",
+          "id": "6d8c24b8f039d3e182101edbb96e24ee20a35d96ddb50bc41edf329384d03e4a",
+          "source": "ViolaEns_susvib_B2_v2_1.wav",
+          "measuredHz": 242.453,
+          "fromHz": 246.984,
+          "loopStart": 3.422177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-62.flac",
+          "id": "7b9631ad8db94966f022b0d5dcb6eeafc1fc1dc5e6c13e1cf4ba13ac995ddf61",
+          "source": "ViolaEns_susvib_D3_v2_1.wav",
+          "measuredHz": 288.313,
+          "fromHz": 293.183,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-65.flac",
+          "id": "37f3f3849e6118dd1cd6d0ed2b4e9f5007dcce62045851fc6668120741fcdf13",
+          "source": "ViolaEns_susvib_F3_v2_1.wav",
+          "measuredHz": 342.878,
+          "fromHz": 349.64,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-69.flac",
+          "id": "3888ad146cb4b84c85ad8a980480bb81ddecc5d19b8e03e00fa9f76ebd9a3ba0",
+          "source": "ViolaEns_susvib_A3_v2_1.wav",
+          "measuredHz": 432.018,
+          "fromHz": 440.856,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-72.flac",
+          "id": "b3d6462370db6036b85741eb469d8ea49fddfd250c66d219553a454fa8e3d081",
+          "source": "ViolaEns_susvib_C4_v2_1.wav",
+          "measuredHz": 513.759,
+          "fromHz": 523.718,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-76.flac",
+          "id": "5b4c4b378bbf7fadf6c6e6bb42a356190ebd27ed2363f524b56959c5fad90ca7",
+          "source": "ViolaEns_susvib_E4_v2_1.wav",
+          "measuredHz": 647.261,
+          "fromHz": 661.251,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/synthpad-viola-ensemble-79.flac",
+          "id": "2440acc6f9bda509a12d76cbd3356395ef91e1a0fab3ec2e066638a98d975e24",
+          "source": "ViolaEns_susvib_G4_v2_1.wav",
+          "measuredHz": 769.75,
+          "fromHz": 784.271,
+          "loopStart": 3.151179,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Cello Ensemble",
+      "desc": "real cello section, bowed with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-36.flac",
+          "id": "58edff861ecc7ce6b87c6ac3437e841637a89e5a2cdc9768cebf2c1fb08fdec6",
+          "source": "susvib_C1_v3_1.wav",
+          "measuredHz": 64.216,
+          "fromHz": 65.43,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-40.flac",
+          "id": "2d29b6520e3f99a68087a64de24464b8dc6aa6195322891dc35c50e5904c9ca1",
+          "source": "susvib_E1_v3_1.wav",
+          "measuredHz": 80.911,
+          "fromHz": 82.133,
+          "loopStart": 3.051905,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-43.flac",
+          "id": "ce72073bb2c12fb22b167f33a7990cb35494ae7ee41d33a2809cf6ef7cbeba28",
+          "source": "susvib_G1_v3_1.wav",
+          "measuredHz": 96.217,
+          "fromHz": 97.941,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 47,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-47.flac",
+          "id": "0e1c818e3a988d5336fa2a43ddef3493d8decb9ff38d585ad1d57e3d88292740",
+          "source": "susvib_B1_v3_1.wav",
+          "measuredHz": 121.223,
+          "fromHz": 123.704,
+          "loopStart": 3.269569,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-50.flac",
+          "id": "ced564f79397205e7eb2ab6ba636a84d45517fe2bb74ae1357f61d5332cfc82f",
+          "source": "susvib_D2_v3_1.wav",
+          "measuredHz": 144.169,
+          "fromHz": 146.9,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-53.flac",
+          "id": "e973cef38119ce6b3029a15a2d32cdd669faef4ba3fa71cacb5014353ada1f1d",
+          "source": "susvib_F2_v3_1.wav",
+          "measuredHz": 171.435,
+          "fromHz": 174.566,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-57.flac",
+          "id": "acf344d779d58495d9b6e1a3b97135a526e6eb442f72ca3a04e7e8c94ab1017b",
+          "source": "susvib_A2_v3_1.wav",
+          "measuredHz": 216.024,
+          "fromHz": 219.915,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-60.flac",
+          "id": "8c269f642cbfcd3cc5d568bc033560da5928719bbfb23c2e7aec15855997e967",
+          "source": "susvib_C3_v3_1.wav",
+          "measuredHz": 256.868,
+          "fromHz": 261.979,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-64.flac",
+          "id": "cc1c2ca7f7baf53b930771ee96c2a5a4f020188275ab82c7b657836d9b012eda",
+          "source": "susvib_E3_v3_1.wav",
+          "measuredHz": 323.635,
+          "fromHz": 329.435,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/synthpad-cello-ensemble-67.flac",
+          "id": "2ffb184f83af96dfc8d35ebb9e3f89677e5a74dfd6f5cef08e16007d9b4cff13",
+          "source": "susvib_G3_v3_1.wav",
+          "measuredHz": 384.854,
+          "fromHz": 391.224,
+          "loopStart": 3.066735,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Soft Chamber Organ",
+      "desc": "real chamber pipe organ, 4-foot stop",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-48.flac",
+          "id": "bf4eb0a46ad0685b3f2e5cc33e1dbf2475cadac3e5da46e3268ff667ac21a602",
+          "source": "RenOrgan_4foot_Room_C1_rr1.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.648,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-50.flac",
+          "id": "7f454c059954348530a6fbb573783e108942a5a15eed776ceb12db84c57bda22",
+          "source": "RenOrgan_4foot_Room_D1_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.696,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-52.flac",
+          "id": "d52daa30864c6ec4a481125e3b57c1cbeed98fd464846440134dbfb9e421f54b",
+          "source": "RenOrgan_4foot_Room_E1_rr1.wav",
+          "measuredHz": 161.816,
+          "fromHz": 164.767,
+          "loopStart": 2.946848,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-54.flac",
+          "id": "e4ab2398c054980cba69ca7744aad9e54e9b22219ebe092ba4a594aa28d78312",
+          "source": "RenOrgan_4foot_Room_F#1_rr1.wav",
+          "measuredHz": 181.634,
+          "fromHz": 184.787,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-56.flac",
+          "id": "a657cc64945fe9b9b5df0f52d7ce9945180a9ce42b7825987f6ee591e54ab653",
+          "source": "RenOrgan_4foot_Room_G#1_rr1.wav",
+          "measuredHz": 203.877,
+          "fromHz": 207.559,
+          "loopStart": 3.320839,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-58.flac",
+          "id": "43c954576df2781ee00d768a98bdcf013d7adc474038fd638d24804b31425edf",
+          "source": "RenOrgan_4foot_Room_A#1_rr1.wav",
+          "measuredHz": 228.84,
+          "fromHz": 232.893,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-60.flac",
+          "id": "5f2bc3dacedba8ec248744385025dfe378e2c79d4c1b454058cdcd6255e779a4",
+          "source": "RenOrgan_4foot_Room_C2_rr1.wav",
+          "measuredHz": 256.87,
+          "fromHz": 261.507,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-62.flac",
+          "id": "a0a49ebc5d647e02524e1dddd81b78df3b936c18cc0d12de0ee96a274eb765ca",
+          "source": "RenOrgan_4foot_Room_D2_rr1.wav",
+          "measuredHz": 288.322,
+          "fromHz": 293.519,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-64.flac",
+          "id": "fd648c4aa68602b123b632b53366aaf7331aaf71036e00efb3af365305b7c83b",
+          "source": "RenOrgan_4foot_Room_E2_rr1.wav",
+          "measuredHz": 323.638,
+          "fromHz": 329.685,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-66.flac",
+          "id": "7fabe60a55bb4000938505d6154bae12d2724fee6ab39d00655ee8f68908f924",
+          "source": "RenOrgan_4foot_Room_F#2_rr1.wav",
+          "measuredHz": 363.263,
+          "fromHz": 370.07,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-68.flac",
+          "id": "eed336678940064d459f83eca8d3ef6835065814ac98541abd733becc07ed28d",
+          "source": "RenOrgan_4foot_Room_G#2_rr1.wav",
+          "measuredHz": 407.756,
+          "fromHz": 415.252,
+          "loopStart": 3.288957,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-70.flac",
+          "id": "035eba29229d761a0ddb1add7903f8b69e9151a09b41c7cf658ef82f1b252372",
+          "source": "RenOrgan_4foot_Room_A#2_rr1.wav",
+          "measuredHz": 457.688,
+          "fromHz": 466.096,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-72.flac",
+          "id": "c170e0f11664bd1f422033e787cbd18ee64e86c2f27c5931c0323fd726152d0f",
+          "source": "RenOrgan_4foot_Room_C3_rr1.wav",
+          "measuredHz": 513.743,
+          "fromHz": 523.221,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-74.flac",
+          "id": "85e587b6ef7322d4b95016073d12d4e72ec3e59e76a4ec6c4a649ad6e5649945",
+          "source": "RenOrgan_4foot_Room_D3_rr1.wav",
+          "measuredHz": 576.647,
+          "fromHz": 587.302,
+          "loopStart": 3.045873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-76.flac",
+          "id": "7ae60591a1832eb068e66b759f76e611a77e0c9f9d4037568a518da5e7efa70f",
+          "source": "RenOrgan_4foot_Room_E3_rr1.wav",
+          "measuredHz": 647.266,
+          "fromHz": 659.225,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-78.flac",
+          "id": "1bc5dcb8a9e16169ee61a89ce511a5bc2717a3107f04822919a7906210760313",
+          "source": "RenOrgan_4foot_Room_F#3_rr1.wav",
+          "measuredHz": 726.542,
+          "fromHz": 739.316,
+          "loopStart": 3.413401,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-80.flac",
+          "id": "ba578292bb2e80c333dcff96c68ecd1e281b4069bfcf81785bec5d6488fe86c9",
+          "source": "RenOrgan_4foot_Room_G#3_rr1.wav",
+          "measuredHz": 815.513,
+          "fromHz": 830.48,
+          "loopStart": 3.288957,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-82.flac",
+          "id": "69809e5f4876c1a0a8c37b635bf485092c994143203d1fc8d3a71e6b1ea5492f",
+          "source": "RenOrgan_4foot_Room_A#3_rr1.wav",
+          "measuredHz": 915.372,
+          "fromHz": 932.278,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-soft-chamber-organ-84.flac",
+          "id": "467a26d1422728884246ae73344ff59d43d4b547530aee27a3cd9b1ffe53d3e5",
+          "source": "RenOrgan_4foot_Room_C4_rr1.wav",
+          "measuredHz": 1027.469,
+          "fromHz": 1046.597,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "French Horn",
+      "desc": "real French horn, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthpad-french-horn-43.flac",
+          "id": "6635df42cefd765e06560e8164f9fbf85801046a75689df4c2d805b5a95db768",
+          "source": "MOHorn_sus_G1_v2_1.wav",
+          "measuredHz": 96.224,
+          "fromHz": 98.268,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthpad-french-horn-46.flac",
+          "id": "12a53df2adcabf9e9a06552c5d92cf994be9fe97b30a44bae1694e324c806542",
+          "source": "MOHorn_sus_A#1_v2_1.wav",
+          "measuredHz": 114.415,
+          "fromHz": 116.573,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-french-horn-50.flac",
+          "id": "253e7f4facc333e949517bb388d07ebe88d44a3c8880438fd28def32abbb5d7f",
+          "source": "MOHorn_sus_D2_v2_1.wav",
+          "measuredHz": 144.152,
+          "fromHz": 146.348,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthpad-french-horn-53.flac",
+          "id": "efcd300a5e4cee5e8b6dd2af7f9943142fe593a0ab3c04058ccac6a68acfd7ea",
+          "source": "MOHorn_sus_F2_v2_1.wav",
+          "measuredHz": 171.43,
+          "fromHz": 174.154,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthpad-french-horn-57.flac",
+          "id": "5ac4ad7f2be5f76a878b2681afc9c3fcea9a0e7cfc024e88f7ce6a2dad46de72",
+          "source": "MOHorn_sus_A2_v2_1.wav",
+          "measuredHz": 215.999,
+          "fromHz": 219.977,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-french-horn-60.flac",
+          "id": "16e9db4435f6f07deb767722efb5c98e9a93b7ab67420e3872b79808c8a43428",
+          "source": "MOHorn_sus_C3_v2_1.wav",
+          "measuredHz": 256.874,
+          "fromHz": 261.227,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Concert Flute",
+      "desc": "real flute, held without vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-60.flac",
+          "id": "477995612ce8c61a8519351cf91f93e1eb66b4989af5066e4c736974c6ccd4d1",
+          "source": "LDFlute_susNV_C3_v1_1.wav",
+          "measuredHz": 256.87,
+          "fromHz": 261.185,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-64.flac",
+          "id": "10caf3c1fc1ded370c4b409f333dfeb24050e3bd3f6285d693d205d7a5e7df3d",
+          "source": "LDFlute_susNV_E3_v1_1.wav",
+          "measuredHz": 323.637,
+          "fromHz": 329.242,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-69.flac",
+          "id": "8898cb157a6bb9b92b41f4bcf4c0967307415f519d3755f0c2d87c395057439d",
+          "source": "LDFlute_susNV_A3_v1_1.wav",
+          "measuredHz": 432.004,
+          "fromHz": 439.894,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-72.flac",
+          "id": "72858968c707a528c3fef80de9eed799d30a99d20a917a0ece63db9674887e28",
+          "source": "LDFlute_susNV_C4_v1_1.wav",
+          "measuredHz": 513.742,
+          "fromHz": 523.222,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-76.flac",
+          "id": "5810ae991497e674ca97acf71cc7bc1e3f0ac7ddadfcdc30ba50f1ecb57409c8",
+          "source": "LDFlute_susNV_E4_v1_1.wav",
+          "measuredHz": 647.271,
+          "fromHz": 659.246,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-81.flac",
+          "id": "d1061a696b40b1c4a17e22a93af2ff1ad94a030ad536fd5edd8eb7cb2cedf8d7",
+          "source": "LDFlute_susNV_A4_v1_1.wav",
+          "measuredHz": 863.996,
+          "fromHz": 880.02,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-84.flac",
+          "id": "b03ff91f1f975e4bccbd421c9990f511c73cb602e25a7a7270c01fab9135b3f1",
+          "source": "LDFlute_susNV_C5_v1_1.wav",
+          "measuredHz": 1027.466,
+          "fromHz": 1046.498,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 88,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-88.flac",
+          "id": "60e085480c327994cce8dc0899cfd7e520beb93eeb65da8f0bb09a2d030257be",
+          "source": "LDFlute_susNV_E5_v1_1.wav",
+          "measuredHz": 1294.527,
+          "fromHz": 1318.534,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 93,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-93.flac",
+          "id": "3b42392c018ba72320882898e47bbe8da296bb9828972c71d19c4cfcf6424c96",
+          "source": "LDFlute_susNV_A5_v1_1.wav",
+          "measuredHz": 1728.019,
+          "fromHz": 1759.987,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/synthpad-concert-flute-96.flac",
+          "id": "d252d6d022c90c6446ca5c2560e8166bd36d09a7aa2ad8290f1b4d3bb82b32e2",
+          "source": "LDFlute_susNV_C6_v1_1.wav",
+          "measuredHz": 2054.952,
+          "fromHz": 2093.06,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Clarinet",
+      "desc": "real clarinet, long held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthpad-clarinet-50.flac",
+          "id": "f62f9f7476ec9452c17b531d188090637cb1c1e516f22ffc5c1a9ec86cd0dd27",
+          "source": "DCClar_susLong_D2_v2_rr1_sum.wav",
+          "measuredHz": 144.168,
+          "fromHz": 147.116,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthpad-clarinet-53.flac",
+          "id": "82a8981ebcdaba1085d7fea821bcfc11110085591ca920fb53bf68b443c464d4",
+          "source": "DCClar_susLong_F2_v2_rr1_sum.wav",
+          "measuredHz": 171.441,
+          "fromHz": 174.751,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/synthpad-clarinet-58.flac",
+          "id": "aefc829699c93255b8199501491f74352d044b49896939c99ddfe094fda874b5",
+          "source": "DCClar_susLong_A#2_v2_rr1_sum.wav",
+          "measuredHz": 228.843,
+          "fromHz": 233.185,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-clarinet-62.flac",
+          "id": "32a2838b801ab2eab533fa4a0fb5db19023dc1bc9073ee1356729e7dc30d3119",
+          "source": "DCClar_susLong_D3_v2_rr1_sum.wav",
+          "measuredHz": 288.338,
+          "fromHz": 294.035,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/synthpad-clarinet-65.flac",
+          "id": "d6137f693e690152b2e538e90abfa288c62673fd7f9b15010b349afb4b1ed336",
+          "source": "DCClar_susLong_F3_v2_rr1_sum.wav",
+          "measuredHz": 342.885,
+          "fromHz": 350.29,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/synthpad-clarinet-70.flac",
+          "id": "78fb37ed241ff55852f9a79d55f694580a7a3a4cfddc7017f724fb5243fc64c9",
+          "source": "DCClar_susLong_A#3_v2_rr1_sum.wav",
+          "measuredHz": 457.691,
+          "fromHz": 466.818,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/synthpad-clarinet-74.flac",
+          "id": "8db400c2b8fb57d1e957d597b8c76ea1b6ebfdaec24a60095fc174aa1b3b24a1",
+          "source": "DCClar_susLong_D4_v2_rr1_sum.wav",
+          "measuredHz": 576.656,
+          "fromHz": 588.251,
+          "loopStart": 3.045873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/synthpad-clarinet-77.flac",
+          "id": "0e83f85f56b2027a19f09105e4d04b9b26c526b5fc261b73bfd1d5cdba749c20",
+          "source": "DCClar_susLong_F4_v2_rr1_sum.wav",
+          "measuredHz": 685.793,
+          "fromHz": 700.185,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/synthpad-clarinet-82.flac",
+          "id": "ccdc7284085fd6832a40cd42f4f12bb2c5827cd76683cdc8eb939b1f13b738ea",
+          "source": "DCClar_susLong_A#4_v2_rr1_sum.wav",
+          "measuredHz": 915.399,
+          "fromHz": 934.231,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/synthpad-clarinet-86.flac",
+          "id": "d2127f96f9812be743f401b83026f80ce3c954bcb912f38f277b407b0a0a6367",
+          "source": "DCClar_susLong_D5_v2_rr1_sum.wav",
+          "measuredHz": 1153.326,
+          "fromHz": 1178.781,
+          "loopStart": 3.064082,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Oboe",
+      "desc": "real oboe, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/synthpad-oboe-58.flac",
+          "id": "796b02b3180f1b1728c1eea588035b3c501a322705c25ffc699c94b4b0700f1d",
+          "source": "Oboe_Sus_A#2_v3_Main.wav",
+          "measuredHz": 228.843,
+          "fromHz": 233.451,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-oboe-62.flac",
+          "id": "e77f157f43173db9518193d57fec691cbcda46a97e8f5d2ff7dc2de7799afd06",
+          "source": "Oboe_Sus_D3_v3_Main.wav",
+          "measuredHz": 288.325,
+          "fromHz": 294.103,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/synthpad-oboe-65.flac",
+          "id": "31524f4c93c07dd01ede43c373fa5ef5860b05c6a8bbd88995e96dd3c84a7457",
+          "source": "Oboe_Sus_F3_v3_Main.wav",
+          "measuredHz": 342.88,
+          "fromHz": 349.886,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/synthpad-oboe-70.flac",
+          "id": "a0cdce1df5be63d698fb691d7ec49cea1c76b20a6b9859d44db71e163c0c664e",
+          "source": "Oboe_Sus_A#3_v3_Main.wav",
+          "measuredHz": 457.674,
+          "fromHz": 466.702,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/synthpad-oboe-74.flac",
+          "id": "a7b7f18afa74814123b74e1ebc24cff229af6d4f0b3d65983383d5075119cdad",
+          "source": "Oboe_Sus_D4_v3_Main.wav",
+          "measuredHz": 576.643,
+          "fromHz": 587.969,
+          "loopStart": 3.045873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/synthpad-oboe-77.flac",
+          "id": "1ca55df1f4a9441c582ccec21e0d2ef3439690965008084f6b7a599dc0c4337c",
+          "source": "Oboe_Sus_F4_v3_Main.wav",
+          "measuredHz": 685.759,
+          "fromHz": 699.745,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/synthpad-oboe-82.flac",
+          "id": "28587a5e7b49af3bbeb34e10eb304017b95ad7d6c91cc1013680535d260c164b",
+          "source": "Oboe_Sus_A#4_v3_Main.wav",
+          "measuredHz": 915.394,
+          "fromHz": 931.631,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/synthpad-oboe-86.flac",
+          "id": "acea5e1806f97ce7a65060f0f95ee6abefd03e833c3a6f753e247fffd6de2e04",
+          "source": "Oboe_Sus_D5_v3_Main.wav",
+          "measuredHz": 1153.306,
+          "fromHz": 1175.293,
+          "loopStart": 3.064082,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 89,
+          "file": "/samples/recorded-keys/synthpad-oboe-89.flac",
+          "id": "570e2120463577b761b8d2209b59cb4307fddef3e03891cab06b94df7fbdba2c",
+          "source": "Oboe_Sus_F5_v3_Main.wav",
+          "measuredHz": 1371.501,
+          "fromHz": 1396.62,
+          "loopStart": 3.303265,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Recorder Consort",
+      "desc": "real wooden tenor recorder, held notes",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-60.flac",
+          "id": "25cb15fd215c8f1488da06b182634a1d63d35ef8955ae4e63c689027a3bfc31c",
+          "source": "TenRecorder_Sus_C3_rr1_Main.wav",
+          "measuredHz": 256.87,
+          "fromHz": 262.048,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-62.flac",
+          "id": "3697ccba113fa6a896aa57fed308f0fd4aeab26521b60d8636407387b9d7940f",
+          "source": "TenRecorder_Sus_D3_rr1_Main.wav",
+          "measuredHz": 288.325,
+          "fromHz": 293.571,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-64.flac",
+          "id": "ef2d570b094aff4fbb0dde5df5e76413f8acbfed9d404f13b163d2637c471eb3",
+          "source": "TenRecorder_Sus_E3_rr1_Main.wav",
+          "measuredHz": 323.637,
+          "fromHz": 329.025,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-66.flac",
+          "id": "effb8195f81c159f592c7d2caf6353b2ec19f7c15494efe733639944f9759d42",
+          "source": "TenRecorder_Sus_F#3_rr1_Main.wav",
+          "measuredHz": 363.272,
+          "fromHz": 370.907,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-68.flac",
+          "id": "a02b60b4ce9d5192da30c66bf54e9da4edb0390285949cf3bc4d1ed7d9d61fdf",
+          "source": "TenRecorder_Sus_G#3_rr1_Main.wav",
+          "measuredHz": 407.753,
+          "fromHz": 416.115,
+          "loopStart": 3.288957,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-70.flac",
+          "id": "20b9097fc0cb88068b106d0c9cc2b6102a27842dd8d86918f78504e955d6f8e6",
+          "source": "TenRecorder_Sus_A#3_rr1_Main.wav",
+          "measuredHz": 457.694,
+          "fromHz": 466.475,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-72.flac",
+          "id": "e1672b6fe4e1d493c48fb6f765da7bc6b1bc534eb7b4c4184256ac0100caad38",
+          "source": "TenRecorder_Sus_C4_rr1_Main.wav",
+          "measuredHz": 513.732,
+          "fromHz": 524.654,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-74.flac",
+          "id": "c6903a675e244c086cd78234943952a8ccbaad5db7199966384e10f111c43732",
+          "source": "TenRecorder_Sus_D4_rr1_Main.wav",
+          "measuredHz": 576.638,
+          "fromHz": 587.95,
+          "loopStart": 3.045873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-76.flac",
+          "id": "19bed6f5424a083bae7d8ba86f8351a3fe738694dc0421a707f4c87c4ceb769d",
+          "source": "TenRecorder_Sus_E4_rr1_Main.wav",
+          "measuredHz": 647.279,
+          "fromHz": 659.84,
+          "loopStart": 3.413424,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-78.flac",
+          "id": "d37d2017aadd62019b978e8f57d4de923e0356fa09954baeb736ce47a6062640",
+          "source": "TenRecorder_Sus_F#4_rr1_Main.wav",
+          "measuredHz": 726.532,
+          "fromHz": 741.718,
+          "loopStart": 3.413401,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-80.flac",
+          "id": "0bafd378e94a7b27edb7e6994dee37b3f7f54474efb2f7687de7a7d56761ba6e",
+          "source": "TenRecorder_Sus_G#4_rr1_Main.wav",
+          "measuredHz": 815.544,
+          "fromHz": 830.212,
+          "loopStart": 3.288957,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/synthpad-recorder-consort-84.flac",
+          "id": "fa54f06243a0ad94bf7aee8576735826c6d8f479108def409de71756f983dc98",
+          "source": "TenRecorder_Sus_C5_rr1_Main.wav",
+          "measuredHz": 1027.467,
+          "fromHz": 1044.002,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    }
   ]
 };

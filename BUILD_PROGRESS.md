@@ -541,3 +541,12 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - **Upright Double Bass**: plucked, from VSCO 2 Community Edition, CC0.
   - Both libraries' licence files were read. Both are credited in `public/samples/recorded-keys/LICENSE.txt` and SOUNDS.md, though CC0 needs no credit.
   - The build reads recordings from several libraries (`vcsl=… karoryfer=… vsco2=…`). It now also understands flat note names ("bb2") and never takes a pitch below 27 Hz.
+- **Pad › Recorded** (9 sounds, all looping so notes can be held):
+  - Violin Ensemble, Viola Ensemble, Cello Ensemble, French Horn, Concert Flute, Clarinet, Oboe: VSCO 2 CE, CC0.
+  - Soft Chamber Organ (4-foot stop) and Recorder Consort: VCSL, CC0.
+  - Same processing as the other recorded sounds, with a longer release (0.9 s) so pads fade out.
+  - The VSCO organ was left out: it is the same pipe-organ set whose octaves are inconsistent.
+  - Ensembles and vibrato: each harmonic is a cluster of peaks, so the build counts a cluster once and takes its energy-weighted centre (`"vibrato": true`). The string sections keep every zone; cello is now every 2–4 semitones.
+  - Pads keep the instrument's balance but no note sits more than 12 dB below the loudest (`"balance": 12`). The flute's soft low register was too quiet to use otherwise.
+  - Totals for all recorded Bass, Keys and Pads: 340 zones, 41 MB, downloaded only when a sound is clicked.
+  - Stage 16 now also covers Pad: it passes 14/14, all pads within ±2 ¢ in the export. Stage 14 expects the Recorded chip on Pad.

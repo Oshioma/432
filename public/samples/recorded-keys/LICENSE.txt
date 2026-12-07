@@ -15,3 +15,6 @@ Two Bass instruments come from other CC0 libraries, processed the same way:
 - "Upright Double Bass" (pizzicato): Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE)
   https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal.
 No attribution is required for either; we credit them anyway.
+
+The Pad instruments come from VSCO 2 CE (strings sections, French horn, flute, clarinet, oboe) and VCSL (chamber organ
+4-foot stop, tenor recorder) — both CC0 1.0 Universal — processed the same way, every zone looped.

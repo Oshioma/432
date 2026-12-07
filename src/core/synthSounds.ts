@@ -371,7 +371,7 @@ const recordedCategory = (family: SynthFamily): Cat => ({
     key: r.name, name: r.name, desc: r.desc,
     params: {
       preset: r.name, wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
-      attack: 0.003, decay: 1, sustain: 1, release: r.loop ? 0.25 : 0.6, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.9,
+      attack: 0.003, decay: 1, sustain: 1, release: family === 'synthpad' ? 0.9 : r.loop ? 0.25 : 0.6, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.9,
       sample: { zones: r.zones.map((z) => ({ note: z.note, assetId: z.id, file: z.file, ...(z.loopEnd !== undefined ? { loopStart: z.loopStart, loopEnd: z.loopEnd } : {}) })) },
     },
   })),
