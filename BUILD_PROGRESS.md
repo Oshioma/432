@@ -583,7 +583,7 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 
 ## Stage 18 — Step-sequencer row Mute / Solo
 
-- Every row of the step sequencer has **M** (mute) and **S** (solo) buttons, styled like the track buttons in the arrangement.
+- Every row of the step sequencer has **M** (mute) and **S** (solo) buttons, right of the drum name, styled like the track buttons in the arrangement.
   - A muted row is silent. If any row is soloed, only the soloed rows play; a row that is both muted and soloed stays silent.
   - Rows that won't be heard are dimmed.
 - Mute and solo are stored on the pad (`DrumPad.mute` / `solo`), so they are saved with the project and undo with Ctrl/Cmd+Z.
@@ -595,3 +595,33 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - unit test in `tests/schedule.test.ts`;
   - stage 18 passes 6/6: buttons on every row, mute and solo heard in an export render, stored on the pads, undo;
   - unit tests pass 64/64; stages 5, 7, 11 and 17 pass 61/61.
+
+## Stage 19 — Lo-fi drums
+
+- Every drum instrument has a **Lo-fi** category (9 sounds each, 72 in all), after Recorded.
+- Each one is a Recorded hit put through an old-sampler treatment, from gently dusty to heavily crunched (`scripts/samples/build_lofi_drums.py`):
+  - slowed down by 0, 2, 5, 7 or 12 semitones;
+  - tape-style saturation;
+  - bit depth (12 down to 6 bits) and sample-rate reduction (sample-and-hold, aliasing kept on purpose);
+  - a low-pass filter (9 kHz down to 3.5 kHz).
+- Names follow the treatment: Tape, Dusty, Worn, Crushed, Faded, Grit, Murky, Warped and Bit, plus the source, e.g. "Faded Round Drum".
+- Kicks, toms and 808s land on another note of the 432 grid, never below F1 (kick and 808) or C2 (tom).
+  - The build measures each one again over the same part of the hit, stretched by the slow-down: all are within ±5 ¢.
+  - Stage 19 measures them in the app's export: all are within ±10 ¢.
+- Kit menu: **Lo-fi Tape**:
+  - Kick: Faded Round Drum
+  - Snare: Dusty Soft Snare
+  - Clap: Tape Claps
+  - Closed Hat: Dusty Pedal Hat
+  - Open Hat: Tape Open Hat
+  - Shaker: Dusty Fast Shaker
+  - Tom: Faded Conga
+  - 808: Warped Frame Drum
+- Size: 72 files, 3.5 MB in `public/samples/lofi-drums/`, fetched only when used.
+- Checks:
+  - stage 19 (the stage 15 run, on Lo-fi) passes 18/18;
+  - stage 17 now includes Lo-fi Tape;
+  - stages 9, 11, 12 and 13 now expect 12 categories;
+  - unit tests pass 64/64;
+  - stages 5, 7, 9–19 pass.
+- The ffmpeg `acrusher` filter produced NaN samples, so the bit and rate reduction is done in numpy.

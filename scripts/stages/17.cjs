@@ -4,16 +4,16 @@
 const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
-const KITS = ['Recorded Studio', 'Recorded Orchestra', 'Recorded Hand Drums', 'Recorded Roots Reggae'];
+const KITS = ['Recorded Studio', 'Recorded Orchestra', 'Recorded Hand Drums', 'Recorded Roots Reggae', 'Lo-fi Tape'];
 
 stages[17] = async (browser) => {
   const { page, errors } = await open(browser);
   const fetched = [];
-  page.on('request', (r) => { if (r.url().includes('/samples/recorded/')) fetched.push(r.url()); });
+  page.on('request', (r) => { if (/\/samples\/(recorded|lofi-drums)\//.test(r.url())) fetched.push(r.url()); });
   await page.waitForFunction(() => window.__432?.getProject()?.tracks.some((t) => t.kind === 'drums'));
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
   const options = await page.$$eval('[data-testid=kit-select] option', (o) => o.map((x) => x.textContent));
-  ok('Kit menu lists the four recorded kits', KITS.every((k) => options.includes(k)), options.join(', '));
+  ok('Kit menu lists the four recorded kits and Lo-fi Tape', KITS.every((k) => options.includes(k)), options.join(', '));
 
   for (const kit of KITS) {
     const before = fetched.length;

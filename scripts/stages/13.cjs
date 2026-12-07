@@ -6,9 +6,9 @@ const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FAMILIES = [
-  { fam: 'shaker', pad: 'Shaker', original: 'Eggshell', pitched: false, cats: 'Egg,Maraca,Jingle,Grain,Club Shake,Tape Shake,Samba Shake,Rainmaker,Retro,Reggae,Recorded,Custom' },
-  { fam: 'tom', pad: 'Tom', original: 'Rack Tom', pitched: true, cats: 'Rack Toms,Floor Toms,Electro Toms,Tribal,Concert,Disco Drops,Dub Toms,Taiko,Retro,Reggae,Recorded,Custom' },
-  { fam: 'bass808', pad: '808', original: 'Original 808', pitched: true, cats: 'Trap Bass,Drill Bass,Deep Sub,Fuzz Bass,Punch Bass,Phonk,Jersey,Slide Bass,Retro,Reggae,Recorded,Custom' },
+  { fam: 'shaker', pad: 'Shaker', original: 'Eggshell', pitched: false, cats: 'Egg,Maraca,Jingle,Grain,Club Shake,Tape Shake,Samba Shake,Rainmaker,Retro,Reggae,Recorded,Lo-fi,Custom' },
+  { fam: 'tom', pad: 'Tom', original: 'Rack Tom', pitched: true, cats: 'Rack Toms,Floor Toms,Electro Toms,Tribal,Concert,Disco Drops,Dub Toms,Taiko,Retro,Reggae,Recorded,Lo-fi,Custom' },
+  { fam: 'bass808', pad: '808', original: 'Original 808', pitched: true, cats: 'Trap Bass,Drill Bass,Deep Sub,Fuzz Bass,Punch Bass,Phonk,Jersey,Slide Bass,Retro,Reggae,Recorded,Lo-fi,Custom' },
 ];
 
 stages[13] = async (browser) => {
@@ -57,8 +57,8 @@ stages[13] = async (browser) => {
     await page.click(`[data-testid="${F.fam}cat-${chips[0]}"]`);
     const kept = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname').catch(() => null);
     const notes = await page.$$eval('[data-testid=pad-sounds] .soundpad .snote', (b) => b.map((x) => x.textContent.trim()).filter(Boolean));
-    ok(`${F.pad}: its own 8 categories + Retro + Reggae + Recorded + Custom, 9 sounds each (99), original “${F.original}” in use, ${F.pitched ? 'note shown on every pad' : 'no note labels'}`,
-      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 99 && kept === F.original && (F.pitched ? notes.length === 9 : notes.length === 0),
+    ok(`${F.pad}: its own 8 categories + Retro + Reggae + Recorded + Lo-fi + Custom, 9 sounds each (108), original “${F.original}” in use, ${F.pitched ? 'note shown on every pad' : 'no note labels'}`,
+      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 108 && kept === F.original && (F.pitched ? notes.length === 9 : notes.length === 0),
       `${chips.join(' · ')} · kept ${kept} · notes ${notes.length}`);
     const show = (n) => page.click(`[data-testid="${F.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
 
@@ -73,10 +73,10 @@ stages[13] = async (browser) => {
       await show(n); await page.dblclick(`[data-testid="sound-${n}"]`); await sleep(40);
       const p = await pad(); const pk = await peak(); quiet = Math.min(quiet, pk);
       if (p.preset !== n || pk < 0.02) bad.push(`${n} (${p.preset}, peak ${pk.toFixed(3)})`);
-      if (F.pitched && !cats.Recorded.includes(n)) { const m = await hz(); const c = 1200 * Math.log2(m.hz / noteHz(m.root)); if (Math.abs(c) > 35 || m.tune !== 0) bad.push(`${n} ${m.hz.toFixed(1)}/${noteHz(m.root).toFixed(1)} (${c.toFixed(0)}¢)`); }
+      if (F.pitched && !cats.Recorded.includes(n) && !cats['Lo-fi'].includes(n)) { const m = await hz(); const c = 1200 * Math.log2(m.hz / noteHz(m.root)); if (Math.abs(c) > 35 || m.tune !== 0) bad.push(`${n} ${m.hz.toFixed(1)}/${noteHz(m.root).toFixed(1)} (${c.toFixed(0)}¢)`); }
     }
     const kit = await H(page, () => !!document.querySelector('[data-testid=kit-432]'));
-    ok(`${F.pad}: all 99 sounds can be kept and export audibly${F.pitched ? ', each on its 432 note (±35 ¢ measured)' : ''}; kit stays “All beats at 432”`, bad.length === 0 && kit, bad.length ? 'BAD ' + bad.join(', ') : `quietest peak ${quiet.toFixed(3)}`);
+    ok(`${F.pad}: all 108 sounds can be kept and export audibly${F.pitched ? ', each on its 432 note (±35 ¢ measured)' : ''}; kit stays “All beats at 432”`, bad.length === 0 && kit, bad.length ? 'BAD ' + bad.join(', ') : `quietest peak ${quiet.toFixed(3)}`);
 
     // Custom slot for this instrument
     await H(page, (i) => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[i]; p.decay = 0.123; }), idx);

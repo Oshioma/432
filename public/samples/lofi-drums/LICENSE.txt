@@ -1,0 +1,8 @@
+These 72 lo-fi drum sounds are made from the 72 recordings in ../recorded/, which come from the
+Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal
+(public domain dedication). No attribution is required; we credit it anyway.
+
+Processing (scripts/samples/build_lofi_drums.py): each recording is slowed by whole semitones (some not at all),
+saturated, reduced in bit depth and sample rate (sample-and-hold), low-passed, normalised to -1 dBFS and saved as
+mono 16-bit FLAC. Kicks, toms and the 808-pad sounds land on another note of the A4 = 432 Hz grid; each was measured
+again after processing (within ±5 cents). The source recording for each sound is listed in src/core/lofiDrums.ts.

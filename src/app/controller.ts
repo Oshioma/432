@@ -1109,7 +1109,7 @@ export async function setDrumKit(trackId: string, kit: string) {
     if (!t?.drums) return;
     // replace the first 8 pads (the kit), keep any extra pads (e.g. slices) after them
     t.drums.pads = [...structuredClone(fresh), ...t.drums.pads.slice(fresh.length)] as DrumPad[];
-    t.drums.kit = recorded.length ? { name: kit, ...RECORDED_KIT_INFO } : { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
+    t.drums.kit = recorded.length ? { name: kit, ...RECORDED_KIT_INFO, ...(recorded.some((s) => s.file?.startsWith('/samples/lofi-drums/')) ? { source: 'Real recordings with a lo-fi treatment, https://github.com/sgossner/VCSL (see SOUNDS.md)' } : {}) } : { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
     fitDrumRows(d as Project, trackId, t.drums.pads.length);
   });
 }

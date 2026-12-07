@@ -1,6 +1,7 @@
 import type { DrumPad, DrumVoice, KickShape, SynthParams } from './types';
 import { canPitch } from './drumPitch';
-import { RECORDED } from './recordedSounds';
+import { RECORDED, type RecordedSound } from './recordedSounds';
+import { LOFI_DRUMS } from './lofiDrums';
 
 /**
  * Pad sound libraries — kicks and snares (click to preview, double-click to keep). Every built-in sound is synthesized in the browser
@@ -727,9 +728,11 @@ const build = (family: string, defs: [string, Def[]][]): Category[] => {
 
 /** “Recorded”: real drums from a CC0 library (see SOUNDS.md). Pitched ones were retuned onto their 432 note. */
 export const RECORDED_CATEGORY = 'Recorded';
-const recordedCategory = (family: SoundFamily): Category => {
+/** “Lo-fi”: those recordings through an old-sampler treatment (slowed by whole semitones, crushed, dulled); pitched ones stay on 432. */
+export const LOFI_DRUM_CATEGORY = 'Lo-fi';
+const recordedCategory = (family: SoundFamily, name = RECORDED_CATEGORY, table: Record<string, RecordedSound[]> = RECORDED): Category => {
   const pitched = family === 'kick' || family === 'tom' || family === 'bass808';
-  return { name: RECORDED_CATEGORY, sounds: (RECORDED[family] ?? []).map((r) => {
+  return { name, sounds: (table[family] ?? []).map((r) => {
     const rootNote = r.rootNote ?? FAMILY_ROOT[family];
     const gain = 0.8, decay = r.duration;
     const pad: Partial<DrumPad> = { voice: 'sample', pitched, rootNote, tuneCents: 0, gain, decay, assetId: r.id, sourceTuning: '432' };
@@ -749,7 +752,7 @@ export const LIBRARIES: Record<SoundFamily, { label: string; categories: Categor
   bass808: { label: '808', categories: build('bass808', [...BASS808_DEFS, ...RETRO_REGGAE.bass808]), sounds: [] },
 };
 export const SOUND_FAMILIES = Object.keys(LIBRARIES) as SoundFamily[];
-for (const [f, l] of Object.entries(LIBRARIES)) { l.categories.push(recordedCategory(f as SoundFamily)); l.sounds = l.categories.flatMap((c) => c.sounds); }
+for (const [f, l] of Object.entries(LIBRARIES)) { l.categories.push(recordedCategory(f as SoundFamily), recordedCategory(f as SoundFamily, LOFI_DRUM_CATEGORY, LOFI_DRUMS)); l.sounds = l.categories.flatMap((c) => c.sounds); }
 export const KICK_CATEGORIES = LIBRARIES.kick.categories;
 export const KICK_SOUNDS = LIBRARIES.kick.sounds;
 const FAMILY_VOICE: Record<SoundFamily, DrumVoice> = { kick: 'kick', snare: 'snare', clap: 'clap', hat: 'hat', openhat: 'openhat', shaker: 'shaker', tom: 'tom', bass808: '808' };

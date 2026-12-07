@@ -6,9 +6,9 @@ const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const FAMILIES = [
-  { fam: 'clap', pad: 'Clap', original: 'Palms', cats: 'Hands,Machine Hands,Rave,Groove,Block Party,Arena,Breakbeat,Amapiano,Retro,Reggae,Recorded,Custom' },
-  { fam: 'hat', pad: 'Closed Hat', original: 'Chick', cats: 'Crisp,Circuit,Steel,Swing,Cypher,Electro,Liquid,Dancehall,Retro,Reggae,Recorded,Custom' },
-  { fam: 'openhat', pad: 'Open Hat', original: 'Breath', cats: 'Air,Analog,Wash,Offbeat,Boombox,Neon,Rollers,Carnival,Retro,Reggae,Recorded,Custom' },
+  { fam: 'clap', pad: 'Clap', original: 'Palms', cats: 'Hands,Machine Hands,Rave,Groove,Block Party,Arena,Breakbeat,Amapiano,Retro,Reggae,Recorded,Lo-fi,Custom' },
+  { fam: 'hat', pad: 'Closed Hat', original: 'Chick', cats: 'Crisp,Circuit,Steel,Swing,Cypher,Electro,Liquid,Dancehall,Retro,Reggae,Recorded,Lo-fi,Custom' },
+  { fam: 'openhat', pad: 'Open Hat', original: 'Breath', cats: 'Air,Analog,Wash,Offbeat,Boombox,Neon,Rollers,Carnival,Retro,Reggae,Recorded,Lo-fi,Custom' },
 ];
 
 stages[12] = async (browser) => {
@@ -39,8 +39,8 @@ stages[12] = async (browser) => {
     await page.click(`[data-testid="${F.fam}cat-${chips[0]}"]`);
     const kept = await page.textContent('[data-testid=pad-sounds] .soundpad.kept .sname').catch(() => null);
     const notes = await page.$$eval('[data-testid=pad-sounds] .soundpad .snote', (b) => b.map((x) => x.textContent.trim()).filter(Boolean));
-    ok(`${F.pad}: its own 8 categories + Retro + Reggae + Recorded + Custom, 9 sounds each (99), original “${F.original}” in use, no note labels`,
-      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 99 && kept === F.original && notes.length === 0,
+    ok(`${F.pad}: its own 8 categories + Retro + Reggae + Recorded + Lo-fi + Custom, 9 sounds each (108), original “${F.original}” in use, no note labels`,
+      chips.join(',') === F.cats && Object.values(cats).every((l) => l.length === 9) && new Set(names).size === 108 && kept === F.original && notes.length === 0,
       `${chips.join(' · ')} · kept ${kept} · notes ${notes.length}`);
     const show = (n) => page.click(`[data-testid="${F.fam}cat-${Object.keys(cats).find((c) => cats[c].includes(n))}"]`);
 

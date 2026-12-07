@@ -87,6 +87,8 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
   'Recorded Orchestra': () => kitFrom({ Kick: 'Concert Boom', Snare: 'Rope Snare High', Clap: 'Slapstick', 'Closed Hat': 'Foot Hat', 'Open Hat': 'Suspended Cymbal', Shaker: 'Sleigh Bells', Tom: 'Mallet Low Tom', '808': 'Timpani Low' }),
   'Recorded Hand Drums': () => kitFrom({ Kick: 'Box Kick', Snare: 'Rope Side Stick', Clap: 'Room Claps', 'Closed Hat': 'Live Hat Ghost', 'Open Hat': 'Finger Cymbal', Shaker: 'Cabasa', Tom: 'Conga', '808': 'Frame Drum Low' }),
   'Recorded Roots Reggae': () => kitFrom({ Kick: 'Round Bass Drum', Snare: 'Real Cross Stick', Clap: 'One Clap', 'Closed Hat': 'Live Hat Soft', 'Open Hat': 'Loose Open Hat', Shaker: 'Live Tambourine', Tom: 'Quinto', '808': 'Timpani Two' }),
+  // the same recordings through an old-sampler treatment (each pad's Lo-fi category)
+  'Lo-fi Tape': () => kitFrom({ Kick: 'Faded Round Drum', Snare: 'Dusty Soft Snare', Clap: 'Tape Claps', 'Closed Hat': 'Dusty Pedal Hat', 'Open Hat': 'Tape Open Hat', Shaker: 'Dusty Fast Shaker', Tom: 'Faded Conga', '808': 'Warped Frame Drum' }),
 };
 
 /** The electronic kit's pads, each set to the named sound from its own library. */
