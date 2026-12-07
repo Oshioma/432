@@ -1,3 +1,4 @@
+import { FX_DEFS } from '../core/padFx';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -835,7 +836,7 @@ function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
-    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS,
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS },
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };

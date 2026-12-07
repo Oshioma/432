@@ -1,3 +1,4 @@
+import { applyPadFx } from './padFx';
 import { centsToRatio, midiToFreq, referenceFor, samplerPlaybackRate, PROJECT_A4 } from '../core/tuning';
 import { DESIGNED_HZ } from '../core/drumPitch';
 import type { DrumPad, SampleZone, SamplerParams, SynthParams } from '../core/types';
@@ -200,11 +201,14 @@ export function padFreq(pad: DrumPad) {
 /** One drum hit. Unpitched voices play as designed; pitched ones (tom/808, pitched samples) follow 432 tuning. */
 export function drumHit(
   ctx: BaseAudioContext, dest: AudioNode, pad: DrumPad, velocity: number, when: number, set: VoiceSet | null,
-  sample?: AudioBuffer | null, stretch = 1,
+  sample?: AudioBuffer | null, stretch = 1, bpm = 120,
 ): Voice {
   const out = ctx.createGain();
   out.gain.value = pad.gain * (0.3 + 0.7 * velocity);
-  out.connect(dest);
+  // per-drum effects sit between the voice and the channel; `post` lets a kill silence their tails too
+  const fxList = (pad.fx ?? []).filter((f) => f.on !== false);
+  const post = fxList.length ? ctx.createGain() : null;
+  if (post) post.connect(dest); else out.connect(dest);
   const sources: AudioScheduledSourceNode[] = [];
   const dec = Math.max(0.02, pad.decay);
   let end = when + dec + 0.05;
@@ -455,12 +459,14 @@ export function drumHit(
       break;
     }
   }
+  if (post) end += applyPadFx(ctx, out, post, fxList, when, end - when, bpm, sources);
   const v: Voice = {
     end,
     release() { /* one-shot */ },
     kill(now) {
       out.gain.cancelScheduledValues(now);
       out.gain.setTargetAtTime(0, now, 0.01);
+      if (post) { post.gain.cancelScheduledValues(now); post.gain.setTargetAtTime(0, now, 0.01); }
       sources.forEach((s) => { try { s.stop(now + 0.08); } catch { /* */ } });
       v.end = now + 0.08;
     },

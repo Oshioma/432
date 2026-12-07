@@ -1,3 +1,4 @@
+import { ensurePadFxWorklet } from './padFx';
 import { collectEvents, TransportClock } from '../core/schedule';
 import { secPerBeat } from '../core/project';
 import type { SynthParams, DrumPad, Project, Track } from '../core/types';
@@ -70,6 +71,7 @@ export class AudioEngine {
   constructor() {
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
     setDecodeContext(this.ctx);
+    void ensurePadFxWorklet(this.ctx);
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 4096;
     this.analyser.connect(this.ctx.destination);
@@ -287,7 +289,7 @@ export class AudioEngine {
       if (pad) {
         const spec = padSpec(pad, this.project.bpm, t.drums.slicer);
         if (pad.assetId && !bufferFor(this.buffers, pad.assetId, spec)) await this.prepare();
-        v = drumHit(this.ctx, ch.input, pad, velocity, this.ctx.currentTime + 0.005, null, pad.assetId ? bufferFor(this.buffers, pad.assetId, spec) ?? null : null, spec.stretch);
+        v = drumHit(this.ctx, ch.input, pad, velocity, this.ctx.currentTime + 0.005, null, pad.assetId ? bufferFor(this.buffers, pad.assetId, spec) ?? null : null, spec.stretch, this.project.bpm);
       }
     }
     if (!v) return;

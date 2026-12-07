@@ -644,3 +644,48 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - Stage 2 opens the slicer, and stage 7 opens Adjust.
   - Stage 20 passes 7/7.
 - Unit tests pass 64/64.
+
+## Stage 21 — Per-drum FX
+
+- Each drum has **FX ▸** next to Adjust on the Drums page: up to 3 effects, applied in order to every hit.
+  - Each effect has presets plus knobs. Moving a knob turns the preset into "Custom".
+  - An effect can be switched off without losing its settings, moved earlier in the chain (↑) or removed.
+  - The FX button shows how many effects are on.
+- The 12 effects are inspired by what the SP-404 MKII offers for one-shots, under our own names and settings (`core/padFx.ts`, `audio/padFx.ts`):
+
+| Effect | Knobs | Presets |
+|---|---|---|
+| Tone | type (low-pass, high-pass, band-pass), cutoff, resonance, drive | Dull, Thin, Telephone, Squelch |
+| Crush | bits, rate, mix (AudioWorklet sample-and-hold, `public/padfx-worklet.js`) | 12-bit Classic, Dusty, Crunchy, Broken |
+| Drive | type (warm, hard, fuzz), amount, tone | Warm Tape, Hot, Fuzz, Destroy |
+| Vinyl / Tape | crackle, hiss, age, wobble | Clean Vinyl, Dusty Record, Old Cassette, Worn Out |
+| Resonator | note on the 432 grid, ring, harmonics, mix | Hollow, Metal Ring, Bell, Drone |
+| Ring | note on the 432 grid, mix | Subtle, Bell, Robot |
+| Space | size, damping, pre-delay, mix (synthesised impulse) | Small Room, Plate, Hall, Huge |
+| Echo | time (1/16 … 1/4, tempo-synced), feedback, tone, mix | Slap, Tape, Dub, Quarter |
+| Motion | type (chorus, flanger, phaser), rate, depth, mix | Chorus, Jet, Slow Phase, Wobble |
+| Punch | attack, sustain, low, mid, high | Snap, Fat, Tight, Boom |
+| Pitch Drop | drop to (full stop, octave, fifth, fourth, whole tone), start, length | Tape Stop, Record Brake, Octave Dive, Slow Sag |
+| Chop / Pan | mode (gate, pan, both), rate (tempo-synced), depth | Stutter, Gate, Auto-Pan, Ping-Pong |
+
+- Tuning:
+  - Resonator and Ring start on the drum's own note, or the song key for unpitched drums. Their note is a 432 note, and presets keep it.
+  - Pitch Drop slides with a delay line and ends exactly on a 432 note.
+- Saved on the pad (`DrumPad.fx`):
+  - They go with the project, undo, and are saved with the drum to a Custom slot.
+  - Choosing another sound keeps the drum's effects; a Custom sound with its own effects brings those instead.
+  - Choosing a kit resets them.
+- Playback and export use the same per-hit chain. Exports add the longest effect tail.
+  - Vinyl/Tape wobble moves the pitch around its note (it averages on the note).
+  - The crusher's hold phase can differ by a few samples between live playback and the export.
+- Reverse was left for a later round: synthesised drums would need pre-rendering.
+- Checks:
+  - stage 21 passes 9/9:
+    - every effect changes the exported hit;
+    - echo and space tails are in the export;
+    - the Resonator on A4 measures 432.00 Hz;
+    - a Pitch Drop by a fifth lands on its note within ±1 ¢;
+    - the crusher holds 92% of samples at 4 kHz;
+    - the UI adds 3 effects, changes presets and knobs, switches off, removes, keeps effects across a sound change, and undoes;
+  - new unit tests in `tests/padFx.test.ts`; unit tests pass 68/68;
+  - full browser suite (stages 1–3, 5–21): 290/291. The one failure was a timing flake in stage 13 (a Lo-fi file still downloading); stages 12 and 13 now wait for the sound, and pass 26/26.

@@ -799,6 +799,7 @@ export function withSound(pad: DrumPad, s: PadSound): DrumPad {
   if (s.pad) {
     const next = { ...structuredClone(s.pad), id: pad.id, name: pad.name, preset: s.key, role } as DrumPad;
     delete next.mute; delete next.solo;
+    if (!s.pad.fx?.length) { if (pad.fx?.length) next.fx = structuredClone(pad.fx); else delete next.fx; } // a sound with its own effects brings them; otherwise the pad keeps its effects
     if (pad.mute) next.mute = true;
     if (pad.solo) next.solo = true;
     return next;

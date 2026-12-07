@@ -17,6 +17,7 @@ import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } fro
 import { sliceBounds } from '../core/slicer';
 import { DRUM_KITS } from '../core/project';
 import { SlicerPanel } from './SlicerPanel';
+import { PadFxPanel } from './PadFxPanel';
 import { ensureSoundAudio } from '../audio/recordedLoader';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
@@ -36,6 +37,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     return () => window.removeEventListener('keydown', k);
   }, [previewing]);
   const adjustPref = useStore(ui, (u) => u.drumAdjust);
+  const fxOpen = useStore(ui, (u) => u.drumFx);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const family = familyOf(pad);
@@ -136,6 +138,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
           <button className={`ghost ${adjustOpen ? 'on' : ''}`} data-testid="pad-adjust" aria-expanded={adjustOpen} onClick={() => ui.set({ drumAdjust: !adjustOpen })}
             title="Pitch, tune, level and decay of this drum">Adjust {adjustOpen ? '▾' : '▸'}</button>
         )}
+        <button className={`ghost ${fxOpen ? 'on' : ''}`} data-testid="pad-fx" aria-expanded={fxOpen} onClick={() => ui.set({ drumFx: !fxOpen })}
+          title="Effects on this drum: tone, crush, drive, vinyl, resonator, ring, space, echo, motion, punch, pitch drop, chop">
+          FX{pad.fx?.length ? ` · ${pad.fx.filter((f) => f.on !== false).length}` : ''} {fxOpen ? '▾' : '▸'}
+        </button>
       </div>
       {hasLibrary && (
         <div className="col soundpanel" data-testid="pad-sounds">
@@ -167,6 +173,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
           : <span className="small faint">In use: <b>{soundName(kept)}</b>{kept ? ` — ${allSounds.find((x) => x.key === kept)?.desc ?? ''}` : ''}</span>}
         </div>
       )}
+      {fxOpen && <PadFxPanel track={track} index={index} pad={pad} />}
       {adjustOpen && (
         <div className="col padadjust" data-testid="pad-adjust-panel">
       <label className="row small">

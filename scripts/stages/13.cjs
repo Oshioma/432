@@ -70,7 +70,7 @@ stages[13] = async (browser) => {
 
     const bad = []; let quiet = 1;
     for (const n of names) {
-      await show(n); await page.dblclick(`[data-testid="sound-${n}"]`); await sleep(40);
+      await show(n); await page.dblclick(`[data-testid="sound-${n}"]`); await page.waitForFunction(({ i, n }) => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[i].preset === n, { i: idx, n }, { timeout: 8000 }).catch(() => {}); await sleep(40); // recorded / Lo-fi files download first
       const p = await pad(); const pk = await peak(); quiet = Math.min(quiet, pk);
       if (p.preset !== n || pk < 0.02) bad.push(`${n} (${p.preset}, peak ${pk.toFixed(3)})`);
       if (F.pitched && !cats.Recorded.includes(n) && !cats['Lo-fi'].includes(n)) { const m = await hz(); const c = 1200 * Math.log2(m.hz / noteHz(m.root)); if (Math.abs(c) > 35 || m.tune !== 0) bad.push(`${n} ${m.hz.toFixed(1)}/${noteHz(m.root).toFixed(1)} (${c.toFixed(0)}¢)`); }

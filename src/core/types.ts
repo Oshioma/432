@@ -66,6 +66,10 @@ export interface KickShape {
   body?: number; bodyDecay?: number; noise?: number; /** claps: number of bursts and their spacing (s); hats/claps: metallic layer level and pitch */ bursts?: number; spread?: number; metal?: number; metalRatio?: number; /** shaker: attack time (s) */ attack?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
 }
 
+export type PadFxType = 'tone' | 'crush' | 'drive' | 'vinyl' | 'resonator' | 'ring' | 'space' | 'echo' | 'motion' | 'punch' | 'drop' | 'chop';
+/** One per-drum effect: its type, the preset it started from ('' once a knob is moved) and its settings. */
+export interface PadFx { type: PadFxType; preset: string; params: Record<string, number>; on?: boolean }
+
 export interface DrumPad {
   id: string;
   name: string;
@@ -93,6 +97,8 @@ export interface DrumPad {
   /** step-sequencer row mute / solo (solo on any row plays only the soloed rows of this kit) */
   mute?: boolean;
   solo?: boolean;
+  /** per-drum effects, applied in order to every hit (Drums page › FX) */
+  fx?: PadFx[];
   /** v2: optional per-pad mixer send / choke group are reserved */
 }
 

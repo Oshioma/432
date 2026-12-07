@@ -1,3 +1,5 @@
+import { ensurePadFxWorklet } from './padFx';
+import { padFxTail } from '../core/padFx';
 import { collectEvents, type ScheduledEvent } from '../core/schedule';
 import { applyMixer, buildChannel, createMixGraph, scheduleAutomation, type Channel } from './mixer';
 import { beatsToSec, projectEndBeat } from '../core/project';
@@ -59,7 +61,7 @@ export function scheduleEvent(
     const pad = track.drums?.pads[ev.padIndex];
     if (pad) {
       const spec = padSpec(pad, p.bpm, track.drums?.slicer);
-      drumHit(ctx, ch.input, pad, ev.velocity, t, voices, pad.assetId ? bufferFor(buffers, pad.assetId, spec) ?? null : null, spec.stretch);
+      drumHit(ctx, ch.input, pad, ev.velocity, t, voices, pad.assetId ? bufferFor(buffers, pad.assetId, spec) ?? null : null, spec.stretch, p.bpm);
     }
   } else {
     const spec = playOriginal ? { ...ev.spec, cents: 0, regions: [] } : ev.spec;
@@ -124,6 +126,11 @@ export interface ExportOptions {
 
 /** Seconds needed after the end for the shared reverb and delay to die away (−60 dB). */
 export function effectTail(p: Project): number {
+  // per-drum effects (echo, space, resonator) ring past the last hit
+  const padTail = Math.max(0, ...p.tracks.flatMap((t) => (t.drums?.pads ?? []).map((pd) => padFxTail(pd.fx, p.bpm))));
+  return Math.min(20, Math.max(padTail + 0.5, sendTail(p)));
+}
+function sendTail(p: Project): number {
   const sends = p.tracks.some((t) => (t.fx?.sendReverb ?? 0) > 0 || (t.fx?.sendDelay ?? 0) > 0 ||
     (t.automation ?? []).some((l) => (l.param === 'sendReverb' || l.param === 'sendDelay') && l.points.some((x) => x.value > 0)));
   if (!sends) return 2;
@@ -143,6 +150,7 @@ export async function renderProject(p: Project, opts: ExportOptions = {}): Promi
   const { buffers, durations } = await prepareAudio(p);
   const seconds = beatsToSec(to - from, p.bpm) + tail;
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
+  await ensurePadFxWorklet(ctx);
   const stem = opts.stem;
   const g = createMixGraph(ctx, ctx.destination, p);
   const timeOf = (b: number) => beatsToSec(b - from, p.bpm);
