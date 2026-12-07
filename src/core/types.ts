@@ -90,6 +90,9 @@ export interface DrumPad {
   role?: 'kick' | 'snare' | 'clap' | 'hat' | 'openhat' | 'shaker' | 'tom' | 'bass808';
   /** name of the sound picked from the pad's sound list (display only) */
   preset?: string;
+  /** step-sequencer row mute / solo (solo on any row plays only the soloed rows of this kit) */
+  mute?: boolean;
+  solo?: boolean;
   /** v2: optional per-pad mixer send / choke group are reserved */
 }
 

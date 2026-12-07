@@ -769,7 +769,7 @@ export function customSound(c: CustomSound, family: SoundFamily = 'kick'): PadSo
 
 /** What gets saved into a custom slot: everything about the sound, nothing about its place in the kit. */
 export function snapshotPad(pad: DrumPad): Partial<DrumPad> {
-  const { id: _id, name: _name, preset: _preset, role: _role, ...rest } = structuredClone(pad);
+  const { id: _id, name: _name, preset: _preset, role: _role, mute: _mute, solo: _solo, ...rest } = structuredClone(pad);
   return rest;
 }
 
@@ -793,7 +793,13 @@ export function isKickPad(pad: DrumPad): boolean { return familyOf(pad) === 'kic
 /** The pad with a sound applied (keeps the pad's id, name and position in the kit). */
 export function withSound(pad: DrumPad, s: PadSound): DrumPad {
   const role = familyOf(pad) ?? undefined;
-  if (s.pad) return { ...structuredClone(s.pad), id: pad.id, name: pad.name, preset: s.key, role } as DrumPad;
+  if (s.pad) {
+    const next = { ...structuredClone(s.pad), id: pad.id, name: pad.name, preset: s.key, role } as DrumPad;
+    delete next.mute; delete next.solo;
+    if (pad.mute) next.mute = true;
+    if (pad.solo) next.solo = true;
+    return next;
+  }
   const next: DrumPad = { ...pad, voice: s.voice, pitched: canPitch(s.voice), rootNote: canPitch(s.voice) ? s.rootNote : pad.rootNote, tuneCents: 0, decay: s.decay, gain: s.gain, assetId: null, sourceTuning: '432', preset: s.key, role };
   if (s.shape) next.shape = { ...s.shape }; else delete next.shape;
   delete next.start; delete next.end; delete next.matchTempo;

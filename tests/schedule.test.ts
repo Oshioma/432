@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { collectEvents, planWindow, TransportClock, audibleTrackIds } from '../src/core/schedule';
 import { makeAudioClip, makeDrumClip, makeMidiClip, makeTrack, newEmptyProject, splitClip, trimClipStart } from '../src/core/project';
+import { LIBRARIES, snapshotPad, withSound } from '../src/core/padSounds';
 import type { Project } from '../src/core/types';
 
 function proj(): Project {
@@ -36,6 +37,25 @@ describe('event collection', () => {
     expect(a.intoClip).toBeCloseTo(0.5); // 1 beat at 120 BPM
     expect(a.sourceOffset).toBeCloseTo(0.5);
     expect(a.cents).toBeCloseTo(-31.7667, 3);
+  });
+  it('step-sequencer rows: a muted row is silent, soloed rows play alone, a new sound keeps the row\'s mute', () => {
+    const p = proj();
+    const d = p.clips[1]; if (d.type !== 'drums') throw new Error();
+    d.steps[1][4] = 1; d.steps[2][12] = 1;
+    const pads = p.tracks[1].drums!.pads;
+    const rows = (q: Project) => collectEvents(q, 0, 4).filter((e) => e.kind === 'drum').map((e) => e.kind === 'drum' && e.padIndex);
+    expect(rows(p)).toEqual([0, 1, 0, 2]);
+    pads[0].mute = true;
+    expect(rows(p)).toEqual([1, 2]);
+    pads[2].solo = true;
+    expect(rows(p)).toEqual([2]);
+    pads[0].solo = true; // solo beats mute? no: a muted row stays muted
+    expect(rows(p)).toEqual([2]);
+    pads[0].mute = false;
+    expect(rows(p)).toEqual([0, 0, 2]);
+    const kept = withSound(pads[2], LIBRARIES.kick.categories.at(-1)!.sounds[0]);
+    expect(kept.solo).toBe(true);
+    expect(snapshotPad(kept).solo).toBeUndefined();
   });
   it('respects mute/solo when asked (export)', () => {
     const p = proj();

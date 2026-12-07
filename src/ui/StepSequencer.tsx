@@ -259,6 +259,9 @@ export function StepSequencer({ clip, track }: { clip: DrumClip; track: Track })
   const pads = track.drums!.pads;
   const rel = playhead - clip.start;
   const cur = playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
+  const anySolo = pads.some((p) => p.solo);
+  const toggle = (i: number, k: 'mute' | 'solo') =>
+    commit((d) => { const p = d.tracks.find((x) => x.id === track.id)?.drums?.pads[i]; if (p) { if (p[k]) delete p[k]; else p[k] = true; } });
   const setStep = (pad: number, step: number, v: number) =>
     commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') { while (c.steps.length < pads.length) c.steps.push(new Array(16).fill(0)); c.steps[pad][step] = v; } });
   return (
@@ -268,7 +271,11 @@ export function StepSequencer({ clip, track }: { clip: DrumClip; track: Track })
         <table>
           <tbody>
             {pads.map((pad, i) => (
-              <tr key={pad.id}>
+              <tr key={pad.id} className={pad.mute || (anySolo && !pad.solo) ? 'rowoff' : ''} data-testid={`row-${i}`}>
+                <td className="padms">
+                  <button className={`tbtn m ${pad.mute ? 'on' : ''}`} title={`Mute ${pad.name}`} aria-pressed={!!pad.mute} data-testid={`pad-mute-${i}`} onClick={() => toggle(i, 'mute')}>M</button>
+                  <button className={`tbtn s ${pad.solo ? 'on' : ''}`} title={`Solo ${pad.name} (several rows can be soloed)`} aria-pressed={!!pad.solo} data-testid={`pad-solo-${i}`} onClick={() => toggle(i, 'solo')}>S</button>
+                </td>
                 <td className="padname">
                   <span className={`padsel ${padSel === i ? 'on' : ''}`} onClick={() => { setPadSel(i); void getEngine().noteOn(track.id, i, 0.9); }}>
                     {pad.name}{pad.pitched ? <span className="faint small"> · {noteName(pad.rootNote)}</span> : ''}

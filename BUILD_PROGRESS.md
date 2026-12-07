@@ -580,3 +580,18 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - They reuse the recorded files, so there is nothing extra to download, except the didgeridoo drone. It is one unlabelled VCSL recording; the build measures its pitch and retunes it to 432.
   - They are still exactly on the 432 grid, because the recording sits on its 432 note.
 - Build: file patterns can use `*`, and a sound can be a single named file (`"file"` plus a `"label"` guess).
+
+## Stage 18 — Step-sequencer row Mute / Solo
+
+- Every row of the step sequencer has **M** (mute) and **S** (solo) buttons, styled like the track buttons in the arrangement.
+  - A muted row is silent. If any row is soloed, only the soloed rows play; a row that is both muted and soloed stays silent.
+  - Rows that won't be heard are dimmed.
+- Mute and solo are stored on the pad (`DrumPad.mute` / `solo`), so they are saved with the project and undo with Ctrl/Cmd+Z.
+  - Choosing a different sound for a pad keeps its mute or solo. Saving a pad to a Custom slot does not copy them.
+- They are applied where drum events are collected (`collectEvents`), so they take effect within the scheduler's 120 ms lookahead and apply to exports.
+  - Stems also follow them: a muted row is part of the drum programming, not a mixer setting.
+- Clicking a pad name to audition it still plays, even when the row is muted.
+- Checks:
+  - unit test in `tests/schedule.test.ts`;
+  - stage 18 passes 6/6: buttons on every row, mute and solo heard in an export render, stored on the pads, undo;
+  - unit tests pass 64/64; stages 5, 7, 11 and 17 pass 61/61.

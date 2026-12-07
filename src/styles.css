@@ -172,6 +172,10 @@ a { color: var(--gold2); }
 .steps { flex: 1; overflow: auto; padding: 10px 14px; display: flex; gap: 18px; }
 .steps table { border-collapse: separate; border-spacing: 3px; }
 .steps td.padname { padding-right: 8px; white-space: nowrap; }
+.steps td.padms { white-space: nowrap; padding-right: 4px; }
+.steps td.padms .tbtn + .tbtn { margin-left: 3px; }
+.steps tr.rowoff td.padname { opacity: 0.4; }
+.steps tr.rowoff .cell { filter: grayscale(1) brightness(0.6); }
 .steps .cell { width: 26px; height: 24px; border-radius: 4px; background: var(--bg4); border: 1px solid var(--line2); cursor: pointer; padding: 0; }
 .steps .cell.beat { background: #2a3040; }
 .steps .cell.cur { border-color: #fff; }

@@ -164,6 +164,10 @@ export function collectEvents(
       const stepLen = 0.25;
       // step k of the clip timeline sits at clip.start + k*0.25; pattern index uses patternOffset
       const firstK = Math.max(0, Math.ceil((from - clip.start) / stepLen - 1e-9));
+      // row mute / solo (per pad of the kit): applied here, so toggles are heard within the scheduler's lookahead
+      const pads = track.drums?.pads ?? [];
+      const padSolo = pads.some((x) => x.solo);
+      const rowOn = (i: number) => !pads[i]?.mute && (!padSolo || !!pads[i]?.solo);
       for (let k = firstK; ; k++) {
         const b = clip.start + k * stepLen;
         if (b >= to || b >= cEnd - 1e-9) break;
@@ -172,7 +176,7 @@ export function collectEvents(
         const step = ((patPos % 16) + 16) % 16;
         clip.steps.forEach((row, padIndex) => {
           const v = row[step];
-          if (v > 0) out.push({ kind: 'drum', trackId: track.id, padIndex, velocity: v, beat: opts.clampEnd != null && swingBeat(b, clip.swing) >= opts.clampEnd ? b : swingBeat(b, clip.swing) });
+          if (v > 0 && rowOn(padIndex)) out.push({ kind: 'drum', trackId: track.id, padIndex, velocity: v, beat: opts.clampEnd != null && swingBeat(b, clip.swing) >= opts.clampEnd ? b : swingBeat(b, clip.swing) });
         });
       }
     } else {
