@@ -15,6 +15,8 @@ import { decodedNow } from '../audio/assets';
 import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
+import { DRUM_KITS } from '../core/project';
+import { SlicerPanel } from './SlicerPanel';
 import { ensureSoundAudio } from '../audio/recordedLoader';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
@@ -33,10 +35,12 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [previewing]);
+  const adjustPref = useStore(ui, (u) => u.drumAdjust);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const family = familyOf(pad);
   const hasLibrary = family != null;
+  const adjustOpen = adjustPref || !hasLibrary; // slices and loaded samples have no sound list: their settings are the panel
   const lib = family ? LIBRARIES[family] : null;
   const custom = family ? customState[family].map((x) => x.sound) : [];
   const kept = hasLibrary ? currentSound(pad) : null;
@@ -108,9 +112,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     : null;
   const matchKey = () => { if (bodyHz != null) updTuning((p) => { p.rootNote = keyNoteNear(bodyHz, tonic); p.tuneCents = 0; p.pitched = true; }); };
   return (
-    <>
-    <div className="col padpanel">
-      <div className="row"><b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span>
+    <div className="col drumside" data-testid="drum-side">
+      <div className="row drumhead">
+        <b>{pad.name}</b><span className="faint small">{pad.voice === 'sample' ? 'sample pad' : `synth ${pad.voice}`}</span>
+        {padNote && <span className={`status ${padNote.tone}`} data-testid="pad-432">{padNote.text}</span>}
         <span style={{ marginLeft: 'auto' }} />
         {kit.allAt432
           ? <span className="status ok" data-testid="kit-432" title="Every drum with a note is exactly on the A4 = 432 Hz grid; hats, claps and other unpitched sounds need no tuning.">✓ All beats at 432</span>
@@ -124,6 +129,46 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
               {kit.offGrid.length > 0 && <button data-testid="kit-snap" onClick={snapAll} title="Tick Pitched on each at its nearest note (sound unchanged) and zero any Tune offset">Snap all to 432</button>}
             </span>}
       </div>
+      <div className="row small">
+        <button onClick={() => void getEngine().noteOn(track.id, index, 0.9)}>▶ Hit</button>
+        <FilePick accept="audio/*" onFiles={(f) => void C.loadPadSample(track.id, index, f[0])}>Load sample…</FilePick>
+        {hasLibrary && (
+          <button className={`ghost ${adjustOpen ? 'on' : ''}`} data-testid="pad-adjust" aria-expanded={adjustOpen} onClick={() => ui.set({ drumAdjust: !adjustOpen })}
+            title="Pitch, tune, level and decay of this drum">Adjust {adjustOpen ? '▾' : '▸'}</button>
+        )}
+      </div>
+      {hasLibrary && (
+        <div className="col soundpanel" data-testid="pad-sounds">
+        <div className="row soundcats" role="tablist">
+          {[...lib!.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+            <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
+              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept, family!) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+          ))}
+        </div>
+        <div className="soundpads">
+          {cat !== CUSTOM_CATEGORY
+            ? lib!.categories.find((c) => c.name === cat)!.sounds.map((snd) => (
+                <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} />
+              ))
+            : customList.map((snd, i) => snd
+              ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
+                  onRemove={() => void removeSlot(i)} />
+              : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
+                  title={`Save the ${family} you're hearing now — the preview, or the one in use with its Tune / Level / Decay settings or loaded sample`}
+                  onClick={() => void saveToSlot(i)}>
+                  <span className="plus">+</span><span className="sdesc">Save here</span>
+                </button>)}
+        </div>
+        {cat === CUSTOM_CATEGORY && customState.error && <span className="small" style={{ color: '#ffb4a8' }} data-testid="custom-sync-error">{customState.error}</span>}
+        {cat === CUSTOM_CATEGORY && !customState.error && <span className="small faint" data-testid="custom-sync-note">{signedIn ? (customState.syncing ? 'Syncing your sounds…' : '✓ Synced to your account — on all your devices') : 'Saved on this device · sign in to have them on all your devices'}</span>}
+        {previewing
+          ? <span className="small" data-testid="sound-previewing"><b>Previewing “{soundName(previewing)}”</b> — double-click it to keep · Esc to go back to “{soundName(kept)}”
+              <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
+          : <span className="small faint">In use: <b>{soundName(kept)}</b>{kept ? ` — ${allSounds.find((x) => x.key === kept)?.desc ?? ''}` : ''}</span>}
+        </div>
+      )}
+      {adjustOpen && (
+        <div className="col padadjust" data-testid="pad-adjust-panel">
       <label className="row small">
         <input type="checkbox" data-testid="pad-pitched" checked={pad.pitched || fixedPitch} disabled={!pitchedAllowed || fixedPitch}
           onChange={(e) => updTuning((p) => {
@@ -132,7 +177,6 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
             if (p.pitched && designed != null) { p.rootNote = nearestNote(designed); p.tuneCents = 0; }
           })} />
         Pitched (follows 432 tuning)
-        {padNote && <span className={`status ${padNote.tone}`} data-testid="pad-432" style={{ marginLeft: 'auto' }}>{padNote.text}</span>}
       </label>
       {!pad.pitched && !fixedPitch && (
         <span className="small faint" data-testid="pad-pitch-hint">
@@ -194,42 +238,9 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
           )}
         </>
       )}
-      <div className="row">
-        <FilePick accept="audio/*" onFiles={(f) => void C.loadPadSample(track.id, index, f[0])}>Load sample…</FilePick>
-        <button onClick={() => void getEngine().noteOn(track.id, index, 0.9)}>▶ Hit</button>
-      </div>
+        </div>
+      )}
     </div>
-    {hasLibrary && (
-      <div className="col soundpanel" data-testid="pad-sounds">
-        <div className="row soundcats" role="tablist">
-          {[...lib!.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
-              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept, family!) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
-          ))}
-        </div>
-        <div className="soundpads">
-          {cat !== CUSTOM_CATEGORY
-            ? lib!.categories.find((c) => c.name === cat)!.sounds.map((snd) => (
-                <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} />
-              ))
-            : customList.map((snd, i) => snd
-              ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
-                  onRemove={() => void removeSlot(i)} />
-              : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
-                  title={`Save the ${family} you're hearing now — the preview, or the one in use with its Tune / Level / Decay settings or loaded sample`}
-                  onClick={() => void saveToSlot(i)}>
-                  <span className="plus">+</span><span className="sdesc">Save here</span>
-                </button>)}
-        </div>
-        {cat === CUSTOM_CATEGORY && customState.error && <span className="small" style={{ color: '#ffb4a8' }} data-testid="custom-sync-error">{customState.error}</span>}
-        {cat === CUSTOM_CATEGORY && !customState.error && <span className="small faint" data-testid="custom-sync-note">{signedIn ? (customState.syncing ? 'Syncing your sounds…' : '✓ Synced to your account — on all your devices') : 'Saved on this device · sign in to have them on all your devices'}</span>}
-        {previewing
-          ? <span className="small" data-testid="sound-previewing"><b>Previewing “{soundName(previewing)}”</b> — double-click it to keep · Esc to go back to “{soundName(kept)}”
-              <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
-          : <span className="small faint">In use: <b>{soundName(kept)}</b>{kept ? ` — ${allSounds.find((x) => x.key === kept)?.desc ?? ''}` : ''}</span>}
-      </div>
-    )}
-    </>
   );
 }
 
@@ -252,61 +263,103 @@ function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: 
   );
 }
 
-export function StepSequencer({ clip, track }: { clip: DrumClip; track: Track }) {
-  const [padSel, setPadSel] = useState(0);
+/**
+ * The Drums page: one place for a drum track. Kit menu on top; the step grid on the left (its rows also choose the drum);
+ * the chosen drum's sounds on the right, its settings folded under “Adjust”; the loop slicer folded at the bottom.
+ * With no drum clip selected the grid is greyed, with a button that adds a one-bar clip at the playhead.
+ */
+export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
+  const sel = useStore(ui, (s) => s.drumPad);
+  const slicerPref = useStore(ui, (s) => s.drumSlicer);
   const playhead = useStore(ui, (s) => s.playhead);
   const playing = useStore(ui, (s) => s.playing);
   const pads = track.drums!.pads;
-  const rel = playhead - clip.start;
-  const cur = playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
+  const padSel = Math.min(sel, pads.length - 1);
+  const kit = track.drums!.kit;
+  const slicerOpen = slicerPref ?? !!track.drums!.slicer;
+  const rel = clip ? playhead - clip.start : -1;
+  const cur = clip && playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
+  const setStep = (pad: number, step: number, v: number) =>
+    clip && commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') { while (c.steps.length < pads.length) c.steps.push(new Array(16).fill(0)); c.steps[pad][step] = v; } });
   const anySolo = pads.some((p) => p.solo);
   const toggle = (i: number, k: 'mute' | 'solo') =>
     commit((d) => { const p = d.tracks.find((x) => x.id === track.id)?.drums?.pads[i]; if (p) { if (p[k]) delete p[k]; else p[k] = true; } });
-  const setStep = (pad: number, step: number, v: number) =>
-    commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') { while (c.steps.length < pads.length) c.steps.push(new Array(16).fill(0)); c.steps[pad][step] = v; } });
+  const choose = (i: number) => { ui.set({ drumPad: i }); void getEngine().noteOn(track.id, i, 0.9); };
   return (
-    <div className="steps">
-      <div className="col">
-        <div className="row small"><b>Step sequencer</b><span className="faint">· {clip.name} · 16 steps repeat across the clip · Shift-click for soft hits</span><StatusChip s={trackStatus(track)} /></div>
-        <table>
-          <tbody>
-            {pads.map((pad, i) => (
-              <tr key={pad.id} className={pad.mute || (anySolo && !pad.solo) ? 'rowoff' : ''} data-testid={`row-${i}`}>
-                <td className="padname">
-                  <span className={`padsel ${padSel === i ? 'on' : ''}`} onClick={() => { setPadSel(i); void getEngine().noteOn(track.id, i, 0.9); }}>
-                    {pad.name}{pad.pitched ? <span className="faint small"> · {noteName(pad.rootNote)}</span> : ''}
-                  </span>
-                </td>
-                <td className="padms">
-                  <button className={`tbtn m ${pad.mute ? 'on' : ''}`} title={`Mute ${pad.name}`} aria-pressed={!!pad.mute} data-testid={`pad-mute-${i}`} onClick={() => toggle(i, 'mute')}>M</button>
-                  <button className={`tbtn s ${pad.solo ? 'on' : ''}`} title={`Solo ${pad.name} (several rows can be soloed)`} aria-pressed={!!pad.solo} data-testid={`pad-solo-${i}`} onClick={() => toggle(i, 'solo')}>S</button>
-                </td>
-                {Array.from({ length: 16 }, (_, s) => {
-                  const v = clip.steps[i]?.[s] ?? 0;
-                  return (
-                    <td key={s}>
-                      <button className={`cell ${s % 4 === 0 ? 'beat' : ''} ${v > 0 ? 'v' : ''} ${cur === s ? 'cur' : ''}`} style={v > 0 ? { opacity: 0.35 + 0.65 * v } : undefined}
-                        data-testid={`step-${i}-${s}`} title={v > 0 ? `velocity ${Math.round(v * 100)}%` : 'off'}
-                        onClick={(e) => setStep(i, s, v > 0 && !e.shiftKey ? 0 : e.shiftKey ? (v === 0 ? 0.5 : v > 0.4 ? 0.25 : 0) : 1)} />
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="row small">
-          <button onClick={() => commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') c.steps = c.steps.map((r) => r.map(() => 0)); })}>Clear pattern</button>
-          <label className="row" title="Swing delays off-beat 16ths (100% = triplet feel)">Swing
-            <input type="range" min={0} max={1} step={0.05} value={clip.swing ?? 0} data-testid="drum-swing" onChange={(e) => C.setClipSwing(clip.id, parseFloat(e.target.value))} />
-            <span className="mono">{Math.round((clip.swing ?? 0) * 100)}%</span>
-          </label>
-          <label className="row">Clip length (bars)
-            <input type="number" min={1} max={256} value={clip.length / 4} onChange={(e) => { const v = parseFloat(e.target.value); if (v > 0) commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c) c.length = v * 4; }, { coalesce: `len-${clip.id}` }); }} />
-          </label>
-        </div>
+    <div className="drumspage" data-testid="drums-page">
+      <div className="kitbar">
+        <label className="row">Kit
+          <select data-testid="kit-select" value={kit && DRUM_KITS[kit.name] ? kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}>
+            {!(kit && DRUM_KITS[kit.name]) && <option value="">{kit?.name ?? 'Choose a kit…'}</option>}
+            {Object.keys(DRUM_KITS).map((k) => <option key={k}>{k}</option>)}
+          </select>
+        </label>
+        <FilePick accept=".zip,application/zip" onFiles={(f) => void C.loadSamplePack(f[0], track.id)} title="Load a sample pack (.zip with pack.json — see docs/SAMPLE_PACKS.md)">Load sample pack…</FilePick>
+        <span className="faint" data-testid="kit-provenance" title={kit?.license ?? ''}>
+          {kit ? `${kit.name} · ${kit.provenance}${kit.author ? ' · ' + kit.author : ''}${kit.license ? ' · ' + kit.license : ''}` : 'Electronic · synthesized'}
+        </span>
+        <StatusChip s={trackStatus(track)} />
       </div>
-      <PadSettings track={track} index={padSel} />
+      <div className="steps">
+        <div className="col">
+          <div className="row small">
+            {clip ? <><b>{clip.name}</b><span className="faint">· 16 steps repeat across the clip · Shift-click for soft hits · click a name to choose that drum</span></>
+              : <span className="faint">No clip selected · click a name to choose that drum</span>}
+          </div>
+          <div className="gridwrap">
+            <table className={clip ? '' : 'noclip'}>
+              <tbody>
+                {pads.map((pad, i) => (
+                  <tr key={pad.id} className={pad.mute || (anySolo && !pad.solo) ? 'rowoff' : ''} data-testid={`row-${i}`}>
+                    <td className="padname">
+                      <span className={`padsel ${padSel === i ? 'on' : ''}`} data-testid={`padsel-${i}`} role="button" tabIndex={0} onClick={() => choose(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } }}>
+                        {pad.name}{pad.pitched ? <span className="faint small"> · {noteName(pad.rootNote)}</span> : ''}
+                      </span>
+                    </td>
+                    <td className="padms">
+                      <button className={`tbtn m ${pad.mute ? 'on' : ''}`} title={`Mute ${pad.name}`} aria-pressed={!!pad.mute} data-testid={`pad-mute-${i}`} onClick={() => toggle(i, 'mute')}>M</button>
+                      <button className={`tbtn s ${pad.solo ? 'on' : ''}`} title={`Solo ${pad.name} (several rows can be soloed)`} aria-pressed={!!pad.solo} data-testid={`pad-solo-${i}`} onClick={() => toggle(i, 'solo')}>S</button>
+                    </td>
+                    {Array.from({ length: 16 }, (_, s) => {
+                      const v = clip?.steps[i]?.[s] ?? 0;
+                      return (
+                        <td key={s}>
+                          <button className={`cell ${s % 4 === 0 ? 'beat' : ''} ${v > 0 ? 'v' : ''} ${cur === s ? 'cur' : ''}`} style={v > 0 ? { opacity: 0.35 + 0.65 * v } : undefined}
+                            data-testid={`step-${i}-${s}`} title={!clip ? 'Add a clip to program a pattern' : v > 0 ? `velocity ${Math.round(v * 100)}%` : 'off'} disabled={!clip}
+                            onClick={(e) => setStep(i, s, v > 0 && !e.shiftKey ? 0 : e.shiftKey ? (v === 0 ? 0.5 : v > 0.4 ? 0.25 : 0) : 1)} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!clip && (
+              <div className="noclip-cta">
+                <button className="primary" data-testid="drums-add-clip" onClick={() => C.createClipAt(track.id, playhead)}>+ Add a clip</button>
+                <span className="small faint">a one-bar pattern at the playhead · or click one of this track’s clips in the timeline</span>
+              </div>
+            )}
+          </div>
+          {clip && (
+            <div className="row small">
+              <button onClick={() => commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') c.steps = c.steps.map((r) => r.map(() => 0)); })}>Clear pattern</button>
+              <label className="row" title="Swing delays off-beat 16ths (100% = triplet feel)">Swing
+                <input type="range" min={0} max={1} step={0.05} value={clip.swing ?? 0} data-testid="drum-swing" onChange={(e) => C.setClipSwing(clip.id, parseFloat(e.target.value))} />
+                <span className="mono">{Math.round((clip.swing ?? 0) * 100)}%</span>
+              </label>
+              <label className="row">Clip length (bars)
+                <input type="number" min={1} max={256} value={clip.length / 4} onChange={(e) => { const v = parseFloat(e.target.value); if (v > 0) commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c) c.length = v * 4; }, { coalesce: `len-${clip.id}` }); }} />
+              </label>
+            </div>
+          )}
+          <button className="ghost small slicer-toggle" data-testid="slicer-toggle" aria-expanded={slicerOpen} onClick={() => ui.set({ drumSlicer: !slicerOpen })}>
+            Slice a loop onto the pads {slicerOpen ? '▾' : '▸'}
+          </button>
+        </div>
+        <PadSettings track={track} index={padSel} />
+      </div>
+      {slicerOpen && <div className="slicerwrap"><SlicerPanel t={track} /></div>}
     </div>
   );
 }

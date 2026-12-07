@@ -35,7 +35,7 @@ const signIn = (page, email, pass) => page.evaluate(async ([e, p]) => { const { 
 const slots = (page) => page.evaluate(() => { const s = window.__432cloud.customSounds.get(); return { kick: s.kick.map((x) => x.sound?.name ?? null), snare: s.snare.map((x) => x.sound?.name ?? null), keys: s.keys.map((x) => x.sound?.name ?? null), error: s.error }; });
 const keysTrack = (page) => page.evaluate(() => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'synth'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); return t.id; });
 const drumsTrack = (page) => page.evaluate(() => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
-const pickPad = (page, name) => page.locator('button', { hasText: new RegExp(`^${name}$`) }).first().click();
+const pickPad = (page, name) => page.locator('[data-testid^=padsel-]', { hasText: new RegExp(`^${name}( ·|$)`) }).first().click();
 const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(true));
 
 (async () => {
@@ -58,7 +58,7 @@ const sync = (page) => page.evaluate(() => window.__432cloud.syncCustomSounds(tr
   await p1.click('[data-testid="kickcat-Custom"]');
   p1.nextName = 'Sync Kick'; await p1.click('[data-testid="custom-save-0"]'); await p1.waitForSelector('[data-testid="sound-Sync Kick"]');
   await pickPad(p1, 'Snare');
-  await p1.locator('.padpanel input[type=file]').first().setInputFiles({ name: 'snap.wav', mimeType: 'audio/wav', buffer: wav(216, 0.4) });
+  await p1.locator('.drumside input[type=file]').first().setInputFiles({ name: 'snap.wav', mimeType: 'audio/wav', buffer: wav(216, 0.4) });
   await p1.waitForFunction(() => { const H = window.__432; return H.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[1].voice === 'sample'; });
   await p1.click('[data-testid="snarecat-Custom"]');
   p1.nextName = 'Sample Snare'; await p1.click('[data-testid="custom-save-4"]'); await p1.waitForSelector('[data-testid="sound-Sample Snare"]');

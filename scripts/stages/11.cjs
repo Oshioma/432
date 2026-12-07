@@ -11,8 +11,8 @@ stages[11] = async (browser) => {
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
   const SN = await H(page, () => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads.findIndex((p) => p.name === 'Snare'));
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
-  await page.click('.padpanel >> xpath=..', { trial: true }).catch(() => {});
-  await page.locator('button', { hasText: /^Snare$/ }).first().click();
+  await page.click('.drumside >> xpath=..', { trial: true }).catch(() => {});
+  await page.locator('[data-testid^=padsel-]', { hasText: /^Snare( ·|$)/ }).first().click();
   await page.waitForSelector('[data-testid="snarecat-Studio"]');
 
   const snarePad = () => H(page, (i) => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[i]; return { preset: p.preset ?? null, voice: p.voice, root: p.rootNote, pitched: p.pitched, decay: p.decay, shape: p.shape ?? null }; }, SN);

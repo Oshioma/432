@@ -625,3 +625,22 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - unit tests pass 64/64;
   - stages 5, 7, 9–19 pass.
 - The ffmpeg `acrusher` filter produced NaN samples, so the bit and rate reduction is done in numpy.
+
+## Stage 20 — One Drums page
+
+- A drum track has a single editor tab, **Drums**, instead of the "Step sequencer" and "Instrument · Drums" pages. Both showed the same drum settings, which was confusing.
+- Layout:
+  - **Top:** Kit menu, Load sample pack…, kit credit, tuning status.
+  - **Left:** the step grid. Each row's name chooses that drum (it also plays it), followed by its M/S buttons. The separate Kick/Snare/… buttons are gone.
+  - **Under the grid:** Clear pattern, Swing, Clip length, and **Slice a loop onto the pads ▸**. The slicer is folded; it opens by itself when the track already has a loop loaded.
+  - **Right:** the chosen drum. Its name and 432 status, ▶ Hit, Load sample… and **Adjust ▸**.
+    - Its sound browser comes first. Below it, Adjust opens the settings: Pitched, Root note, Match song key, Tune, Level, Decay, sample start/end.
+    - Adjust stays open or closed as you move between drums.
+    - Drums without a sound list (slices) always show their settings.
+- No clip selected: the grid is greyed, with **+ Add a clip**, which adds a one-bar drum clip at the playhead's bar and selects it.
+- The selected drum, the Adjust state and the slicer state live in the UI store (`drumPad`, `drumAdjust`, `drumSlicer`).
+- Browser checks:
+  - Selecting a drum now uses the row names (`padsel-<i>`) instead of pad buttons.
+  - Stage 2 opens the slicer, and stage 7 opens Adjust.
+  - Stage 20 passes 7/7.
+- Unit tests pass 64/64.

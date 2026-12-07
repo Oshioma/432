@@ -59,7 +59,7 @@ stages[7] = async (browser) => {
   }, i);
 
   // ---- synth kick: hint, tick → nearest note (G1), sound barely moves; Match song key
-  await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
+  await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument', drumAdjust: true }); });
   await page.waitForSelector('[data-testid=pad-pitch-hint]');
   const hint = await page.textContent('[data-testid=pad-pitch-hint]');
   ok('Unpitched kick shows its designed pitch and the closest 432 note', /48 Hz/.test(hint) && /G1 \(48\.11 Hz\)/.test(hint), hint.trim());
@@ -89,7 +89,7 @@ stages[7] = async (browser) => {
   ok('Snap all puts every beat on the 432 grid without changing the sound, and confirms “All beats at 432”',
     /✓ All beats at 432/.test(snap.badge) && /All beats on .* are at A4 = 432 Hz/.test(snap.toast) && Math.abs(kickAfterSnap - 48.11) < 0.6 && snap.pads[1][1] === true && snap.pads[1][2] === 54 && snap.pads[1][3] === 0, // snare 185 Hz → nearest F#3 (181.6 Hz, 32 ¢); its body is mostly noise, so the setting is checked
     `${JSON.stringify(snap.pads)} · kick ${kickAfterSnap.toFixed(2)} Hz · snare → F#3 · ${snap.toast}`);
-  await page.screenshot({ path: require('path').join(require('../stages.cjs').outDir, 'stage7-all-beats-432.png'), clip: await page.locator('.padpanel').first().boundingBox().then((b) => ({ x: b.x - 10, y: b.y - 10, width: Math.max(b.width + 20, 520), height: b.height + 20 })) });
+  await page.screenshot({ path: require('path').join(require('../stages.cjs').outDir, 'stage7-all-beats-432.png'), clip: await page.locator('.drumside').first().boundingBox().then((b) => ({ x: b.x - 10, y: b.y - 10, width: Math.max(b.width + 20, 520), height: b.height + 20 })) });
 
   // ---- acoustic kick now honours Pitched (it used to stay at 58 Hz whatever the checkbox said)
   await H(page, () => { const H = window.__432; H.C.setDrumKit(H.getProject().tracks.find((x) => x.kind === 'drums').id, 'Acoustic'); });
@@ -101,8 +101,8 @@ stages[7] = async (browser) => {
   await H(page, () => window.__432.commit((d) => { const p = d.tracks.find((x) => x.kind === 'drums').drums.pads[0]; p.pitched = true; p.rootNote = 33; p.tuneCents = 0; })); // A1 = 54 Hz
   const ak1 = await kickHz(0);
   ok('Acoustic kick follows its root note when Pitched (A1 = 54.00 Hz)', Math.abs(ak0 - 58) < 0.8 && Math.abs(ak1 - 54) < 0.8, `${ak0.toFixed(2)} Hz unpitched → ${ak1.toFixed(2)} Hz pitched A1`);
-  await page.getByRole('button', { name: 'Hat', exact: true }).first().click();
-  await page.waitForFunction(() => document.querySelector('.padpanel b')?.textContent === 'Hat');
+  await page.locator('[data-testid^=padsel-]', { hasText: /^Hat( ·|$)/ }).first().click();
+  await page.waitForFunction(() => document.querySelector('.drumside b')?.textContent === 'Hat');
   const hatUi = await H(page, () => ({ disabled: document.querySelector('[data-testid=pad-pitched]')?.disabled, hint: document.querySelector('[data-testid=pad-pitch-hint]')?.textContent }));
   ok('Hi-hat has no definite pitch: checkbox disabled with an explanation', hatUi.disabled === true && /No definite pitch/.test(hatUi.hint ?? ''), JSON.stringify(hatUi));
 

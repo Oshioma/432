@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { commit } from '../store/projectStore';
 import { toast } from '../store/ui';
 import * as C from '../app/controller';
-import { DRUM_KITS } from '../core/project';
 import { useStore } from '../lib/createStore';
 import { syncStore } from '../cloud/sync';
 import { CUSTOM_CATEGORY } from '../core/padSounds';
@@ -15,8 +14,6 @@ import { noteName, CENTS_440_TO_432 } from '../core/tuning';
 import { trackStatus } from '../core/tuningStatus';
 import type { PitchEstimate, SamplerParams, SynthParams, Track } from '../core/types';
 import { FilePick, Knob, StatusChip, fmtCents } from './common';
-import { PadSettings } from './StepSequencer';
-import { SlicerPanel } from './SlicerPanel';
 
 function SynthPanel({ t }: { t: Track }) {
   const s = t.synth!;
@@ -223,7 +220,6 @@ function SamplerPanel({ t }: { t: Track }) {
 }
 
 export function InstrumentPanel({ t }: { t: Track }) {
-  const [pad, setPad] = useState(0);
   return (
     <div className="inst">
       <div className="box" style={{ minWidth: 220 }}>
@@ -235,28 +231,7 @@ export function InstrumentPanel({ t }: { t: Track }) {
       </div>
       {t.kind === 'synth' && <SynthPanel t={t} />}
       {t.kind === 'sampler' && <SamplerPanel t={t} />}
-      {t.kind === 'drums' && (
-        <div className="box">
-          <h4>Pads</h4>
-          <div className="kitbar">
-            <label className="row">Kit
-              <select data-testid="kit-select" value={t.drums!.kit && DRUM_KITS[t.drums!.kit.name] ? t.drums!.kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(t.id, e.target.value); }}>
-                {!(t.drums!.kit && DRUM_KITS[t.drums!.kit.name]) && <option value="">{t.drums!.kit?.name ?? 'Choose a kit…'}</option>}
-                {Object.keys(DRUM_KITS).map((k) => <option key={k}>{k}</option>)}
-              </select>
-            </label>
-            <FilePick accept=".zip,application/zip" onFiles={(f) => void C.loadSamplePack(f[0], t.id)} title="Load a sample pack (.zip with pack.json — see docs/SAMPLE_PACKS.md)">Load sample pack…</FilePick>
-            <span className="faint" data-testid="kit-provenance" title={t.drums!.kit?.license ?? ''}>
-              {t.drums!.kit ? `${t.drums!.kit.name} · ${t.drums!.kit.provenance}${t.drums!.kit.author ? ' · ' + t.drums!.kit.author : ''}${t.drums!.kit.license ? ' · ' + t.drums!.kit.license : ''}` : 'Electronic · synthesized'}
-            </span>
-          </div>
-          <div className="row" style={{ flexWrap: 'wrap', maxWidth: 420 }}>
-            {t.drums!.pads.map((p, i) => <button key={p.id} className={pad === i ? 'on' : ''} onClick={() => { setPad(i); void getEngine().noteOn(t.id, i, 0.9); }}>{p.name}</button>)}
-          </div>
-          <PadSettings track={t} index={pad} />
-        </div>
-      )}
-      {t.kind === 'drums' && <SlicerPanel t={t} />}
+      {t.kind === 'drums' && <div className="box"><h4>Drums</h4><span className="small dim">Kit, pattern and sounds are on the Drums page.</span></div>}
       {t.kind === 'audio' && <div className="box"><h4>Audio track</h4><span className="small dim">Arm (●) and press Record to capture the microphone, or drop audio files onto the lane.</span></div>}
     </div>
   );

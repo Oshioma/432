@@ -36,7 +36,7 @@ const run = (CAT, DIR, lofi) => async (browser) => {
   let total = 0;
   for (const F of FAMS) {
     const idx = await H(page, (n) => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads.findIndex((p) => p.name === n), F.pad);
-    await page.locator('button', { hasText: new RegExp(`^${F.pad}$`) }).first().click();
+    await page.locator('[data-testid^=padsel-]', { hasText: new RegExp(`^${F.pad}( ·|$)`) }).first().click();
     await page.waitForSelector(`[data-testid="${F.fam}cat-${CAT}"]`);
     await page.click(`[data-testid="${F.fam}cat-${CAT}"]`);
     const names = await page.$$eval('[data-testid=pad-sounds] .soundpad .sname', (b) => b.map((x) => x.textContent.trim()));

@@ -39,7 +39,7 @@ stages[2] = async (browser) => {
   ok('MIDI: controller disconnect releases every held note', midiRes.after.held === 0 && midiRes.after.live === 0, JSON.stringify(midiRes.after));
 
   // ---- pad sampler: load loop into the drum track's slicer through the UI
-  const drumsId = await page.evaluate(() => { const p = window.__432.getProject(); const d = p.tracks.find((t) => t.kind === 'drums'); window.__432.ui.set({ selectedTrackId: d.id, selectedClipIds: [], editorTab: 'instrument' }); return d.id; });
+  const drumsId = await page.evaluate(() => { const p = window.__432.getProject(); const d = p.tracks.find((t) => t.kind === 'drums'); window.__432.ui.set({ selectedTrackId: d.id, selectedClipIds: [], editorTab: 'instrument', drumSlicer: true }); return d.id; });
   await page.waitForSelector('text=Load loop to slice…');
   await pick(page, 'Load loop to slice…', loopFile);
   await page.waitForFunction((id) => !!window.__432.getProject().tracks.find((t) => t.id === id).drums.slicer, drumsId, { timeout: 15000 });

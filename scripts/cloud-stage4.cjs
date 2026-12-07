@@ -52,7 +52,7 @@ const waitPill = (page, t, timeout = 40000) => page.waitForFunction((x) => docum
   await p1.click('[data-testid=project-menu]'); await p1.click('text=New empty project');
   await p1.waitForFunction(() => window.__432.getProject().clips.length === 0);
   await p1.evaluate(() => window.__432.commit((d) => { d.name = 'Stage 4 cloud song'; }));
-  const drumsId = await p1.evaluate(() => { const H = window.__432; const d = H.getProject().tracks.find((t) => t.kind === 'drums'); H.ui.set({ selectedTrackId: d.id, editorTab: 'instrument' }); return d.id; });
+  const drumsId = await p1.evaluate(() => { const H = window.__432; const d = H.getProject().tracks.find((t) => t.kind === 'drums'); H.ui.set({ selectedTrackId: d.id, editorTab: 'instrument', drumSlicer: true }); return d.id; });
   await p1.locator('button:has-text("Load loop to slice…") + input[type=file]').setInputFiles(loopFile);
   await p1.waitForFunction((id) => !!window.__432.getProject().tracks.find((t) => t.id === id).drums.slicer, drumsId);
   await p1.evaluate((id) => window.__432.C.buildSlicePattern(id, 0), drumsId);

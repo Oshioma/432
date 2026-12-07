@@ -20,7 +20,7 @@ stages[13] = async (browser) => {
 
   for (const F of FAMILIES) {
     const idx = await H(page, (n) => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads.findIndex((p) => p.name === n), F.pad);
-    await page.locator('button', { hasText: new RegExp(`^${F.pad}$`) }).first().click();
+    await page.locator('[data-testid^=padsel-]', { hasText: new RegExp(`^${F.pad}( ·|$)`) }).first().click();
     await page.waitForSelector(`[data-testid="${F.fam}cat-${F.cats.split(',')[0]}"]`);
     const pad = () => H(page, (i) => { const p = window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[i]; return { preset: p.preset ?? null, voice: p.voice, decay: p.decay, pitched: p.pitched, shape: p.shape ?? null }; }, idx);
     const peak = () => H(page, async (i) => {
