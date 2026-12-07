@@ -7,7 +7,8 @@ import { bufKey, clipSpec, isIdentity, padSpec, type RenderSpec } from '../core/
 import type { Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { assetDurations, getDecoded, getRendered } from './assets';
-import { drumHit, samplerVoice, synthVoice, type VoiceSet } from './instruments';
+import { drumHit, samplerVoice, synthVoice, type Voice, type VoiceSet } from './instruments';
+import { noteReverseKey, noteReverseLen, renderNoteReverse, reversedBuffer, soundFxVoice, trackRelease } from './soundFx';
 import { encodeWav } from '../dsp/wav';
 
 export type { Channel, Mixer } from './mixer';
@@ -68,6 +69,42 @@ export async function prepareReverse(p: Project, buffers: Map<string, AudioBuffe
     })());
   }
   await Promise.all(jobs);
+  await prepareNoteReverses(p, buffers, sr);
+}
+
+/** A track's dry voice for one note (null if its sample isn't loaded). */
+export function trackNoteVoice(t: Track, buffers: Map<string, AudioBuffer>) {
+  return (ctx: BaseAudioContext, dest: AudioNode, pitch: number, velocity: number, when: number, set: VoiceSet | null = null): Voice | null => {
+    if (t.kind === 'synth' && t.synth) return synthVoice(ctx, dest, t.synth, pitch, velocity, when, set, buffers);
+    if (t.kind === 'sampler' && t.sampler?.assetId) {
+      const b = buffers.get(t.sampler.assetId);
+      return b ? samplerVoice(ctx, dest, t.sampler, b, pitch, velocity, when, set) : null;
+    }
+    return null;
+  };
+}
+
+/** Instrument tracks with Reverse on: render every distinct note of the arrangement once, reversed (see soundFx). */
+export async function prepareNoteReverses(p: Project, buffers: Map<string, AudioBuffer>, sr: number) {
+  const jobs: Promise<void>[] = [];
+  for (const t of p.tracks) {
+    if (t.kind !== 'synth' && t.kind !== 'sampler') continue;
+    const rev = splitAtReverse(activeFx(t.soundFx))[1];
+    if (!rev) continue;
+    if (t.kind === 'sampler' && !(t.sampler?.assetId && buffers.has(t.sampler.assetId))) continue;
+    const seen = new Set<string>();
+    for (const c of p.clips) {
+      if (c.trackId !== t.id || c.type !== 'midi') continue;
+      for (const n of c.notes) {
+        const sec = beatsToSec(Math.min(n.length, c.length - n.start), p.bpm), len = noteReverseLen(rev, sec, trackRelease(t));
+        const key = noteReverseKey(t, n.pitch, len, n.velocity / 127, sr);
+        if (seen.has(key) || seen.size >= 96) continue;
+        seen.add(key);
+        jobs.push(renderNoteReverse(key, len, sec, sr, n.pitch, n.velocity / 127, trackNoteVoice(t, buffers)));
+      }
+    }
+  }
+  await Promise.all(jobs);
 }
 
 export function bufferFor(buffers: Map<string, AudioBuffer>, assetId: string, spec: RenderSpec) {
@@ -80,13 +117,14 @@ export function scheduleEvent(
   buffers: Map<string, AudioBuffer>, voices: VoiceSet | null, playOriginal = false,
 ) {
   if (ev.kind === 'note') {
-    const dur = beatsToSec(ev.lengthBeats, p.bpm);
-    if (track.kind === 'synth' && track.synth) {
-      synthVoice(ctx, ch.input, track.synth, ev.pitch, ev.velocity, t, voices, buffers).release(t + dur);
-    } else if (track.kind === 'sampler' && track.sampler?.assetId) {
-      const b = buffers.get(track.sampler.assetId);
-      if (b) samplerVoice(ctx, ch.input, track.sampler, b, ev.pitch, ev.velocity, t, voices).release(t + dur);
-    }
+    const dur = beatsToSec(ev.lengthBeats, p.bpm), rel = trackRelease(track);
+    const voice = trackNoteVoice(track, buffers);
+    soundFxVoice(ctx, ch.input, track.soundFx, t, dur + rel, p.bpm, voices,
+      (into, set) => voice(ctx, into, ev.pitch, ev.velocity, t, set),
+      (rev) => {
+        const b = REVERSED.get(noteReverseKey(track, ev.pitch, noteReverseLen(rev, dur, rel), ev.velocity, ctx.sampleRate));
+        return b ? { buf: b, offset: 0, len: b.duration, gain: 1 } : null;
+      })?.release(t + dur);
   } else if (ev.kind === 'drum') {
     const pad = track.drums?.pads[ev.padIndex];
     if (pad) {
@@ -103,6 +141,7 @@ export function scheduleEvent(
       start += late; offset += late; dur -= late; into += late;
       if (dur <= 0) return;
     }
+    soundFxVoice(ctx, ch.input, track.soundFx, start, dur, p.bpm, voices, (dest, set) => {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const g = ctx.createGain();
@@ -118,21 +157,21 @@ export function scheduleEvent(
       if (foStart > start) g.gain.setValueAtTime(gain, foStart);
       g.gain.linearRampToValueAtTime(0, start + remainingTotal);
     }
-    src.connect(g).connect(ch.input);
+    src.connect(g).connect(dest);
     src.start(start, offset, dur);
-    if (voices) {
-      const v = {
-        end: start + dur,
-        release() {},
-        kill(now: number) {
-          g.gain.cancelScheduledValues(now);
-          g.gain.setTargetAtTime(0, now, 0.01);
-          try { src.stop(now + 0.06); } catch { /* */ }
-        },
-      };
-      voices.add(v);
-      src.addEventListener('ended', () => voices.delete(v));
-    }
+    const v: Voice = {
+      end: start + dur,
+      release() {},
+      kill(now: number) {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setTargetAtTime(0, now, 0.01);
+        try { src.stop(now + 0.06); } catch { /* */ }
+        v.end = now + 0.06;
+      },
+    };
+    if (set) { set.add(v); src.addEventListener('ended', () => set.delete(v)); }
+    return v;
+    }, () => ({ buf: reversedBuffer(buf), offset: Math.max(0, buf.duration - offset - dur), len: dur, gain: ev.gain }));
   }
 }
 
@@ -156,8 +195,8 @@ export interface ExportOptions {
 
 /** Seconds needed after the end for the shared reverb and delay to die away (−60 dB). */
 export function effectTail(p: Project): number {
-  // per-drum effects (echo, space, resonator) ring past the last hit
-  const padTail = Math.max(0, ...p.tracks.flatMap((t) => (t.drums?.pads ?? []).map((pd) => padFxTail(pd.fx, p.bpm))));
+  // per-drum and per-track sound effects (echo, space, resonator) ring past the last hit / note
+  const padTail = Math.max(0, ...p.tracks.flatMap((t) => [...(t.drums?.pads ?? []).map((pd) => padFxTail(pd.fx, p.bpm)), padFxTail(t.soundFx, p.bpm)]));
   return Math.min(20, Math.max(padTail + 0.5, sendTail(p)));
 }
 function sendTail(p: Project): number {

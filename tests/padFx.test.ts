@@ -4,7 +4,9 @@ import { LIBRARIES, snapshotPad, withSound } from '../src/core/padSounds';
 import { defaultDrumPads } from '../src/core/project';
 
 test('13 per-drum effects, each with presets whose settings are all within its knobs', () => {
-  expect(FX_TYPES).toHaveLength(13);
+  expect(FX_TYPES).toHaveLength(20);
+  expect(FX_TYPES.filter((t) => FX_DEFS[t].drum)).toHaveLength(13);
+  for (const t of FX_TYPES) expect(FX_DEFS[t].cat, t).toBeTruthy();
   expect(FX_TYPES[0]).toBe('reverse');
   for (const t of FX_TYPES) {
     const d = FX_DEFS[t];

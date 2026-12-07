@@ -1,6 +1,7 @@
 import { ensurePadFxWorklet } from './padFx';
 import { REVERSED, activeFx, reverseKey, splitAtReverse } from '../core/padFx';
-import { prepareReverse } from './render';
+import { prepareReverse, trackNoteVoice } from './render';
+import { noteReverseKey, noteReverseLen, renderNoteReverse, soundFxVoice } from './soundFx';
 import { collectEvents, TransportClock } from '../core/schedule';
 import { secPerBeat } from '../core/project';
 import type { SynthParams, DrumPad, Project, Track } from '../core/types';
@@ -276,18 +277,19 @@ export class AudioEngine {
     this.liveGen.set(key, gen);
     let when = this.ctx.currentTime + 0.005;
     let v: Voice | null = null;
-    if (t.kind === 'synth' && t.synth) {
-      const zone = t.synth.sample && zoneFor(t.synth.sample.zones, note);
-      if (zone && !this.buffers.has(zone.assetId)) {
-        await this.prepare();
-        when = this.ctx.currentTime + 0.005;
-      }
-      v = synthVoice(this.ctx, ch.input, t.synth, note, velocity, when, null, this.buffers);
-    }
-    else if (t.kind === 'sampler' && t.sampler?.assetId) {
-      if (!this.buffers.has(t.sampler.assetId)) await this.prepare();
-      const b = this.buffers.get(t.sampler.assetId);
-      if (b) v = samplerVoice(this.ctx, ch.input, t.sampler, b, note, velocity, when, null);
+    if ((t.kind === 'synth' && t.synth) || (t.kind === 'sampler' && t.sampler?.assetId)) {
+      const zone = t.kind === 'synth' && t.synth!.sample && zoneFor(t.synth!.sample.zones, note);
+      const need = zone ? zone.assetId : t.kind === 'sampler' ? t.sampler!.assetId : null;
+      if (need && !this.buffers.has(need)) await this.prepare();
+      const voice = trackNoteVoice(t, this.buffers);
+      // Reverse on a held key: its first `length` seconds backwards (rendered now if this note is new)
+      const rev = splitAtReverse(activeFx(t.soundFx))[1];
+      const sr = this.ctx.sampleRate, len = rev ? noteReverseLen(rev, 60, 0) : 0, rkey = rev ? noteReverseKey(t, note, len, velocity, sr) : '';
+      if (rev && !REVERSED.has(rkey)) await renderNoteReverse(rkey, len, 60, sr, note, velocity, voice).catch(() => {});
+      when = this.ctx.currentTime + 0.005;
+      v = soundFxVoice(this.ctx, ch.input, t.soundFx, when, null, this.project.bpm, null,
+        (into) => voice(this.ctx, into, note, velocity, when),
+        () => { const b = REVERSED.get(rkey); return b ? { buf: b, offset: 0, len: b.duration, gain: 1 } : null; });
     } else if (t.kind === 'drums' && t.drums) {
       const pad = t.drums.pads[note];
       if (pad) {

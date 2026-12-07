@@ -1,8 +1,8 @@
 import type { PadFx } from '../core/types';
-import { CHOP_BEATS, DROP_SEMIS, ECHO_BEATS, cutoffHz, fxTail, intensity, noteHz, param, resonatorQ } from '../core/padFx';
+import { CHOP_BEATS, DROP_SEMIS, ECHO_BEATS, HARMONY_SEMIS, SYNC_BEATS, cutoffHz, fxTail, intensity, noteHz, param, resonatorQ } from '../core/padFx';
 
 /**
- * Per-drum effects, built per hit: drum voice → fx 1 → fx 2 → fx 3 → channel. The same code runs live and in
+ * Sound effects, built per drum hit / note / audio clip: voice → the effects that are on, in chain order → channel. The same code runs live and in
  * the offline export, so what you hear is what you export. Tuned effects (Resonator, Ring, Pitch Drop) use the
  * 432 grid (see core/padFx).
  */
@@ -263,6 +263,72 @@ export function applyPadFx(
         else d.delayTime.linearRampToValueAtTime(curve[N - 1] + a * Math.max(0, when + total - t0 - L), when + total); // then held at the lower note
         node.connect(d).connect(out);
         node = out;
+        break;
+      }
+      case 'swell': {
+        const T = Math.max(0.01, P('time')), c = Math.round(P('curve')), from = P('from');
+        const g = ctx.createGain();
+        if (c === 0) { g.gain.setValueAtTime(from, when); g.gain.linearRampToValueAtTime(1, when + T); }
+        else {
+          const N = 48, curve = new Float32Array(N);
+          for (let i = 0; i < N; i++) { const x = i / (N - 1); const y = c === 1 ? x * x * x : 1 - Math.pow(1 - x, 3); curve[i] = from + (1 - from) * y; }
+          g.gain.setValueAtTime(from, when); g.gain.setValueCurveAtTime(curve, when, T);
+        }
+        node.connect(g); node = g;
+        break;
+      }
+      case 'compress': {
+        const c = ctx.createDynamicsCompressor();
+        c.threshold.value = P('threshold'); c.ratio.value = P('ratio'); c.knee.value = 6;
+        c.attack.value = P('attack') / 1000; c.release.value = P('release') / 1000;
+        const g = gain(Math.pow(10, P('makeup') / 20));
+        node.connect(c).connect(g); node = g;
+        break;
+      }
+      case 'octave': case 'harmony': {
+        let semis: number[];
+        if (fx.type === 'octave') { const m = Math.round(P('mode')); semis = m === 0 ? [-12] : m === 1 ? [12] : m === 2 ? [-12, 12] : [-12, -24]; }
+        else { semis = [HARMONY_SEMIS[Math.round(P('voice1'))] ?? 7]; const v2 = Math.round(P('voice2')); if (v2 > 0) semis.push(HARMONY_SEMIS[v2 - 1] ?? 12); }
+        if (!ready.has(ctx)) break; // needs the worklet: until it loads, the effect is silent rather than wrong
+        const sh = new AudioWorkletNode(ctx, 'pad-shift', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2],
+          processorOptions: { ratios: semis.map((s) => Math.pow(2, s / 12)), levels: semis.map(() => 1 / Math.sqrt(semis.length)), until: stopAt, window: 0.06 } });
+        const sum = gain(1);
+        node.connect(gain(P('dry'))).connect(sum);
+        node.connect(sh).connect(gain(P('level'))).connect(sum);
+        node = sum;
+        break;
+      }
+      case 'vibrato': {
+        const rate = P('rate'), cents = P('depth');
+        const A = (Math.pow(2, cents / 1200) - 1) / (2 * Math.PI * rate); // delay swing for ±cents at this rate
+        const d = ctx.createDelay(0.1); d.delayTime.value = A + 0.002;
+        const depth = ctx.createGain();
+        depth.gain.setValueAtTime(0, when);
+        depth.gain.linearRampToValueAtTime(0, when + P('delay'));
+        depth.gain.linearRampToValueAtTime(A, when + P('delay') + 0.3);
+        osc('sine', rate).connect(depth).connect(d.delayTime);
+        node.connect(d); node = d;
+        break;
+      }
+      case 'tremolo': {
+        const step = (SYNC_BEATS[Math.round(P('rate'))] ?? 0.5) * 60 / bpm, depth = P('depth'), sh = Math.round(P('shape'));
+        const g = ctx.createGain(); g.gain.value = 1 - depth / 2;
+        const lfo = osc(sh === 0 ? 'sine' : sh === 1 ? 'triangle' : 'square', 1 / step);
+        lfo.connect(gain(depth / 2)).connect(g.gain);
+        node.connect(g); node = g;
+        break;
+      }
+      case 'autofilter': {
+        const m = Math.round(P('mode')), T = (SYNC_BEATS[Math.round(P('rate'))] ?? 1) * 60 / bpm, range = P('range') * 1200;
+        const f = biquad('lowpass', cutoffHz(P('cutoff')), 0.7 + P('reso') * 14);
+        if (m === 0) osc('sine', 1 / T).connect(gain(range / 2)).connect(f.detune);
+        else {
+          const a = m === 1 ? -range / 2 : range / 2;
+          f.detune.setValueAtTime(a, when);
+          f.detune.linearRampToValueAtTime(-a, when + T);
+        }
+        const mk = gain(1 + P('reso') * 0.6);
+        node.connect(f).connect(mk); node = mk;
         break;
       }
       case 'chop': {

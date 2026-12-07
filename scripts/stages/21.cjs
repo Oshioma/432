@@ -6,7 +6,7 @@
 const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
-const TYPES = ['tone', 'crush', 'drive', 'vinyl', 'resonator', 'ring', 'space', 'echo', 'motion', 'punch', 'drop', 'chop', 'reverse'];
+const TYPES = ['tone', 'crush', 'drive', 'vinyl', 'resonator', 'ring', 'space', 'echo', 'motion', 'punch', 'drop', 'chop', 'reverse', 'swell', 'compress', 'octave', 'harmony', 'vibrato', 'tremolo', 'autofilter'];
 
 stages[21] = async (browser) => {
   const { page, errors } = await open(browser);
@@ -51,7 +51,7 @@ stages[21] = async (browser) => {
     rows.push(`${type} ${rel.toFixed(2)}`);
     if (nan || peak < 0.01 || rel < 0.05 || peak > 4) bad.push(`${type} (diff ${rel.toFixed(3)}, peak ${peak.toFixed(2)}, NaN ${nan})`);
   }
-  ok('All 13 effects change the exported snare hit (audible, no NaN, no runaway level)', bad.length === 0, bad.length ? 'BAD ' + bad.join(', ') : rows.join(' · '));
+  ok('All 20 effects change the exported snare hit (audible, no NaN, no runaway level)', bad.length === 0, bad.length ? 'BAD ' + bad.join(', ') : rows.join(' · '));
 
   // tails survive in the export
   const dryClap = await renderHit(CL, []);
@@ -92,8 +92,9 @@ stages[21] = async (browser) => {
   // ---- UI
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'clip', drumPad: 1, drumFx: false, drumAdjust: false }); });
   await page.click('[data-testid=pad-fx]');
+  await page.click('[data-testid=fxtab-all]');
   const listed = await page.$$eval('[data-testid^=fx-on-]', (els) => els.map((e) => e.getAttribute('data-testid').slice(6) + (e.checked ? '+' : '')));
-  ok('FX lists all 13 effects in chain order (Reverse first, Space last), every one off', listed.length === 13 && listed[0] === 'reverse' && listed[12] === 'space' && listed.every((x) => !x.endsWith('+')) && !(await page.isVisible('[data-testid=fx-preset-space]')), listed.join(','));
+  ok('FX lists all 20 effects in chain order (Reverse first, Space last), every one off', listed.length === 20 && listed[0] === 'reverse' && listed[19] === 'space' && listed.every((x) => !x.endsWith('+')) && !(await page.isVisible('[data-testid=fx-preset-space]')), listed.join(','));
   await page.click('[data-testid=fx-on-space]');
   await page.click('[data-testid=fx-on-crush]');
   await page.click('[data-testid=fx-on-resonator]');

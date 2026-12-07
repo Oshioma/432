@@ -722,3 +722,44 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
     - Intensity 0% is identical to dry, and 50% halves the echo;
     - Adjust ↺.
   - unit tests pass 71/71.
+
+## Stage 23 — Sound FX on every track, 7 new effects, tabs
+
+- **Every instrument and audio track has an FX panel**:
+  - It sits under Instrument › FX (Show/Hide, with the count of effects on). The effects are stored as `Track.soundFx`.
+  - Every note (synth, recorded instrument, sampler) or audio clip the track plays goes through them, live and in the export.
+  - The chain is built per note (`audio/soundFx.ts`), so Swell, Vibrato, Pitch Drop and Auto-Filter start with each note.
+  - Reverse on a note:
+    - plays the note's first Length seconds backwards, swelling into it;
+    - each distinct note is rendered once ahead (`prepareNoteReverses`); a live key renders on first press.
+  - Reverse on an audio clip plays the clip backwards.
+- **7 new effects (20 in all)**, each with presets, its own dials, an Intensity dial and ↺:
+
+| Effect | Kind | Knobs | Presets |
+|---|---|---|---|
+| Swell | Shape | time, curve, start level | Soft Bow, Slow Swell, Backwards Feel, Ease In |
+| Compress | Shape | threshold, ratio, attack, release, makeup | Gentle, Even, Squash, Keep the Attack |
+| Octave | Pitch | adds (below, above, both, two below), level, original | Sub, Sparkle, Organ, Deep |
+| Harmony | Pitch | voice 1, voice 2 (3rds … octave, above or below), level, original | Fifths, Major, Minor, Power, Sus |
+| Vibrato | Movement | rate, depth (cents), comes in | Gentle, Singer, Wide, Warble |
+| Tremolo | Movement | rate (tempo-synced), shape, depth | Soft Pulse, Choppy, Slow Wave, Triplet |
+| Auto-Filter | Movement | moves (back and forth, opens up, closes down), speed (synced), cutoff, range, resonance | Wah Wah, Slow Sweep, Open Up, Close Down, Funk |
+
+  - Octave and Harmony use a pitch-shift AudioWorklet (`pad-shift` in `public/padfx-worklet.js`).
+    - It uses exact ratios, so a 432 note moves to another 432 note.
+    - Measured: A4 an octave down = 215.3 Hz (−5 ¢); a fifth up = 647.9 Hz.
+- **Tabs by kind** on both FX panels (drums and tracks):
+  - All · Shape · Grit · Pitch · Movement · Space; each tab shows how many effects are on.
+  - Each effect carries a tag: 🥁 drum (the 13 from the drum set, made for hits) or ♪ notes (made for notes and held sounds).
+  - Every effect works on anything, drums included.
+- Chain order: Reverse → Swell → Tone → Punch → Compress → Drive → Crush → Vinyl → Resonator → Ring → Octave → Harmony → Pitch Drop → Vibrato → Tremolo → Auto-Filter → Motion → Chop → Echo → Space.
+- Checks:
+  - new stage 22 passes 10/10:
+    - all 20 effects change a synth note;
+    - Octave and Harmony land on 432 notes;
+    - Swell and Tremolo;
+    - Reverse on a note and on an audio clip;
+    - tabs, tags, switch on and ↺;
+    - live keys through the chain;
+    - the audio-track panel.
+  - stage 21 now checks all 20 effects on a drum hit.

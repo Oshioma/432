@@ -187,7 +187,13 @@ a { color: var(--gold2); }
 .padfx .fxslot.off { opacity: 0.55; }
 .padfx .fxhead { gap: 8px; }
 .padfx .fxhead button.ghost { padding: 0 6px; }
-.padfx select[data-testid=fx-add] { max-width: 340px; }
+.padfx .fxtabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.padfx .fxtabs button { padding: 2px 9px; }
+.padfx .fxtag { font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line); white-space: nowrap; }
+.padfx .fxtag.drum { background: #3a2a1a; border-color: #8a5a2a; color: #f0b070; }
+.padfx .fxtag.notes { background: #1a2a3a; border-color: #2a5a8a; color: #80c0f0; }
+.padfx .fxlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; align-items: start; }
+.padfx .fxslot { max-width: none; }
 .drumside button.ghost.on { color: var(--gold2); }
 .slicerwrap { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 .steps table { border-collapse: separate; border-spacing: 3px; }

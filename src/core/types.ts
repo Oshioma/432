@@ -66,7 +66,8 @@ export interface KickShape {
   body?: number; bodyDecay?: number; noise?: number; /** claps: number of bursts and their spacing (s); hats/claps: metallic layer level and pitch */ bursts?: number; spread?: number; metal?: number; metalRatio?: number; /** shaker: attack time (s) */ attack?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
 }
 
-export type PadFxType = 'tone' | 'crush' | 'drive' | 'vinyl' | 'resonator' | 'ring' | 'space' | 'echo' | 'motion' | 'punch' | 'drop' | 'chop' | 'reverse';
+export type PadFxType = 'tone' | 'crush' | 'drive' | 'vinyl' | 'resonator' | 'ring' | 'space' | 'echo' | 'motion' | 'punch' | 'drop' | 'chop' | 'reverse'
+  | 'swell' | 'compress' | 'octave' | 'harmony' | 'vibrato' | 'tremolo' | 'autofilter';
 /** One per-drum effect: its type, the preset it started from ('' once a knob is moved) and its settings. */
 /** `preset` is the preset the settings started from (their defaults); `amount` is the intensity (0..1, default 1). */
 export interface PadFx { type: PadFxType; preset: string; params: Record<string, number>; on?: boolean; amount?: number }
@@ -133,6 +134,8 @@ export interface Track {
   drums?: { pads: DrumPad[]; slicer?: Slicer; kit?: KitInfo };
   /** v2: insert effects, sends and automation (see mixer / automation) */
   fx?: TrackFx;
+  /** sound effects on every note / audio clip this track plays (Instrument › FX); same effects as the drum pads */
+  soundFx?: PadFx[];
   automation?: AutomationLane[];
 }
 

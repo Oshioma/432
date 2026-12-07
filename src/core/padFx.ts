@@ -1,16 +1,27 @@
 import type { PadFx, PadFxType } from './types';
 
 /**
- * Per-drum effects (“FX” on the Drums page): all 13 listed, each off until switched on; the ones on run in the fixed
- * order of FX_TYPES (a signal chain: reverse → shape → distort → character → tuned → pitch → movement → time).
- * Inspired by what a performance sampler offers for one-shots; names and settings are our own.
+ * Sound effects, per drum (Drums page › FX) and per track (Instrument › FX, on every note or audio clip): all 20
+ * listed in tabs by kind, each off until switched on; the ones on run in the fixed order of FX_TYPES (a signal chain:
+ * reverse → shape → dynamics → distort → character → tuned → pitch → movement → time). The 13 marked `drum` were made
+ * for one-shots (inspired by what a performance sampler offers); the rest for notes and held sounds. Names and
+ * settings are our own.
  * Effects that add a pitch (Resonator, Ring, Pitch Drop) always land on a note of the A4 = 432 Hz grid.
  */
 
-export type ParamKind = 'pct' | 'hz' | 'cutoff' | 'db' | 'ms' | 's' | 'note' | 'choice' | 'bits' | 'khz' | 'rate' | 'bipolar';
+export type ParamKind = 'pct' | 'hz' | 'cutoff' | 'db' | 'ms' | 's' | 'note' | 'choice' | 'bits' | 'khz' | 'rate' | 'bipolar' | 'cents' | 'oct';
 export interface ParamDef { key: string; label: string; min: number; max: number; step: number; kind: ParamKind; options?: string[] }
 export interface FxPreset { name: string; params: Record<string, number> }
-export interface FxDef { label: string; desc: string; params: ParamDef[]; presets: FxPreset[]; /** params a preset never changes (the note) */ keep?: string[] }
+export type FxCategory = 'shape' | 'grit' | 'pitch' | 'movement' | 'space';
+export interface FxDef {
+  label: string; desc: string; params: ParamDef[]; presets: FxPreset[]; /** params a preset never changes (the note) */ keep?: string[];
+  cat: FxCategory;
+  /** from the drum FX set (made for hits; works on anything) — the rest were made for notes and held sounds */
+  drum?: boolean;
+}
+export const FX_CATEGORIES: { key: FxCategory; label: string }[] = [
+  { key: 'shape', label: 'Shape' }, { key: 'grit', label: 'Grit' }, { key: 'pitch', label: 'Pitch' }, { key: 'movement', label: 'Movement' }, { key: 'space', label: 'Space' },
+];
 
 export const ECHO_TIMES = ['1/16', '1/8 triplet', '1/8', 'dotted 1/8', '1/4'];
 export const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 1];
@@ -18,19 +29,25 @@ export const CHOP_RATES = ['1/32', '1/16 triplet', '1/16', '1/8'];
 export const CHOP_BEATS = [0.125, 1 / 6, 0.25, 0.5];
 export const DROP_AMOUNTS = ['Full stop', 'Octave', 'Fifth', 'Fourth', 'Whole tone'];
 export const DROP_SEMIS = [Infinity, 12, 7, 5, 2];
+export const SYNC_RATES = ['1 bar', '1/2', '1/4', '1/8', '1/8 triplet', '1/16'];
+export const SYNC_BEATS = [4, 2, 1, 0.5, 1 / 3, 0.25];
+export const HARMONY_NAMES = ['Minor 3rd', 'Major 3rd', '4th', '5th', 'Minor 6th', 'Major 6th', 'Octave', '3rd below', '4th below', '5th below', 'Octave below'];
+export const HARMONY_SEMIS = [3, 4, 5, 7, 8, 9, 12, -4, -5, -7, -12];
+export const OCTAVE_MODES = ['Below', 'Above', 'Both', 'Two below'];
 
 const pct = (key: string, label: string): ParamDef => ({ key, label, min: 0, max: 1, step: 0.01, kind: 'pct' });
 const choice = (key: string, label: string, options: string[]): ParamDef => ({ key, label, min: 0, max: options.length - 1, step: 1, kind: 'choice', options });
 const note = (): ParamDef => ({ key: 'note', label: 'Note', min: 24, max: 96, step: 1, kind: 'note' });
 
-export const FX_TYPES: PadFxType[] = ['reverse', 'tone', 'punch', 'drive', 'crush', 'vinyl', 'resonator', 'ring', 'drop', 'motion', 'chop', 'echo', 'space'];
+export const FX_TYPES: PadFxType[] = ['reverse', 'swell', 'tone', 'punch', 'compress', 'drive', 'crush', 'vinyl', 'resonator', 'ring', 'octave', 'harmony', 'drop',
+  'vibrato', 'tremolo', 'autofilter', 'motion', 'chop', 'echo', 'space'];
 /** The effects that are on, in chain order. */
 export const activeFx = (list: PadFx[] | undefined): PadFx[] =>
   (list ?? []).filter((f) => f.on !== false).sort((a, b) => FX_TYPES.indexOf(a.type) - FX_TYPES.indexOf(b.type));
 
 export const FX_DEFS: Record<PadFxType, FxDef> = {
   tone: {
-    label: 'Tone', desc: 'filter with resonance and drive: dull it, thin it, make it honk',
+    label: 'Tone', cat: 'shape', drum: true, desc: 'filter with resonance and drive: dull it, thin it, make it honk',
     params: [choice('mode', 'Type', ['Low-pass', 'High-pass', 'Band-pass']), { key: 'cutoff', label: 'Cutoff', min: 0, max: 1, step: 0.005, kind: 'cutoff' }, pct('reso', 'Resonance'), pct('drive', 'Drive')],
     presets: [
       { name: 'Dull', params: { mode: 0, cutoff: 0.66, reso: 0.1, drive: 0 } },
@@ -40,7 +57,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   crush: {
-    label: 'Crush', desc: 'fewer bits and a lower sample rate: classic sampler grit',
+    label: 'Crush', cat: 'grit', drum: true, desc: 'fewer bits and a lower sample rate: classic sampler grit',
     params: [{ key: 'bits', label: 'Bits', min: 2, max: 16, step: 1, kind: 'bits' }, { key: 'rate', label: 'Rate', min: 2, max: 44, step: 1, kind: 'khz' }, pct('mix', 'Mix')],
     presets: [
       { name: '12-bit Classic', params: { bits: 12, rate: 26, mix: 1 } },
@@ -50,7 +67,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   drive: {
-    label: 'Drive', desc: 'saturation, from warm tape to fuzz',
+    label: 'Drive', cat: 'grit', drum: true, desc: 'saturation, from warm tape to fuzz',
     params: [choice('type', 'Type', ['Warm', 'Hard', 'Fuzz']), pct('amount', 'Amount'), pct('tone', 'Tone')],
     presets: [
       { name: 'Warm Tape', params: { type: 0, amount: 0.4, tone: 0.7 } },
@@ -60,7 +77,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   vinyl: {
-    label: 'Vinyl / Tape', desc: 'crackle, hiss, an old narrow sound and a little wobble',
+    label: 'Vinyl / Tape', cat: 'grit', drum: true, desc: 'crackle, hiss, an old narrow sound and a little wobble',
     params: [pct('crackle', 'Crackle'), pct('hiss', 'Hiss'), pct('age', 'Age'), pct('wobble', 'Wobble')],
     presets: [
       { name: 'Clean Vinyl', params: { crackle: 0.35, hiss: 0.05, age: 0.25, wobble: 0.05 } },
@@ -70,7 +87,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   resonator: {
-    label: 'Resonator', desc: 'the hit rings at a note of the 432 grid',
+    label: 'Resonator', cat: 'pitch', drum: true, desc: 'the hit rings at a note of the 432 grid',
     params: [note(), pct('decay', 'Ring'), { key: 'harmonics', label: 'Harmonics', min: 1, max: 6, step: 1, kind: 'bits' }, pct('mix', 'Mix')],
     keep: ['note'],
     presets: [
@@ -81,7 +98,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   ring: {
-    label: 'Ring', desc: 'ring modulation at a 432 note: metallic, bell-like, robotic',
+    label: 'Ring', cat: 'pitch', drum: true, desc: 'ring modulation at a 432 note: metallic, bell-like, robotic',
     params: [note(), pct('mix', 'Mix')],
     keep: ['note'],
     presets: [
@@ -91,7 +108,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   space: {
-    label: 'Space', desc: 'a room, plate or hall around this drum only',
+    label: 'Space', cat: 'space', drum: true, desc: 'a room, plate or hall around this drum only',
     params: [pct('size', 'Size'), pct('damp', 'Damping'), { key: 'predelay', label: 'Pre-delay', min: 0, max: 100, step: 1, kind: 'ms' }, pct('mix', 'Mix')],
     presets: [
       { name: 'Small Room', params: { size: 0.15, damp: 0.6, predelay: 5, mix: 0.25 } },
@@ -101,7 +118,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   echo: {
-    label: 'Echo', desc: 'repeats in time with the song, darker each time like tape',
+    label: 'Echo', cat: 'space', drum: true, desc: 'repeats in time with the song, darker each time like tape',
     params: [choice('time', 'Time', ECHO_TIMES), pct('feedback', 'Feedback'), pct('tone', 'Tone'), pct('mix', 'Mix')],
     presets: [
       { name: 'Slap', params: { time: 0, feedback: 0.15, tone: 0.8, mix: 0.35 } },
@@ -111,7 +128,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   motion: {
-    label: 'Motion', desc: 'chorus, flanger or phaser: swirl and sweep',
+    label: 'Motion', cat: 'movement', drum: true, desc: 'chorus, flanger or phaser: swirl and sweep',
     params: [choice('type', 'Type', ['Chorus', 'Flanger', 'Phaser']), { key: 'rate', label: 'Rate', min: 0.05, max: 8, step: 0.05, kind: 'hz' }, pct('depth', 'Depth'), pct('mix', 'Mix')],
     presets: [
       { name: 'Chorus', params: { type: 0, rate: 0.8, depth: 0.5, mix: 0.5 } },
@@ -121,7 +138,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   punch: {
-    label: 'Punch', desc: 'attack and sustain shaping with a 3-band EQ',
+    label: 'Punch', cat: 'shape', drum: true, desc: 'attack and sustain shaping with a 3-band EQ',
     params: [{ key: 'attack', label: 'Attack', min: -1, max: 1, step: 0.01, kind: 'bipolar' }, { key: 'sustain', label: 'Sustain', min: -1, max: 1, step: 0.01, kind: 'bipolar' },
       { key: 'low', label: 'Low', min: -12, max: 12, step: 0.5, kind: 'db' }, { key: 'mid', label: 'Mid', min: -12, max: 12, step: 0.5, kind: 'db' }, { key: 'high', label: 'High', min: -12, max: 12, step: 0.5, kind: 'db' }],
     presets: [
@@ -132,7 +149,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   drop: {
-    label: 'Pitch Drop', desc: 'the tail slides down like a stopping tape, landing on a 432 note',
+    label: 'Pitch Drop', cat: 'pitch', drum: true, desc: 'the tail slides down like a stopping tape, landing on a 432 note',
     params: [choice('amount', 'Drop to', DROP_AMOUNTS), { key: 'start', label: 'Start', min: 0, max: 1, step: 0.01, kind: 's' }, { key: 'length', label: 'Length', min: 0.05, max: 2, step: 0.01, kind: 's' }],
     presets: [
       { name: 'Tape Stop', params: { amount: 0, start: 0.08, length: 0.5 } },
@@ -142,7 +159,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   chop: {
-    label: 'Chop / Pan', desc: 'gate or pan in time with the song',
+    label: 'Chop / Pan', cat: 'movement', drum: true, desc: 'gate or pan in time with the song',
     params: [choice('mode', 'Mode', ['Gate', 'Pan', 'Gate + Pan']), choice('rate', 'Rate', CHOP_RATES), pct('depth', 'Depth')],
     presets: [
       { name: 'Stutter', params: { mode: 0, rate: 0, depth: 1 } },
@@ -152,13 +169,87 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   reverse: {
-    label: 'Reverse', desc: 'plays the hit backwards, swelling up into its attack',
+    label: 'Reverse', cat: 'shape', drum: true, desc: 'plays the hit or note backwards (a clip: the whole clip), swelling up into its attack',
     params: [{ key: 'length', label: 'Length', min: 0.05, max: 3, step: 0.01, kind: 's' }, pct('fade', 'Fade in')],
     presets: [
       { name: 'Swell', params: { length: 1, fade: 0.6 } },
       { name: 'Suck', params: { length: 0.35, fade: 0.3 } },
       { name: 'Full', params: { length: 3, fade: 0.15 } },
       { name: 'Backwards Hit', params: { length: 0.15, fade: 0 } },
+    ],
+  },
+  swell: {
+    label: 'Swell', cat: 'shape', desc: 'each note fades in, like a bowed string or a reversed sound',
+    params: [{ key: 'time', label: 'Time', min: 0.02, max: 4, step: 0.01, kind: 's' }, choice('curve', 'Curve', ['Even', 'Slow start', 'Fast start']), pct('from', 'Start level')],
+    presets: [
+      { name: 'Soft Bow', params: { time: 0.35, curve: 0, from: 0 } },
+      { name: 'Slow Swell', params: { time: 1.5, curve: 1, from: 0 } },
+      { name: 'Backwards Feel', params: { time: 0.8, curve: 1, from: 0 } },
+      { name: 'Ease In', params: { time: 0.15, curve: 2, from: 0.3 } },
+    ],
+  },
+  compress: {
+    label: 'Compress', cat: 'shape', desc: 'evens out the level: quiet parts come up, peaks are held down',
+    params: [{ key: 'threshold', label: 'Threshold', min: -60, max: 0, step: 0.5, kind: 'db' }, { key: 'ratio', label: 'Ratio', min: 1, max: 20, step: 0.5, kind: 'bits' },
+      { key: 'attack', label: 'Attack', min: 0, max: 200, step: 1, kind: 'ms' }, { key: 'release', label: 'Release', min: 10, max: 1000, step: 5, kind: 'ms' }, { key: 'makeup', label: 'Makeup', min: 0, max: 24, step: 0.5, kind: 'db' }],
+    presets: [
+      { name: 'Gentle', params: { threshold: -18, ratio: 2, attack: 20, release: 200, makeup: 3 } },
+      { name: 'Even', params: { threshold: -24, ratio: 4, attack: 10, release: 150, makeup: 6 } },
+      { name: 'Squash', params: { threshold: -36, ratio: 12, attack: 2, release: 100, makeup: 12 } },
+      { name: 'Keep the Attack', params: { threshold: -24, ratio: 4, attack: 40, release: 250, makeup: 5 } },
+    ],
+  },
+  octave: {
+    label: 'Octave', cat: 'pitch', desc: 'adds the same note an octave below and/or above (exactly, so it stays on the 432 grid)',
+    params: [choice('mode', 'Adds', OCTAVE_MODES), pct('level', 'Level'), pct('dry', 'Original')],
+    presets: [
+      { name: 'Sub', params: { mode: 0, level: 0.7, dry: 1 } },
+      { name: 'Sparkle', params: { mode: 1, level: 0.45, dry: 1 } },
+      { name: 'Organ', params: { mode: 2, level: 0.55, dry: 1 } },
+      { name: 'Deep', params: { mode: 3, level: 0.6, dry: 1 } },
+    ],
+  },
+  harmony: {
+    label: 'Harmony', cat: 'pitch', desc: 'adds one or two parallel notes at fixed intervals, on the 432 grid',
+    params: [choice('voice1', 'Voice 1', HARMONY_NAMES), choice('voice2', 'Voice 2', ['None', ...HARMONY_NAMES]), pct('level', 'Level'), pct('dry', 'Original')],
+    presets: [
+      { name: 'Fifths', params: { voice1: 3, voice2: 0, level: 0.6, dry: 1 } },
+      { name: 'Major', params: { voice1: 1, voice2: 4, level: 0.5, dry: 1 } },
+      { name: 'Minor', params: { voice1: 0, voice2: 4, level: 0.5, dry: 1 } },
+      { name: 'Power', params: { voice1: 3, voice2: 7, level: 0.55, dry: 1 } },
+      { name: 'Sus', params: { voice1: 2, voice2: 4, level: 0.5, dry: 1 } },
+    ],
+  },
+  vibrato: {
+    label: 'Vibrato', cat: 'movement', desc: 'the pitch wavers around the note, like a singer or a string player',
+    params: [{ key: 'rate', label: 'Rate', min: 0.5, max: 12, step: 0.1, kind: 'hz' }, { key: 'depth', label: 'Depth', min: 0, max: 100, step: 1, kind: 'cents' }, { key: 'delay', label: 'Comes in', min: 0, max: 2, step: 0.01, kind: 's' }],
+    presets: [
+      { name: 'Gentle', params: { rate: 5, depth: 12, delay: 0.25 } },
+      { name: 'Singer', params: { rate: 5.5, depth: 30, delay: 0.35 } },
+      { name: 'Wide', params: { rate: 4, depth: 60, delay: 0 } },
+      { name: 'Warble', params: { rate: 9, depth: 22, delay: 0 } },
+    ],
+  },
+  tremolo: {
+    label: 'Tremolo', cat: 'movement', desc: 'the volume pulses in time with the song',
+    params: [choice('rate', 'Rate', SYNC_RATES), choice('shape', 'Shape', ['Smooth', 'Triangle', 'Hard']), pct('depth', 'Depth')],
+    presets: [
+      { name: 'Soft Pulse', params: { rate: 3, shape: 0, depth: 0.45 } },
+      { name: 'Choppy', params: { rate: 5, shape: 2, depth: 0.85 } },
+      { name: 'Slow Wave', params: { rate: 2, shape: 0, depth: 0.7 } },
+      { name: 'Triplet', params: { rate: 4, shape: 1, depth: 0.6 } },
+    ],
+  },
+  autofilter: {
+    label: 'Auto-Filter', cat: 'movement', desc: 'a filter that sweeps by itself: wah, opening up, closing down',
+    params: [choice('mode', 'Moves', ['Back and forth', 'Opens up', 'Closes down']), choice('rate', 'Speed', SYNC_RATES), { key: 'cutoff', label: 'Cutoff', min: 0, max: 1, step: 0.005, kind: 'cutoff' },
+      { key: 'range', label: 'Range', min: 0, max: 6, step: 0.1, kind: 'oct' }, pct('reso', 'Resonance')],
+    presets: [
+      { name: 'Wah Wah', params: { mode: 0, rate: 3, cutoff: 0.5, range: 2.5, reso: 0.7 } },
+      { name: 'Slow Sweep', params: { mode: 0, rate: 0, cutoff: 0.45, range: 3, reso: 0.4 } },
+      { name: 'Open Up', params: { mode: 1, rate: 1, cutoff: 0.35, range: 4, reso: 0.5 } },
+      { name: 'Close Down', params: { mode: 2, rate: 2, cutoff: 0.4, range: 4, reso: 0.45 } },
+      { name: 'Funk', params: { mode: 1, rate: 5, cutoff: 0.4, range: 3, reso: 0.8 } },
     ],
   },
 };
@@ -239,6 +330,8 @@ export function fxTail(fx: PadFx, bpm: number): number {
     }
     case 'resonator': { const q = resonatorQ(param(fx, 'decay')); return Math.min(8, (7 * q) / (Math.PI * noteHz(param(fx, 'note')))); }
     case 'motion': return 0.05;
+    case 'octave': case 'harmony': case 'vibrato': return 0.08;
+    case 'compress': return param(fx, 'release') / 1000;
     default: return 0;
   }
 }
@@ -258,6 +351,8 @@ export function fmtParam(d: ParamDef, v: number): string {
     case 's': return `${v.toFixed(2)} s`;
     case 'bits': return `${Math.round(v)}`;
     case 'khz': return `${Math.round(v)} kHz`;
+    case 'cents': return `±${Math.round(v)} ¢`;
+    case 'oct': return `${v.toFixed(1)} oct`;
     case 'note': return `${NAMES[Math.round(v) % 12]}${Math.floor(Math.round(v) / 12) - 1} · ${noteHz(Math.round(v)).toFixed(1)} Hz`;
     case 'choice': return d.options?.[Math.round(v)] ?? String(v);
     default: return String(v);

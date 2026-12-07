@@ -14,6 +14,9 @@ import { noteName, CENTS_440_TO_432 } from '../core/tuning';
 import { trackStatus } from '../core/tuningStatus';
 import type { PitchEstimate, SamplerParams, SynthParams, Track } from '../core/types';
 import { FilePick, Knob, StatusChip, fmtCents } from './common';
+import { TrackFxPanel } from './PadFxPanel';
+import { activeFx } from '../core/padFx';
+import { ui } from '../store/ui';
 
 function SynthPanel({ t }: { t: Track }) {
   const s = t.synth!;
@@ -220,8 +223,19 @@ function SamplerPanel({ t }: { t: Track }) {
 }
 
 export function InstrumentPanel({ t }: { t: Track }) {
+  const fxOpen = useStore(ui, (u) => u.trackFx);
+  const n = activeFx(t.soundFx).length;
   return (
     <div className="inst">
+      {t.kind !== 'drums' && (
+        <div className="box" style={{ minWidth: fxOpen ? 'min(100%, 1100px)' : 160, flexBasis: fxOpen ? '100%' : undefined }}>
+          <h4 className="row">FX
+            <button className={`ghost ${fxOpen ? 'on' : ''}`} data-testid="track-fx" aria-expanded={fxOpen} onClick={() => ui.set({ trackFx: !fxOpen })}
+              title="Effects on every note or clip this track plays">{fxOpen ? 'Hide' : 'Show'}{n ? ` · ${n} on` : ''}</button>
+          </h4>
+          {fxOpen ? <TrackFxPanel t={t} /> : <span className="small faint">{n ? `${n} effect${n > 1 ? 's' : ''} on every ${t.kind === 'audio' ? 'clip' : 'note'}` : 'Reverse, Swell, Vibrato, Octave, Echo… on every note'}</span>}
+        </div>
+      )}
       <div className="box" style={{ minWidth: 220 }}>
         <h4>{t.name}</h4>
         <StatusChip s={trackStatus(t)} />
