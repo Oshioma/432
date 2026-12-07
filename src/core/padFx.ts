@@ -1,11 +1,11 @@
 import type { PadFx, PadFxType } from './types';
 
 /**
- * Per-drum effects (“FX” on the Drums page): up to 3 per pad, applied in order to every hit, live and in exports.
+ * Per-drum effects (“FX” on the Drums page): all 13 listed, each off until switched on; the ones on run in the fixed
+ * order of FX_TYPES (a signal chain: reverse → shape → distort → character → tuned → pitch → movement → time).
  * Inspired by what a performance sampler offers for one-shots; names and settings are our own.
  * Effects that add a pitch (Resonator, Ring, Pitch Drop) always land on a note of the A4 = 432 Hz grid.
  */
-export const MAX_PAD_FX = 3;
 
 export type ParamKind = 'pct' | 'hz' | 'cutoff' | 'db' | 'ms' | 's' | 'note' | 'choice' | 'bits' | 'khz' | 'rate' | 'bipolar';
 export interface ParamDef { key: string; label: string; min: number; max: number; step: number; kind: ParamKind; options?: string[] }
@@ -23,7 +23,10 @@ const pct = (key: string, label: string): ParamDef => ({ key, label, min: 0, max
 const choice = (key: string, label: string, options: string[]): ParamDef => ({ key, label, min: 0, max: options.length - 1, step: 1, kind: 'choice', options });
 const note = (): ParamDef => ({ key: 'note', label: 'Note', min: 24, max: 96, step: 1, kind: 'note' });
 
-export const FX_TYPES: PadFxType[] = ['tone', 'crush', 'drive', 'vinyl', 'resonator', 'ring', 'space', 'echo', 'motion', 'punch', 'drop', 'chop'];
+export const FX_TYPES: PadFxType[] = ['reverse', 'tone', 'punch', 'drive', 'crush', 'vinyl', 'resonator', 'ring', 'drop', 'motion', 'chop', 'echo', 'space'];
+/** The effects that are on, in chain order. */
+export const activeFx = (list: PadFx[] | undefined): PadFx[] =>
+  (list ?? []).filter((f) => f.on !== false).sort((a, b) => FX_TYPES.indexOf(a.type) - FX_TYPES.indexOf(b.type));
 
 export const FX_DEFS: Record<PadFxType, FxDef> = {
   tone: {
@@ -148,7 +151,51 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
       { name: 'Ping-Pong', params: { mode: 2, rate: 2, depth: 0.7 } },
     ],
   },
+  reverse: {
+    label: 'Reverse', desc: 'plays the hit backwards, swelling up into its attack',
+    params: [{ key: 'length', label: 'Length', min: 0.05, max: 3, step: 0.01, kind: 's' }, pct('fade', 'Fade in')],
+    presets: [
+      { name: 'Swell', params: { length: 1, fade: 0.6 } },
+      { name: 'Suck', params: { length: 0.35, fade: 0.3 } },
+      { name: 'Full', params: { length: 3, fade: 0.15 } },
+      { name: 'Backwards Hit', params: { length: 0.15, fade: 0 } },
+    ],
+  },
 };
+
+/** The intensity dial on every effect: 0 = bypassed, 1 = full (the default). */
+export const intensity = (fx: PadFx) => Math.max(0, Math.min(1, fx.amount ?? 1));
+/** The preset an effect's settings default to (older effects saved with no preset: the first one). */
+export const basePreset = (fx: PadFx): FxPreset => FX_DEFS[fx.type].presets.find((p) => p.name === fx.preset) ?? FX_DEFS[fx.type].presets[0];
+/** Default for one setting (its ↺ value): the preset's value; a note defaults to the drum's note. */
+export function defaultParam(fx: PadFx, key: string, padNote: number): number {
+  if (key === 'note') return Math.max(24, Math.min(96, Math.round(padNote)));
+  const v = basePreset(fx).params[key];
+  return v ?? FX_DEFS[fx.type].params.find((x) => x.key === key)!.min;
+}
+/** Every setting and the intensity back to the defaults. */
+export function resetFx(fx: PadFx, padNote: number): PadFx {
+  const params: Record<string, number> = {};
+  for (const d of FX_DEFS[fx.type].params) params[d.key] = defaultParam(fx, d.key, padNote);
+  const out: PadFx = { ...fx, preset: basePreset(fx).name, params };
+  delete out.amount;
+  return out;
+}
+export const isEdited = (fx: PadFx, padNote: number) =>
+  intensity(fx) !== 1 || FX_DEFS[fx.type].params.some((d) => d.kind !== 'note' && Math.abs(param(fx, d.key) - defaultParam(fx, d.key, padNote)) > 1e-9);
+
+/** Cache key of a reversed hit: everything that shapes the sound before the Reverse (sound, sample, effects above it). */
+export function reverseKey(pad: { voice: string; rootNote: number; pitched: boolean; tuneCents: number; decay: number; shape?: unknown; assetId: string | null; start?: number; end?: number; matchTempo?: boolean; sourceTuning: string },
+  prefix: PadFx[], bpm: number, sr: number, stretch: number): string {
+  return JSON.stringify([pad.voice, pad.rootNote, pad.pitched, pad.tuneCents, pad.decay, pad.shape ?? null, pad.assetId, pad.start ?? null, pad.end ?? null, !!pad.matchTempo, pad.sourceTuning, prefix, bpm, sr, stretch]);
+}
+/** Reversed hits, rendered ahead of time (audio/render.ts prepareReverse); looked up by drumHit. */
+export const REVERSED = new Map<string, AudioBuffer>();
+/** The active effects split at the first Reverse: [before, the reverse, after]. */
+export function splitAtReverse(list: PadFx[]): [PadFx[], PadFx | null, PadFx[]] {
+  const k = list.findIndex((f) => f.type === 'reverse');
+  return k < 0 ? [list, null, []] : [list.slice(0, k), list[k], list.slice(k + 1)];
+}
 
 /** A new effect slot with its first preset (the note, for tuned effects, from the pad's own note). */
 export function newFx(type: PadFxType, padNote: number): PadFx {
@@ -196,7 +243,7 @@ export function fxTail(fx: PadFx, bpm: number): number {
   }
 }
 export const resonatorQ = (decay: number) => 5 + Math.pow(Math.max(0, Math.min(1, decay)), 2) * 400;
-export const padFxTail = (fx: PadFx[] | undefined, bpm: number) => (fx ?? []).reduce((t, f) => t + fxTail(f, bpm), 0);
+export const padFxTail = (fx: PadFx[] | undefined, bpm: number) => activeFx(fx).reduce((t, f) => t + fxTail(f, bpm), 0);
 
 /** Knob read-out. */
 export function fmtParam(d: ParamDef, v: number): string {

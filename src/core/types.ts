@@ -66,9 +66,10 @@ export interface KickShape {
   body?: number; bodyDecay?: number; noise?: number; /** claps: number of bursts and their spacing (s); hats/claps: metallic layer level and pitch */ bursts?: number; spread?: number; metal?: number; metalRatio?: number; /** shaker: attack time (s) */ attack?: number; noiseHz?: number; noiseType?: 'highpass' | 'bandpass' | 'lowpass'; noiseQ?: number; ring?: number; clap?: number;
 }
 
-export type PadFxType = 'tone' | 'crush' | 'drive' | 'vinyl' | 'resonator' | 'ring' | 'space' | 'echo' | 'motion' | 'punch' | 'drop' | 'chop';
+export type PadFxType = 'tone' | 'crush' | 'drive' | 'vinyl' | 'resonator' | 'ring' | 'space' | 'echo' | 'motion' | 'punch' | 'drop' | 'chop' | 'reverse';
 /** One per-drum effect: its type, the preset it started from ('' once a knob is moved) and its settings. */
-export interface PadFx { type: PadFxType; preset: string; params: Record<string, number>; on?: boolean }
+/** `preset` is the preset the settings started from (their defaults); `amount` is the intensity (0..1, default 1). */
+export interface PadFx { type: PadFxType; preset: string; params: Record<string, number>; on?: boolean; amount?: number }
 
 export interface DrumPad {
   id: string;

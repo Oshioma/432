@@ -1,5 +1,5 @@
 import type { PadFx } from '../core/types';
-import { CHOP_BEATS, DROP_SEMIS, ECHO_BEATS, cutoffHz, fxTail, noteHz, param, resonatorQ } from '../core/padFx';
+import { CHOP_BEATS, DROP_SEMIS, ECHO_BEATS, cutoffHz, fxTail, intensity, noteHz, param, resonatorQ } from '../core/padFx';
 
 /**
  * Per-drum effects, built per hit: drum voice → fx 1 → fx 2 → fx 3 → channel. The same code runs live and in
@@ -97,7 +97,7 @@ function shaper(kind: 'warm' | 'hard' | 'fuzz' | 'bits', amt: number): Float32Ar
 export function applyPadFx(
   ctx: BaseAudioContext, input: AudioNode, dest: AudioNode, list: PadFx[], when: number, dur: number, bpm: number, sources: AudioScheduledSourceNode[],
 ): number {
-  const active = list.filter((f) => f.on !== false);
+  const active = list.filter((f) => f.on !== false); // callers pass activeFx (chain order)
   const tail = active.reduce((t, f) => t + fxTail(f, bpm), 0);
   const stopAt = when + dur + tail + 0.15;
   const osc = (type: OscillatorType, hz: number) => {
@@ -116,7 +116,9 @@ export function applyPadFx(
   let node: AudioNode = input;
   for (const fx of active) {
     const P = (k: string) => param(fx, k);
+    const dry = node;
     switch (fx.type) {
+      case 'reverse': break; // drumHit plays the reversed hit (see splitAtReverse); a second Reverse does nothing
       case 'tone': {
         let n: AudioNode = node;
         if (P('drive') > 0.01) { const ws = ctx.createWaveShaper(); ws.curve = shaper('warm', 1 + P('drive') * 6) as Float32Array<ArrayBuffer>; ws.oversample = '2x'; n.connect(ws); n = ws; }
@@ -280,6 +282,14 @@ export function applyPadFx(
         node = n;
         break;
       }
+    }
+    // intensity dial: blend the effect with what went into it
+    const amt = intensity(fx);
+    if (amt < 0.999 && node !== dry) {
+      const sum = gain(1);
+      dry.connect(gain(1 - amt)).connect(sum);
+      node.connect(gain(amt)).connect(sum);
+      node = sum;
     }
   }
   node.connect(dest);

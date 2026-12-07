@@ -1,5 +1,5 @@
 import { ensurePadFxWorklet } from './padFx';
-import { padFxTail } from '../core/padFx';
+import { activeFx, padFxTail, REVERSED, reverseKey, splitAtReverse } from '../core/padFx';
 import { collectEvents, type ScheduledEvent } from '../core/schedule';
 import { applyMixer, buildChannel, createMixGraph, scheduleAutomation, type Channel } from './mixer';
 import { beatsToSec, projectEndBeat } from '../core/project';
@@ -32,12 +32,42 @@ export function neededRenders(p: Project, withOriginals = false): { assetId: str
 }
 
 /** Decode every referenced original and render every needed derivative (pitch / tempo / regions). */
-export async function prepareAudio(p: Project, withOriginals = false): Promise<{ buffers: Map<string, AudioBuffer>; durations: Record<string, number> }> {
+export async function prepareAudio(p: Project, withOriginals = false, sampleRate?: number): Promise<{ buffers: Map<string, AudioBuffer>; durations: Record<string, number> }> {
   const buffers = new Map<string, AudioBuffer>();
   const ids = referencedAssets(p);
   await Promise.all(ids.map(async (id) => buffers.set(id, await getDecoded(id))));
   await Promise.all(neededRenders(p, withOriginals).map(async ({ assetId, spec }) => buffers.set(bufKey(assetId, spec), await getRendered(assetId, spec))));
+  if (sampleRate) await prepareReverse(p, buffers, sampleRate);
   return { buffers, durations: await assetDurations(ids) };
+}
+
+/** Drum pads with a Reverse effect: render each hit (with the effects above the Reverse) once, reversed, into REVERSED. */
+export async function prepareReverse(p: Project, buffers: Map<string, AudioBuffer>, sr: number) {
+  const jobs: Promise<void>[] = [];
+  for (const t of p.tracks) for (const pad of t.drums?.pads ?? []) {
+    const [before, rev] = splitAtReverse(activeFx(pad.fx));
+    if (!rev) continue;
+    const spec = padSpec(pad, p.bpm, t.drums?.slicer);
+    const sample = pad.assetId ? bufferFor(buffers, pad.assetId, spec) ?? null : null;
+    if (pad.assetId && !sample) continue;
+    const key = reverseKey(pad, before, p.bpm, sr, spec.stretch);
+    if (REVERSED.has(key)) continue;
+    jobs.push((async () => {
+      const len = Math.min(8, (sample ? sample.duration : Math.max(0.05, pad.decay)) + 0.15 + padFxTail(before, p.bpm));
+      const oc = new OfflineAudioContext(2, Math.ceil(len * sr), sr);
+      await ensurePadFxWorklet(oc);
+      drumHit(oc, oc.destination, { ...pad, gain: 1, fx: before, mute: false, solo: false }, 1, 0, null, sample, spec.stretch, p.bpm);
+      const b = await oc.startRendering();
+      // drop the silent end, then reverse: the tail comes first, the attack last
+      let last = 0;
+      for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = d.length - 1; i > last; i--) if (Math.abs(d[i]) > 1e-4) { last = i; break; } }
+      const n = Math.max(1, last + 1), out = new AudioBuffer({ numberOfChannels: 2, length: n, sampleRate: sr });
+      for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), o = out.getChannelData(c); for (let i = 0; i < n; i++) o[i] = d[n - 1 - i]; }
+      if (REVERSED.size > 200) REVERSED.delete(REVERSED.keys().next().value!);
+      REVERSED.set(key, out);
+    })());
+  }
+  await Promise.all(jobs);
 }
 
 export function bufferFor(buffers: Map<string, AudioBuffer>, assetId: string, spec: RenderSpec) {
@@ -147,7 +177,7 @@ export async function renderProject(p: Project, opts: ExportOptions = {}): Promi
   const from = opts.from ?? 0;
   const to = opts.to ?? Math.max(projectEndBeat(p), 1);
   const tail = opts.tail ?? effectTail(p);
-  const { buffers, durations } = await prepareAudio(p);
+  const { buffers, durations } = await prepareAudio(p, false, sr);
   const seconds = beatsToSec(to - from, p.bpm) + tail;
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   await ensurePadFxWorklet(ctx);

@@ -21,17 +21,29 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   );
 }
 
-export function Knob({ label, value, min, max, step = 0.01, onChange, fmt, coalesce }: {
-  label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; fmt?: (v: number) => string; coalesce?: string;
+/** A labelled slider. With `def`, a ↺ button (and double-clicking the slider) puts it back to its default. */
+export function Knob({ label, value, min, max, step = 0.01, onChange, fmt, coalesce, def, testid }: {
+  label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; fmt?: (v: number) => string; coalesce?: string; def?: number; testid?: string;
 }) {
   void coalesce;
+  const changed = def != null && Math.abs(value - def) > step / 2;
   return (
-    <label className="knob">
+    <label className="knob" data-testid={testid}>
       <span>{label}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))}
+        onDoubleClick={() => { if (changed) onChange(def!); }} title={def != null ? 'Double-click to reset' : undefined} />
       <span className="mono">{fmt ? fmt(value) : value.toFixed(2)}</span>
+      {def != null
+        ? <button type="button" className="ghost reset" data-testid={testid ? `${testid}-reset` : undefined} disabled={!changed} title={changed ? `Back to ${fmt ? fmt(def) : def}` : 'At its default'}
+            onClick={(e) => { e.preventDefault(); onChange(def); }}>↺</button>
+        : <span />}
     </label>
   );
+}
+
+/** ↺ for a setting that isn't a slider (a menu): shown when it differs from its default. */
+export function ResetButton({ changed, onReset, what, testid }: { changed: boolean; onReset: () => void; what: string; testid?: string }) {
+  return <button type="button" className="ghost reset" data-testid={testid} disabled={!changed} title={changed ? `Back to ${what}` : 'At its default'} onClick={onReset}>↺</button>;
 }
 
 export function Menu({ anchor, onClose, children }: { anchor: DOMRect; onClose: () => void; children: React.ReactNode }) {

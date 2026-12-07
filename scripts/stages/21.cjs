@@ -6,7 +6,7 @@
 const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
-const TYPES = ['tone', 'crush', 'drive', 'vinyl', 'resonator', 'ring', 'space', 'echo', 'motion', 'punch', 'drop', 'chop'];
+const TYPES = ['tone', 'crush', 'drive', 'vinyl', 'resonator', 'ring', 'space', 'echo', 'motion', 'punch', 'drop', 'chop', 'reverse'];
 
 stages[21] = async (browser) => {
   const { page, errors } = await open(browser);
@@ -51,7 +51,7 @@ stages[21] = async (browser) => {
     rows.push(`${type} ${rel.toFixed(2)}`);
     if (nan || peak < 0.01 || rel < 0.05 || peak > 4) bad.push(`${type} (diff ${rel.toFixed(3)}, peak ${peak.toFixed(2)}, NaN ${nan})`);
   }
-  ok('All 12 effects change the exported snare hit (audible, no NaN, no runaway level)', bad.length === 0, bad.length ? 'BAD ' + bad.join(', ') : rows.join(' · '));
+  ok('All 13 effects change the exported snare hit (audible, no NaN, no runaway level)', bad.length === 0, bad.length ? 'BAD ' + bad.join(', ') : rows.join(' · '));
 
   // tails survive in the export
   const dryClap = await renderHit(CL, []);
@@ -71,6 +71,19 @@ stages[21] = async (browser) => {
   ok('Tuned effects land on 432 notes: the Resonator on A4 rings at 432 Hz; Pitch Drop by a fifth ends on the 808’s note − 7 semitones (±10 ¢)',
     Math.abs(rc) < 10 && Math.abs(dc) < 10, `resonator ${rHz.toFixed(2)} Hz (${rc.toFixed(1)} ¢) · drop ${dHz.toFixed(2)} / ${want.toFixed(2)} Hz (${dc.toFixed(1)} ¢)`);
 
+  // Reverse: the clap swells up into its attack (loudest at the end); intensity 0 = untouched
+  const rv = await renderHit(CL, [{ type: 'reverse', preset: 'x', params: { length: 0.4, fade: 0.3 }, on: true }]);
+  const lastLoud = (d, sr) => { let k = 0; for (let i = 0; i < Math.min(d.length, sr); i++) if (Math.abs(d[i]) > 0.01) k = i; return k / sr; };
+  const argmax = (d, sr) => { let m = 0, k = 0; for (let i = 0; i < Math.min(d.length, sr); i++) if (Math.abs(d[i]) > m) { m = Math.abs(d[i]); k = i; } return k / sr; };
+  const zero = await renderHit(CL, [{ type: 'echo', preset: 'x', params: { time: 2, feedback: 0.5, tone: 0.6, mix: 0.6 }, on: true, amount: 0 }]);
+  const half = await renderHit(CL, [{ type: 'echo', preset: 'x', params: { time: 2, feedback: 0.5, tone: 0.6, mix: 0.6 }, on: true, amount: 0.5 }]);
+  const full = await renderHit(CL, [{ type: 'echo', preset: 'x', params: { time: 2, feedback: 0.5, tone: 0.6, mix: 0.6 }, on: true }]);
+  let zd = 0; for (let k = 0; k < zero.d.length; k++) zd = Math.max(zd, Math.abs(zero.d[k] - (dryClap.d[k] ?? 0)));
+  const eh = rms(half.d, 0.25, 0.4, half.sr), ef = rms(full.d, 0.25, 0.4, full.sr);
+  ok('Reverse: the clap plays backwards and peaks at its end (its length, up to 0.4 s); Intensity 0% leaves the hit untouched, 50% halves the echo',
+    argmax(dryClap.d, dryClap.sr) < 0.05 && argmax(rv.d, rv.sr) > 0.15 && argmax(rv.d, rv.sr) > lastLoud(rv.d, rv.sr) - 0.06 && argmax(rv.d, rv.sr) < 0.42 && zd < 1e-4 && Math.abs(eh / ef - 0.5) < 0.08,
+    `peak at ${argmax(dryClap.d, dryClap.sr).toFixed(3)} s → ${argmax(rv.d, rv.sr).toFixed(3)} s reversed (ends ${lastLoud(rv.d, rv.sr).toFixed(3)} s) · intensity 0 max diff ${zd.toExponential(1)} · echo 50% / 100% = ${(eh / ef).toFixed(2)}`);
+
   // the crusher holds samples (worklet loaded in the export)
   const cr = await renderHit(SN, [{ type: 'crush', preset: 'x', params: { bits: 6, rate: 4, mix: 1 }, on: true }]);
   let same = 0, n = 0; for (let k = 1; k < Math.round(0.15 * cr.sr); k++) { if (Math.abs(cr.d[k]) > 1e-4) { n++; if (cr.d[k] === cr.d[k - 1]) same++; } }
@@ -79,35 +92,62 @@ stages[21] = async (browser) => {
   // ---- UI
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'clip', drumPad: 1, drumFx: false, drumAdjust: false }); });
   await page.click('[data-testid=pad-fx]');
-  await page.selectOption('[data-testid=fx-add]', 'crush');
-  await page.selectOption('[data-testid=fx-add]', 'space');
-  await page.selectOption('[data-testid=fx-add]', 'resonator');
+  const listed = await page.$$eval('[data-testid^=fx-on-]', (els) => els.map((e) => e.getAttribute('data-testid').slice(6) + (e.checked ? '+' : '')));
+  ok('FX lists all 13 effects in chain order (Reverse first, Space last), every one off', listed.length === 13 && listed[0] === 'reverse' && listed[12] === 'space' && listed.every((x) => !x.endsWith('+')) && !(await page.isVisible('[data-testid=fx-preset-space]')), listed.join(','));
+  await page.click('[data-testid=fx-on-space]');
+  await page.click('[data-testid=fx-on-crush]');
+  await page.click('[data-testid=fx-on-resonator]');
   const pad = () => H(page, () => JSON.parse(JSON.stringify(window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[1])));
+  const sp = (p) => p.fx.find((f) => f.type === 'space');
   let p = await pad();
-  const full = await page.$eval('[data-testid=fx-add]', (s) => s.disabled);
   const btn = await page.textContent('[data-testid=pad-fx]');
-  ok('FX ▸ adds up to 3 effects to the chosen drum, each starting on its first preset; the button shows the count; a 4th is refused',
-    p.fx.map((f) => `${f.type}:${f.preset}`).join(',') === 'crush:12-bit Classic,space:Small Room,resonator:Hollow' && full && /FX · 3/.test(btn) && p.fx[2].params.note === p.rootNote,
-    `${p.fx.map((f) => `${f.type}:${f.preset}`).join(', ')} · ${btn.trim()} · note ${p.fx[2].params.note}/${p.rootNote}`);
+  ok('Switching effects on adds them in chain order on their first preset; the button shows the count; tuned ones start on the drum’s note',
+    p.fx.map((f) => `${f.type}:${f.preset}`).join(',') === 'crush:12-bit Classic,resonator:Hollow,space:Small Room' && /FX · 3/.test(btn) && p.fx[1].params.note === p.rootNote,
+    `${p.fx.map((f) => `${f.type}:${f.preset}`).join(', ')} · ${btn.trim()} · note ${p.fx[1].params.note}/${p.rootNote}`);
 
-  await page.selectOption('[data-testid=fx-preset-1]', 'Hall');
+  await page.selectOption('[data-testid=fx-preset-space]', 'Hall');
   p = await pad();
-  const hall = p.fx[1].preset === 'Hall' && p.fx[1].params.size === 0.7;
-  const knob = page.locator('[data-testid=fx-1] input[type=range]').first();
-  await knob.fill('0.9');
+  const hall = sp(p).preset === 'Hall' && sp(p).params.size === 0.7;
+  await page.locator('[data-testid=fx-space-size] input[type=range]').fill('0.9');
+  await page.locator('[data-testid=fx-space-mix] input[type=range]').fill('0.8');
+  await page.locator('[data-testid=fx-space-amount] input[type=range]').fill('0.5');
   p = await pad();
-  ok('Choosing a preset sets its knobs; moving a knob makes it Custom', hall && p.fx[1].preset === '' && p.fx[1].params.size === 0.9 && (await page.$eval('[data-testid=fx-preset-1]', (s) => s.value)) === '', JSON.stringify(p.fx[1]));
+  const edited = sp(p).preset === 'Hall' && sp(p).params.size === 0.9 && sp(p).amount === 0.5 && await page.isVisible('[data-testid=fx-edited-space]');
+  await page.click('[data-testid=fx-space-size-reset]');
+  p = await pad();
+  const one = sp(p).params.size === 0.7 && sp(p).params.mix === 0.8 && sp(p).amount === 0.5;
+  await page.click('[data-testid=fx-space-amount-reset]');
+  p = await pad();
+  const amt = sp(p).amount == null && sp(p).params.mix === 0.8;
+  await page.click('[data-testid=fx-reset-space]');
+  p = await pad();
+  const all = sp(p).params.mix === 0.35 && !(await page.isVisible('[data-testid=fx-edited-space]')) && (await page.isDisabled('[data-testid=fx-reset-space]'));
+  ok('A preset sets every dial; moved dials show “edited”; ↺ puts one dial (or the Intensity) back to the preset’s value; Reset puts them all back',
+    hall && edited && one && amt && all, JSON.stringify({ hall, edited, one, amt, all }));
+  await page.locator('[data-testid=fx-space-size] input[type=range]').fill('0.9');
 
-  await page.click('[data-testid=fx-on-0]');
-  await page.click('[data-testid=fx-remove-2]');
+  await page.click('[data-testid=fx-on-space]');
   p = await pad();
-  const offOk = p.fx.length === 2 && p.fx[0].on === false;
+  const offKeeps = sp(p).on === false && sp(p).params.size === 0.9 && !(await page.isVisible('[data-testid=fx-space-size]'));
+  await page.click('[data-testid=fx-on-space]');
+  p = await pad();
+  const backOn = sp(p).on === true && sp(p).params.size === 0.9 && sp(p).preset === 'Hall';
+  await page.click('[data-testid=fx-on-crush]');
   await page.click('[data-testid="sound-Glass"]', { clickCount: 2 });
   await page.waitForFunction(() => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.pads[1].preset === 'Glass');
   p = await pad();
-  ok('An effect can be switched off or removed; choosing another sound keeps the drum’s effects', offOk && p.fx.length === 2 && p.fx[1].type === 'space', p.fx.map((f) => `${f.type}${f.on === false ? '(off)' : ''}`).join(', '));
-  for (let k = 0; k < 8; k++) await page.keyboard.press('Control+z');
+  ok('Switching an effect off keeps its settings (and on again brings them back); choosing another sound keeps the drum’s effects',
+    offKeeps && backOn && p.fx.find((f) => f.type === 'crush').on === false && sp(p).params.size === 0.9, JSON.stringify({ offKeeps, backOn, fx: p.fx.map((f) => `${f.type}${f.on === false ? '(off)' : ''}`) }));
+  for (let k = 0; k < 30; k++) await page.keyboard.press('Control+z');
   p = await pad();
-  ok('Undo steps back through the effect edits to none', !p.fx || p.fx.length === 0, JSON.stringify(p.fx ?? null));
+  ok('Undo steps back through the effect edits to none', !p.fx || p.fx.every((f) => f.on === false) || p.fx.length === 0, JSON.stringify(p.fx ?? null));
+  // the drum's own dials: ↺ back to the sound's values
+  await page.click('[data-testid=pad-adjust]');
+  await page.locator('[data-testid=pad-level] input[type=range]').fill('1.3');
+  await page.locator('[data-testid=pad-tune] input[type=range]').fill('25');
+  const moved = await pad();
+  await page.click('[data-testid=pad-level-reset]'); await page.click('[data-testid=pad-tune-reset]');
+  const back = await pad();
+  ok('Adjust dials have ↺ too: Level and Tune go back to the sound’s own values', moved.gain === 1.3 && moved.tuneCents === 25 && Math.abs(back.gain - 0.8) < 1e-9 && back.tuneCents === 0, `${moved.gain}/${moved.tuneCents} → ${back.gain}/${back.tuneCents}`);
   ok('No page errors during Stage 21', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

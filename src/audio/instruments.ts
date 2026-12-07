@@ -1,4 +1,5 @@
 import { applyPadFx } from './padFx';
+import { REVERSED, activeFx, intensity, param, reverseKey, splitAtReverse } from '../core/padFx';
 import { centsToRatio, midiToFreq, referenceFor, samplerPlaybackRate, PROJECT_A4 } from '../core/tuning';
 import { DESIGNED_HZ } from '../core/drumPitch';
 import type { DrumPad, SampleZone, SamplerParams, SynthParams } from '../core/types';
@@ -206,7 +207,7 @@ export function drumHit(
   const out = ctx.createGain();
   out.gain.value = pad.gain * (0.3 + 0.7 * velocity);
   // per-drum effects sit between the voice and the channel; `post` lets a kill silence their tails too
-  const fxList = (pad.fx ?? []).filter((f) => f.on !== false);
+  const fxList = activeFx(pad.fx);
   const post = fxList.length ? ctx.createGain() : null;
   if (post) post.connect(dest); else out.connect(dest);
   const sources: AudioScheduledSourceNode[] = [];
@@ -459,7 +460,29 @@ export function drumHit(
       break;
     }
   }
-  if (post) end += applyPadFx(ctx, out, post, fxList, when, end - when, bpm, sources);
+  if (post) {
+    const [before, rev, after] = splitAtReverse(fxList);
+    const revBuf = rev ? REVERSED.get(reverseKey(pad, before, bpm, ctx.sampleRate, stretch)) : undefined;
+    if (!rev || !revBuf) end += applyPadFx(ctx, out, post, rev ? [...before, ...after] : fxList, when, end - when, bpm, sources);
+    else {
+      // Reverse: the hit (through the effects above it) was rendered ahead and reversed; play its last `length`
+      // seconds so it swells into the attack, blended with the forward hit by the intensity dial
+      const amt = intensity(rev);
+      const mid = ctx.createGain();
+      let fwdEnd = end;
+      if (amt < 0.999) { const fwd = ctx.createGain(); fwd.gain.value = 1 - amt; fwdEnd += applyPadFx(ctx, out, fwd, before, when, end - when, bpm, sources); fwd.connect(mid); }
+      const L = Math.min(revBuf.duration, Math.max(0.02, param(rev, 'length')));
+      const src = ctx.createBufferSource(); src.buffer = revBuf;
+      const g = ctx.createGain(), peak = pad.gain * (0.3 + 0.7 * velocity) * amt, fade = param(rev, 'fade') * L;
+      g.gain.setValueAtTime(fade > 0.002 ? 0 : peak, when);
+      if (fade > 0.002) g.gain.linearRampToValueAtTime(peak, when + fade);
+      src.connect(g).connect(mid);
+      src.start(when, revBuf.duration - L, L); src.stop(when + L + 0.01);
+      sources.push(src);
+      const dryEnd = Math.max(fwdEnd, when + L);
+      end = dryEnd + applyPadFx(ctx, mid, post, after, when, dryEnd - when, bpm, sources);
+    }
+  }
   const v: Voice = {
     end,
     release() { /* one-shot */ },

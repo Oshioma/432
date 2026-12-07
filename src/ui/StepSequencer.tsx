@@ -9,7 +9,7 @@ import * as C from '../app/controller';
 import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
 import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, kitTuning, snapPadTo432, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
 import type { DrumClip, DrumPad, Track } from '../core/types';
-import { FilePick, Knob, StatusChip } from './common';
+import { FilePick, Knob, ResetButton, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
 import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
@@ -106,6 +106,11 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
     const t = projectStore.get().project?.tracks.find((x) => x.id === track.id);
     if (!wasAll && t?.drums && kitTuning(t.drums.pads).allAt432) toast(`✓ All beats on ${track.name} are at A4 = 432 Hz`, 'ok', 4000);
   };
+  // ↺ defaults: the values of the sound in use (built-in or Custom); tune and pitch default to 0
+  const base = kept ? allSounds.find((x) => x.key === kept) : undefined;
+  const defRoot = base ? (base.pad?.rootNote ?? base.rootNote) : undefined;
+  const defGain = base ? (base.pad?.gain ?? base.gain) : 0.8;
+  const defDecay = base ? (base.pad?.decay ?? base.decay) : undefined;
   const onGrid = pad.voice !== 'sample' && (pad.pitched || fixedPitch) && pad.tuneCents === 0;
   const padNote = pad.voice === 'sample' && pad.pitched
     ? (pad.sourceTuning === 'unknown' ? { tone: 'unknown', text: 'source tuning? (choose below)' } : { tone: 'ok', text: `✓ on 432 · ${noteName(pad.rootNote)}` })
@@ -199,6 +204,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
             <select value={pad.rootNote} onChange={(e) => updTuning((p) => { p.rootNote = parseInt(e.target.value); })}>
               {Array.from({ length: 61 }, (_, i) => i + 24).map((n) => <option key={n} value={n}>{noteName(n)}</option>)}
             </select>
+            {defRoot != null && <ResetButton changed={pad.rootNote !== defRoot} what={noteName(defRoot)} testid="pad-root-reset" onReset={() => updTuning((p) => { p.rootNote = defRoot; })} />}
             <span className="faint mono">{pad.voice === 'sample' ? '' : `${(midiToFreq(pad.rootNote) * centsToRatio(pad.tuneCents)).toFixed(2)} Hz`}</span>
           </label>
           {bodyHz != null && (
@@ -209,7 +215,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
               <span className="faint">{keyName} → {noteName(keyNoteNear(bodyHz, tonic))}</span>
             </div>
           )}
-          <Knob label="Tune" min={-100} max={100} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => updTuning((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />
+          <Knob label="Tune" min={-100} max={100} step={1} value={pad.tuneCents} def={0} testid="pad-tune" fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => updTuning((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />
           {pad.voice === 'sample' && (
             <label className="row small">Sample source
               <select value={pad.sourceTuning} onChange={(e) => updTuning((p) => { p.sourceTuning = e.target.value as DrumPad['sourceTuning']; })}>
@@ -219,11 +225,11 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
           )}
         </>
       )}
-      <Knob label="Level" min={0} max={1.5} value={pad.gain} onChange={(v) => upd((p) => { p.gain = v; }, `g-${pad.id}`)} />
-      {pad.voice !== 'sample' && <Knob label="Decay" min={0.02} max={2} value={pad.decay} fmt={(v) => `${v.toFixed(2)} s`} onChange={(v) => upd((p) => { p.decay = v; }, `d-${pad.id}`)} />}
+      <Knob label="Level" min={0} max={1.5} value={pad.gain} def={defGain} testid="pad-level" onChange={(v) => upd((p) => { p.gain = v; }, `g-${pad.id}`)} />
+      {pad.voice !== 'sample' && <Knob label="Decay" min={0.02} max={2} value={pad.decay} def={defDecay} testid="pad-decay" fmt={(v) => `${v.toFixed(2)} s`} onChange={(v) => upd((p) => { p.decay = v; }, `d-${pad.id}`)} />}
       {pad.voice === 'sample' && (
         <>
-          {!pad.pitched && <Knob label="Pitch" min={-1200} max={1200} step={1} value={pad.tuneCents} fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />}
+          {!pad.pitched && <Knob label="Pitch" min={-1200} max={1200} step={1} value={pad.tuneCents} def={0} testid="pad-pitch" fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />}
           <span className="small faint">Pitch keeps the slice length (independent of tempo).</span>
           {slices.length > 0 && pad.assetId === track.drums!.slicer?.assetId && (
             <label className="row small">Slice

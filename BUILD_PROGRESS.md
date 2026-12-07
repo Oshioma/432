@@ -678,7 +678,7 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Playback and export use the same per-hit chain. Exports add the longest effect tail.
   - Vinyl/Tape wobble moves the pitch around its note (it averages on the note).
   - The crusher's hold phase can differ by a few samples between live playback and the export.
-- Reverse was left for a later round: synthesised drums would need pre-rendering.
+- Reverse came in Stage 22.
 - Checks:
   - stage 21 passes 9/9:
     - every effect changes the exported hit;
@@ -689,3 +689,36 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
     - the UI adds 3 effects, changes presets and knobs, switches off, removes, keeps effects across a sound change, and undoes;
   - new unit tests in `tests/padFx.test.ts`; unit tests pass 68/68;
   - full browser suite (stages 1–3, 5–21): 290/291. The one failure was a timing flake in stage 13 (a Lo-fi file still downloading); stages 12 and 13 now wait for the sound, and pass 26/26.
+
+## Stage 22 — Reverse, Intensity dials, ↺ resets, all effects listed
+
+- **FX shows all 13 effects, every one off by default**, in chain order:
+  - Reverse → Tone → Punch → Drive → Crush → Vinyl/Tape → Resonator → Ring → Pitch Drop → Motion → Chop/Pan → Echo → Space.
+  - Tick an effect to switch it on; its preset, dials and Reset then appear.
+  - Switching it off keeps its settings. The 3-effect limit, the add menu, ↑ and × are gone.
+  - `activeFx` in `core/padFx.ts` picks the effects that are on, in chain order.
+- **Reverse** (13th effect):
+  - Knobs: length, fade-in. Presets: Swell, Suck, Full, Backwards Hit.
+  - How it works:
+    - the hit is rendered offline once, then reversed and cached (`prepareReverse` in `audio/render.ts`, the `REVERSED` cache);
+    - live, the engine prepares it on load, when you hit the drum, and when the project changes while playing;
+    - the export prepares it at the export's sample rate.
+  - Playback takes the last `length` seconds of the reversed hit, so it swells into the attack; it can't be longer than the hit itself.
+- **Intensity dial** on every effect:
+  - It blends the effect's input with its output: 0% bypasses it, 100% is the full effect.
+  - Default 100%. For Reverse it blends the forward and reversed hits.
+- **↺ resets**:
+  - Every effect dial and menu has its own ↺, and so does Intensity. Double-clicking a dial does the same.
+  - A dial's default is its preset's value. A tuned note's default is the drum's note, or the song key.
+  - "edited" marks a moved effect, and Reset puts the whole effect back on its preset.
+  - The Adjust dials (Tune, Level, Decay, Pitch, Root) have ↺ back to the chosen sound's own values.
+- Checks:
+  - stage 21 now passes 12/12:
+    - all 13 listed and off;
+    - switching on adds effects in chain order;
+    - preset, edited, ↺ and Reset;
+    - off keeps the settings;
+    - Reverse peaks at the end of the reversed clap;
+    - Intensity 0% is identical to dry, and 50% halves the echo;
+    - Adjust ↺.
+  - unit tests pass 71/71.

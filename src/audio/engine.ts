@@ -1,4 +1,6 @@
 import { ensurePadFxWorklet } from './padFx';
+import { REVERSED, activeFx, reverseKey, splitAtReverse } from '../core/padFx';
+import { prepareReverse } from './render';
 import { collectEvents, TransportClock } from '../core/schedule';
 import { secPerBeat } from '../core/project';
 import type { SynthParams, DrumPad, Project, Track } from '../core/types';
@@ -109,6 +111,8 @@ export class AudioEngine {
   setProject(p: Project) {
     const prev = this.project;
     this.project = p;
+    // a Reverse added or changed while playing: render its reversed hit in the background (forward until ready)
+    if (this.playing) void prepareReverse(p, this.buffers, this.ctx.sampleRate).catch(() => {});
     if (prev && this.playing && prev.bpm !== p.bpm) {
       // re-anchor the transport at the current position with the new tempo
       const now = this.ctx.currentTime;
@@ -149,7 +153,7 @@ export class AudioEngine {
     const q = this.padPreview || this.synthPreview ? { ...p, tracks: p.tracks.map((t) => this.withPreview(t)) } : p;
     // built-in recorded instruments are fetched the first time a project needs them
     await Promise.all(q.tracks.map((t) => (t.synth?.sample ? ensureSynthAudio(t.synth) : null)));
-    const r = await prepareAudio(q, this.auditionOriginal);
+    const r = await prepareAudio(q, this.auditionOriginal, this.ctx.sampleRate);
     this.buffers = r.buffers;
     this.durations = r.durations;
   }
@@ -289,6 +293,10 @@ export class AudioEngine {
       if (pad) {
         const spec = padSpec(pad, this.project.bpm, t.drums.slicer);
         if (pad.assetId && !bufferFor(this.buffers, pad.assetId, spec)) await this.prepare();
+        else { // a Reverse effect needs its reversed hit rendered first
+          const [before, rev] = splitAtReverse(activeFx(pad.fx));
+          if (rev && !REVERSED.has(reverseKey(pad, before, this.project.bpm, this.ctx.sampleRate, spec.stretch))) await this.prepare();
+        }
         v = drumHit(this.ctx, ch.input, pad, velocity, this.ctx.currentTime + 0.005, null, pad.assetId ? bufferFor(this.buffers, pad.assetId, spec) ?? null : null, spec.stretch, this.project.bpm);
       }
     }

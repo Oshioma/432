@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { FX_DEFS, FX_TYPES, MAX_PAD_FX, fxTail, newFx, noteHz, padFxTail, withPreset } from '../src/core/padFx';
+import { FX_DEFS, FX_TYPES, activeFx, defaultParam, fxTail, intensity, isEdited, newFx, noteHz, padFxTail, resetFx, splitAtReverse, withPreset } from '../src/core/padFx';
 import { LIBRARIES, snapshotPad, withSound } from '../src/core/padSounds';
 import { defaultDrumPads } from '../src/core/project';
 
-test('12 per-drum effects, each with presets whose settings are all within its knobs', () => {
-  expect(FX_TYPES).toHaveLength(12);
-  expect(MAX_PAD_FX).toBe(3);
+test('13 per-drum effects, each with presets whose settings are all within its knobs', () => {
+  expect(FX_TYPES).toHaveLength(13);
+  expect(FX_TYPES[0]).toBe('reverse');
   for (const t of FX_TYPES) {
     const d = FX_DEFS[t];
     expect(d.presets.length, t).toBeGreaterThanOrEqual(3);
@@ -39,4 +39,33 @@ test('a drum keeps its effects when another sound is chosen, and they are saved 
     expect(withSound(pad, s).fx?.[0].type).toBe('crush');
   }
   expect(snapshotPad(pad).fx?.[0].type).toBe('crush');
+});
+
+test('intensity and defaults: a dial’s default is its preset’s value; Reset puts every dial and the intensity back', () => {
+  const fx = withPreset(newFx('space', 60), 'Hall');
+  expect(intensity(fx)).toBe(1);
+  expect(isEdited(fx, 60)).toBe(false);
+  const moved = { ...fx, amount: 0.4, params: { ...fx.params, size: 0.95, mix: 0.1 } };
+  expect(isEdited(moved, 60)).toBe(true);
+  expect(defaultParam(moved, 'size', 60)).toBe(0.7);
+  const back = resetFx(moved, 60);
+  expect(back.preset).toBe('Hall');
+  expect(back.params).toEqual(FX_DEFS.space.presets.find((p) => p.name === 'Hall')!.params);
+  expect(intensity(back)).toBe(1);
+  expect(isEdited(back, 60)).toBe(false);
+  const res = { ...newFx('resonator', 50), params: { ...newFx('resonator', 50).params, note: 62 } };
+  expect(defaultParam(res, 'note', 50)).toBe(50);
+  expect(isEdited(res, 50)).toBe(false); // a different note is a choice, not an edit… but ↺ still offers the drum's note
+});
+
+test('Reverse splits the chain: effects above it are reversed with the hit, those below process the reversed hit', () => {
+  const [a, b, c] = [newFx('echo', 60), newFx('reverse', 60), newFx('crush', 60)];
+  expect(splitAtReverse([a, b, c])).toEqual([[a], b, [c]]);
+  expect(splitAtReverse([a, c])).toEqual([[a, c], null, []]);
+});
+
+test('activeFx keeps only the effects that are on, in chain order (Reverse first, Space last)', () => {
+  const list = [newFx('space', 60), { ...newFx('drive', 60), on: false }, newFx('crush', 60), newFx('reverse', 60)];
+  expect(activeFx(list).map((f) => f.type)).toEqual(['reverse', 'crush', 'space']);
+  expect(activeFx(undefined)).toEqual([]);
 });
