@@ -241,7 +241,7 @@ export function InstrumentPanel({ t }: { t: Track }) {
           <div className="kitbar">
             <label className="row">Kit
               <select data-testid="kit-select" value={t.drums!.kit && DRUM_KITS[t.drums!.kit.name] ? t.drums!.kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(t.id, e.target.value); }}>
-                {!(t.drums!.kit && DRUM_KITS[t.drums!.kit.name]) && <option value="">{t.drums!.kit?.name ?? 'Electronic'}</option>}
+                {!(t.drums!.kit && DRUM_KITS[t.drums!.kit.name]) && <option value="">{t.drums!.kit?.name ?? 'Choose a kit…'}</option>}
                 {Object.keys(DRUM_KITS).map((k) => <option key={k}>{k}</option>)}
               </select>
             </label>
