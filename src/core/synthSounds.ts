@@ -1,5 +1,6 @@
 import type { SynthParams, Track } from './types';
 import { SYNTH_PRESETS } from './project';
+import { RECORDED_KEYS } from './recordedKeys';
 
 /**
  * Sound libraries for synth tracks (Bass, Keys, Pads), browsed like the drum pads: category chips, 9 sounds each,
@@ -359,11 +360,29 @@ const PADS: [string, SynthSound[]][] = [
 
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
 
+/**
+ * “Recorded”: real CC0 instruments (VCSL), multisampled — a recording every 2 semitones where the library has one,
+ * every zone retuned so it sits exactly on the 432 grid. The files are fetched the first time the sound is clicked.
+ */
+export const RECORDED_SYNTH_CATEGORY = 'Recorded';
+const recordedCategory = (family: SynthFamily): Cat => ({
+  name: RECORDED_SYNTH_CATEGORY,
+  sounds: (RECORDED_KEYS[family] ?? []).map((r) => ({
+    key: r.name, name: r.name, desc: r.desc,
+    params: {
+      preset: r.name, wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
+      attack: 0.003, decay: 1, sustain: 1, release: r.loop ? 0.25 : 0.6, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.9,
+      sample: { zones: r.zones.map((z) => ({ note: z.note, assetId: z.id, file: z.file, ...(z.loopEnd !== undefined ? { loopStart: z.loopStart, loopEnd: z.loopEnd } : {}) })) },
+    },
+  })),
+});
+
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {
   synthbass: { label: 'Bass', categories: build(BASS), sounds: [], audition: [33] }, // A1
   keys: { label: 'Keys', categories: build(KEYS), sounds: [], audition: [57, 60, 64] }, // A minor chord
   synthpad: { label: 'Pad', categories: build(PADS), sounds: [], audition: [57, 60, 64] },
 };
+for (const f of SYNTH_FAMILIES) if (RECORDED_KEYS[f]?.length) SYNTH_LIBRARIES[f].categories.push(recordedCategory(f));
 for (const l of Object.values(SYNTH_LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);
 
 const BASS_PRESETS = ['Deep Bass', 'Round Sub', 'Solid Bass', 'Pluck Bass'];

@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Build the “Recorded” Bass and Keys instruments: real CC0 multisamples (VCSL — see recorded_keys.json, SOUNDS.md).
+
+For each instrument, pick the library's note recordings inside the instrument's range, at most one every 2 semitones
+(as dense as the library has them). For every zone:
+  * decode to mono 44.1 kHz and measure the fundamental (harmonic search around the labelled note, then the
+    interpolated peaks of the first partials, divided by their partial number);
+  * resample so that fundamental lands exactly on the nearest note of the A4 = 432 Hz grid, then measure again;
+  * start 3 ms before the onset, keep at most 4 s; decaying sounds end where they fall 60 dB below their peak,
+    sustaining ones (organs, sax, recorder) get a seamless loop: a whole number of cycles of the new pitch,
+    crossfaded so the loop end flows into the loop start;
+  * one gain per instrument (loudest zone at -1 dBFS) so the natural balance across the range is kept;
+  * save as 16-bit FLAC in public/samples/recorded-keys/.
+Writes src/core/recordedKeys.ts (zones, loop points, content hashes = the app's asset ids).
+
+Usage:
+  python3 scripts/samples/build_recorded_keys.py --list <tree.txt>       print the VCSL paths needed
+  python3 scripts/samples/build_recorded_keys.py <path to a VCSL checkout>
+"""
+import hashlib, json, math, os, re, subprocess, sys
+import numpy as np
+
+SR = 44100
+MAX_LEN = 4.0
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'public', 'samples', 'recorded-keys')
+man = json.load(open(os.path.join(ROOT, 'scripts', 'samples', 'recorded_keys.json')))
+NOTE = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
+NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+note_hz = lambda m, a4=432.0: a4 * 2 ** ((m - 69) / 12)
+note_name = lambda m: f'{NAMES[m % 12]}{m // 12 - 1}'
+slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
+
+
+def pattern_rx(p):
+    return re.compile('^' + re.escape(p).replace(r'\{n\}', r'(?P<n>[A-G]#?-?\d)').replace(r'\[12\]', '[12]') + '$')
+
+
+def zones_for(fam, s, files):
+    """[(labelled midi note, path)] for one instrument: candidates around its range (labels can be an octave off)."""
+    lo, hi = s.get('range', man['families'][fam]['range'])
+    rx, found = pattern_rx(s['pattern']), {}
+    for f in files:
+        if '/' + s['dir'] + '/' not in f: continue
+        m = rx.match(f.rsplit('/', 1)[1])
+        if not m: continue
+        mm = re.match(r'([A-G]#?)(-?\d)', m.group('n'))
+        midi = (int(mm.group(2)) + 1) * 12 + NOTE[mm.group(1)] + 12 * s.get('octave', 0)
+        found.setdefault(midi, f)
+    return [(n, found[n]) for n in sorted(found) if lo - 24 <= n <= hi + 12]
+
+
+def decode(path, rate=1.0):
+    af = f'asetrate={SR}*{rate:.9f},aresample={SR}' if rate != 1.0 else f'aresample={SR}'
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-af', f'aresample={SR},' + af if rate != 1.0 else af, '-ac', '1', '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
+def onset(x):
+    thr = 0.02 * np.max(np.abs(x))
+    return max(0, int(np.argmax(np.abs(x) > thr)) - int(0.003 * SR))
+
+
+def spectrum(x):
+    o = onset(x)
+    seg = x[o + int(0.06 * SR): o + int(1.5 * SR)]
+    seg = seg * np.hanning(len(seg))
+    n = 1 << 20
+    return np.abs(np.fft.rfft(seg, n)), SR / n
+
+
+def peak_near(spec, df, f, cents):
+    lo, hi = int(f * 2 ** (-cents / 1200) / df), int(f * 2 ** (cents / 1200) / df) + 1
+    if hi + 1 >= len(spec) or lo < 2: return None, 0.0
+    k = lo + int(np.argmax(spec[lo:hi]))
+    a, b, c = np.log(spec[k - 1] + 1e-12), np.log(spec[k] + 1e-12), np.log(spec[k + 1] + 1e-12)
+    d = a - 2 * b + c
+    p = 0.5 * (a - c) / d if d != 0 else 0
+    return (k + p) * df, spec[k]
+
+
+def fundamental(x, guess):
+    """The pitch you hear, near `guess` Hz or an octave either side of it (library labels differ by octaves):
+    the highest candidate whose harmonic series explains the strong partials, refined from partials 1–4."""
+    spec, df = spectrum(x)
+    lo, hi = int(25 / df), int(5000 / df)
+    s = spec[lo:hi]
+    pk = np.nonzero((s[1:-1] > s[:-2]) & (s[1:-1] > s[2:]) & (s[1:-1] > 0.06 * s.max()))[0] + 1 + lo
+    pk = sorted(pk, key=lambda k: -spec[k])[:14]
+    peaks = []
+    for k in pk:
+        f, m = peak_near(spec, df, k * df, 3)
+        if f: peaks.append((f, m))
+    total = sum(m for _, m in peaks)
+
+    def explained(f):
+        w = 0.0
+        for p, m in peaks:
+            h = round(p / f)
+            if h >= 1 and abs(1200 * math.log2(p / (h * f))) < 20 + 2 * h: w += m
+        return w / total
+
+    cands = [guess * 2 ** (o + c / 1200) for o in (-1, 0, 1, 2) for c in range(-120, 121, 3)]
+    scores = [(explained(f), f) for f in cands]
+    top = max(sc for sc, _ in scores)
+    f0 = max(f for sc, f in scores if sc >= top - 0.03)  # the highest that explains (nearly) as much
+    # refine: partials 1–4 of f0 (least affected by inharmonicity), weighted by strength
+    num = den = 0.0
+    for h in range(1, 5):
+        pf, m = peak_near(spec, df, h * f0, 30)
+        if pf and m > 0.05 * max(mm for _, mm in peaks): num += pf * m; den += h * m
+    return num / den if den else f0
+
+
+def env_db(x):
+    w = int(0.05 * SR)
+    r = np.sqrt(np.convolve(x * x, np.ones(w) / w, mode='same') + 1e-20)
+    return 20 * np.log10(r / (np.max(r) + 1e-20))
+
+
+def make_loop(x, f):
+    """Loop region of a whole number of cycles near the end, crossfaded so end → start is seamless."""
+    period = SR / f
+    end = len(x) - int(0.12 * SR)
+    best = None
+    for m in range(1, 4000):
+        L = m * period
+        if L < 0.45 * SR: continue
+        if L > 1.1 * SR: break
+        err = abs(L - round(L))
+        if best is None or err < best[0]: best = (err, int(round(L)))
+    L = best[1]
+    start = end - L
+    xf = min(int(0.12 * SR), start)
+    y = x[:end].copy()
+    w = np.linspace(0, 1, xf, dtype=np.float32)
+    # the last xf samples before `end` fade into the xf samples before `start`
+    y[end - xf:end] = x[end - xf:end] * np.sqrt(1 - w) + x[start - xf:start] * np.sqrt(w)
+    return y, start, end
+
+
+def build(src_root):
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):  # every zone is rebuilt: drop the previous build's files
+        if f.endswith('.flac'): os.remove(os.path.join(OUT, f))
+    index = {}
+    for dp, _, fs in os.walk(src_root):
+        for f in fs:
+            if f.endswith('.wav'): index[os.path.relpath(os.path.join(dp, f), src_root)] = os.path.join(dp, f)
+    out, report, total = {}, [], 0
+    for fam, F in man['families'].items():
+        out[fam] = []
+        for s in F['sounds']:
+            lo, hi = s.get('range', F['range'])
+            measured = []
+            for label, rel in zones_for(fam, s, list(index)):
+                before = fundamental(decode(index[rel]), note_hz(label, 440.0))
+                measured.append((label, rel, before, int(round(69 + 12 * math.log2(before / 432)))))
+            # the library labels one instrument consistently: keep the zones that agree with its usual octave offset
+            offs = [12 * round((root - label) / 12) for label, _, _, root in measured]
+            usual = max(set(offs), key=offs.count)
+            for (label, rel, before, root), o in zip(measured, offs):
+                if o != usual or abs(root - label - usual) > 1:
+                    print(f'  ! {s["name"]} {rel}: labelled {note_name(label)}, sounds {before:.2f} Hz ({note_name(root)}) — dropped')
+            ok = [(label, rel, before, root) for (label, rel, before, root), o in zip(measured, offs) if o == usual and abs(root - label - usual) <= 1]
+            dropped = len([1 for (label, _, _, root) in measured if lo <= label + usual <= hi]) - len([1 for (label, _, _, root) in ok if lo <= root <= hi])
+            if usual: print(f'  {s["name"]}: library labels are {usual:+d} semitones from the sounding pitch')
+            zones, last = [], -99
+            for label, rel, before, root in sorted(ok, key=lambda z: z[3]):
+                if not (lo <= root <= hi) or root - last < 2: continue
+                last = root
+                x = decode(index[rel], note_hz(root) / before)
+                x = x[onset(x):]
+                x = x[:int(MAX_LEN * SR)]
+                loop = None
+                if s.get('loop'):
+                    x, ls, le = make_loop(x, note_hz(root))
+                    loop = (ls, le)
+                else:
+                    e = env_db(x)
+                    loud = np.nonzero(e > -60)[0]
+                    x = x[:min(len(x), int(loud[-1]) + 1 if len(loud) else len(x))]
+                    fade = min(len(x), int(0.08 * SR))
+                    x[-fade:] *= np.linspace(1, 0, fade)
+                zones.append({'root': root, 'label': label, 'rel': rel, 'before': before, 'x': x, 'loop': loop})
+            if dropped > 0: print(f'  {s["name"]}: {dropped} zone(s) in range dropped')
+            gain = 10 ** (-1 / 20) / max(np.max(np.abs(z['x'])) for z in zones)
+            entries = []
+            for z in zones:
+                pcm = (np.clip(z['x'] * gain, -1, 1) * 32767).astype('<i2').tobytes()
+                dst = os.path.join(OUT, f'{fam}-{slug(s["name"])}-{z["root"]}.flac')
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'flac', '-compression_level', '8', dst],
+                               input=pcm, check=True)
+                data = open(dst, 'rb').read()
+                total += len(data)
+                after = fundamental(decode(dst), note_hz(z['root']))
+                cents = 1200 * math.log2(after / note_hz(z['root']))
+                report.append(f'{fam:9} {s["name"]:20} {note_name(z["label"]):4} {z["before"]:8.2f} Hz -> {note_name(z["root"]):4} {note_hz(z["root"]):8.2f}  after {after:8.2f} ({cents:+5.1f} ¢)  {len(z["x"]) / SR:4.2f} s')
+                e = {'note': z['root'], 'file': f'/samples/recorded-keys/{os.path.basename(dst)}', 'id': hashlib.sha256(data).hexdigest(),
+                     'source': os.path.basename(z['rel']), 'measuredHz': round(after, 3), 'fromHz': round(z['before'], 3)}
+                if z['loop']: e.update(loopStart=round(z['loop'][0] / SR, 6), loopEnd=round(z['loop'][1] / SR, 6))
+                entries.append(e)
+            out[fam].append({'name': s['name'], 'desc': s['desc'], 'loop': bool(s.get('loop')), 'zones': entries})
+    print('\n'.join(report))
+    print(f'{sum(len(i["zones"]) for v in out.values() for i in v)} files, {total / 1e6:.2f} MB')
+    ts = ['// Generated by scripts/samples/build_recorded_keys.py — do not edit by hand.',
+          f'// Source: {man["source"]}',
+          '// Every zone was resampled so its measured fundamental sits exactly on `note` of the A4 = 432 Hz grid.',
+          'export interface RecordedZone { note: number; file: string; id: string; source: string; measuredHz: number; fromHz: number; loopStart?: number; loopEnd?: number }',
+          'export interface RecordedInstrument { name: string; desc: string; loop: boolean; zones: RecordedZone[] }',
+          f'export const RECORDED_KEYS_SOURCE = {json.dumps(man["source"], ensure_ascii=False)};',
+          f'export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {json.dumps(out, indent=2, ensure_ascii=False)};', '']
+    open(os.path.join(ROOT, 'src', 'core', 'recordedKeys.ts'), 'w').write('\n'.join(ts))
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == '--list':
+        files = [l.strip() for l in open(sys.argv[2])]
+        for fam, F in man['families'].items():
+            for s in F['sounds']:
+                for _, rel in zones_for(fam, s, files): print(rel)
+    else:
+        build(sys.argv[1])

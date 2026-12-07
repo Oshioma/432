@@ -3,7 +3,8 @@ import { secPerBeat } from '../core/project';
 import type { SynthParams, DrumPad, Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
-import { click, drumHit, samplerVoice, synthVoice, type Voice } from './instruments';
+import { click, drumHit, samplerVoice, synthVoice, zoneFor, type Voice } from './instruments';
+import { ensureSynthAudio } from './recordedLoader';
 import { bufferFor, prepareAudio, scheduleEvent } from './render';
 import { applyMixer, cancelAutomation, createMixGraph, peak, scheduleAutomation, type MixGraph, type Mixer } from './mixer';
 import { padSpec } from '../core/audioSpec';
@@ -143,7 +144,10 @@ export class AudioEngine {
   /** Make sure every original and processed buffer the project needs is decoded/rendered. */
   async prepare(p: Project = this.project) {
     // include the sound being previewed (a recorded pad sound isn't in the project until it's kept)
-    const r = await prepareAudio(this.padPreview || this.synthPreview ? { ...p, tracks: p.tracks.map((t) => this.withPreview(t)) } : p, this.auditionOriginal);
+    const q = this.padPreview || this.synthPreview ? { ...p, tracks: p.tracks.map((t) => this.withPreview(t)) } : p;
+    // built-in recorded instruments are fetched the first time a project needs them
+    await Promise.all(q.tracks.map((t) => (t.synth?.sample ? ensureSynthAudio(t.synth) : null)));
+    const r = await prepareAudio(q, this.auditionOriginal);
     this.buffers = r.buffers;
     this.durations = r.durations;
   }
@@ -264,9 +268,16 @@ export class AudioEngine {
     this.live.delete(key);
     const gen = (this.liveGen.get(key) ?? 0) + 1;
     this.liveGen.set(key, gen);
-    const when = this.ctx.currentTime + 0.005;
+    let when = this.ctx.currentTime + 0.005;
     let v: Voice | null = null;
-    if (t.kind === 'synth' && t.synth) v = synthVoice(this.ctx, ch.input, t.synth, note, velocity, when, null);
+    if (t.kind === 'synth' && t.synth) {
+      const zone = t.synth.sample && zoneFor(t.synth.sample.zones, note);
+      if (zone && !this.buffers.has(zone.assetId)) {
+        await this.prepare();
+        when = this.ctx.currentTime + 0.005;
+      }
+      v = synthVoice(this.ctx, ch.input, t.synth, note, velocity, when, null, this.buffers);
+    }
     else if (t.kind === 'sampler' && t.sampler?.assetId) {
       if (!this.buffers.has(t.sampler.assetId)) await this.prepare();
       const b = this.buffers.get(t.sampler.assetId);

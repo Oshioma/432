@@ -516,3 +516,23 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - stage 15 passes 18/18;
   - stages 9–14 are updated for 11 chips per drum instrument;
   - the two-device sync test passes 11/11. It now includes a Keys slot, using throwaway accounts deleted afterwards along with their rows and files.
+
+## Stage 16 — Recorded Bass and Keys (CC0)
+
+- A **Recorded** category in the Bass and Keys libraries: 9 real instruments each, multisampled (218 zones, 214 distinct files, 23.6 MB).
+  - Bass: Concert Grand Low, Upright Piano Low, Lever Harp Low, Chapel Organ Bass, Concert Harp Low, Marimba Low, Tenor Sax Low, Soft Pedal Organ, Harpsichord Low.
+  - Keys: Concert Grand, Upright Piano, Harpsichord, Concert Harp, Chapel Organ, Vibraphone, FM Tine Piano, Hand Bells, Dan Tranh Zither.
+  - A recording every 2 semitones where the library has one (pianos, harpsichords, organs, sax); otherwise as sampled (harps, vibraphone and FM piano every 3–4, marimba every 4–7).
+  - Up to 4 s per zone. Organs and sax loop seamlessly (a whole number of cycles, crossfaded), so held notes keep sounding.
+- Source: VCSL, CC0 — see `public/samples/recorded-keys/LICENSE.txt` and SOUNDS.md. Built by `scripts/samples/build_recorded_keys.py` from `recorded_keys.json`.
+- Pitch: each zone's sounding pitch is measured from its harmonic series, then the zone is resampled onto the exact 432 note.
+  - The library's file names are often an octave off (the "middle C = C3" convention, and register breaks). The build ignores the labels' octave and drops zones that disagree with the rest of their instrument.
+  - Two pipe-organ sets were left out because their recordings are inconsistent.
+  - A bass recorder was left out because it sounds F3–F5, too high for Bass.
+- How it plays: `SynthParams.sample.zones`; a note plays the nearest zone, shifted by the semitones between them. The envelope and filter knobs still apply.
+  - Zones are referenced assets, so they export, sync and travel with the project.
+  - Files are fetched the first time a sound is clicked (or a project needs them) and stored like any sample.
+- Tests:
+  - stage 16 passes 10/10. Each instrument is measured in the export at its lowest zone, between two zones and its highest zone: all within ±2.5 ¢, with an octave guard. Held notes keep sounding past 4 s; Custom keeps the zones; each file downloads once;
+  - unit tests pass 61/61;
+  - stage 14 now expects the Recorded chip.

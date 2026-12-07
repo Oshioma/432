@@ -50,7 +50,7 @@ export function scheduleEvent(
   if (ev.kind === 'note') {
     const dur = beatsToSec(ev.lengthBeats, p.bpm);
     if (track.kind === 'synth' && track.synth) {
-      synthVoice(ctx, ch.input, track.synth, ev.pitch, ev.velocity, t, voices).release(t + dur);
+      synthVoice(ctx, ch.input, track.synth, ev.pitch, ev.velocity, t, voices, buffers).release(t + dur);
     } else if (track.kind === 'sampler' && track.sampler?.assetId) {
       const b = buffers.get(track.sampler.assetId);
       if (b) samplerVoice(ctx, ch.input, track.sampler, b, ev.pitch, ev.velocity, t, voices).release(t + dur);

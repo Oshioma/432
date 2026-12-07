@@ -1,0 +1,10 @@
+These Bass and Keys multisamples (real pianos, organs, harpsichords, harp, marimba, vibraphone, hand chimes, zither,
+tenor saxophone, bass recorder and a recorded FM electric piano) come from the Versilian Community Sample Library (VCSL)
+https://github.com/sgossner/VCSL — released under CC0 1.0 Universal (public domain dedication).
+No attribution is required; we credit it anyway.
+
+Processing (scripts/samples/build_recorded_keys.py): one recording per zone, at most one every 2 semitones (as dense as
+the library has them). Each zone's fundamental was measured and the zone resampled so it sits exactly on a note of the
+A4 = 432 Hz grid; trimmed to the onset, at most 4 s, mono 16-bit FLAC, one gain per instrument. Sustaining instruments
+(organs, saxophone, recorder) have a crossfaded loop of a whole number of cycles. The original file for each zone is
+listed in src/core/recordedKeys.ts.

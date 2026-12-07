@@ -10,6 +10,7 @@ import { SYNTH_FAMILIES, SYNTH_LIBRARIES, synthCategoryOf, synthFamilyOf, withSy
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
 import { getDecoded, estimateBufferPitch } from '../audio/assets';
 import { getEngine } from '../audio/engine';
+import { ensureSynthAudio } from '../audio/recordedLoader';
 import { noteName, CENTS_440_TO_432 } from '../core/tuning';
 import { trackStatus } from '../core/tuningStatus';
 import type { PitchEstimate, SamplerParams, SynthParams, Track } from '../core/types';
@@ -86,12 +87,28 @@ function SynthSounds({ t }: { t: Track }) {
     lib.audition.forEach((n) => e.noteOff(t.id, n));
     getEngine().synthPreview = { trackId: t.id, synth: params };
     lib.audition.forEach((n) => void e.noteOn(t.id, n, 0.8));
-    timer.current = window.setTimeout(() => lib.audition.forEach((n) => e.noteOff(t.id, n)), family === 'synthpad' ? 1500 : 700);
+    timer.current = window.setTimeout(() => lib.audition.forEach((n) => e.noteOff(t.id, n)), family === 'synthpad' || params.sample ? 1500 : 700);
   };
-  const preview = (snd: SynthSound) => { setPreviewing(snd.key); audition(withSynthSound(snd.params, family, snd.key)); };
-  const keep = (snd: SynthSound) => {
+  const preview = async (snd: SynthSound) => {
+    setPreviewing(snd.key);
+    const params = withSynthSound(snd.params, family, snd.key);
+    if (params.sample) {
+      // a real recorded instrument: fetch its notes the first time, then play
+      try {
+        getEngine().synthPreview = { trackId: t.id, synth: params };
+        await ensureSynthAudio(params);
+        await getEngine().prepare();
+      } catch (err) { toast((err as Error).message, 'error', 5000); setPreviewing(null); return; }
+      if (getEngine().synthPreview?.synth !== params) return; // another sound was clicked meanwhile
+    }
+    audition(params);
+  };
+  const keep = async (snd: SynthSound) => {
     getEngine().synthPreview = null;
     setPreviewing(null);
+    if (snd.params.sample) {
+      try { await ensureSynthAudio(snd.params); } catch (err) { toast((err as Error).message, 'error', 5000); setPreviewing(null); return; }
+    }
     commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth = withSynthSound(snd.params, family, snd.key); });
     toast(`${t.name} is now “${snd.name}”`, 'ok', 3000);
   };
@@ -113,7 +130,7 @@ function SynthSounds({ t }: { t: Track }) {
   const btn = (snd: SynthSound, onRemove?: () => void) => (
     <button key={snd.key} title={snd.desc} data-testid={`sound-${snd.name}`}
       className={`soundpad ${previewing === snd.key ? 'previewing' : ''} ${kept === snd.key ? 'kept' : ''}`}
-      onClick={() => preview(snd)} onDoubleClick={() => keep(snd)}>
+      onClick={() => void preview(snd)} onDoubleClick={() => void keep(snd)}>
       {kept === snd.key && <span className="keptmark">✓ in use</span>}
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}

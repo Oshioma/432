@@ -1,6 +1,6 @@
 import { centsToRatio, midiToFreq, referenceFor, samplerPlaybackRate, PROJECT_A4 } from '../core/tuning';
 import { DESIGNED_HZ } from '../core/drumPitch';
-import type { DrumPad, SamplerParams, SynthParams } from '../core/types';
+import type { DrumPad, SampleZone, SamplerParams, SynthParams } from '../core/types';
 
 /** A sounding voice. release() schedules the note-off; kill() silences immediately (transport stop). */
 export interface Voice {
@@ -50,21 +50,46 @@ function releaseParam(param: AudioParam, t0: number, at: number, a: number, d: n
 }
 
 /** Polyphonic subtractive synth voice; pitch always on the 432 Hz grid. */
+/** The recorded zone that plays `note`: the nearest one (the lower on a tie). */
+export function zoneFor(zones: SampleZone[], note: number): SampleZone | undefined {
+  let best: SampleZone | undefined;
+  for (const z of zones) if (!best || Math.abs(z.note - note) < Math.abs(best.note - note) || (Math.abs(z.note - note) === Math.abs(best.note - note) && z.note < best.note)) best = z;
+  return best;
+}
+
 export function synthVoice(
   ctx: BaseAudioContext, dest: AudioNode, p: SynthParams, note: number, velocity: number, when: number,
-  set: VoiceSet | null,
+  set: VoiceSet | null, buffers?: Map<string, AudioBuffer>,
 ): Voice {
   const freq = midiToFreq(note, PROJECT_A4);
+  const zone = p.sample ? zoneFor(p.sample.zones, note) : undefined;
+  const recorded = zone ? buffers?.get(zone.assetId) : undefined;
   const amp = ctx.createGain();
   amp.gain.value = 0;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = p.resonance;
   filter.connect(amp).connect(dest);
-  const sources: OscillatorNode[] = [];
+  const sources: AudioScheduledSourceNode[] = [];
+  let sampleEnd = Infinity;
+  if (p.sample) {
+    // recorded instrument: the zone's sample, shifted from its note to this one (both on the 432 grid)
+    if (zone && recorded) {
+      const src = ctx.createBufferSource();
+      src.buffer = recorded;
+      src.playbackRate.value = Math.pow(2, (note - zone.note) / 12);
+      if (zone.loopEnd && zone.loopStart !== undefined) { src.loop = true; src.loopStart = zone.loopStart; src.loopEnd = zone.loopEnd; }
+      else sampleEnd = when + recorded.duration / src.playbackRate.value;
+      const g = ctx.createGain();
+      g.gain.value = 0.2 + 0.8 * velocity;
+      src.connect(g).connect(filter);
+      src.start(when);
+      sources.push(src);
+    } else sampleEnd = when; // not loaded yet: silent rather than a different sound
+  }
   // FM: one sine modulator at ratio × f; its depth (in Hz, scaled per carrier) decays from index to sustainIndex
   let fmDepth: GainNode | null = null;
-  if (p.fm && p.fm.index > 0) {
+  if (!p.sample && p.fm && p.fm.index > 0) {
     const m = ctx.createOscillator();
     m.type = 'sine';
     m.frequency.value = freq * p.fm.ratio;
@@ -89,10 +114,12 @@ export function synthVoice(
     o.start(when);
     sources.push(o);
   };
-  add(p.wave, freq, 0, 1 - (p.wave2 !== 'none' ? p.mix2 * 0.5 : 0));
-  if (p.wave2 !== 'none') add(p.wave2, freq * Math.pow(2, p.octave2), p.detune2, p.mix2);
-  if (p.sub > 0) add('sine', freq / 2, 0, p.sub);
-  const peak = p.gain * (0.25 + 0.75 * velocity);
+  if (!p.sample) {
+    add(p.wave, freq, 0, 1 - (p.wave2 !== 'none' ? p.mix2 * 0.5 : 0));
+    if (p.wave2 !== 'none') add(p.wave2, freq * Math.pow(2, p.octave2), p.detune2, p.mix2);
+    if (p.sub > 0) add('sine', freq / 2, 0, p.sub);
+  }
+  const peak = p.sample ? p.gain : p.gain * (0.25 + 0.75 * velocity);
   const a = Math.max(0.002, p.attack), d = Math.max(0.01, p.decay);
   adsr(amp.gain, when, a, d, p.sustain, peak);
   const cutoff = Math.min(20000, p.cutoff);
@@ -101,13 +128,13 @@ export function synthVoice(
   else filter.frequency.setValueAtTime(cutoff, when);
 
   const v: Voice = {
-    end: Infinity,
+    end: sampleEnd,
     release(at) {
       const rel = Math.max(0.01, p.release);
       releaseParam(amp.gain, when, at, a, d, p.sustain, peak, rel);
       if (fenv > 0) releaseParam(filter.frequency, when, at, a, d, p.sustain, fenv, rel, cutoff);
-      sources.forEach((o) => o.stop(at + rel + 0.05));
-      v.end = at + rel + 0.05;
+      sources.forEach((o) => { try { o.stop(at + rel + 0.05); } catch { /* already stopped */ } });
+      v.end = Math.min(sampleEnd, at + rel + 0.05);
     },
     kill(now) {
       amp.gain.cancelScheduledValues(now);

@@ -1,0 +1,145 @@
+{
+  "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+  "families": {
+    "synthbass": {
+      "range": [
+        28,
+        55
+      ],
+      "sounds": [
+        {
+          "name": "Concert Grand Low",
+          "desc": "real grand piano, low register",
+          "dir": "Grand Piano, Steinway B",
+          "pattern": "JHPiano_NoSus_Close_{n}_vl3_rr1.wav"
+        },
+        {
+          "name": "Upright Piano Low",
+          "desc": "real upright piano, low register",
+          "dir": "Upright Piano, Knight",
+          "pattern": "Player_vl2_rr1_{n}.wav"
+        },
+        {
+          "name": "Lever Harp Low",
+          "desc": "real lever harp, low strings",
+          "dir": "Folk Harp",
+          "pattern": "EWHarp_Normal_{n}_v3_RR1.wav"
+        },
+        {
+          "name": "Chapel Organ Bass",
+          "desc": "real chamber pipe organ, 8-foot stop, sustains",
+          "dir": "Renaissance Organ",
+          "pattern": "RenOrgan_8foot_Room_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Concert Harp Low",
+          "desc": "real concert harp, low strings",
+          "dir": "Concert Harp",
+          "pattern": "KSHarp_{n}_f[12].wav"
+        },
+        {
+          "name": "Marimba Low",
+          "desc": "real marimba, low bars",
+          "dir": "Marimba",
+          "pattern": "Marimba_hit_Outrigger_{n}_loud_01.wav",
+          "range": [
+            36,
+            72
+          ]
+        },
+        {
+          "name": "Tenor Sax Low",
+          "desc": "real tenor saxophone, low notes, sustains",
+          "dir": "Tenor Saxophone",
+          "pattern": "BrettTenor_NV_Main_{n}_vl3_rr1.wav",
+          "loop": true,
+          "range": [
+            44,
+            64
+          ]
+        },
+        {
+          "name": "Soft Pedal Organ",
+          "desc": "real pipe organ, quiet pedal stop, sustains",
+          "dir": "Pipe Organ",
+          "pattern": "NT5_PedalQuiet_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Harpsichord Low",
+          "desc": "real harpsichord, low register",
+          "dir": "Harpsichord, Flemish",
+          "pattern": "HarpsiRH_Low_Far_{n}_rr1.wav"
+        }
+      ]
+    },
+    "keys": {
+      "range": [
+        48,
+        84
+      ],
+      "sounds": [
+        {
+          "name": "Concert Grand",
+          "desc": "real grand piano",
+          "dir": "Grand Piano, Steinway B",
+          "pattern": "JHPiano_NoSus_Close_{n}_vl3_rr1.wav"
+        },
+        {
+          "name": "Upright Piano",
+          "desc": "real upright piano",
+          "dir": "Upright Piano, Knight",
+          "pattern": "Player_vl2_rr1_{n}.wav"
+        },
+        {
+          "name": "Harpsichord",
+          "desc": "real harpsichord, plucked",
+          "dir": "Harpsichord, English",
+          "pattern": "ZuckermannKitHarpsi_Normal_Sus_{n}_rr1.wav"
+        },
+        {
+          "name": "Concert Harp",
+          "desc": "real concert harp",
+          "dir": "Concert Harp",
+          "pattern": "KSHarp_{n}_f[12].wav"
+        },
+        {
+          "name": "Chapel Organ",
+          "desc": "real chamber pipe organ, full stops, sustains",
+          "dir": "Renaissance Organ",
+          "pattern": "RenOrgan_Full_Room_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Vibraphone",
+          "desc": "real vibraphone, hard mallets",
+          "dir": "Vibraphone",
+          "pattern": "Vibes_hard_{n}_v2_rr1_Main.wav"
+        },
+        {
+          "name": "FM Tine Piano",
+          "desc": "recorded 1980s FM electric piano",
+          "dir": "FM Piano",
+          "pattern": "FMPiano_{n}_vl2.wav"
+        },
+        {
+          "name": "Hand Bells",
+          "desc": "real hand chimes, ringing",
+          "dir": "Hand Chimes",
+          "pattern": "sus_{n}_r01_main.wav"
+        },
+        {
+          "name": "Dan Tranh Zither",
+          "desc": "real Vietnamese plucked zither",
+          "dir": "Dan Tranh",
+          "pattern": "{n}_f_1.wav",
+          "range": [
+            44,
+            76
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -22,6 +22,19 @@ export interface SynthParams {
   fm?: { ratio: number; index: number; sustainIndex: number; decay: number };
   /** which sound library the track browses (Bass, Keys or Pad); set when a sound is chosen from one */
   role?: 'synthbass' | 'keys' | 'synthpad';
+  /** a real recorded instrument: one sample per zone, each already tuned so it sounds `note` on the 432 grid.
+   * A note plays the nearest zone, shifted by the semitones between them; the envelope and filter above still apply. */
+  sample?: { zones: SampleZone[] };
+}
+
+export interface SampleZone {
+  note: number;
+  assetId: string;
+  /** where a built-in recording is fetched from the first time it's needed */
+  file?: string;
+  /** seconds; sustaining instruments loop between these while the note is held */
+  loopStart?: number;
+  loopEnd?: number;
 }
 
 export interface SamplerParams {
