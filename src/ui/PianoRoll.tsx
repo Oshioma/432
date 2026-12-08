@@ -64,7 +64,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     return { beat: (e.clientX - r.left + g.scrollLeft) / ppb, pitch: 127 - Math.floor((e.clientY - r.top + g.scrollTop) / ROW) };
   };
 
-  const beginDrag = (e: React.MouseEvent, ids: string[], mode: NDrag['mode'], coalesceKey?: string) => {
+  const beginDrag = (e: React.PointerEvent, ids: string[], mode: NDrag['mode'], coalesceKey?: string) => {
     const p0 = pos(e);
     const copy = e.altKey && mode === 'move';
     let cur: NDrag = { mode, ids, dBeat: 0, dPitch: 0, dLen: 0, copy };
@@ -89,8 +89,9 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       setDrag(cur);
     };
     const mu = () => {
-      window.removeEventListener('mousemove', mm);
-      window.removeEventListener('mouseup', mu);
+      window.removeEventListener('pointermove', mm);
+      window.removeEventListener('pointerup', mu);
+      window.removeEventListener('pointercancel', mu);
       setDrag(null);
       if (!moved) return;
       const minLen = snapV || 1 / 32;
@@ -108,8 +109,9 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       }, coalesceKey);
       if (cur.mode === 'resize' && notes0.length === 1) setLastLen(Math.max(minLen, anchor.length + cur.dLen));
     };
-    window.addEventListener('mousemove', mm);
-    window.addEventListener('mouseup', mu);
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
+    window.addEventListener('pointercancel', mu);
   };
 
   const onGridDown = (e: React.MouseEvent) => {
@@ -134,7 +136,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     window.addEventListener('mouseup', mu);
   };
 
-  const onNoteDown = (e: React.MouseEvent, n: MidiNote, resize: boolean) => {
+  const onNoteDown = (e: React.PointerEvent, n: MidiNote, resize: boolean) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     let ids = selected;
@@ -152,7 +154,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     return drag.mode === 'move' ? { ...n, start: n.start + drag.dBeat, pitch: n.pitch + drag.dPitch } : { ...n, length: Math.max(snapV || 1 / 32, n.length + drag.dLen) };
   });
 
-  const onVelDown = (e: React.MouseEvent) => {
+  const onVelDown = (e: React.PointerEvent) => {
     const lane = velRef.current!;
     const r = lane.getBoundingClientRect();
     const g = gridRef.current!;
@@ -167,9 +169,9 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     };
     set(e);
     const mm = (ev: MouseEvent) => set(ev);
-    const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
-    window.addEventListener('mousemove', mm);
-    window.addEventListener('mouseup', mu);
+    const mu = () => { window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); };
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
   };
 
   const selNotes = clip.notes.filter((n) => selected.includes(n.id));
@@ -232,17 +234,17 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
               <div key={n.id} className={`note ${selected.includes(n.id) ? 'sel' : ''}`}
                 style={{ left: n.start * ppb, top: yOf(n.pitch) + 1, width: Math.max(4, n.length * ppb - 1), height: ROW - 2, background: track.color, opacity: n.start >= clip.length ? 0.35 : 0.45 + 0.55 * (n.velocity / 127) }}
                 title={`${noteName(n.pitch)} · vel ${n.velocity} · ${midiToFreq(n.pitch).toFixed(2)} Hz`}
-                onMouseDown={(e) => onNoteDown(e, n, false)}
+                onPointerDown={(e) => onNoteDown(e, n, false)}
                 onDoubleClick={(e) => { e.stopPropagation(); deleteNote(n.id); }}
                 onContextMenu={(e) => { e.preventDefault(); deleteNote(n.id); }}>
-                <div className="rh" onMouseDown={(e) => onNoteDown(e, n, true)} />
+                <div className="rh" onPointerDown={(e) => onNoteDown(e, n, true)} />
               </div>
             ))}
             {playhead >= clip.start && playhead <= clip.start + clip.length && <div className="playhead" style={{ left: (playhead - clip.start) * ppb }} />}
           </div>
         </div>
         <div className="vlabel">Velocity</div>
-        <div className="vel" ref={velRef} onMouseDown={onVelDown} title="Drag a bar to set velocity">
+        <div className="vel" ref={velRef} onPointerDown={onVelDown} title="Drag a bar to set velocity">
           <div style={{ position: 'relative', width, height: '100%' }}>
             {shown.map((n) => (
               <div key={n.id} className="velbar" style={{ left: n.start * ppb, height: `${(n.velocity / 127) * 92}%`, background: selected.includes(n.id) ? '#fff' : track.color }} />

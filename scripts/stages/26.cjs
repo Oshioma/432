@@ -1,4 +1,4 @@
-// Stage 26 (post-release): the Library page. A Library button at the right of the top bar opens a page with your
+// Stage 26 (post-release; BUILD_PROGRESS Stage 29): the Library page. A Library button at the right of the top bar opens a page with your
 // kits, drum patterns and sounds (search, sort, sections); from it you put a kit / pattern / sound on a track of the
 // open project, preview it, rename, duplicate and delete. Esc / Back to project return to the arrangement; the page
 // never edits the arrangement through shortcuts.

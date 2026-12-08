@@ -870,3 +870,21 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Top bar tightened so it fits without scrolling from 1280 px wide; the full wording stays in each tooltip.
   - Up to 1700 px: the brand name and "· whole song" are hidden, "Export…" becomes ▾, and the backup pill says Saved / Backed up.
   - Up to 1380 px: icons only for the backup pill (its dot) and Library, and the badge reads "432".
+
+## Stage 30 — Tablets and phones
+
+- **Tablets** keep the desktop layout. Below 1280 px the top bar moves undo, redo, Import and Export options into a **⋯** menu. Below 900 px it also moves the tempo, loop, metronome and computer keyboard there. The bar fits without scrolling on an iPad held either way.
+- **Phones** (narrower than 760 px, or a short touch screen held sideways) show one full-screen view at a time, chosen from a tab bar at the bottom:
+  - **Song**: the arrangement, with narrow track headers (name, M, S, arm). Volume and pan are on the Mixer tab.
+  - **Edit**: the selected clip or track (Drums page, piano roll, sound browser, waveform), full screen.
+  - **Mixer** and **Library**.
+- On phones the top bar has the logo, the song, ⏮ ▶ ■ ●, the position and the ⋯ menu. The ⋯ menu holds the tempo, loop, metronome, undo and redo, import, export, recording setup, the 432 check, backup status and sign-in.
+- In portrait the drum grid fits the width: the M and S columns are hidden, and they show when the phone is held sideways. The sound list and drum settings stack under the grid.
+- Dialogs fill the screen, toasts sit above the tab bar, and inputs use 16 px text so phones don't zoom in on focus.
+- **Touch**:
+  - Tap a clip to select it, then drag the selected clip to move it or its edges to trim. A finger that starts on an unselected clip still scrolls the arrangement.
+  - Notes, note edges, velocity bars and the ruler drag with a finger. These drags now use pointer events, so mouse and touch share the same code.
+  - Double-tap works as double-click everywhere: choose a sound, make a clip, delete a note, rename a track. `lib/doubleTap.ts` sends one double-click when the browser doesn't, and never two.
+  - Fixed a bug found along the way: on touch, the browser's follow-up mouse event reached the lane under a clip and cleared the selection.
+- Also fixed: mixer channel names and faders were squashed when the editor was short, on desktop too.
+- Checks: stage 27, 7/7. Covers an iPad in portrait and landscape, and an iPhone in portrait and landscape: the top bar and page fit, tabs, tap to select, step taps, double-tap a sound, the Mixer, the Library and the ⋯ menu tempo.

@@ -30,7 +30,7 @@ export function BackupPill() {
   const label = STATE_LABEL[state] + (state === 'queued' || (!online && user) ? ' · offline' : '');
   return (
     <span
-      className={`pill ${state}`}
+      className={`pill tb-ph ${state}`}
       data-testid="backup-status"
       title={[label, st?.error ?? (user ? (state === 'local' ? 'Cloud backup is off for this project — open Projects to back it up' : '') : 'Sign in to back up to the cloud')].filter(Boolean).join(' — ')}
       onClick={() => {
@@ -89,31 +89,31 @@ export function TopBar() {
         <button className={`play ${s.playing && !s.recording ? 'on' : ''}`} title="Play / pause (Space)" onClick={() => void C.togglePlay()} data-testid="play">{s.playing ? '❚❚' : '▶'}</button>
         <button title="Stop (press twice to return to start)" onClick={() => C.stopTransport()} data-testid="stop">■</button>
         <button className={`rec ${s.recording ? 'on' : ''}`} title="Record onto armed tracks (R)" onClick={() => void C.toggleRecord()} data-testid="record">●</button>
-        <button className="ghost" title="Recording setup: input, count-in, monitoring, latency" onClick={() => ui.set({ dialog: 'record' })} data-testid="rec-settings">⚙</button>
+        <button className="ghost tb-ph" title="Recording setup: input, count-in, monitoring, latency" onClick={() => ui.set({ dialog: 'record' })} data-testid="rec-settings">⚙</button>
         {s.recording && s.countIn != null && <span className="countin" data-testid="countin">Count-in {s.countIn}</span>}
         {s.recording && <div className="levelmeter" title="Input level"><div style={{ width: `${Math.min(100, s.inputLevel * 100)}%`, background: s.inputLevel > 0.98 ? 'var(--red)' : undefined }} /></div>}
       </div>
       <Position />
-      <label className="row small dim">BPM
+      <label className="row small dim tb-t2">BPM
         <input type="number" min={30} max={300} step={1} value={project.bpm} data-testid="bpm"
           onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) commit((d) => { d.bpm = v; }, { coalesce: 'bpm' }); }} />
       </label>
-      <button className={project.loop.enabled ? 'on' : ''} title="Loop on/off — drag on the top strip of the ruler to set the region" onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop">⟳</button>
-      <button className={s.metronome ? 'on' : ''} title="Metronome click (live only, not exported)" onClick={() => C.setMetronome(!s.metronome)}>♩</button>
-      <button className={s.typing ? 'on' : ''} title="Computer-keyboard piano (A–; keys, Z/X octave)" onClick={() => ui.set({ typing: !s.typing })}>⌨ {s.typing ? `C${s.octave}` : 'off'}</button>
-      <div className="sep" />
-      <button className="ghost" disabled={!canUndo} onClick={undo} title="Undo (Ctrl/Cmd+Z)">↶</button>
-      <button className="ghost" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
-      <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files">Import</FilePick>
-      <button className="primary" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
-      <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="More export options: stems, MIDI, format (Ctrl/⌘ ⇧ E)" aria-label="More export options"><span className="tb-wide">Export…</span><span className="tb-narrow">▾</span></button>
+      <button className={`tb-t2 ${project.loop.enabled ? 'on' : ''}`} title="Loop on/off — drag on the top strip of the ruler to set the region" onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop">⟳</button>
+      <button className={`tb-t2 ${s.metronome ? 'on' : ''}`} title="Metronome click (live only, not exported)" onClick={() => C.setMetronome(!s.metronome)}>♩</button>
+      <button className={`tb-t2 ${s.typing ? 'on' : ''}`} title="Computer-keyboard piano (A–; keys, Z/X octave)" onClick={() => ui.set({ typing: !s.typing })}>⌨ {s.typing ? `C${s.octave}` : 'off'}</button>
+      <div className="sep tb-t1" />
+      <button className="ghost tb-t1" disabled={!canUndo} onClick={undo} title="Undo (Ctrl/Cmd+Z)">↶</button>
+      <button className="ghost tb-t1" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
+      <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files" className="tb-t1">Import</FilePick>
+      <button className="primary tb-ph" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
+      <button className="tb-t1" disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="More export options: stems, MIDI, format (Ctrl/⌘ ⇧ E)" aria-label="More export options"><span className="tb-wide">Export…</span><span className="tb-narrow">▾</span></button>
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
-      <button className={s.libraryOpen ? 'on' : ''} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
+      <button className={`tb-ph ${s.libraryOpen ? 'on' : ''}`} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
         title="Library: your saved kits, drum patterns and sounds, for any project">▦<span className="tb-label"> Library</span></button>
-      <button className="ghost" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
-      <span className={`badge432 ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
+      <button className="ghost tb-ph" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
+      <span className={`badge432 tb-ph ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
         title={song.state === 'ok'
           ? 'Whole song at A4 = 432 Hz: every sound with a musical note is set to play on the 432 grid (built-in instruments, drums on their 432 notes, audio marked 432 or converted from 440). Unpitched sounds need no tuning. Audio is judged by its label, not measured. Click for details.'
           : song.state === 'check'
@@ -123,6 +123,58 @@ export function TopBar() {
         {song.state === 'ok' && <span className="okt tb-wide">· whole song</span>}
         {song.state === 'check' && <span className="warn">· {song.issues.length} to check</span>}
       </span>
+      <MoreMenu />
     </div>
+  );
+}
+
+/**
+ * The ⋯ menu: on tablets and phones the top bar hides its less-used buttons; everything it hides is here.
+ * (Shown below 1280 px wide; on phones it also holds export, backup, account and the 432 check.)
+ */
+function MoreMenu() {
+  const project = useStore(projectStore, (x) => x.project);
+  const { canUndo, canRedo } = useStore(projectStore, (x) => ({ canUndo: x.canUndo, canRedo: x.canRedo }));
+  const s = useStore(ui, (x) => ({ metronome: x.metronome, typing: x.typing, octave: x.octave, exporting: x.exporting }));
+  const user = useStore(syncStore, (x) => x.user);
+  const id = project?.id;
+  const st = useStore(syncStore, (x) => (id ? x.status[id] : undefined));
+  const menu = useMenu();
+  const file = React.useRef<HTMLInputElement>(null);
+  if (!project) return null;
+  const song = songTuning(project);
+  const state = st?.state ?? 'local';
+  const exportNow = () => { if (tuningIssues(project).length) ui.set({ dialog: 'export' }); else void C.exportSong(); };
+  return (
+    <>
+      <button className="ghost tb-more" onClick={menu.open} title="More" aria-label="More" data-testid="topbar-more">⋯</button>
+      <input ref={file} type="file" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi"
+        onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void C.importFiles(f); }} />
+      {menu.anchor && (
+        <Menu anchor={menu.anchor} onClose={menu.close}>
+          <div className="menu-row" onClick={(e) => e.stopPropagation()}>
+            <label className="row small dim">BPM
+              <input type="number" min={30} max={300} step={1} value={project.bpm} data-testid="more-bpm"
+                onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) commit((d) => { d.bpm = v; }, { coalesce: 'bpm' }); }} />
+            </label>
+          </div>
+          <button onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="more-loop">⟳ Loop<span className="menu-state">{project.loop.enabled ? 'on' : 'off'}</span></button>
+          <button onClick={() => C.setMetronome(!s.metronome)}>♩ Metronome<span className="menu-state">{s.metronome ? 'on' : 'off'}</span></button>
+          <button className="tb-desk-only" onClick={() => ui.set({ typing: !s.typing })}>⌨ Computer keyboard<span className="menu-state">{s.typing ? `C${s.octave}` : 'off'}</span></button>
+          <hr />
+          <button disabled={!canUndo} onClick={undo} data-testid="more-undo">↶ Undo</button>
+          <button disabled={!canRedo} onClick={redo}>↷ Redo</button>
+          <hr />
+          <button onClick={() => file.current?.click()} data-testid="more-import">Import audio or MIDI…</button>
+          <button disabled={s.exporting} onClick={exportNow} data-testid="more-export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
+          <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })}>Export options…</button>
+          <button onClick={() => ui.set({ dialog: 'record' })}>Recording setup…</button>
+          <hr />
+          <button onClick={() => ui.set({ dialog: 'tuning' })} data-testid="more-tuning">{song.state === 'ok' ? '✓ Whole song at A4 = 432 Hz' : song.state === 'check' ? `A4 = 432 Hz · ${song.issues.length} to check` : 'A4 = 432 Hz tuning'}</button>
+          <button onClick={() => ui.set({ dialog: user ? 'projects' : 'account' })}>{STATE_LABEL[state]}</button>
+          <button onClick={() => ui.set({ dialog: 'account' })} data-testid="more-account">{user ? `Account · ${user.email.split('@')[0]}` : 'Sign in'}</button>
+        </Menu>
+      )}
+    </>
   );
 }

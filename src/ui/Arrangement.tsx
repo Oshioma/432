@@ -8,10 +8,17 @@ import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimCl
 import type { Clip, Project, Track } from '../core/types';
 import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
 import { idb } from '../store/db';
+import { useIsPhone, useMedia } from '../lib/useMedia';
 import { AUTO_H, AutomationRow, AutomationToggle, SECTION_H, SectionStrip, visibleLanes } from './ArrangeExtras';
 
 const TRACK_H = 66;
 const HEADER_W = 268;
+/** Track header width: narrower on phones (names and M / S only; volume and pan are on the Mixer tab). */
+function useHeaderW() {
+  const phone = useIsPhone();
+  const narrow = useMedia('(max-width: 560px)');
+  return phone ? (narrow ? 124 : 176) : HEADER_W;
+}
 const RULER_H = 34;
 
 function useAssetsTick() {
@@ -117,6 +124,8 @@ interface Drag { mode: 'move' | 'l' | 'r'; ids: string[]; dBeat: number; dTrack:
 export function Arrangement() {
   const project = useStore(projectStore, (s) => s.project);
   const sel = useStore(ui, (s) => ({ ids: s.selectedClipIds, track: s.selectedTrackId, ppb: s.pxPerBeat, snap: s.snap, auto: s.showAutomation }));
+  const headerW = useHeaderW();
+  const snapWord = useIsPhone() ? '' : 'Snap: ';
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -142,7 +151,7 @@ export function Arrangement() {
   const beatFromClientX = (clientX: number) => {
     const el = scrollRef.current!;
     const r = el.getBoundingClientRect();
-    return (clientX - r.left + el.scrollLeft - HEADER_W) / ppb;
+    return (clientX - r.left + el.scrollLeft - headerW) / ppb;
   };
   // track rows can be followed by automation lanes, so rows have varying heights
   const tops: number[] = [];
@@ -157,8 +166,14 @@ export function Arrangement() {
   };
 
   // ---- clip mouse interaction ----
-  const startClipDrag = (e: React.MouseEvent, clip: Clip, mode: Drag['mode']) => {
+  const startClipDrag = (e: React.PointerEvent, clip: Clip, mode: Drag['mode']) => {
     if (e.button !== 0) return;
+    // touch: the first tap selects (the arrangement still scrolls under a finger); a selected clip can then be dragged
+    if (e.pointerType === 'touch' && !ui.get().selectedClipIds.includes(clip.id)) {
+      e.stopPropagation();
+      ui.set({ selectedClipIds: [clip.id], selectedTrackId: clip.trackId, editorTab: 'clip' });
+      return;
+    }
     e.stopPropagation();
     e.preventDefault();
     let ids = ui.get().selectedClipIds;
@@ -184,14 +199,16 @@ export function Arrangement() {
       setDrag(cur);
     };
     const mu = () => {
-      window.removeEventListener('mousemove', mm);
-      window.removeEventListener('mouseup', mu);
+      window.removeEventListener('pointermove', mm);
+      window.removeEventListener('pointerup', mu);
+      window.removeEventListener('pointercancel', mu);
       setDrag(null);
       if (!moved) return;
       applyDrag(p0, cur);
     };
-    window.addEventListener('mousemove', mm);
-    window.addEventListener('mouseup', mu);
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
+    window.addEventListener('pointercancel', mu);
   };
 
   const targetTrack = (p: Project, c: Clip, dTrack: number): Track | null => {
@@ -237,7 +254,7 @@ export function Arrangement() {
   }
 
   // ---- ruler / loop ----
-  const onRulerDown = (e: React.MouseEvent) => {
+  const onRulerDown = (e: React.PointerEvent) => {
     const b = beatFromClientX(e.clientX);
     const inLoopBar = e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top < 13;
     if (!inLoopBar) { C.seek(snapB(b)); return; }
@@ -258,9 +275,10 @@ export function Arrangement() {
       }, { coalesce: 'loopdrag', history: first ? undefined : undefined });
       first = false;
     };
-    const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
-    window.addEventListener('mousemove', mm);
-    window.addEventListener('mouseup', mu);
+    const mu = () => { window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); window.removeEventListener('pointercancel', mu); };
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
+    window.addEventListener('pointercancel', mu);
   };
 
   const ticks: React.ReactNode[] = [];
@@ -288,33 +306,33 @@ export function Arrangement() {
   };
 
   return (
-    <div className="arrange" ref={scrollRef} data-testid="arrangement"
+    <div className="arrange" ref={scrollRef} data-testid="arrangement" style={{ ['--header-w' as string]: `${headerW}px` }}
       onDragOver={(e) => onDragOver(e, 'new')} onDragLeave={() => setDropTrack(null)} onDrop={(e) => onDrop(e, 'new')}>
-      <div className="arrange-inner" style={{ width: HEADER_W + width }}>
+      <div className="arrange-inner" style={{ width: headerW + width }}>
         <div className="ruler">
           <div className="corner">
             <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap">
-              <option value={4}>Snap: bar</option><option value={1}>Snap: beat</option><option value={0.5}>Snap: 1/8</option>
-              <option value={0.25}>Snap: 1/16</option><option value={0}>Snap: off</option>
+              <option value={4}>{snapWord}bar</option><option value={1}>{snapWord}beat</option><option value={0.5}>{snapWord}1/8</option>
+              <option value={0.25}>{snapWord}1/16</option><option value={0}>{snapWord}off</option>
             </select>
             <button className="ghost" title="Zoom out" onClick={() => ui.set({ pxPerBeat: Math.max(6, ppb / 1.4) })}>−</button>
             <button className="ghost" title="Zoom in" onClick={() => ui.set({ pxPerBeat: Math.min(200, ppb * 1.4) })}>+</button>
           </div>
-          <div className="scale" style={{ width }} onMouseDown={onRulerDown} data-testid="ruler">
+          <div className="scale" style={{ width }} onPointerDown={onRulerDown} data-testid="ruler">
             <div className="loopbar" title="Drag to set the loop region">
               <div className={`loopregion ${project.loop.enabled ? '' : 'off'}`} style={{ left: project.loop.start * ppb, width: (project.loop.end - project.loop.start) * ppb }} />
             </div>
             {ticks}
           </div>
         </div>
-        <SectionStrip project={project} ppb={ppb} width={width} headerW={HEADER_W} />
+        <SectionStrip project={project} ppb={ppb} width={width} headerW={headerW} />
         {project.tracks.map((t) => (
           <React.Fragment key={t.id}>
           <div className="trackrow">
             <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]} />
             <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
-              onMouseDown={(e) => { if (e.button === 0) { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); } }}
+              onMouseDown={(e) => { if (e.button === 0 && !(e.target as HTMLElement).closest('.clip')) { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); } }}
               onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}>
               {(clipsByTrack.get(t.id) ?? []).map(({ clip: c, ghost }) => {
                 const isSel = sel.ids.includes(c.id);
@@ -323,18 +341,18 @@ export function Arrangement() {
                 return (
                   <div key={c.id + (ghost ? '-g' : '')} className={`clip ${isSel ? 'sel' : ''}`} data-testid={`clip-${c.name}`}
                     style={{ left: c.start * ppb, width: w, background: t.color, opacity: ghost ? 0.6 : 1, filter: c.type === 'audio' ? 'saturate(.8)' : undefined }}
-                    onMouseDown={(e) => startClipDrag(e, c, 'move')}
-                    onDoubleClick={(e) => { e.stopPropagation(); ui.set({ editorTab: 'clip' }); }}>
+                    onPointerDown={(e) => startClipDrag(e, c, 'move')}
+                    onDoubleClick={(e) => { e.stopPropagation(); ui.set({ editorTab: 'clip', mobileView: 'edit' }); }}>
                     <div className="label">{c.name} {tag && <span className="tag">· {tag}</span>}</div>
                     <ClipCanvas clip={c} track={t} width={w} bpm={project.bpm} />
-                    <div className="edge l" onMouseDown={(e) => startClipDrag(e, c, 'l')} title="Trim start" />
-                    <div className="edge r" onMouseDown={(e) => startClipDrag(e, c, 'r')} title="Trim end" />
+                    <div className="edge l" onPointerDown={(e) => startClipDrag(e, c, 'l')} title="Trim start" />
+                    <div className="edge r" onPointerDown={(e) => startClipDrag(e, c, 'r')} title="Trim end" />
                   </div>
                 );
               })}
             </div>
           </div>
-          {visibleLanes(t, !!sel.auto[t.id]).map((l) => <AutomationRow key={l.id} t={t} lane={l} ppb={ppb} width={width} headerW={HEADER_W} snapTo={sel.snap >= 1 ? 0.25 : sel.snap} />)}
+          {visibleLanes(t, !!sel.auto[t.id]).map((l) => <AutomationRow key={l.id} t={t} lane={l} ppb={ppb} width={width} headerW={headerW} snapTo={sel.snap >= 1 ? 0.25 : sel.snap} />)}
           </React.Fragment>
         ))}
         <div className="addtrack">
@@ -352,6 +370,7 @@ export function Arrangement() {
 }
 
 function Playhead({ ppb }: { ppb: number }) {
+  const headerW = useHeaderW();
   const beat = useStore(ui, (s) => s.playhead);
   const playing = useStore(ui, (s) => s.playing);
   const ref = useRef<HTMLDivElement>(null);
@@ -359,8 +378,8 @@ function Playhead({ ppb }: { ppb: number }) {
     if (!playing || !ref.current) return;
     const sc = ref.current.closest('.arrange') as HTMLDivElement | null;
     if (!sc) return;
-    const x = HEADER_W + beat * ppb;
-    if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + HEADER_W) sc.scrollLeft = Math.max(0, x - HEADER_W - 40);
+    const x = headerW + beat * ppb;
+    if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + headerW) sc.scrollLeft = Math.max(0, x - headerW - 40);
   }, [beat, playing, ppb]);
-  return <div ref={ref} className="playhead" style={{ left: HEADER_W + beat * ppb }} />;
+  return <div ref={ref} className="playhead" style={{ left: headerW + beat * ppb }} />;
 }

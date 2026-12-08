@@ -41,7 +41,7 @@ async function open(browser, opts = {}) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(url);
-  await page.waitForSelector('[data-testid=badge432]');
+  await page.waitForSelector('[data-testid=badge432]', { state: 'attached' });
   await page.waitForFunction(() => window.__432?.getProject()?.clips.length > 0);
   return { ctx, page, errors };
 }

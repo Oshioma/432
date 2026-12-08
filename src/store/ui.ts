@@ -37,12 +37,14 @@ export interface UIState {
   fxTab: 'all' | 'shape' | 'grit' | 'pitch' | 'movement' | 'space';
   /** the Library page (your kits, patterns and sounds) is open in place of the arrangement */
   libraryOpen: boolean;
+  /** phones: which full-screen view is showing (the Library is libraryOpen; the Mixer is the editor on its Mixer tab) */
+  mobileView: 'song' | 'edit';
 }
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
   exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
-  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false,
+  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, mobileView: 'song',
 });
 
 export interface Toast { id: number; kind: 'info' | 'error' | 'ok'; text: string }

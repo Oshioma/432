@@ -10,6 +10,7 @@ import { TopBar } from './TopBar';
 import { Arrangement } from './Arrangement';
 import { BottomEditor } from './BottomEditor';
 import { LibraryPage } from './LibraryPage';
+import { useIsPhone } from '../lib/useMedia';
 import { AccountDialog, ConflictDialog, HelpDialog, ProjectsDialog, TuningDialog, SectionsDialog } from './Dialogs';
 
 const KEYMAP: Record<string, number> = {
@@ -94,6 +95,27 @@ function useShortcuts() {
   }, []);
 }
 
+/** The phone tab bar: Song (arrangement), Edit (the selected clip or track), Mixer, Library. */
+function PhoneTabs() {
+  const s = useStore(ui, (x) => ({ lib: x.libraryOpen, view: x.mobileView, tab: x.editorTab }));
+  const on = s.lib ? 'library' : s.view === 'song' ? 'song' : s.tab === 'mixer' ? 'mixer' : 'edit';
+  const tabs: [string, string, string, () => void][] = [
+    ['song', '▤', 'Song', () => ui.set({ libraryOpen: false, mobileView: 'song' })],
+    ['edit', '✎', 'Edit', () => ui.set({ libraryOpen: false, mobileView: 'edit', ...(s.tab === 'mixer' ? { editorTab: 'clip' as const } : {}) })],
+    ['mixer', '☰', 'Mixer', () => ui.set({ libraryOpen: false, mobileView: 'edit', editorTab: 'mixer' })],
+    ['library', '▦', 'Library', () => ui.set({ libraryOpen: true })],
+  ];
+  return (
+    <nav className="phonetabs" data-testid="phone-tabs">
+      {tabs.map(([k, icon, label, go]) => (
+        <button key={k} className={on === k ? 'on' : ''} onClick={go} data-testid={`phone-tab-${k}`} aria-current={on === k ? 'page' : undefined}>
+          <span className="pt-icon">{icon}</span><span>{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 function Resizer() {
   return (
     <div className="resizer" onMouseDown={(e) => {
@@ -122,6 +144,8 @@ export function App() {
   const project = useStore(projectStore, (s) => s.project);
   const dialog = useStore(ui, (s) => s.dialog);
   const libraryOpen = useStore(ui, (s) => s.libraryOpen);
+  const mobileView = useStore(ui, (s) => s.mobileView);
+  const phone = useIsPhone();
   const pid = project?.id;
   const conflict = useStore(syncStore, (s) => (pid ? s.status[pid]?.state === 'conflict' : false));
   useShortcuts();
@@ -137,13 +161,17 @@ export function App() {
   if (error) return <div style={{ padding: 40 }}><h2>432 Studio couldn't start</h2><p>{error}</p><p className="dim">This app needs a modern browser with Web Audio and IndexedDB (and not a private window that blocks storage).</p></div>;
   if (!project) return <div style={{ padding: 40 }} className="dim">Loading 432 Studio…</div>;
   return (
-    <div className="app">
+    <div className={`app${phone ? ' phone' : ''}`}>
       <TopBar />
-      {libraryOpen ? <LibraryPage /> : <>
+      {phone ? (
+        // phones: one full-screen view at a time, chosen from the tab bar at the bottom
+        libraryOpen ? <LibraryPage /> : mobileView === 'song' ? <Arrangement /> : <BottomEditor />
+      ) : libraryOpen ? <LibraryPage /> : <>
         <Arrangement />
         <Resizer />
         <BottomEditor />
       </>}
+      {phone && <PhoneTabs />}
       {dialog === 'tuning' && <TuningDialog />}
       {dialog === 'projects' && <ProjectsDialog />}
       {dialog === 'account' && <AccountDialog />}
