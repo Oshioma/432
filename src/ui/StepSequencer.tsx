@@ -16,7 +16,8 @@ import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRA
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
 import { DRUM_KITS } from '../core/project';
-import { isKitEdited, kitNameOf } from '../core/kitEdits';
+import { isKitEdited, kitRefOf } from '../core/kitEdits';
+import { library, loadLibrary, kits, patterns } from '../store/library';
 import { SlicerPanel } from './SlicerPanel';
 import { PadFxPanel } from './PadFxPanel';
 import { ensureSoundAudio } from '../audio/recordedLoader';
@@ -290,7 +291,14 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const pads = track.drums!.pads;
   const padSel = Math.min(sel, pads.length - 1);
   const kit = track.drums!.kit;
+  const lib = useStore(library, (x) => x.items);
+  useEffect(() => { void loadLibrary(); }, []);
+  const myKits = kits(lib), myPatterns = patterns(lib);
+  const ref = kitRefOf(track);
+  const mine = kit?.libraryId ? myKits.find((k) => k.id === kit.libraryId) : undefined;
+  const kitOk = !!DRUM_KITS[ref] || !!mine;
   const edited = isKitEdited(track);
+  const hasEdits = (r: string) => (r === ref ? edited : !!track.drums!.kitEdits?.[r]);
   const slicerOpen = slicerPref ?? !!track.drums!.slicer;
   const rel = clip ? playhead - clip.start : -1;
   const cur = clip && playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
@@ -304,16 +312,27 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
     <div className="drumspage" data-testid="drums-page">
       <div className="kitbar">
         <label className="row">Kit
-          <select data-testid="kit-select" value={kit && DRUM_KITS[kit.name] ? kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}
+          <select data-testid="kit-select" value={kitOk ? ref : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}
             title="Switching kits keeps your edits: choose a kit again to get them back">
-            {!(kit && DRUM_KITS[kit.name]) && <option value="">{kit?.name ?? 'Choose a kit…'}</option>}
-            {Object.keys(DRUM_KITS).map((k) => <option key={k} value={k}>{k}{(k === kitNameOf(track) ? edited : !!track.drums!.kitEdits?.[k]) ? ' · edited' : ''}</option>)}
+            {!kitOk && <option value="">{kit?.name ?? 'Choose a kit…'}</option>}
+            {Object.keys(DRUM_KITS).map((k) => <option key={k} value={k}>{k}{hasEdits(k) ? ' · edited' : ''}</option>)}
+            {myKits.length > 0 && (
+              <optgroup label="My kits">
+                {myKits.map((k) => <option key={k.id} value={`my:${k.id}`}>{k.name}{hasEdits(`my:${k.id}`) ? ' · edited' : ''}</option>)}
+              </optgroup>
+            )}
           </select>
         </label>
         {edited && (
-          <button className="ghost" data-testid="kit-reset" title={`Put every drum back to the ${kitNameOf(track)} kit as it comes (Undo brings your edits back)`}
-            onClick={() => void C.setDrumKit(track.id, kitNameOf(track), true)}>Reset kit</button>
+          <button className="ghost" data-testid="kit-reset" title={`Put every drum back to “${mine?.name ?? ref}” as it comes (Undo brings your edits back)`}
+            onClick={() => void C.setDrumKit(track.id, ref, true)}>Reset kit</button>
         )}
+        {mine && <button className="ghost" data-testid="kit-save" disabled={!edited} title={`Save your changes into “${mine.name}”`} onClick={() => void C.saveKitOver(track.id)}>Save</button>}
+        <button className="ghost" data-testid="kit-save-as" title="Save every drum (sounds, samples, tuning, levels, effects) as a kit of your own — in the Kit menu under My kits, in any project"
+          onClick={() => { const n = window.prompt('Name for this kit', mine ? `${mine.name} 2` : `My ${kit?.name ?? 'Electronic'}`); if (n !== null) void C.saveKitAs(track.id, n); }}>Save kit as…</button>
+        {mine && <button className="ghost" data-testid="kit-rename" onClick={() => { const n = window.prompt('Rename this kit', mine.name); if (n) void C.renameLibraryItem(mine.id, n); }}>Rename</button>}
+        {mine && <button className="ghost" data-testid="kit-delete" title="Remove it from My kits (this track keeps its drums)"
+          onClick={() => { if (window.confirm(`Remove “${mine.name}” from My kits?\n\nTracks using it keep their drums.`)) void C.deleteLibraryItem(mine.id); }}>Delete</button>}
         <FilePick accept=".zip,application/zip" onFiles={(f) => void C.loadSamplePack(f[0], track.id)} title="Load a sample pack (.zip with pack.json — see docs/SAMPLE_PACKS.md)">Load sample pack…</FilePick>
         <span className="faint" data-testid="kit-provenance" title={kit?.license ?? ''}>
           {kit ? `${kit.name} · ${kit.provenance}${kit.author ? ' · ' + kit.author : ''}${kit.license ? ' · ' + kit.license : ''}` : 'Electronic · synthesized'}
@@ -373,6 +392,31 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
               </label>
             </div>
           )}
+          <div className="row small patterns" data-testid="patterns">
+            <span className="faint">Patterns</span>
+            {clip && <button className="ghost" data-testid="pattern-save-as" title="Save this clip's steps (soft hits too) and swing to My patterns — usable in any project, with any kit"
+              onClick={() => { const n = window.prompt('Name for this pattern', clip.name || 'My pattern'); if (n !== null) void C.savePatternAs(clip.id, n); }}>Save pattern as…</button>}
+            <select data-testid="pattern-load" value="" disabled={!myPatterns.length}
+              title={clip ? 'Load one of your patterns into this clip (Undo puts the old steps back)' : 'Load one of your patterns into a new one-bar clip at the playhead'}
+              onChange={(e) => { if (e.target.value) C.loadPattern(track.id, e.target.value, clip?.id); }}>
+              <option value="">{myPatterns.length ? (clip ? 'Load into this clip…' : 'Load into a new clip…') : 'No saved patterns yet'}</option>
+              {myPatterns.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+            {myPatterns.length > 0 && (
+              <details className="patmanage">
+                <summary data-testid="pattern-manage">Manage</summary>
+                <div className="col">
+                  {myPatterns.map((x) => (
+                    <span key={x.id} className="row" data-testid={`pattern-item-${x.name}`}>
+                      <span className="grow">{x.name} <span className="faint">· {x.data.rows.length} rows</span></span>
+                      <button className="ghost" onClick={() => { const n = window.prompt('Rename this pattern', x.name); if (n) void C.renameLibraryItem(x.id, n); }}>Rename</button>
+                      <button className="ghost" data-testid={`pattern-delete-${x.name}`} onClick={() => { if (window.confirm(`Delete the pattern “${x.name}”?`)) void C.deleteLibraryItem(x.id); }}>×</button>
+                    </span>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
           <button className="ghost small slicer-toggle" data-testid="slicer-toggle" aria-expanded={slicerOpen} onClick={() => ui.set({ drumSlicer: !slicerOpen })}>
             Slice a loop onto the pads {slicerOpen ? '▾' : '▸'}
           </button>

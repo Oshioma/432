@@ -1,5 +1,6 @@
 import { FX_DEFS } from '../core/padFx';
-import { kitPads, stashKitEdits } from '../core/kitEdits';
+import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
+import { deleteItem, libItem, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -970,7 +971,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits
@@ -1094,32 +1095,127 @@ function fitDrumRows(d: Project, trackId: string, n: number) {
     while (c.steps.length < n) c.steps.push(new Array(16).fill(0));
   }
 }
-/** Switch the drum track's kit. The kit you leave keeps your edits (core/kitEdits); `original` = the kit as it comes. */
-export async function setDrumKit(trackId: string, kit: string, original = false) {
-  const make = DRUM_KITS[kit];
+/**
+ * Switch the drum track's kit: a built-in kit's name, or `my:<id>` for one of your saved kits. The kit you leave keeps
+ * your edits (core/kitEdits); `original` = the kit as it comes.
+ */
+export async function setDrumKit(trackId: string, ref: string, original = false) {
   const t0 = getProject().tracks.find((x) => x.id === trackId);
-  if (!make || !t0?.drums) return;
-  const fresh = kitPads(t0, kit, original);
+  const mine = ref.startsWith('my:') ? libItem(ref.slice(3)) : undefined;
+  if (!t0?.drums || (!DRUM_KITS[ref] && !mine)) return;
+  const fresh = kitPads(t0, ref, original);
+  if (!fresh) return;
   // recorded kits: fetch their files first (once; then they're stored like any sample)
-  const recorded = make().map((p) => recordedSoundOf(p)).filter((x): x is PadSound => !!x);
+  const recorded = mine ? [] : DRUM_KITS[ref]().map((p) => recordedSoundOf(p)).filter((x): x is PadSound => !!x);
   if (recorded.length) {
-    ui.set({ busy: `Loading the ${kit} kit…` });
+    ui.set({ busy: `Loading the ${ref} kit…` });
     try { await Promise.all(recorded.map((s) => ensureSoundAudio(s))); }
     catch (e) { toast((e as Error).message, 'error', 6000); return; }
     finally { ui.set({ busy: null }); }
   }
-  const restored = !original && !!t0.drums.kitEdits?.[kit];
+  const restored = !original && !!t0.drums.kitEdits?.[ref];
   commit((d) => {
     const t = d.tracks.find((x) => x.id === trackId) as Track | undefined;
     if (!t?.drums) return;
     stashKitEdits(t);
-    if (original || restored) { if (t.drums.kitEdits) { delete t.drums.kitEdits[kit]; if (!Object.keys(t.drums.kitEdits).length) delete t.drums.kitEdits; } }
-    // replace the kit's pads, keep any extra pads (e.g. slices) after them
-    t.drums.pads = [...fresh, ...t.drums.pads.slice(fresh.length)] as DrumPad[];
-    t.drums.kit = recorded.length ? { name: kit, ...RECORDED_KIT_INFO, ...(recorded.some((s) => s.file?.startsWith('/samples/lofi-drums/')) ? { source: 'Real recordings with a lo-fi treatment, https://github.com/sgossner/VCSL (see SOUNDS.md)' } : {}) } : { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
+    if (original || restored) dropKitEdits(t, ref);
+    // replace the kit's pads (new ids for a saved kit), keep any extra pads (e.g. slices) after them
+    t.drums.pads = [...fresh.map((p) => (mine ? { ...p, id: uid('pad') } : p)), ...t.drums.pads.slice(fresh.length)] as DrumPad[];
+    t.drums.kit = mine ? { ...(mine.data as SavedKit).info, name: mine.name, libraryId: mine.id }
+      : recorded.length ? { name: ref, ...RECORDED_KIT_INFO, ...(recorded.some((s) => s.file?.startsWith('/samples/lofi-drums/')) ? { source: 'Real recordings with a lo-fi treatment, https://github.com/sgossner/VCSL (see SOUNDS.md)' } : {}) }
+      : { name: ref, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
     fitDrumRows(d as Project, trackId, t.drums.pads.length);
   });
-  if (restored) toast(`${kit}: your edits are back (Reset kit for the original)`, 'ok', 4000);
+  if (restored) toast(`${mine?.name ?? ref}: your edits are back (Reset kit for the original)`, 'ok', 4000);
+}
+
+/** The track's kit as a saved kit: every pad (without row mute / solo) and where it came from. */
+function kitSnapshot(t: Track): SavedKit {
+  const pads = (JSON.parse(JSON.stringify(t.drums!.pads)) as DrumPad[]).map((p) => { delete p.mute; delete p.solo; return p; });
+  const { libraryId: _l, ...info } = t.drums!.kit ?? { name: 'Electronic', provenance: 'synthesized' as const, author: '432 Studio' };
+  return { pads, info };
+}
+/** Save the drum track's kit (with all your edits) to My kits under a new name; the track is then on that kit. */
+export async function saveKitAs(trackId: string, name: string) {
+  const t = getProject().tracks.find((x) => x.id === trackId);
+  if (!t?.drums) return null;
+  const it = await saveKit(name, kitSnapshot(t));
+  commit((d) => {
+    const x = d.tracks.find((y) => y.id === trackId) as Track | undefined;
+    if (!x?.drums) return;
+    dropKitEdits(x, kitRefOf(x)); // its edits now live in the saved kit
+    x.drums.kit = { ...(x.drums.kit ?? { name: 'Electronic', provenance: 'synthesized' }), name: it.name, libraryId: it.id };
+  });
+  toast(`Saved “${it.name}” to My kits — ${syncStore.get().user ? 'synced to your account' : 'on this device; sign in to have it on all your devices'}`, 'ok', 4000);
+  return it.id;
+}
+/** Overwrite your saved kit the track is on with the track's pads. */
+export async function saveKitOver(trackId: string) {
+  const t = getProject().tracks.find((x) => x.id === trackId);
+  const id = t?.drums?.kit?.libraryId, it = id ? libItem(id) : undefined;
+  if (!t || !it) return;
+  await saveKit(it.name, kitSnapshot(t), it.id);
+  toast(`Saved your changes to “${it.name}”`, 'ok', 3000);
+}
+export async function renameLibraryItem(id: string, name: string) {
+  await renameItem(id, name);
+  const it = libItem(id);
+  if (it?.kind === 'kit') commit((d) => { for (const t of d.tracks) if (t.drums?.kit?.libraryId === id) t.drums.kit.name = it.name; });
+}
+/** Remove one of your kits or patterns. Tracks on a removed kit keep their pads (like a loaded sample pack). */
+export async function deleteLibraryItem(id: string) {
+  const it = libItem(id);
+  await deleteItem(id);
+  if (it?.kind === 'kit') commit((d) => { for (const t of d.tracks) if (t.drums?.kit?.libraryId === id) delete t.drums.kit.libraryId; });
+}
+
+/** Save a drum clip's pattern (16 steps per row, soft hits kept, and its swing) to My patterns. */
+export async function savePatternAs(clipId: string, name: string) {
+  const p = getProject();
+  const c = p.clips.find((x) => x.id === clipId);
+  const t = c && p.tracks.find((x) => x.id === c.trackId);
+  if (c?.type !== 'drums' || !t?.drums) return null;
+  const rows: PatternRow[] = [];
+  c.steps.forEach((steps, i) => {
+    const pad = t.drums!.pads[i];
+    if (pad && steps.some((v) => v > 0)) rows.push({ role: familyOf(pad), name: pad.name, index: i, steps: Array.from({ length: 16 }, (_, k) => steps[k] ?? 0) });
+  });
+  const it = await savePattern(name, { rows, ...(c.swing ? { swing: c.swing } : {}) });
+  toast(`Saved pattern “${it.name}” — ${syncStore.get().user ? 'synced to your account' : 'on this device; sign in to have it on all your devices'}`, 'ok', 4000);
+  return it.id;
+}
+/** Which pad each pattern row goes to: the same kind of drum, else the same name, else the same row. */
+export function matchPatternRows(rows: PatternRow[], pads: DrumPad[]): (number | null)[] {
+  const used = new Set<number>();
+  const take = (i: number) => { used.add(i); return i; };
+  return rows.map((r) => {
+    let i = r.role ? pads.findIndex((p, k) => !used.has(k) && familyOf(p) === r.role) : -1;
+    if (i < 0) i = pads.findIndex((p, k) => !used.has(k) && p.name.toLowerCase() === r.name.toLowerCase());
+    if (i < 0 && r.index < pads.length && !used.has(r.index)) i = r.index;
+    return i >= 0 ? take(i) : null;
+  });
+}
+/** Put one of your patterns into a drum clip (replacing its steps), or into a new one-bar clip at the playhead. */
+export function loadPattern(trackId: string, patternId: string, clipId?: string) {
+  const it = libItem(patternId);
+  const p = getProject();
+  const t = p.tracks.find((x) => x.id === trackId);
+  if (!it || it.kind !== 'pattern' || !t?.drums) return;
+  const pat = it.data as SavedPattern, pads = t.drums.pads;
+  const target = matchPatternRows(pat.rows, pads);
+  let id = clipId && p.clips.some((c) => c.id === clipId && c.type === 'drums') ? clipId : undefined;
+  const fresh = id ? null : makeDrumClip(trackId, Math.floor(ui.get().playhead / p.beatsPerBar) * p.beatsPerBar, pads.length, p.beatsPerBar);
+  commit((d) => {
+    let c = id ? d.clips.find((x) => x.id === id) : undefined;
+    if (!c) { d.clips.push({ ...fresh!, name: it.name.slice(0, 20) }); c = d.clips[d.clips.length - 1]; }
+    if (c.type !== 'drums') return;
+    c.steps = pads.map(() => new Array(16).fill(0));
+    pat.rows.forEach((r, k) => { const i = target[k]; if (i != null) c!.steps[i] = r.steps.slice(0, 16); });
+    if (pat.swing) c.swing = pat.swing; else delete c.swing;
+  });
+  if (!id) { id = fresh!.id; ui.set({ selectedClipIds: [id], selectedTrackId: trackId, editorTab: 'clip' }); }
+  const missed = pat.rows.filter((_, k) => target[k] == null).map((r) => r.name);
+  toast(missed.length ? `Loaded “${it.name}” — no drum in this kit for ${missed.join(', ')}` : `Loaded “${it.name}”`, missed.length ? 'info' : 'ok', 4000);
 }
 /** The built-in recorded sound a pad is set to, if any. */
 function recordedSoundOf(p: DrumPad): PadSound | null {

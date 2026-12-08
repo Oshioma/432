@@ -150,6 +150,8 @@ export interface KitInfo {
   author?: string;
   license?: string;
   source?: string;
+  /** one of your saved kits (store/library “My kits”) */
+  libraryId?: string;
 }
 
 export interface TrackFx {

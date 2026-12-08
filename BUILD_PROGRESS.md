@@ -796,3 +796,35 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - new stage 24 passes 5/5;
   - stages 2, 7, 14, 15 and 16 pass;
   - unit tests pass 71/71.
+
+## Stage 26 — Save your own kits and drum patterns
+
+- **Save kit as…** (Drums page, kit bar) saves every drum under a name you choose:
+  - sound, sample, tuning, level, decay and effects;
+  - the kit's credits/licence info.
+- The kit appears in the Kit menu under **My kits**, in any project, and the track switches to it.
+  - **Save** writes your later changes into it, and Reset kit goes back to the saved version.
+  - **Rename** and **Delete** are there too. Deleting it leaves tracks using it with their drums.
+  - Kept edits (Stage 24) work for your kits too, as `my:<id>` refs in `drums.kitEdits` (see `core/kitEdits.ts`).
+- **Patterns:**
+  - **Save pattern as…** stores the clip's 16 steps per row (soft hits too) and its swing.
+  - **Load into this clip… / Load into a new clip…** puts one in the selected clip (Undo puts the old steps back), or in a new one-bar clip at the playhead.
+  - Rows are matched by drum type (kick, snare, hat…), then name, then row. Rows with no matching drum are named in a toast.
+  - **Manage** has Rename and Delete.
+- **Storage** (`store/library.ts`):
+  - Kept on this device (IndexedDB) and, when signed in, synced to the account in the new table `library_items`. Each user can only read and change their own rows.
+  - Migration `20261208120000_library_items.sql`.
+  - Rules are like Custom sounds:
+    - items merge one at a time, and the newest change wins;
+    - deletes sync as tombstones;
+    - a kit's samples upload once;
+    - account items leave the device on sign-out.
+  - **Supabase cron** `purge-library-tombstones` runs nightly at 03:17 and removes tombstones older than 90 days.
+- Checks:
+  - new stage 25 passes 5/5:
+    - Save kit as, the My kits menu and Save;
+    - the kit comes back with level, tuning and effect;
+    - after a reload, in a new project with another kit, the pattern loads into a new clip with rows matched, soft hit and swing kept;
+    - rename and delete.
+  - Stages 17, 23 and 24 pass; unit tests pass 71/71.
+  - The cloud sync path wasn't exercised: that needs a test account, and the cloud scripts create accounts.

@@ -359,3 +359,7 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 }
 
 .soundpad .editmark { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: var(--gold2); opacity: 0.85; }
+.patterns { gap: 6px; flex-wrap: wrap; }
+.patterns .patmanage { position: relative; }
+.patterns .patmanage > summary { cursor: pointer; color: var(--dim, #aaa); }
+.patterns .patmanage > div { position: absolute; z-index: 20; background: var(--bg2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; min-width: 260px; gap: 4px; }
