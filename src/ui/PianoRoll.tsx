@@ -190,8 +190,8 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     width, height,
     backgroundImage: [
       `repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0 1px, transparent 1px ${ppb * 4}px)`,
-      `repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px ${ppb}px)`,
-      ...(sub ? [`repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px ${sub}px)`] : []),
+      `repeating-linear-gradient(90deg, rgba(255,255,255,.09) 0 1px, transparent 1px ${ppb}px)`,
+      ...(sub ? [`repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px ${sub}px)`] : []),
       `repeating-linear-gradient(180deg, transparent 0 ${ROW - 1}px, rgba(255,255,255,.04) ${ROW - 1}px ${ROW}px)`,
     ].join(','),
     backgroundColor: '#14171e',
