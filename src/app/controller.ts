@@ -1,4 +1,5 @@
 import { FX_DEFS } from '../core/padFx';
+import { kitPads, stashKitEdits } from '../core/kitEdits';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -1093,26 +1094,32 @@ function fitDrumRows(d: Project, trackId: string, n: number) {
     while (c.steps.length < n) c.steps.push(new Array(16).fill(0));
   }
 }
-export async function setDrumKit(trackId: string, kit: string) {
+/** Switch the drum track's kit. The kit you leave keeps your edits (core/kitEdits); `original` = the kit as it comes. */
+export async function setDrumKit(trackId: string, kit: string, original = false) {
   const make = DRUM_KITS[kit];
-  if (!make) return;
-  const fresh = make();
+  const t0 = getProject().tracks.find((x) => x.id === trackId);
+  if (!make || !t0?.drums) return;
+  const fresh = kitPads(t0, kit, original);
   // recorded kits: fetch their files first (once; then they're stored like any sample)
-  const recorded = fresh.map((p) => recordedSoundOf(p)).filter((x): x is PadSound => !!x);
+  const recorded = make().map((p) => recordedSoundOf(p)).filter((x): x is PadSound => !!x);
   if (recorded.length) {
     ui.set({ busy: `Loading the ${kit} kit…` });
     try { await Promise.all(recorded.map((s) => ensureSoundAudio(s))); }
     catch (e) { toast((e as Error).message, 'error', 6000); return; }
     finally { ui.set({ busy: null }); }
   }
+  const restored = !original && !!t0.drums.kitEdits?.[kit];
   commit((d) => {
-    const t = d.tracks.find((x) => x.id === trackId);
+    const t = d.tracks.find((x) => x.id === trackId) as Track | undefined;
     if (!t?.drums) return;
-    // replace the first 8 pads (the kit), keep any extra pads (e.g. slices) after them
-    t.drums.pads = [...structuredClone(fresh), ...t.drums.pads.slice(fresh.length)] as DrumPad[];
+    stashKitEdits(t);
+    if (original || restored) { if (t.drums.kitEdits) { delete t.drums.kitEdits[kit]; if (!Object.keys(t.drums.kitEdits).length) delete t.drums.kitEdits; } }
+    // replace the kit's pads, keep any extra pads (e.g. slices) after them
+    t.drums.pads = [...fresh, ...t.drums.pads.slice(fresh.length)] as DrumPad[];
     t.drums.kit = recorded.length ? { name: kit, ...RECORDED_KIT_INFO, ...(recorded.some((s) => s.file?.startsWith('/samples/lofi-drums/')) ? { source: 'Real recordings with a lo-fi treatment, https://github.com/sgossner/VCSL (see SOUNDS.md)' } : {}) } : { name: kit, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
     fitDrumRows(d as Project, trackId, t.drums.pads.length);
   });
+  if (restored) toast(`${kit}: your edits are back (Reset kit for the original)`, 'ok', 4000);
 }
 /** The built-in recorded sound a pad is set to, if any. */
 function recordedSoundOf(p: DrumPad): PadSound | null {
@@ -1128,6 +1135,7 @@ export async function loadSamplePack(f: File, trackId?: string) {
     commit((d) => {
       let t = d.tracks.find((x) => x.id === tid);
       if (!t?.drums) { const nt = makeTrack('drums', d.tracks.length, kit.name.slice(0, 30)); d.tracks.push(nt); t = d.tracks[d.tracks.length - 1]; tid = nt.id; }
+      stashKitEdits(t as Track);
       t.drums!.pads = [...pads, ...t.drums!.pads.slice(pads.length)] as DrumPad[];
       t.drums!.kit = kit;
       fitDrumRows(d as Project, t.id, t.drums!.pads.length);

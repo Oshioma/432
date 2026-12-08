@@ -131,7 +131,8 @@ export interface Track {
   armed: boolean;
   synth?: SynthParams;
   sampler?: SamplerParams;
-  drums?: { pads: DrumPad[]; slicer?: Slicer; kit?: KitInfo };
+  /** kitEdits: your edited pads of kits you switched away from, by kit name (see core/kitEdits) */
+  drums?: { pads: DrumPad[]; slicer?: Slicer; kit?: KitInfo; kitEdits?: Record<string, DrumPad[]> };
   /** v2: insert effects, sends and automation (see mixer / automation) */
   fx?: TrackFx;
   /** sound effects on every note / audio clip this track plays (Instrument › FX); same effects as the drum pads */

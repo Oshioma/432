@@ -16,6 +16,7 @@ import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRA
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
 import { DRUM_KITS } from '../core/project';
+import { isKitEdited, kitNameOf } from '../core/kitEdits';
 import { SlicerPanel } from './SlicerPanel';
 import { PadFxPanel } from './PadFxPanel';
 import { ensureSoundAudio } from '../audio/recordedLoader';
@@ -289,6 +290,7 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const pads = track.drums!.pads;
   const padSel = Math.min(sel, pads.length - 1);
   const kit = track.drums!.kit;
+  const edited = isKitEdited(track);
   const slicerOpen = slicerPref ?? !!track.drums!.slicer;
   const rel = clip ? playhead - clip.start : -1;
   const cur = clip && playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
@@ -302,11 +304,16 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
     <div className="drumspage" data-testid="drums-page">
       <div className="kitbar">
         <label className="row">Kit
-          <select data-testid="kit-select" value={kit && DRUM_KITS[kit.name] ? kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}>
+          <select data-testid="kit-select" value={kit && DRUM_KITS[kit.name] ? kit.name : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}
+            title="Switching kits keeps your edits: choose a kit again to get them back">
             {!(kit && DRUM_KITS[kit.name]) && <option value="">{kit?.name ?? 'Choose a kit…'}</option>}
-            {Object.keys(DRUM_KITS).map((k) => <option key={k}>{k}</option>)}
+            {Object.keys(DRUM_KITS).map((k) => <option key={k} value={k}>{k}{(k === kitNameOf(track) ? edited : !!track.drums!.kitEdits?.[k]) ? ' · edited' : ''}</option>)}
           </select>
         </label>
+        {edited && (
+          <button className="ghost" data-testid="kit-reset" title={`Put every drum back to the ${kitNameOf(track)} kit as it comes (Undo brings your edits back)`}
+            onClick={() => void C.setDrumKit(track.id, kitNameOf(track), true)}>Reset kit</button>
+        )}
         <FilePick accept=".zip,application/zip" onFiles={(f) => void C.loadSamplePack(f[0], track.id)} title="Load a sample pack (.zip with pack.json — see docs/SAMPLE_PACKS.md)">Load sample pack…</FilePick>
         <span className="faint" data-testid="kit-provenance" title={kit?.license ?? ''}>
           {kit ? `${kit.name} · ${kit.provenance}${kit.author ? ' · ' + kit.author : ''}${kit.license ? ' · ' + kit.license : ''}` : 'Electronic · synthesized'}

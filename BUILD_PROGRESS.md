@@ -674,7 +674,7 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Saved on the pad (`DrumPad.fx`):
   - They go with the project, undo, and are saved with the drum to a Custom slot.
   - Choosing another sound keeps the drum's effects; a Custom sound with its own effects brings those instead.
-  - Choosing a kit resets them.
+  - Choosing a kit puts in that kit's own effects; your edits of the kit you leave are kept (Stage 24).
 - Playback and export use the same per-hit chain. Exports add the longest effect tail.
   - Vinyl/Tape wobble moves the pitch around its note (it averages on the note).
   - The crusher's hold phase can differ by a few samples between live playback and the export.
@@ -763,3 +763,24 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
     - live keys through the chain;
     - the audio-track panel.
   - stage 21 now checks all 20 effects on a drum hit.
+
+## Stage 24 — Kits keep your edits on the project
+
+- Switching kits no longer throws away your edits. The kit you leave keeps everything you changed:
+  - sounds, samples, tuning, levels and decay;
+  - effects.
+- The edits are stored on the drum track (`drums.kitEdits`, see `core/kitEdits.ts`) and saved with the project, locally and in the cloud.
+- Their samples count as used, so they're kept and backed up.
+- Choosing that kit again brings the edits back, with a toast.
+- The kit menu marks edited kits "· edited".
+- **Reset kit** appears when the current kit differs from the kit as it comes. It puts the kit back, and Undo brings the edits back.
+- Row mute and solo belong to the rows, so they stay put when you switch kits.
+- Sample packs aren't kept this way: their pads are the pack.
+- Checks:
+  - new stage 23 passes 6/6:
+    - marked edited and Reset kit offered;
+    - switching keeps the edits and the row's mute;
+    - the edits survive a reload and come back;
+    - Reset kit and Undo;
+    - a freshly chosen recorded kit isn't marked edited.
+  - stages 2, 5, 7, 14, 17 and 21 pass 101/101; unit tests pass 71/71.

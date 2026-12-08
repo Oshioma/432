@@ -87,6 +87,7 @@ export function referencedAssets(p: Project): string[] {
     if (t.sampler?.assetId) s.add(t.sampler.assetId);
     if (t.drums?.slicer?.assetId) s.add(t.drums.slicer.assetId);
     t.drums?.pads.forEach((pad) => pad.assetId && s.add(pad.assetId));
+    Object.values(t.drums?.kitEdits ?? {}).forEach((pads) => pads.forEach((pad) => pad.assetId && s.add(pad.assetId))); // kept edits of other kits
     t.synth?.sample?.zones.forEach((z) => s.add(z.assetId));
   }
   return [...s];
