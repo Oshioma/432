@@ -184,11 +184,14 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       </div>,
     );
   }
+  // grid lines: bars, beats, and the chosen note grid (1/8, 1/16, 1/32) when it's finer than a beat and wide enough to see
+  const sub = snapV > 0 && snapV < 1 && ppb * snapV >= 4 ? ppb * snapV : 0;
   const rowBg = {
     width, height,
     backgroundImage: [
       `repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0 1px, transparent 1px ${ppb * 4}px)`,
-      `repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px ${ppb}px)`,
+      `repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px ${ppb}px)`,
+      ...(sub ? [`repeating-linear-gradient(90deg, rgba(255,255,255,.028) 0 1px, transparent 1px ${sub}px)`] : []),
       `repeating-linear-gradient(180deg, transparent 0 ${ROW - 1}px, rgba(255,255,255,.04) ${ROW - 1}px ${ROW}px)`,
     ].join(','),
     backgroundColor: '#14171e',
@@ -199,7 +202,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       <div className="row small" style={{ padding: '5px 10px', borderBottom: '1px solid var(--line)', flexWrap: 'wrap' }}>
         <b>Piano roll</b><span className="faint">· {clip.name} · {clip.notes.length} notes · notes sound at A4 = 432 Hz</span>
         <div className="grow" />
-        <select value={snapV} onChange={(e) => setSnapV(parseFloat(e.target.value))} title="Note grid">
+        <select value={snapV} onChange={(e) => setSnapV(parseFloat(e.target.value))} title="Note grid: where notes snap, and the lines drawn" data-testid="proll-grid">
           <option value={1}>Grid 1/4</option><option value={0.5}>Grid 1/8</option><option value={0.25}>Grid 1/16</option><option value={0.125}>Grid 1/32</option><option value={0}>Grid off</option>
         </select>
         <button className="ghost" onClick={() => setPpb(Math.max(20, ppb / 1.3))}>−</button>
@@ -229,7 +232,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       <div className="proll" style={{ flex: 1, minHeight: 0 }}>
         <div className="keys" ref={keysRef}><div style={{ position: 'relative', height }}>{rows}</div></div>
         <div className="grid" ref={gridRef} onScroll={sync} data-testid="piano-grid">
-          <div style={{ position: 'relative', ...rowBg }} onMouseDown={onGridDown}>
+          <div style={{ position: 'relative', ...rowBg }} onMouseDown={onGridDown} data-grid-step={sub || undefined}>
             {shown.map((n) => (
               <div key={n.id} className={`note ${selected.includes(n.id) ? 'sel' : ''}`}
                 style={{ left: n.start * ppb, top: yOf(n.pitch) + 1, width: Math.max(4, n.length * ppb - 1), height: ROW - 2, background: track.color, opacity: n.start >= clip.length ? 0.35 : 0.45 + 0.55 * (n.velocity / 127) }}
