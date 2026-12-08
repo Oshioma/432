@@ -6,6 +6,7 @@ import { useStore } from '../lib/createStore';
 import { syncStore } from '../cloud/sync';
 import { CUSTOM_CATEGORY } from '../core/padSounds';
 import { SYNTH_FAMILIES, SYNTH_LIBRARIES, synthCategoryOf, synthFamilyOf, withSynthSound, type SynthFamily, type SynthSound } from '../core/synthSounds';
+import { dropSoundEdits, editKey, freshSound, isSoundEdited, soundParams, stashSoundEdits } from '../core/synthEdits';
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
 import { getDecoded, estimateBufferPitch } from '../audio/assets';
 import { getEngine } from '../audio/engine';
@@ -27,8 +28,8 @@ function SynthPanel({ t }: { t: Track }) {
       <div className="box">
         <h4>Sound</h4>
         <span className="small" data-testid="synth-sound-name"><b>{s.preset}</b></span>
-        <label className="row small">Osc 1 <select value={s.wave} onChange={(e) => upd((p) => { p.wave = e.target.value as OscillatorType; p.preset = 'Custom'; }, 'w1')}>{waves.map((w) => <option key={w}>{w}</option>)}</select></label>
-        <label className="row small">Osc 2 <select value={s.wave2} onChange={(e) => upd((p) => { p.wave2 = e.target.value as SynthParams['wave2']; p.preset = 'Custom'; }, 'w2')}>{['none', ...waves].map((w) => <option key={w}>{w}</option>)}</select></label>
+        <label className="row small">Osc 1 <select value={s.wave} onChange={(e) => upd((p) => { p.wave = e.target.value as OscillatorType; }, 'w1')}>{waves.map((w) => <option key={w}>{w}</option>)}</select></label>
+        <label className="row small">Osc 2 <select value={s.wave2} onChange={(e) => upd((p) => { p.wave2 = e.target.value as SynthParams['wave2']; }, 'w2')}>{['none', ...waves].map((w) => <option key={w}>{w}</option>)}</select></label>
       </div>
       <div className="box">
         <h4>Oscillators</h4>
@@ -91,7 +92,7 @@ function SynthSounds({ t }: { t: Track }) {
   };
   const preview = async (snd: SynthSound) => {
     setPreviewing(snd.key);
-    const params = withSynthSound(snd.params, family, snd.key);
+    const params = snd.key === s.preset ? { ...s } : soundParams(t, snd, family); // your edited version, if you have one
     if (params.sample) {
       // a real recorded instrument: fetch its notes the first time, then play
       try {
@@ -109,9 +110,28 @@ function SynthSounds({ t }: { t: Track }) {
     if (snd.params.sample) {
       try { await ensureSynthAudio(snd.params); } catch (err) { toast((err as Error).message, 'error', 5000); setPreviewing(null); return; }
     }
-    commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth = withSynthSound(snd.params, family, snd.key); });
-    toast(`${t.name} is now “${snd.name}”`, 'ok', 3000);
+    if (snd.key === s.preset) { // already in use (with its edits): only make sure it belongs to this library
+      if (s.role !== family) commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth.role = family; });
+      return;
+    }
+    const restored = !!t.synthEdits?.[editKey(family, snd.key)];
+    const next = soundParams(t, snd, family);
+    commit((d) => {
+      const x = d.tracks.find((y) => y.id === t.id) as Track | undefined;
+      if (!x?.synth) return;
+      stashSoundEdits(x, all.find((a) => a.key === s.preset), family); // the sound you leave keeps your edits
+      x.synth = next;
+      dropSoundEdits(x, family, snd.key);
+    });
+    toast(restored ? `${t.name} is “${snd.name}” again, with your edits (Reset sound for the original)` : `${t.name} is now “${snd.name}”`, 'ok', 3000);
   };
+  const resetSound = () => {
+    const snd = all.find((a) => a.key === s.preset);
+    if (!snd) return;
+    commit((d) => { const x = d.tracks.find((y) => y.id === t.id) as Track | undefined; if (x?.synth) { x.synth = freshSound(snd, family); dropSoundEdits(x, family, snd.key); } });
+  };
+  const edited = isSoundEdited(s, all.find((a) => a.key === s.preset), family);
+  const hasEdits = (key: string) => key === s.preset ? edited : !!t.synthEdits?.[editKey(family, key)];
   const saveToSlot = async (slot: number) => {
     const live = getEngine().synthPreview;
     const src = previewing && live?.trackId === t.id ? live.synth : s;
@@ -132,6 +152,7 @@ function SynthSounds({ t }: { t: Track }) {
       className={`soundpad ${previewing === snd.key ? 'previewing' : ''} ${kept === snd.key ? 'kept' : ''}`}
       onClick={() => void preview(snd)} onDoubleClick={() => void keep(snd)}>
       {kept === snd.key && <span className="keptmark">✓ in use</span>}
+      {hasEdits(snd.key) && <span className="editmark" data-testid={`edited-${snd.name}`} title="You've changed this sound on this track: picking it brings your settings back">edited</span>}
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
       <span className="sname">{snd.name}</span>
@@ -163,7 +184,9 @@ function SynthSounds({ t }: { t: Track }) {
       {previewing
         ? <span className="small" data-testid="sound-previewing"><b>Previewing “{nameOf(previewing)}”</b> — double-click it to keep · Esc to go back to “{nameOf(kept)}”
             <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
-        : <span className="small faint">In use: <b>{nameOf(kept)}</b>{kept ? ` — ${all.find((x) => x.key === kept)?.desc ?? ''}` : ' (your own settings)'} · notes play on the 432 grid</span>}
+        : <span className="small faint">In use: <b>{nameOf(kept)}</b>{edited ? ' (edited)' : ''}{kept ? ` — ${all.find((x) => x.key === kept)?.desc ?? ''}` : ' (your own settings)'} · notes play on the 432 grid
+            {edited && <button className="ghost" style={{ marginLeft: 6 }} data-testid="sound-reset" title={`Every knob back to “${nameOf(kept)}” as it comes (Undo brings your edits back)`} onClick={resetSound}>Reset sound</button>}
+            {' '}· switching sounds keeps your edits</span>}
     </div>
   );
 }

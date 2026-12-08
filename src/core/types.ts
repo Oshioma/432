@@ -130,6 +130,8 @@ export interface Track {
   solo: boolean;
   armed: boolean;
   synth?: SynthParams;
+  /** your edited settings of Bass / Keys / Pad sounds you switched away from, by family:sound (core/synthEdits) */
+  synthEdits?: Record<string, SynthParams>;
   sampler?: SamplerParams;
   /** kitEdits: your edited pads of kits you switched away from, by kit name (see core/kitEdits) */
   drums?: { pads: DrumPad[]; slicer?: Slicer; kit?: KitInfo; kitEdits?: Record<string, DrumPad[]> };

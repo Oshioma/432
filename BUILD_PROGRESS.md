@@ -784,3 +784,15 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
     - Reset kit and Undo;
     - a freshly chosen recorded kit isn't marked edited.
   - stages 2, 5, 7, 14, 17 and 21 pass 101/101; unit tests pass 71/71.
+
+## Stage 25 — Bass, Keys and Pad sounds keep your edits on the project
+
+- Works like the drum kits. Picking another sound stores the settings of the one you leave on the track (`Track.synthEdits`, see `core/synthEdits.ts`), keyed by library and sound.
+- Picking it again brings your settings back, with a toast. Single-click previews also play your edited version.
+- The edits are saved with the project, and their recorded-instrument samples count as used.
+- Edited sounds show "edited" on their pad. "In use: … (edited)" offers **Reset sound**, and Undo brings the edits back.
+- Changing Osc 1 or Osc 2 no longer renames the sound to "Custom", so the edited sound keeps its name.
+- Checks:
+  - new stage 24 passes 5/5;
+  - stages 2, 7, 14, 15 and 16 pass;
+  - unit tests pass 71/71.
