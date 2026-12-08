@@ -1,4 +1,4 @@
-import type { SynthParams, Track } from './types';
+import type { BellModes, SynthParams, Track } from './types';
 import { SYNTH_PRESETS } from './project';
 import { RECORDED_KEYS } from './recordedKeys';
 
@@ -8,8 +8,8 @@ import { RECORDED_KEYS } from './recordedKeys';
  * Every sound is a set of synth parameters — notes still come from the clip and stay on the A4 = 432 Hz grid.
  * Names are original (no brands) and never shared with another instrument, drum sounds included.
  */
-export type SynthFamily = 'synthbass' | 'keys' | 'synthpad';
-export const SYNTH_FAMILIES: SynthFamily[] = ['synthbass', 'keys', 'synthpad'];
+export type SynthFamily = 'synthbass' | 'keys' | 'synthpad' | 'bells';
+export const SYNTH_FAMILIES: SynthFamily[] = ['synthbass', 'keys', 'synthpad', 'bells'];
 
 export interface SynthSound { key: string; name: string; desc: string; params: SynthParams }
 type Cat = { name: string; sounds: SynthSound[] };
@@ -358,6 +358,84 @@ const PADS: [string, SynthSound[]][] = [
   ]],
 ];
 
+
+/**
+ * BELLS: bells and gongs heard across the world and across history. The recorded ones are real CC0 recordings (see
+ * SOUNDS.md); the rest are modal models (BellModes): each a set of partials at the ratios that bell or gong really
+ * rings with (published measurements where they exist, otherwise ears), its beating, and how it is struck. Every note
+ * still lands on the A4 = 432 Hz grid — the partials hang off the note you play.
+ */
+type Part = BellModes['partials'][number];
+const BELL: SynthParams = {
+  preset: 'Bell', wave: 'sine', wave2: 'none', detune2: 0, octave2: 0, mix2: 0, sub: 0,
+  attack: 0.001, decay: 1, sustain: 1, release: 4, cutoff: 20000, resonance: 0.0001, filterEnv: 0, gain: 0.8,
+};
+const Bl = (name: string, desc: string, partials: Part[], o: Omit<BellModes, 'partials'> & { release?: number; gain?: number } = {}): SynthSound => {
+  const { release = 4, gain = 0.8, ...m } = o;
+  return { key: name, name, desc, params: { ...BELL, preset: name, release, gain, modes: { partials, ...m } } };
+};
+// the tuned church bell, relative to its strike note (prime = 1): hum, prime, minor-third tierce, quint, nominal…
+const CHURCH: Part[] = [[0.5, 0.55, 14], [1, 0.7, 10], [1.19, 0.6, 8], [1.5, 0.25, 6], [2, 1, 5], [2.5, 0.35, 3.5], [2.66, 0.25, 3], [3, 0.2, 2.5], [4, 0.12, 1.8], [5.33, 0.06, 1.2]];
+const scaleRing = (ps: Part[], k: number): Part[] => ps.map(([r, l, t, b, bl]) => [r, l, t * k, b, bl] as Part);
+
+const BELL_SYNTH: [string, SynthSound[]][] = [
+  ['Ancient Bells', [
+    Bl('Bianzhong', 'Zhou-dynasty bronze chime bell (c. 433 BC), struck at the centre', [[1, 1, 1.6], [1.19, 0.35, 1.2], [2.12, 0.5, 0.9], [2.63, 0.35, 0.7], [3.17, 0.3, 0.5], [4.1, 0.2, 0.4], [5.3, 0.12, 0.3]], { strike: 0.25, strikeTone: 3, release: 1.6 }),
+    Bl('Bianzhong Side', 'the same almond-shaped bell struck at the side: its second note', [[1, 1, 1.4], [0.84, 0.4, 1.6], [1.78, 0.45, 0.9], [2.5, 0.3, 0.6], [3.4, 0.2, 0.4]], { strike: 0.25, strikeTone: 3, release: 1.5 }),
+    Bl('Bonsho', 'Japanese temple bell, struck by a swinging log', [[0.5, 0.6, 14, 0.4], [1, 1, 12, 0.7], [1.48, 0.4, 9, 0.9], [2.03, 0.5, 7, 1.2], [2.63, 0.3, 5], [3.32, 0.25, 4], [4.1, 0.15, 3], [5.02, 0.1, 2]], { strike: 0.15, strikeTone: 1.5, bright: 0.3, release: 8, gain: 0.9 }),
+    Bl('Emille Bell', 'Korea’s Divine Bell of King Seongdeok (771 AD) and its slow pulse', [[0.5, 0.3, 18, 0.2], [1, 1, 16, 0.33], [2.04, 0.5, 10, 0.5], [2.76, 0.35, 8, 0.7], [3.33, 0.3, 6], [4.12, 0.2, 4], [5.4, 0.12, 3]], { strike: 0.1, strikeTone: 1.2, bright: 0.3, release: 10, gain: 0.9 }),
+    Bl('Struck Bowl', 'Himalayan bronze singing bowl, struck: a long shimmering ring', [[1, 1, 14, 1.5], [2.71, 0.55, 9, 2.3], [5.15, 0.3, 6, 3.1], [8.1, 0.15, 4], [11.6, 0.06, 2.5]], { strike: 0.08, strikeTone: 6, release: 8 }),
+    Bl('Rubbed Bowl', 'a singing bowl circled with a wooden stick until it sings', [[1, 1, 16, 1.2, 1.5], [2.71, 0.6, 12, 2, 2.2], [5.15, 0.3, 8, 3, 3], [8.1, 0.1, 5, 0, 3.5]], { release: 6 }),
+    Bl('Rin', 'small Japanese prayer bowl resting on a cushion', [[1, 1, 9, 0.8], [2.68, 0.6, 6, 1.6], [4.96, 0.35, 4], [7.6, 0.18, 2.5], [10.8, 0.08, 1.5]], { strike: 0.2, strikeTone: 8, release: 6 }),
+    Bl('Ghanta', 'Hindu temple hand bell, rung at puja', [[1, 1, 3.5, 2], [2.32, 0.6, 2.5], [2.95, 0.5, 2.2, 3], [4.06, 0.35, 1.6], [5.31, 0.25, 1.2], [6.7, 0.15, 0.9]], { strike: 0.3, strikeTone: 5, release: 3 }),
+    Bl('Celtic Iron Bell', 'riveted iron hand bell of early Irish monks (c. 600 AD)', [[1, 1, 0.9], [1.58, 0.7, 0.6, 6], [2.31, 0.55, 0.5], [2.87, 0.4, 0.4, 9], [3.73, 0.3, 0.3], [4.9, 0.2, 0.2]], { strike: 0.6, strikeTone: 3, bright: 0.7, release: 0.8 }),
+  ]],
+  ['Temples & Towers', [
+    Bl('Carillon', 'tuned tower bell: hum, minor third and nominal', CHURCH, { strike: 0.25, strikeTone: 4, release: 5 }),
+    Bl('Cathedral Bourdon', 'the great low bell of a cathedral tower', [[0.5, 0.7, 22, 0.25], [1, 0.8, 16, 0.4], [1.19, 0.6, 12], [1.5, 0.3, 9], [2, 1, 7, 0.6], [2.5, 0.35, 5], [2.66, 0.3, 4], [3, 0.2, 3], [4, 0.1, 2]], { strike: 0.2, strikeTone: 3, bright: 0.35, release: 10, gain: 0.9 }),
+    Bl('Zvon', 'Russian Orthodox church bell: bright, clanging, untamed partials', [[0.5, 0.4, 8], [1, 0.7, 6, 1], [1.27, 0.6, 5], [1.62, 0.45, 4, 1.5], [2, 1, 4], [2.38, 0.5, 3], [2.93, 0.4, 2.5], [3.6, 0.3, 1.8], [4.4, 0.2, 1.2]], { strike: 0.35, strikeTone: 4, release: 4 }),
+    Bl('Change Ringing', 'English tower bell swung full circle', scaleRing(CHURCH, 0.6).map(([r, l, t]) => [r, r === 2 ? 1 : l * 0.8, t] as Part), { strike: 0.4, strikeTone: 5, bright: 0.6, release: 3 }),
+    Bl('Ship’s Bell', 'brass bell on deck, striking the hours', [[1, 0.6, 4], [1.2, 0.4, 3], [2, 1, 3], [2.5, 0.5, 2], [2.68, 0.4, 2], [3.02, 0.3, 1.6], [4.1, 0.2, 1.2], [5.4, 0.1, 0.8]], { strike: 0.5, strikeTone: 5, release: 3 }),
+    Bl('Sanctus Bell', 'small bright altar bell', scaleRing(CHURCH, 0.35).map(([r, l, t]) => [r, l, t, r === 2 ? 2.5 : 0] as Part), { strike: 0.35, strikeTone: 6, bright: 0.6, release: 2.5 }),
+    Bl('Major Third Bell', 'a rare modern bell tuned to a major third: sweeter', CHURCH.map(([r, l, t]) => [r === 1.19 ? 1.26 : r, l, t] as Part), { strike: 0.25, strikeTone: 4, release: 5 }),
+    Bl('Tolling Bell', 'a slow funeral toll, struck softly', scaleRing(CHURCH, 1.4).map(([r, l, t]) => [r, r === 0.5 ? 0.9 : l, t, r <= 1 ? 0.3 : 0] as Part), { strike: 0.08, strikeTone: 2, bright: 0.25, release: 9 }),
+    Bl('Village Chapel', 'small chapel bell, a little out of tune', [[0.49, 0.5, 9, 0.5], [1, 0.7, 7], [1.17, 0.6, 6, 1.2], [1.47, 0.3, 4], [1.98, 1, 4, 0.8], [2.47, 0.35, 3], [2.7, 0.25, 2.4], [3.1, 0.2, 2], [4.07, 0.1, 1.4]], { strike: 0.3, strikeTone: 4, release: 4 }),
+  ]],
+  ['World Bells', [
+    Bl('Gankogui', 'Ewe iron double bell from Ghana: the timeline of West African drumming', [[1, 1, 0.7], [2.56, 0.5, 0.45], [3.9, 0.35, 0.3], [5.6, 0.2, 0.2]], { strike: 0.5, strikeTone: 3, bright: 0.8, release: 0.5 }),
+    Bl('Tingsha', 'two small Tibetan cymbals struck together: a long beating ring', [[1, 1, 7, 4.5], [2.43, 0.55, 5, 6], [4.2, 0.4, 3.5, 8], [6.3, 0.2, 2.5]], { strike: 0.3, strikeTone: 6, release: 5 }),
+    Bl('Tintinnabulum', 'cluster of Roman bronze bells, hung to ward off evil', [[1, 1, 2.2], [1.13, 0.7, 2], [1.31, 0.6, 1.8], [2.21, 0.5, 1.4], [2.6, 0.4, 1.2], [2.94, 0.35, 1], [3.7, 0.25, 0.8], [4.4, 0.2, 0.6]], { strike: 0.3, strikeTone: 4, release: 2.5 }),
+    Bl('Ghungroo', 'Indian dancers’ ankle bells: a shimmer of tiny brass bells', [[1, 0.8, 0.5], [1.06, 0.7, 0.45], [1.17, 0.7, 0.5], [1.33, 0.6, 0.4], [2.4, 0.5, 0.35], [2.7, 0.4, 0.3], [3.1, 0.35, 0.3]], { strike: 0.9, strikeTone: 6, release: 0.6 }),
+    Bl('Camel Bell', 'brass caravan bell from the Silk Road', [[1, 1, 1.6, 3], [1.47, 0.6, 1.2], [2.24, 0.55, 1], [3.05, 0.4, 0.8], [4.3, 0.25, 0.5]], { strike: 0.5, strikeTone: 3, release: 1.5 }),
+    Bl('Alpine Cowbell', 'big forged bell worn by mountain cattle', [[1, 1, 1.4, 2], [1.7, 0.6, 1], [2.27, 0.5, 0.9], [3.1, 0.35, 0.6], [4.5, 0.2, 0.4]], { strike: 0.5, strikeTone: 2.5, release: 1.2 }),
+    Bl('Furin', 'Japanese glass wind bell of summer', [[1, 1, 2.5], [2.76, 0.5, 1.6], [5.4, 0.3, 1], [8.9, 0.12, 0.6]], { strike: 0.4, strikeTone: 9, release: 2 }),
+    Bl('Ching', 'small cup cymbals that keep time in Thai classical music', [[1, 1, 2.4, 3], [2.52, 0.5, 1.6, 4], [4.3, 0.35, 1.1], [6.6, 0.2, 0.7]], { strike: 0.45, strikeTone: 6, release: 2 }),
+    Bl('Sistrum', 'ancient Egyptian temple rattle of jingling metal discs', [[1, 0.6, 0.35], [1.41, 0.6, 0.3], [1.83, 0.5, 0.3], [2.37, 0.5, 0.25], [3.1, 0.4, 0.2], [3.9, 0.3, 0.2]], { strike: 1, strikeTone: 5, release: 0.4 }),
+  ]],
+  ['World Gongs', [
+    Bl('Gong Ageng', 'the great gong of the Javanese gamelan: deep hum and a slow wave', [[0.5, 0.15, 14], [1, 1, 16, 1.6], [2.01, 0.45, 11, 1.2], [2.98, 0.25, 7], [4.1, 0.15, 5]], { strike: 0.1, strikeTone: 1.5, bright: 0.3, release: 9, gain: 0.9 }),
+    Bl('Kempul', 'hanging gamelan gong, medium size', [[1, 1, 7, 2], [2, 0.5, 5, 1.5], [2.48, 0.25, 3.5], [3.37, 0.15, 2.5]], { strike: 0.12, strikeTone: 2, release: 5 }),
+    Bl('Kenong', 'large gamelan kettle gong resting on cords', [[1, 1, 3.5, 1], [1.98, 0.25, 2.5], [3.94, 0.2, 1.6], [5.2, 0.1, 1]], { strike: 0.2, strikeTone: 3, release: 3 }),
+    Bl('Bonang', 'row of small kettle gongs that carry the gamelan melody', [[1, 1, 1.8], [1.53, 0.15, 1.2], [2.84, 0.35, 1], [3.7, 0.2, 0.7]], { strike: 0.3, strikeTone: 4, release: 1.5 }),
+    Bl('Balinese Shimmer', 'Balinese paired gongs tuned apart to beat fast (ombak)', [[1, 1, 5, 6.5], [2.02, 0.4, 3.5, 9], [2.9, 0.3, 2.5, 12], [4.2, 0.15, 1.6]], { strike: 0.25, strikeTone: 4, release: 4 }),
+    Bl('Chau Gong', 'Chinese tam-tam: a roar that blooms after the hit', [[1, 0.7, 10], [1.47, 0.5, 9, 0.7, 0.15], [1.93, 0.5, 9, 0, 0.3], [2.36, 0.45, 8, 1.1, 0.45], [2.91, 0.45, 8, 0, 0.6], [3.44, 0.4, 7, 1.6, 0.8], [4.02, 0.35, 7, 0, 1], [4.63, 0.3, 6, 2, 1.2], [5.31, 0.25, 5, 0, 1.4], [6.1, 0.2, 4, 0, 1.6], [7.2, 0.12, 3, 0, 1.8]], { strike: 0.4, strikeTone: 1.5, bright: 0.7, release: 9, gain: 0.9 }),
+    Bl('Opera Gong Rising', 'small Peking opera gong: its pitch jumps up after the hit', [[1, 1, 1.8], [1.5, 0.3, 1.2], [2.3, 0.3, 1], [3.1, 0.15, 0.7]], { strike: 0.35, strikeTone: 3, bend: { cents: 280, time: 0.25 }, release: 1.5 }),
+    Bl('Opera Gong Falling', 'big Peking opera gong: its pitch sinks after the hit', [[1, 1, 3.5], [1.62, 0.4, 2.5], [2.4, 0.3, 2], [3.3, 0.2, 1.4], [4.4, 0.1, 1]], { strike: 0.35, strikeTone: 2.5, bend: { cents: -220, time: 0.8 }, release: 3 }),
+    Bl('Kulintang', 'Philippine row of small bossed gongs from Mindanao', [[1, 1, 1.5], [2.12, 0.35, 1], [3, 0.25, 0.8], [4.3, 0.12, 0.5]], { strike: 0.3, strikeTone: 4, release: 1.2 }),
+  ]],
+  ['Dream Bells', [
+    Bl('Wind-up Music Box', 'tiny steel comb teeth plucked by a turning drum', [[1, 1, 2.2], [3.9, 0.35, 1], [8.1, 0.12, 0.5], [13.2, 0.05, 0.3]], { strike: 0.3, strikeTone: 10, release: 1.5 }),
+    Bl('Celesta', 'hammers on steel plates over wooden boxes: the sugar-plum sound', [[1, 1, 1.8], [2, 0.3, 1], [3, 0.12, 0.7], [4.1, 0.06, 0.5]], { strike: 0.1, strikeTone: 6, release: 1.2 }),
+    Bl('Crystal Bowl', 'quartz singing bowl: one pure floating tone', [[1, 1, 18, 0.5, 0.8], [2, 0.25, 10, 0.7, 1], [3.01, 0.08, 6]], { release: 8 }),
+    Bl('Ice Bell', 'thin, glassy and cold', [[1, 0.8, 3], [2.76, 0.6, 2], [5.4, 0.5, 1.4], [8.9, 0.3, 0.9], [13.3, 0.15, 0.6]], { strike: 0.3, strikeTone: 10, release: 2.5 }),
+    Bl('Halo Bell', 'a slow-blooming bell for pads and intros', [[1, 1, 8, 0.6, 0.4], [2, 0.5, 7, 0.9, 0.6], [3.01, 0.3, 6, 1.2, 0.8], [4.2, 0.2, 5, 0, 1], [5.4, 0.1, 4, 0, 1.2]], { release: 6 }),
+    Bl('Glass Harmonica', 'spinning glass bowls touched with wet fingers (invented 1761)', [[1, 1, 6, 0, 0.25], [2, 0.35, 4, 0, 0.3], [3, 0.12, 3, 0, 0.35]], { release: 3 }),
+    Bl('Space Chime', 'metallic chime with a gentle wobble', [[1, 1, 4, 0.8], [1.41, 0.5, 3, 1.1], [2.83, 0.4, 2.5, 1.7], [4.24, 0.25, 2], [5.66, 0.15, 1.4]], { strike: 0.15, strikeTone: 5, release: 3 }),
+    Bl('Toy Piano Rods', 'metal rods struck by tiny hammers', [[1, 1, 1.4], [2, 0.2, 0.8], [2.76, 0.35, 0.7], [5.4, 0.2, 0.4], [8.9, 0.1, 0.25]], { strike: 0.35, strikeTone: 8, release: 1 }),
+    Bl('Deep Space Gong', 'an impossible gong: slow beats and a rising shimmer', [[0.5, 0.6, 20, 0.15], [1, 1, 18, 0.3], [1.73, 0.5, 14, 0.5, 1], [2.62, 0.4, 12, 0.8, 2], [3.81, 0.3, 10, 1.1, 3], [5.2, 0.2, 8, 0, 4]], { strike: 0.05, strikeTone: 1.5, release: 10, gain: 0.9 }),
+  ]],
+];
+
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
 
 /**
@@ -420,13 +498,25 @@ const lofiCategory = (family: SynthFamily): Cat => ({
   }),
 });
 
+/** The Bells library: recorded categories (their `cat` in the manifest) between the modelled ones. */
+const RECORDED_BELL_RELEASE: Record<string, number> = { 'Recorded Bells': 4, 'Struck Metal': 3, 'Recorded Gongs': 8 };
+const recordedBells = (cat: string): [string, SynthSound[]] => [cat, (RECORDED_KEYS.bells ?? []).filter((r) => r.cat === cat).map((r) => ({
+  key: r.name, name: r.name, desc: `${r.desc} (recording)`, params: sampled(r.name, r.zones, RECORDED_BELL_RELEASE[cat] ?? 4),
+}))];
+const modelled = (name: string) => BELL_SYNTH.find(([n]) => n === name)!;
+const BELLS: [string, SynthSound[]][] = [
+  recordedBells('Recorded Bells'), modelled('Ancient Bells'), modelled('Temples & Towers'), modelled('World Bells'),
+  recordedBells('Recorded Gongs'), modelled('World Gongs'), recordedBells('Struck Metal'), modelled('Dream Bells'),
+];
+
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {
   synthbass: { label: 'Bass', categories: build(BASS), sounds: [], audition: [33] }, // A1
   keys: { label: 'Keys', categories: build(KEYS), sounds: [], audition: [57, 60, 64] }, // A minor chord
   synthpad: { label: 'Pad', categories: build(PADS), sounds: [], audition: [57, 60, 64] },
+  bells: { label: 'Bells', categories: build(BELLS), sounds: [], audition: [60] }, // one bell: C4
 };
 for (const f of SYNTH_FAMILIES) {
-  if (RECORDED_KEYS[f]?.length) SYNTH_LIBRARIES[f].categories.push(recordedCategory(f));
+  if (RECORDED_KEYS[f]?.length && f !== 'bells') SYNTH_LIBRARIES[f].categories.push(recordedCategory(f)); // bells sorts its own
   if (LOFI[f]) SYNTH_LIBRARIES[f].categories.push(lofiCategory(f));
 }
 for (const l of Object.values(SYNTH_LIBRARIES)) l.sounds = l.categories.flatMap((c) => c.sounds);
@@ -440,6 +530,7 @@ export function synthFamilyOf(t: Track): SynthFamily {
   if (s) for (const f of SYNTH_FAMILIES) if (SYNTH_LIBRARIES[f].sounds.some((x) => x.key === s.preset)) return f;
   if (BASS_PRESETS.includes(s?.preset ?? '') || /bass|sub/i.test(t.name)) return 'synthbass';
   if (/pad|string|choir|drone/i.test(t.name)) return 'synthpad';
+  if (/bell|gong|chime/i.test(t.name)) return 'bells';
   return 'keys';
 }
 

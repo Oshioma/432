@@ -2,7 +2,7 @@ import { applyPadFx } from './padFx';
 import { REVERSED, activeFx, intensity, param, reverseKey, splitAtReverse } from '../core/padFx';
 import { centsToRatio, midiToFreq, referenceFor, samplerPlaybackRate, PROJECT_A4 } from '../core/tuning';
 import { DESIGNED_HZ } from '../core/drumPitch';
-import type { DrumPad, SampleZone, SamplerParams, SynthParams } from '../core/types';
+import type { BellModes, DrumPad, SampleZone, SamplerParams, SynthParams } from '../core/types';
 
 /** A sounding voice. release() schedules the note-off; kill() silences immediately (transport stop). */
 export interface Voice {
@@ -51,6 +51,74 @@ function releaseParam(param: AudioParam, t0: number, at: number, a: number, d: n
   param.linearRampToValueAtTime(floor, at + rel);
 }
 
+// one second of fixed noise per audio context (deterministic, so playback and exports match)
+const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
+function strikeNoise(ctx: BaseAudioContext) {
+  let b = noiseBuffers.get(ctx);
+  if (!b) {
+    b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    let x = 0x2545f491;
+    for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 4294967296) * 2 - 1; }
+    noiseBuffers.set(ctx, b);
+  }
+  return b;
+}
+
+/**
+ * A struck bell / gong / bowl from its partials (see BellModes). Smaller bells ring shorter: ring times scale with
+ * the note (longer below middle C, shorter above). Playing softer takes the upper partials down (`bright`).
+ */
+function bellPartials(ctx: BaseAudioContext, out: AudioNode, m: BellModes, freq: number, velocity: number, when: number, sources: AudioScheduledSourceNode[]) {
+  const nyquist = ctx.sampleRate * 0.45;
+  const size = Math.min(2.2, Math.max(0.35, Math.pow(261.6 / freq, 0.35)));
+  const bright = m.bright ?? 0.5;
+  const sum = m.partials.reduce((a, [, l]) => a + l, 0);
+  const norm = 1 / Math.max(1, sum * 0.7);
+  const bendTo = m.bend ? Math.pow(2, m.bend.cents / 1200) : 1;
+  for (const [ratio, level, ring, beat = 0, bloom = 0] of m.partials) {
+    const f = freq * ratio;
+    if (f > nyquist || f < 16 || level <= 0) continue;
+    const lv = level * norm * (ratio > 1 ? Math.pow(Math.max(0.05, velocity), bright * Math.log2(ratio)) : 1);
+    const tau = Math.max(0.01, ring * size) / 6.9; // ring = seconds to fall 60 dB
+    const g = ctx.createGain();
+    if (bloom > 0) {
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(lv, when + bloom);
+      g.gain.setTargetAtTime(0, when + bloom, tau);
+    } else {
+      g.gain.setValueAtTime(lv, when);
+      g.gain.setTargetAtTime(0, when + 0.001, tau);
+    }
+    g.connect(out);
+    for (const df of beat > 0 ? [-beat / 2, beat / 2] : [0]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      const f0 = f + df;
+      o.frequency.setValueAtTime(f0, when);
+      if (m.bend) o.frequency.exponentialRampToValueAtTime(Math.min(nyquist, f0 * bendTo), when + Math.max(0.01, m.bend.time));
+      if (beat > 0) { const h = ctx.createGain(); h.gain.value = 0.5; o.connect(h).connect(g); } else o.connect(g);
+      o.start(when);
+      sources.push(o);
+    }
+  }
+  if (m.strike && m.strike > 0) {
+    const n = ctx.createBufferSource();
+    n.buffer = strikeNoise(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = Math.min(12000, freq * (m.strikeTone ?? 4));
+    bp.Q.value = 1.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(m.strike * (0.3 + 0.7 * velocity), when);
+    g.gain.setTargetAtTime(0, when + 0.001, 0.012);
+    n.connect(bp).connect(g).connect(out);
+    n.start(when);
+    n.stop(when + 0.25);
+    sources.push(n);
+  }
+}
+
 /** Polyphonic subtractive synth voice; pitch always on the 432 Hz grid. */
 /** The recorded zone that plays `note`: the nearest one (the lower on a tie). */
 export function zoneFor(zones: SampleZone[], note: number): SampleZone | undefined {
@@ -91,7 +159,7 @@ export function synthVoice(
   }
   // FM: one sine modulator at ratio × f; its depth (in Hz, scaled per carrier) decays from index to sustainIndex
   let fmDepth: GainNode | null = null;
-  if (!p.sample && p.fm && p.fm.index > 0) {
+  if (!p.sample && !p.modes && p.fm && p.fm.index > 0) {
     const m = ctx.createOscillator();
     m.type = 'sine';
     m.frequency.value = freq * p.fm.ratio;
@@ -116,7 +184,8 @@ export function synthVoice(
     o.start(when);
     sources.push(o);
   };
-  if (!p.sample) {
+  if (p.modes && !p.sample) bellPartials(ctx, filter, p.modes, freq, velocity, when, sources);
+  else if (!p.sample) {
     add(p.wave, freq, 0, 1 - (p.wave2 !== 'none' ? p.mix2 * 0.5 : 0));
     if (p.wave2 !== 'none') add(p.wave2, freq * Math.pow(2, p.octave2), p.detune2, p.mix2);
     if (p.sub > 0) add('sine', freq / 2, 0, p.sub);

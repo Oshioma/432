@@ -417,6 +417,310 @@
           "loop": true
         }
       ]
+    },
+    "bells": {
+      "range": [
+        24,
+        115
+      ],
+      "sounds": [
+        {
+          "cat": "Recorded Bells",
+          "name": "Orchestra Chimes",
+          "desc": "real tubular bells, struck hard",
+          "dir": "Tubular Bells 1",
+          "pattern": "chimes_{n}_f*_rr*.wav",
+          "len": 6,
+          "shift": 24
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Tower Chimes",
+          "desc": "second set of tubular bells",
+          "dir": "Tubular Bells 2",
+          "pattern": "TB_hit_{n}_v4_1.wav",
+          "len": 6,
+          "shift": 12
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Old Chimes",
+          "desc": "an older set of tubular bells",
+          "dir": "Tubular Bells 3 - Legacy",
+          "pattern": "chimes_{n}.ogg",
+          "len": 6,
+          "shift": 24
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Tubular Glockenspiel",
+          "desc": "high tubular glockenspiel",
+          "dir": "Tubular Glockenspiel",
+          "pattern": "{n}_loud1.wav",
+          "octave": 6,
+          "mode": "bar",
+          "len": 5
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Tuned Bell Tree",
+          "desc": "single bells of a bell tree",
+          "dir": "Individual",
+          "pattern": "BellTree_Hit_{n}_rr1_Mid.wav",
+          "mode": "bar",
+          "len": 5
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Soft Glockenspiel",
+          "desc": "glockenspiel, soft mallets",
+          "dir": "Glockenspiel",
+          "pattern": "glock_soft_{n}_*.wav",
+          "mode": "bar",
+          "len": 4
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Agogo Pair",
+          "desc": "West African double bell, low and high",
+          "dir": "Agogo Bells",
+          "files": [
+            "Agogo_Low_v2_rr1_Mid.wav",
+            "Agogo_High_v3_rr1_Mid.wav"
+          ],
+          "mode": "strongest",
+          "len": 2
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Pasture Cowbells",
+          "desc": "two real cowbells, low and high",
+          "dir": "Cowbells",
+          "files": [
+            "Cowbell2_Normal_v3_rr1_Mid.wav",
+            "Cowbell1_Normal_v3_rr1_Mid.wav"
+          ],
+          "mode": "lowest",
+          "len": 2
+        },
+        {
+          "cat": "Recorded Bells",
+          "name": "Nepalese Hand Bells",
+          "desc": "three Himalayan hand bells",
+          "dir": "Hand Bells, Nepalese",
+          "files": [
+            "HB_1.wav",
+            "HB_2.wav",
+            "HB_3.wav"
+          ],
+          "mode": "lowest",
+          "len": 3
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Forge Anvil",
+          "desc": "a real anvil, struck",
+          "dir": "Anvil",
+          "files": [
+            "Anvil_Hit2_v3_rr1_Mid.wav"
+          ],
+          "mode": "lowest",
+          "len": 2
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Brake Drum",
+          "desc": "car brake drum, hammer",
+          "dir": "Brake Drum",
+          "files": [
+            "BrakeDrum1_Hammer_v3_rr1_Mid.wav"
+          ],
+          "mode": "lowest",
+          "len": 2
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Bowed Brake Drum",
+          "desc": "brake drum played with a bow: eerie",
+          "dir": "Brake Drum",
+          "files": [
+            "BrakeDrum1_Bowed_rr2_Mid.wav"
+          ],
+          "mode": "lowest",
+          "len": 6
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Orchestra Triangle",
+          "desc": "triangle, open ring",
+          "dir": "Triangles",
+          "files": [
+            "Triangle1_Hit_v2_rr1_Mid.wav"
+          ],
+          "mode": "lowest",
+          "len": 4
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Finger Cymbals",
+          "desc": "tiny cymbals struck together",
+          "dir": "Finger Cymbals",
+          "files": [
+            "Fing_Cymb.wav"
+          ],
+          "mode": "strongest",
+          "len": 5
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Mark Tree Sweep",
+          "desc": "a run of hanging chime rods",
+          "dir": "Legacy",
+          "files": [
+            "windchimes_slowAsc1.wav"
+          ],
+          "mode": "lowest",
+          "len": 9
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Sleigh Bell Shake",
+          "desc": "a shaken string of sleigh bells",
+          "dir": "Sleigh Bells",
+          "files": [
+            "sleighbell2_shake1.wav"
+          ],
+          "mode": "lowest",
+          "len": 5
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Himalayan Bell Ring",
+          "desc": "a Nepalese bell, rung",
+          "dir": "NepaleseBells",
+          "files": [
+            "fx2_short_r01_main.wav"
+          ],
+          "mode": "lowest",
+          "len": 3,
+          "lib": "vsco2"
+        },
+        {
+          "cat": "Struck Metal",
+          "name": "Singing Metal",
+          "desc": "a metal bar, bowed to ring",
+          "dir": "Misc 1",
+          "files": [
+            "vibraring1.wav"
+          ],
+          "mode": "lowest",
+          "len": 2,
+          "lib": "vsco2"
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Great Gong",
+          "desc": "big orchestral gong, full stroke",
+          "dir": "Gong 1",
+          "files": [
+            "gong_mf.wav"
+          ],
+          "mode": "lowest",
+          "len": 10
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Thunder Gong",
+          "desc": "big gong, hit as hard as it goes",
+          "dir": "Gong 1",
+          "files": [
+            "gong_fff.wav"
+          ],
+          "mode": "lowest",
+          "len": 10
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Soft Gong",
+          "desc": "big gong, gentle stroke",
+          "dir": "Gong 1",
+          "files": [
+            "gong_p.wav"
+          ],
+          "mode": "lowest",
+          "len": 10
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Second Gong",
+          "desc": "a second gong, full stroke",
+          "dir": "Gong 1",
+          "files": [
+            "gong_2_f.wav"
+          ],
+          "mode": "lowest",
+          "len": 10
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Whisper Gong",
+          "desc": "the faintest touch on a gong",
+          "dir": "Gong",
+          "files": [
+            "gong_hit_pppp.wav"
+          ],
+          "mode": "lowest",
+          "len": 10,
+          "lib": "vsco2"
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Gong Roll",
+          "desc": "a gong rolled until it roars",
+          "dir": "Gong",
+          "files": [
+            "gong_roll_long_ff.wav"
+          ],
+          "mode": "lowest",
+          "len": 10,
+          "lib": "vsco2"
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Gong Scrape",
+          "desc": "a beater scraped across a gong",
+          "dir": "Gong 1",
+          "files": [
+            "gong_scrape_mf.wav"
+          ],
+          "mode": "lowest",
+          "len": 8
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Gong Smack",
+          "desc": "a gong smacked: bright crash",
+          "dir": "Gong",
+          "files": [
+            "gong_smack_1.wav"
+          ],
+          "mode": "lowest",
+          "len": 8,
+          "lib": "vsco2"
+        },
+        {
+          "cat": "Recorded Gongs",
+          "name": "Low Gong Smack",
+          "desc": "a gong smacked low down",
+          "dir": "Gong",
+          "files": [
+            "gong_smack_low_1.wav"
+          ],
+          "mode": "lowest",
+          "len": 8,
+          "lib": "vsco2"
+        }
+      ]
     }
   }
 }

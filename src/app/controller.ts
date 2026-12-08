@@ -8,6 +8,7 @@ import { clipStretch } from '../core/audioSpec';
 import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { DEMOS } from '../audio/demos';
+import { SYNTH_LIBRARIES, withSynthSound } from '../core/synthSounds';
 import { exportWav, renderProject, renderStems, type StemResult } from '../audio/render';
 import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
@@ -182,6 +183,17 @@ export function addTrack(kind: TrackKind) {
   const t = makeTrack(kind, p.tracks.length);
   commit((d) => { d.tracks.push(t); });
   ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: kind === 'audio' ? 'clip' : 'instrument' });
+  return t.id;
+}
+/** A Bells track: a synth track browsing the Bells library, starting on the tower bell. */
+export function addBellsTrack() {
+  const p = getProject();
+  const n = p.tracks.filter((x) => x.synth?.role === 'bells').length;
+  const t = makeTrack('synth', p.tracks.length, n ? `Bells ${n + 1}` : 'Bells');
+  const snd = SYNTH_LIBRARIES.bells.sounds.find((x) => x.key === 'Carillon') ?? SYNTH_LIBRARIES.bells.sounds[0];
+  t.synth = withSynthSound(snd.params, 'bells', snd.key);
+  commit((d) => { d.tracks.push(t); });
+  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'instrument' });
   return t.id;
 }
 export function deleteTrack(id: string) {
@@ -852,7 +864,7 @@ function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
-    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS },
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };

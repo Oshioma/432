@@ -88,7 +88,7 @@ function SynthSounds({ t }: { t: Track }) {
     lib.audition.forEach((n) => e.noteOff(t.id, n));
     getEngine().synthPreview = { trackId: t.id, synth: params };
     lib.audition.forEach((n) => void e.noteOn(t.id, n, 0.8));
-    timer.current = window.setTimeout(() => lib.audition.forEach((n) => e.noteOff(t.id, n)), family === 'synthpad' || params.sample ? 1500 : 700);
+    timer.current = window.setTimeout(() => lib.audition.forEach((n) => e.noteOff(t.id, n)), family === 'bells' ? 2500 : family === 'synthpad' || params.sample ? 1500 : 700);
   };
   const preview = async (snd: SynthSound) => {
     setPreviewing(snd.key);

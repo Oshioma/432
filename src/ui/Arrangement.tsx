@@ -358,6 +358,7 @@ export function Arrangement() {
         <div className="addtrack">
           <span className="small faint" style={{ width: '100%' }}>Add track</span>
           <button onClick={() => C.addTrack('synth')} data-testid="add-synth">+ Synth</button>
+          <button onClick={() => C.addBellsTrack()} data-testid="add-bells" title="Bells and gongs from around the world: recorded and modelled">+ Bells</button>
           <button onClick={() => C.addTrack('sampler')}>+ Sampler</button>
           <button onClick={() => C.addTrack('drums')}>+ Drums</button>
           <button onClick={() => C.addTrack('audio')} data-testid="add-audio">+ Audio</button>

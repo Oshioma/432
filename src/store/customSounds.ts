@@ -176,7 +176,7 @@ export async function clearCustomSound(family: CustomFamily, slot: number) {
 
 /** Bass / Keys / Pad: save synth settings into a Custom slot (`id`: keep the slot's sound id — Save / Rename). */
 export async function saveCustomSynth(family: SynthFamily, slot: number, name: string, synth: SynthParams, id?: string): Promise<CustomSound> {
-  const label = { synthbass: 'bass', keys: 'keys', synthpad: 'pad' }[family];
+  const label = { synthbass: 'bass', keys: 'keys', synthpad: 'pad', bells: 'bell' }[family];
   const sound: CustomSound = { id: id ?? crypto.randomUUID(), name: name.trim().slice(0, 24) || `My ${label} ${slot + 1}`, pad: {}, synth: { ...structuredClone(synth), role: family } };
   await change(family, slot, sound);
   return sound;

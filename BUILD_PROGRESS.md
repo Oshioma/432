@@ -917,3 +917,26 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Folders are library items (`kind = 'folder'`, data = the song ids), so signed in they sync to your account like kits and patterns: newest change wins, a deleted folder is a tombstone removed by the nightly cron. Migration `20261208190000_library_song_folders.sql` allows the new kind.
 - On a phone the ⋯ buttons are finger-sized and the panel still fits the screen.
 - Checks: stage 29, 10/10 (Recent order, make a folder, ⋯ move, drag into a folder, Save As into the same folder, open state remembered after a refresh, search across closed folders, delete folder keeps songs, open from Recent, phone). Stage 28 is updated for the tree, 6/6. Folder sync to an account needs a signed-in account, so it wasn't run here.
+
+## Stage 33 — Bells: 72 bells and gongs from around the world
+
+- **New instrument: Bells.** “+ Bells” (next to + Synth) adds a track that starts on the tower bell and browses its own library. Any synth track can switch to it with the “Bells sounds” menu. Custom slots work and sync like the other instruments (migration `20261208210000_custom_sounds_bells.sql`).
+- **8 categories of 9 (72 sounds), 2 of them gongs:**
+  - **Recorded Bells** (real recordings): Orchestra / Tower / Old Chimes (three sets of tubular bells), Tubular Glockenspiel, Tuned Bell Tree, Soft Glockenspiel, Agogo Pair, Pasture Cowbells, Nepalese Hand Bells.
+  - **Ancient Bells**: Bianzhong and Bianzhong Side (the two-tone bronze chime bells of the Zhou dynasty, c. 433 BC), Bonsho (Japanese temple bell, struck by a log), Emille Bell (Korea's Divine Bell of King Seongdeok, 771 AD, and its slow pulse), Struck Bowl and Rubbed Bowl (Himalayan singing bowl), Rin (Japanese prayer bowl), Ghanta (Hindu temple bell), Celtic Iron Bell (early Irish monks, c. 600 AD).
+  - **Temples & Towers**: Carillon, Cathedral Bourdon, Zvon (Russian Orthodox), Change Ringing, Ship's Bell, Sanctus Bell, Major Third Bell, Tolling Bell, Village Chapel.
+  - **World Bells**: Gankogui (Ewe double bell, Ghana), Tingsha (Tibet), Tintinnabulum (Rome), Ghungroo (Indian ankle bells), Camel Bell (Silk Road), Alpine Cowbell, Furin (Japanese wind bell), Ching (Thailand), Sistrum (ancient Egypt).
+  - **Recorded Gongs** (real recordings): Great, Thunder, Soft, Second and Whisper Gong, Gong Roll, Gong Scrape, Gong Smack, Low Gong Smack.
+  - **World Gongs**: Gong Ageng, Kempul, Kenong, Bonang (Javanese gamelan), Balinese Shimmer (paired gongs that beat), Chau Gong (Chinese tam-tam that blooms), Opera Gong Rising / Falling (Peking opera gongs that bend), Kulintang (Philippines).
+  - **Struck Metal** (real recordings): Forge Anvil, Brake Drum, Bowed Brake Drum, Orchestra Triangle, Finger Cymbals, Mark Tree Sweep, Sleigh Bell Shake, Himalayan Bell Ring, Singing Metal.
+  - **Dream Bells**: Wind-up Music Box, Celesta, Crystal Bowl, Ice Bell, Halo Bell, Glass Harmonica (1761), Space Chime, Toy Piano Rods, Deep Space Gong.
+- **How they sound:**
+  - **Modal bells** (new in the engine, used live and in exports): each bell is its own partials, at the ratios the real instrument rings with, hanging off the 432 note you play. Each partial has its own ring time; bells can beat (the slow “wah” of big bells, the fast Balinese shimmer), bloom (tam-tam, rubbed bowl) and bend (opera gongs). A filtered strike marks the hit. Harder playing brings out the high partials, and low notes ring longer than high ones.
+  - **Recordings:** 27 sounds from the CC0 libraries (VCSL, VSCO 2 CE), each zone resampled onto its 432 note. They're fetched the first time a sound is clicked (9.3 MB in all).
+- Checks: stage 30, 8/8:
+  - the track and its 8 × 9 browser;
+  - Carillon's nominal on the grid (0.0 ¢) with its minor-third tierce, still ringing after 2 s;
+  - the opera gong climbing ~280 ¢; the rubbed bowl blooming;
+  - the recorded Great Gong striking on 432's D3 (1.2 ¢), then gliding up as real big gongs do; the chimes loading;
+  - all 45 modelled sounds rendering audible and finite; the sound kept after a refresh.
+- Unit tests: 72 names unique across every instrument, recorded zones fetched from bells-*.flac, modelled partials valid.

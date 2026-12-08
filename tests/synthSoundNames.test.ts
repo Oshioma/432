@@ -9,6 +9,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded), names
   const clash: string[] = [];
   for (const f of SYNTH_FAMILIES) {
     const l = SYNTH_LIBRARIES[f];
+    if (f === 'bells') { for (const s of l.sounds) { if (drum.has(s.name)) clash.push(`${s.name} (bells / drums)`); if (seen.has(s.name)) clash.push(`${s.name} (bells / ${seen.get(s.name)})`); seen.set(s.name, f); expect(s.params.preset).toBe(s.key); } continue; }
     const lofi = f !== 'synthbass';
     expect(l.categories.length).toBe(lofi ? 12 : 11);
     expect(l.categories.slice(lofi ? -4 : -3).map((c) => c.name)).toEqual(lofi ? ['Retro', 'Reggae', 'Recorded', 'Lo-fi'] : ['Retro', 'Reggae', 'Recorded']);
@@ -21,7 +22,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded), names
     }
   }
   expect(clash, 'names used twice').toEqual([]);
-  expect(seen.size).toBe(299 + 1 + 7 + 4 + 18);
+  expect(seen.size).toBe(299 + 1 + 7 + 4 + 18 + 72);
   for (const name of Object.keys(SYNTH_PRESETS)) {
     const s = SYNTH_FAMILIES.flatMap((f) => SYNTH_LIBRARIES[f].sounds).find((x) => x.key === name);
     expect(s?.params, name).toEqual(SYNTH_PRESETS[name]);
@@ -53,5 +54,24 @@ test('Lo-fi: one recording each, stretched over the keyboard', () => {
     const cat = SYNTH_LIBRARIES[f].categories.find((c) => c.name === 'Lo-fi')!;
     expect(cat.sounds.length).toBe(9);
     for (const s of cat.sounds) expect(s.params.sample!.zones.length, s.name).toBe(1);
+  }
+});
+
+test('Bells: 8 categories × 9 — recorded bells, gongs and struck metal between modelled ancient, temple, world and dream bells', () => {
+  const l = SYNTH_LIBRARIES.bells;
+  expect(l.categories.map((c) => c.name)).toEqual(['Recorded Bells', 'Ancient Bells', 'Temples & Towers', 'World Bells', 'Recorded Gongs', 'World Gongs', 'Struck Metal', 'Dream Bells']);
+  for (const c of l.categories) expect(c.sounds.length, c.name).toBe(9);
+  expect(l.categories.filter((c) => /gong/i.test(c.name)).length).toBe(2);
+  for (const c of l.categories) for (const s of c.sounds) {
+    const recorded = c.name.startsWith('Recorded') || c.name === 'Struck Metal';
+    if (recorded) {
+      expect(s.params.sample?.zones.length, s.name).toBeGreaterThanOrEqual(1);
+      for (const z of s.params.sample!.zones) expect(z.file).toMatch(/^\/samples\/recorded-keys\/bells-[a-z0-9-]+\.flac$/);
+    } else {
+      const m = s.params.modes!;
+      expect(m.partials.length, s.name).toBeGreaterThanOrEqual(3);
+      for (const [r, lv, ring] of m.partials) { expect(r).toBeGreaterThan(0); expect(lv).toBeGreaterThan(0); expect(ring).toBeGreaterThan(0); }
+    }
+    expect(s.name + s.desc).not.toMatch(/steinway|kawai|yamaha|hohner|tx81z|knight|zuckermann/i);
   }
 });

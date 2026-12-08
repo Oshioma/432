@@ -44,6 +44,8 @@ def zones_for(fam, s, files):
     lib = s.get('lib', 'vcsl') + ':'
     if 'file' in s:  # one unlabelled recording (a drone): `label` is only a guess near its pitch
         return [(s['label'], f) for f in files if f.startswith(lib) and f.endswith('/' + s['dir'] + '/' + s['file'])]
+    if 'files' in s:  # one-shots (bells, gongs, struck metal): no labels, the pitch is measured (mode 'lowest')
+        return [(0, f) for name in s['files'] for f in files if f.startswith(lib) and f.endswith('/' + s['dir'] + '/' + name)]
     rx, found = pattern_rx(s['pattern']), {}
     for f in files:
         if not f.startswith(lib) or '/' + s['dir'] + '/' not in '/' + f[len(lib):]: continue
@@ -98,6 +100,18 @@ def fundamental(x, guess, vib=False, mode='harmonic'):
     vib (ensembles / vibrato): each partial is smeared into a cluster of peaks — count a cluster once, and take its
     centre (energy-weighted) as the partial's frequency."""
     spec, df = spectrum(x)
+    if mode == 'lowest':
+        # inharmonic one-shots (gongs, cowbells, anvils): the lowest strong partial is the one we put on the grid
+        lo, hi = int(60 / df), int(8000 / df)
+        s = spec[lo:hi]
+        pk = np.nonzero((s[1:-1] > s[:-2]) & (s[1:-1] > s[2:]) & (s[1:-1] > 0.2 * s.max()))[0] + 1 + lo
+        f, _ = peak_near(spec, df, int(pk.min()) * df, 3)
+        return f
+    if mode == 'strongest':
+        # one-shots whose strongest ring is what you hear (agogo, finger cymbals): the strongest peak above 250 Hz
+        lo, hi = int(250 / df), int(8000 / df)
+        f, _ = peak_near(spec, df, (lo + int(np.argmax(spec[lo:hi]))) * df, 3)
+        return f
     if mode == 'bar':
         # bars and tines (balafon, kalimba, glockenspiel): overtones aren't a harmonic series, but the fundamental
         # is the strongest low peak — take the strongest one near the label, an octave either side
@@ -173,22 +187,29 @@ def make_loop(x, f):
 
 def build(roots):
     os.makedirs(OUT, exist_ok=True)
-    for f in os.listdir(OUT):  # every zone is rebuilt: drop the previous build's files
-        if f.endswith('.flac'): os.remove(os.path.join(OUT, f))
+    only = [x for x in os.environ.get('ONLY', '').split(',') if x]
+    for f in os.listdir(OUT):  # every zone is rebuilt: drop the previous build's files (of the families rebuilt)
+        if f.endswith('.flac') and (not only or f.split('-')[0] in only): os.remove(os.path.join(OUT, f))
     index = {}
     for lib, src_root in roots.items():
         for dp, _, fs in os.walk(src_root):
             for f in fs:
-                if f.endswith('.wav'): index[lib + ':' + os.path.relpath(os.path.join(dp, f), src_root)] = os.path.join(dp, f)
+                if f.endswith(('.wav', '.ogg', '.mp3')): index[lib + ':' + os.path.relpath(os.path.join(dp, f), src_root)] = os.path.join(dp, f)
     out, report, total = {}, [], 0
+    only = [x for x in os.environ.get('ONLY', '').split(',') if x]  # rebuild just these families, keep the rest as built
+    if only:
+        prev = open(os.path.join(ROOT, 'src', 'core', 'recordedKeys.ts')).read()
+        out = json.loads(prev[prev.index('= {') + 2: prev.rindex('};') + 1])
     for fam, F in man['families'].items():
+        if only and fam not in only: continue
         out[fam] = []
         for s in F['sounds']:
             lo, hi = s.get('range', F['range'])
             measured = []
             for label, rel in zones_for(fam, s, list(index)):
                 before = fundamental(decode(index[rel]), note_hz(label, 440.0), s.get('vibrato', False), s.get('mode', 'harmonic'))
-                measured.append((label, rel, before, int(round(69 + 12 * math.log2(before / 432)))))
+                root = int(round(69 + 12 * math.log2(before / 432)))
+                measured.append((root if 'files' in s else label, rel, before, root))
             # the library labels one instrument consistently: keep the zones that agree with its usual octave offset
             offs = [12 * round((root - label) / 12) for label, _, _, root in measured]
             usual = max(set(offs), key=offs.count)
@@ -204,7 +225,8 @@ def build(roots):
                 last = root
                 x = decode(index[rel], note_hz(root) / before)
                 x = x[onset(x):]
-                x = x[:int(MAX_LEN * SR)]
+                cut = len(x) > int(s.get('len', MAX_LEN) * SR)  # still ringing at the length limit: fade it out gently
+                x = x[:int(s.get('len', MAX_LEN) * SR)]
                 loop = None
                 if s.get('loop'):
                     x, ls, le = make_loop(x, note_hz(root))
@@ -213,7 +235,7 @@ def build(roots):
                     e = env_db(x)
                     loud = np.nonzero(e > -60)[0]
                     x = x[:min(len(x), int(loud[-1]) + 1 if len(loud) else len(x))]
-                    fade = min(len(x), int(0.08 * SR))
+                    fade = min(len(x), int((1.5 if cut and len(x) > 4 * SR else 0.08) * SR))
                     x[-fade:] *= np.linspace(1, 0, fade)
                 zones.append({'root': root, 'label': label, 'rel': rel, 'before': before, 'x': x, 'loop': loop})
             if dropped > 0: print(f'  {s["name"]}: {dropped} zone(s) in range dropped')
@@ -223,6 +245,14 @@ def build(roots):
                 floor = max(lvl) * 10 ** (-spread / 20)
                 for z, l in zip(zones, lvl):
                     if 0 < l < floor: z['x'] = z['x'] * (floor / l)
+            # where the zones sit on the keyboard (whole octaves only, so every zone stays on its 432 note):
+            # `shift` for multisamples the analysis hears an octave or two low (tubular bells: a virtual strike tone);
+            # one-shots ('files') move by octaves so the lowest one plays as recorded between G3 and F#5
+            shift = s.get('shift', 0)
+            if 'files' in s and zones:
+                low = min(z['root'] for z in zones)
+                while low + shift < 55: shift += 12
+                while low + shift > 78: shift -= 12
             gain = 10 ** (-1 / 20) / max(np.max(np.abs(z['x'])) for z in zones)
             entries = []
             for z in zones:
@@ -235,18 +265,18 @@ def build(roots):
                 after = fundamental(decode(dst), note_hz(z['root']), s.get('vibrato', False), s.get('mode', 'harmonic'))
                 cents = 1200 * math.log2(after / note_hz(z['root']))
                 report.append(f'{fam:9} {s["name"]:20} {note_name(z["label"]):4} {z["before"]:8.2f} Hz -> {note_name(z["root"]):4} {note_hz(z["root"]):8.2f}  after {after:8.2f} ({cents:+5.1f} ¢)  {len(z["x"]) / SR:4.2f} s')
-                e = {'note': z['root'], 'file': f'/samples/recorded-keys/{os.path.basename(dst)}', 'id': hashlib.sha256(data).hexdigest(),
+                e = {'note': z['root'] + shift, 'file': f'/samples/recorded-keys/{os.path.basename(dst)}', 'id': hashlib.sha256(data).hexdigest(),
                      'source': os.path.basename(z['rel']), 'measuredHz': round(after, 3), 'fromHz': round(z['before'], 3)}
                 if z['loop']: e.update(loopStart=round(z['loop'][0] / SR, 6), loopEnd=round(z['loop'][1] / SR, 6))
                 entries.append(e)
-            out[fam].append({'name': s['name'], 'desc': s['desc'], 'source': man['libraries'][s.get('lib', 'vcsl')], 'loop': bool(s.get('loop')), 'zones': entries})
+            out[fam].append({'name': s['name'], 'desc': s['desc'], **({'cat': s['cat']} if 'cat' in s else {}), 'source': man['libraries'][s.get('lib', 'vcsl')], 'loop': bool(s.get('loop')), 'zones': entries})
     print('\n'.join(report))
     print(f'{sum(len(i["zones"]) for v in out.values() for i in v)} files, {total / 1e6:.2f} MB')
     ts = ['// Generated by scripts/samples/build_recorded_keys.py — do not edit by hand.',
           *[f'// Source: {v}' for v in man['libraries'].values()],
           '// Every zone was resampled so its measured fundamental sits exactly on `note` of the A4 = 432 Hz grid.',
           'export interface RecordedZone { note: number; file: string; id: string; source: string; measuredHz: number; fromHz: number; loopStart?: number; loopEnd?: number }',
-          'export interface RecordedInstrument { name: string; desc: string; source: string; loop: boolean; zones: RecordedZone[] }',
+          'export interface RecordedInstrument { name: string; desc: string; cat?: string; source: string; loop: boolean; zones: RecordedZone[] }',
           f'export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {json.dumps(out, indent=2, ensure_ascii=False)};', '']
     open(os.path.join(ROOT, 'src', 'core', 'recordedKeys.ts'), 'w').write('\n'.join(ts))
 

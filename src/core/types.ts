@@ -20,11 +20,29 @@ export interface SynthParams {
   gain: number;
   /** optional FM (electric-piano style): a sine modulator at ratio × note frequency, index decaying to sustainIndex */
   fm?: { ratio: number; index: number; sustainIndex: number; decay: number };
-  /** which sound library the track browses (Bass, Keys or Pad); set when a sound is chosen from one */
-  role?: 'synthbass' | 'keys' | 'synthpad';
+  /** which sound library the track browses (Bass, Keys, Pad or Bells); set when a sound is chosen from one */
+  role?: 'synthbass' | 'keys' | 'synthpad' | 'bells';
+  /** a struck bell, gong or bowl, built from its own partials (modal synthesis) instead of the oscillators above */
+  modes?: BellModes;
   /** a real recorded instrument: one sample per zone, each already tuned so it sounds `note` on the 432 grid.
    * A note plays the nearest zone, shifted by the semitones between them; the envelope and filter above still apply. */
   sample?: { zones: SampleZone[] };
+}
+
+/**
+ * Modal synthesis: a bell is the sum of its partials, each a sine at `ratio` × the note's frequency (the note is on the
+ * 432 grid; inharmonic partials are what make it a bell), with its own level and ring time (seconds to fall 60 dB).
+ * `beat` (Hz) splits a partial into two a hair apart, so it swells and fades — the slow “wah” of big bells and the
+ * shimmer of Balinese paired gongs. `bloom` (s) lets a partial grow after the strike, as a tam-tam's highs do.
+ * `strike`: how much of the hit itself (filtered noise) you hear; `bright`: how much harder playing lifts the highs;
+ * `bend`: the whole bell glides by this many cents over `time` (Chinese opera gongs rise or fall after the hit).
+ */
+export interface BellModes {
+  partials: [ratio: number, level: number, ring: number, beat?: number, bloom?: number][];
+  strike?: number;
+  strikeTone?: number; // × note frequency: centre of the strike noise (default 4)
+  bright?: number;
+  bend?: { cents: number; time: number };
 }
 
 export interface SampleZone {

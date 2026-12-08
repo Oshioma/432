@@ -4,7 +4,7 @@
 // Source: Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)
 // Every zone was resampled so its measured fundamental sits exactly on `note` of the A4 = 432 Hz grid.
 export interface RecordedZone { note: number; file: string; id: string; source: string; measuredHz: number; fromHz: number; loopStart?: number; loopEnd?: number }
-export interface RecordedInstrument { name: string; desc: string; source: string; loop: boolean; zones: RecordedZone[] }
+export interface RecordedInstrument { name: string; desc: string; cat?: string; source: string; loop: boolean; zones: RecordedZone[] }
 export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
   "synthbass": [
     {
@@ -4124,6 +4124,731 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "fromHz": 69.317,
           "loopStart": 3.100998,
           "loopEnd": 3.88
+        }
+      ]
+    }
+  ],
+  "bells": [
+    {
+      "name": "Orchestra Chimes",
+      "desc": "real tubular bells, struck hard",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 61,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-37.flac",
+          "id": "b55cac85975331dc02d281409f099e8316037aac55734b582b4e49f6ceb58b74",
+          "source": "chimes_C3_f_rr1.wav",
+          "measuredHz": 68.036,
+          "fromHz": 66.205
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-40.flac",
+          "id": "76abefc370b117c41697ed63c8390468b8797762f753c026f289af040e5056c3",
+          "source": "chimes_E3_ff_rr2.wav",
+          "measuredHz": 80.909,
+          "fromHz": 82.122
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-42.flac",
+          "id": "a920c86994b8986c19a416d0bba885fc332c8f106fccd5c9120083e7fbb3310e",
+          "source": "chimes_F#3_fff_rr1.wav",
+          "measuredHz": 90.817,
+          "fromHz": 92.179
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-46.flac",
+          "id": "fc880df1500c6f9186de3772501de5be9e863d87723ec7ff2bce4972bd8536a0",
+          "source": "chimes_A#3_ff_rr1.wav",
+          "measuredHz": 114.422,
+          "fromHz": 116.743
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-48.flac",
+          "id": "320e3b42f67a549a53621c55a70cd1df7a2cf4549a80f2c4bba44f4aa9896916",
+          "source": "chimes_C4_ff_rr2.wav",
+          "measuredHz": 128.434,
+          "fromHz": 131.04
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-50.flac",
+          "id": "2a30eef2253478bb1a36174295e551a64ca47e0e9a1ecef51ea702f2f82d9dae",
+          "source": "chimes_D4_ff_rr2.wav",
+          "measuredHz": 72.835,
+          "fromHz": 146.832
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/bells-orchestra-chimes-52.flac",
+          "id": "ce83cc1632447eae44306441870a4f875426fcea6604a6cdc6b451a6c631b6af",
+          "source": "chimes_E4_ff_rr2.wav",
+          "measuredHz": 161.817,
+          "fromHz": 164.814
+        }
+      ]
+    },
+    {
+      "name": "Tower Chimes",
+      "desc": "second set of tubular bells",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/bells-tower-chimes-48.flac",
+          "id": "2eea61d08eb1c3da68f322dc363fea9ec568144837ba1268fd8c33c8a94440a3",
+          "source": "TB_hit_C4_v4_1.wav",
+          "measuredHz": 64.888,
+          "fromHz": 131.172
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/bells-tower-chimes-52.flac",
+          "id": "5dd11c33fa0c60302fec7a5148ad49be7f234b6e370c3d7ae3f86c8dac2a7622",
+          "source": "TB_hit_E4_v4_1.wav",
+          "measuredHz": 81.471,
+          "fromHz": 165.386
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/bells-tower-chimes-55.flac",
+          "id": "554b5843ec43252fa5793f286b6f1e5a858c1f4be9828f05f51548823f55d0ef",
+          "source": "TB_hit_G4_v4_1.wav",
+          "measuredHz": 96.719,
+          "fromHz": 196.409
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/bells-tower-chimes-65.flac",
+          "id": "c40ab830ebb27e22ed2719bc38a608beef40153fc9f7cc5c09428ae3a2f0527e",
+          "source": "TB_hit_F5_v4_1.wav",
+          "measuredHz": 170.255,
+          "fromHz": 350.549
+        }
+      ]
+    },
+    {
+      "name": "Old Chimes",
+      "desc": "an older set of tubular bells",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/bells-old-chimes-36.flac",
+          "id": "bd407401544739d44babe52bc196aeb2389a072d0fcc1b59953876608d9b48ca",
+          "source": "chimes_C1.ogg",
+          "measuredHz": 64.217,
+          "fromHz": 64.955
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-old-chimes-38.flac",
+          "id": "5a4827a6c8622a0e9d5f778869a0ca52f66f8120fb608f9ea1648cafc61ff4eb",
+          "source": "chimes_D1.ogg",
+          "measuredHz": 72.081,
+          "fromHz": 74.183
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/bells-old-chimes-40.flac",
+          "id": "9e88502582f25052ae71839859e4a20c6243196fb79e2b79eb653f1211e9d09f",
+          "source": "chimes_E1.ogg",
+          "measuredHz": 80.909,
+          "fromHz": 82.122
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/bells-old-chimes-42.flac",
+          "id": "bbac419486af3e2af447cb22195537866645c73cd9bfb71dc8f503657ead55ad",
+          "source": "chimes_F#1.ogg",
+          "measuredHz": 90.817,
+          "fromHz": 92.179
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/bells-old-chimes-44.flac",
+          "id": "1d260c00e0f056714e9a00bff413810f8861b4a37857a69c25250530a31a9cf5",
+          "source": "chimes_G#1.ogg",
+          "measuredHz": 101.938,
+          "fromHz": 103.646
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/bells-old-chimes-46.flac",
+          "id": "6ca30cc6a523ad3c14b73266edc627fa793d82e5fc0b15e49414cb893f2f4d70",
+          "source": "chimes_A#1.ogg",
+          "measuredHz": 114.422,
+          "fromHz": 116.743
+        }
+      ]
+    },
+    {
+      "name": "Tubular Glockenspiel",
+      "desc": "high tubular glockenspiel",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 92,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-92.flac",
+          "id": "1ddced345fb079853edb730ea7436b66c30650aaab1e37a7a4dcd815f13adf5d",
+          "source": "G0_loud1.wav",
+          "measuredHz": 1630.997,
+          "fromHz": 1588.589
+        },
+        {
+          "note": 95,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-95.flac",
+          "id": "d82469b1a5ee6fec1c3bdd4a78b1f39cba2b6c4f59c21c0968af4e2987c526b9",
+          "source": "B0_loud1.wav",
+          "measuredHz": 1939.629,
+          "fromHz": 1989.891
+        },
+        {
+          "note": 98,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-98.flac",
+          "id": "1f03eefa137edae350418e65e4a51963b14d9b12c4446aa5f4d0c75f0dd8856d",
+          "source": "D1_loud1.wav",
+          "measuredHz": 2306.587,
+          "fromHz": 2369.229
+        },
+        {
+          "note": 100,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-100.flac",
+          "id": "003f82300c1f1d69617b8bea2a70e3fc9732b1742dabbca5046e0550aedea1c2",
+          "source": "E1_loud1.wav",
+          "measuredHz": 2589.076,
+          "fromHz": 2660.07
+        },
+        {
+          "note": 103,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-103.flac",
+          "id": "d04e6033becdff895a4f8a33e54ca873f075e3e00e399fc0a96f6c56501be5f8",
+          "source": "F#1_loud1.wav",
+          "measuredHz": 3078.964,
+          "fromHz": 2993.965
+        },
+        {
+          "note": 106,
+          "file": "/samples/recorded-keys/bells-tubular-glockenspiel-106.flac",
+          "id": "ddd74c6f09db15aec0215ce310eef0249dc27756e78596889673ed8e7c602c64",
+          "source": "A1_loud1.wav",
+          "measuredHz": 3661.49,
+          "fromHz": 3558.84
+        }
+      ]
+    },
+    {
+      "name": "Tuned Bell Tree",
+      "desc": "single bells of a bell tree",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-84.flac",
+          "id": "dd6af5d9a540928ad60aece9e04f2e81cc92a7191b3b5a0769a6f6f025d387be",
+          "source": "BellTree_Hit_C5_rr1_Mid.wav",
+          "measuredHz": 1027.474,
+          "fromHz": 1047.788
+        },
+        {
+          "note": 86,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-86.flac",
+          "id": "161395fea3a25a5bd0a88a2b08a2817d0f48477baf4d1b41928ee9f4c5ac9a13",
+          "source": "BellTree_Hit_D5_rr1_Mid.wav",
+          "measuredHz": 4527.168,
+          "fromHz": 1173.361
+        },
+        {
+          "note": 88,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-88.flac",
+          "id": "5974955a8f7c36c4b6ef4087a78e66219efc09c631f5c77c5a297ee7e92dfb35",
+          "source": "BellTree_Hit_E5_rr1_Mid.wav",
+          "measuredHz": 1294.547,
+          "fromHz": 1317.066
+        },
+        {
+          "note": 90,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-90.flac",
+          "id": "b0459a7f32005e4923f759dc9393672c35ff5129bb8fd4eeeef00947c2523e30",
+          "source": "BellTree_Hit_F#5_rr1_Mid.wav",
+          "measuredHz": 1453.063,
+          "fromHz": 1479.602
+        },
+        {
+          "note": 92,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-92.flac",
+          "id": "e170e120601826173661df0e6f1673b16c705c0678c1593410766340ee541b09",
+          "source": "BellTree_Hit_G#5_rr1_Mid.wav",
+          "measuredHz": 1631.015,
+          "fromHz": 1665.293
+        },
+        {
+          "note": 94,
+          "file": "/samples/recorded-keys/bells-tuned-bell-tree-94.flac",
+          "id": "4ad85ae98ab92e8a7db982e4407fbdf69c89fe709dc8bcc8b747d390e40cc2fd",
+          "source": "BellTree_Hit_A#5_rr1_Mid.wav",
+          "measuredHz": 1830.764,
+          "fromHz": 1865.665
+        }
+      ]
+    },
+    {
+      "name": "Soft Glockenspiel",
+      "desc": "glockenspiel, soft mallets",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-79.flac",
+          "id": "7af56154cd627e0e7c57abc00f5fa3ba173bbb0f95e516c753baa23b335e7aa4",
+          "source": "glock_soft_G4_01.wav",
+          "measuredHz": 769.739,
+          "fromHz": 787.78
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-84.flac",
+          "id": "06657d17446b01c910b620b553560a7d5a2eb877d7abc9ab68325282525699da",
+          "source": "glock_soft_C5_02.wav",
+          "measuredHz": 1027.477,
+          "fromHz": 1053.932
+        },
+        {
+          "note": 91,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-91.flac",
+          "id": "5fb4c4e0fe24c8f9b1a9f3044c4013d168843a4626f07d5f6bfb0abf73a2aeb1",
+          "source": "glock_soft_G5_01.wav",
+          "measuredHz": 1539.473,
+          "fromHz": 1578.93
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-96.flac",
+          "id": "25c6471f488264b902d440c147b2462e14c5f002cdf95a2e12913248cb6d7656",
+          "source": "glock_soft_C6_01.wav",
+          "measuredHz": 2054.936,
+          "fromHz": 2111.825
+        },
+        {
+          "note": 103,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-103.flac",
+          "id": "c1fb8d4d6985ce9378fc1e954ec1138758dbdce9e5c8bd1ddfb85177ebde99d6",
+          "source": "glock_soft_G6_01.wav",
+          "measuredHz": 3078.969,
+          "fromHz": 3164.729
+        },
+        {
+          "note": 109,
+          "file": "/samples/recorded-keys/bells-soft-glockenspiel-109.flac",
+          "id": "737d46dbb74e0a7dbe5aa64f4d41ad9ea303bd2bf79f8117bb05d02909aabc80",
+          "source": "glock_soft_C7_03.wav",
+          "measuredHz": 4354.247,
+          "fromHz": 4245.46
+        }
+      ]
+    },
+    {
+      "name": "Agogo Pair",
+      "desc": "West African double bell, low and high",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/bells-agogo-pair-84.flac",
+          "id": "1120c9c83007d9c3e41f5b63b598d6c7db16a6e18836dc23990b55ab4b3ffe5f",
+          "source": "Agogo_Low_v2_rr1_Mid.wav",
+          "measuredHz": 1027.477,
+          "fromHz": 1046.778
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/bells-agogo-pair-90.flac",
+          "id": "0748538dc361ff4f1800280d2ca055c665917e09631c8d8c0f50f3356701968c",
+          "source": "Agogo_High_v3_rr1_Mid.wav",
+          "measuredHz": 1452.81,
+          "fromHz": 1489.33
+        }
+      ]
+    },
+    {
+      "name": "Pasture Cowbells",
+      "desc": "two real cowbells, low and high",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/bells-pasture-cowbells-70.flac",
+          "id": "df296b4539f74df019dbff5edea840a3d1039ac4f77f8266c28c632a9586f9b2",
+          "source": "Cowbell2_Normal_v3_rr1_Mid.wav",
+          "measuredHz": 461.493,
+          "fromHz": 444.984
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/bells-pasture-cowbells-77.flac",
+          "id": "de23e35ead290d6f10974d28648393b11fa4b32fb84e79acde13340c0fd42c03",
+          "source": "Cowbell1_Normal_v3_rr1_Mid.wav",
+          "measuredHz": 685.855,
+          "fromHz": 674.485
+        }
+      ]
+    },
+    {
+      "name": "Nepalese Hand Bells",
+      "desc": "three Himalayan hand bells",
+      "cat": "Recorded Bells",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/bells-nepalese-hand-bells-82.flac",
+          "id": "35793bb5f92d45e7b1c2fb9e42841e2111ba33f9167ae7ec54daae132e5e8f7a",
+          "source": "HB_2.wav",
+          "measuredHz": 915.463,
+          "fromHz": 931.384
+        },
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/bells-nepalese-hand-bells-85.flac",
+          "id": "27d49da106ea74a6ded3f8c1c057196f904c3a8130b7da0ff07a766e36c94bfc",
+          "source": "HB_1.wav",
+          "measuredHz": 1088.575,
+          "fromHz": 1087.859
+        },
+        {
+          "note": 83,
+          "file": "/samples/recorded-keys/bells-nepalese-hand-bells-95.flac",
+          "id": "c7bed84b1930e656116f4c926797fa4e2b3d3abfc9d8c75e63f3996758a16434",
+          "source": "HB_3.wav",
+          "measuredHz": 1939.592,
+          "fromHz": 1924.151
+        }
+      ]
+    },
+    {
+      "name": "Forge Anvil",
+      "desc": "a real anvil, struck",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/bells-forge-anvil-87.flac",
+          "id": "7e03bdba9352062a479f0cb84fb8ea39162a44f6e6c32691a5592d92ca36eb28",
+          "source": "Anvil_Hit2_v3_rr1_Mid.wav",
+          "measuredHz": 1216.866,
+          "fromHz": 1247.812
+        }
+      ]
+    },
+    {
+      "name": "Brake Drum",
+      "desc": "car brake drum, hammer",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/bells-brake-drum-84.flac",
+          "id": "6d1ca4bebda9cb4366d8767706d8536def9a6e6bd661ca6582ac0b3fdb40b934",
+          "source": "BrakeDrum1_Hammer_v3_rr1_Mid.wav",
+          "measuredHz": 1027.48,
+          "fromHz": 1036.039
+        }
+      ]
+    },
+    {
+      "name": "Bowed Brake Drum",
+      "desc": "brake drum played with a bow: eerie",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/bells-bowed-brake-drum-84.flac",
+          "id": "ead625851bc4aaf2e1519ea4f705d5750406234fcacb9b2fbb7240381408d071",
+          "source": "BrakeDrum1_Bowed_rr2_Mid.wav",
+          "measuredHz": 1027.469,
+          "fromHz": 1047.569
+        }
+      ]
+    },
+    {
+      "name": "Orchestra Triangle",
+      "desc": "triangle, open ring",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/bells-orchestra-triangle-108.flac",
+          "id": "1e9bd102641e04d1c7b5117c4653805f63dbe57cceb92bb7388be538760b9fde",
+          "source": "Triangle1_Hit_v2_rr1_Mid.wav",
+          "measuredHz": 4109.935,
+          "fromHz": 4019.968
+        }
+      ]
+    },
+    {
+      "name": "Finger Cymbals",
+      "desc": "tiny cymbals struck together",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/bells-finger-cymbals-103.flac",
+          "id": "b2437d9a5221ea1327b130190eac57563f8615dc557463219afef6db2807d19a",
+          "source": "Fing_Cymb.wav",
+          "measuredHz": 3078.958,
+          "fromHz": 3163.164
+        }
+      ]
+    },
+    {
+      "name": "Mark Tree Sweep",
+      "desc": "a run of hanging chime rods",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/bells-mark-tree-sweep-109.flac",
+          "id": "40cacb9679e413ec21f904f0182379a757a1ce103564ded5236fc223129a65a0",
+          "source": "windchimes_slowAsc1.wav",
+          "measuredHz": 3976.918,
+          "fromHz": 4237.526
+        }
+      ]
+    },
+    {
+      "name": "Sleigh Bell Shake",
+      "desc": "a shaken string of sleigh bells",
+      "cat": "Struck Metal",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/bells-sleigh-bell-shake-99.flac",
+          "id": "cb3fbec100cfd6d09edb5fc5824edab8ae2919dd89378f4ce1a6d5c5c11db7ac",
+          "source": "sleighbell2_shake1.wav",
+          "measuredHz": 2443.734,
+          "fromHz": 2437.655
+        }
+      ]
+    },
+    {
+      "name": "Himalayan Bell Ring",
+      "desc": "a Nepalese bell, rung",
+      "cat": "Struck Metal",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/bells-himalayan-bell-ring-85.flac",
+          "id": "ef3feeb67c6ab36a58b051ff0a1890fa2aa0e16384aaa4d1e5521a4d28fe0498",
+          "source": "fx2_short_r01_main.wav",
+          "measuredHz": 1088.579,
+          "fromHz": 1099.122
+        }
+      ]
+    },
+    {
+      "name": "Singing Metal",
+      "desc": "a metal bar, bowed to ring",
+      "cat": "Struck Metal",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/bells-singing-metal-65.flac",
+          "id": "c1ee9d7fa1232156a812ee00e72876f4efdd62d3440881fecc1f3134297b2606",
+          "source": "vibraring1.wav",
+          "measuredHz": 342.882,
+          "fromHz": 341.095
+        }
+      ]
+    },
+    {
+      "name": "Great Gong",
+      "desc": "big orchestral gong, full stroke",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-great-gong-50.flac",
+          "id": "d2044e0e00c6035e26af14d8b3e199cb58fef51768ea9f86a49f557a7b1ac3fb",
+          "source": "gong_mf.wav",
+          "measuredHz": 144.148,
+          "fromHz": 140.063
+        }
+      ]
+    },
+    {
+      "name": "Thunder Gong",
+      "desc": "big gong, hit as hard as it goes",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-thunder-gong-50.flac",
+          "id": "237de1b75d4fe8971c023eea4a296b47fa6aadc2be9f239f29463d1f69fe7f1a",
+          "source": "gong_fff.wav",
+          "measuredHz": 144.162,
+          "fromHz": 143.715
+        }
+      ]
+    },
+    {
+      "name": "Soft Gong",
+      "desc": "big gong, gentle stroke",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-soft-gong-50.flac",
+          "id": "992594d1a5fd6fa3c1f54cddf90800c63a71723eeaf324a8426cb919fc5c09bc",
+          "source": "gong_p.wav",
+          "measuredHz": 144.163,
+          "fromHz": 143.515
+        }
+      ]
+    },
+    {
+      "name": "Second Gong",
+      "desc": "a second gong, full stroke",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-second-gong-50.flac",
+          "id": "e73176a033200466bca09e8233e3c319874221fa505c76d96a4abdfd05ecbf7f",
+          "source": "gong_2_f.wav",
+          "measuredHz": 144.164,
+          "fromHz": 143.354
+        }
+      ]
+    },
+    {
+      "name": "Whisper Gong",
+      "desc": "the faintest touch on a gong",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-whisper-gong-50.flac",
+          "id": "6f7fd2e9f0fb2734c6909404bff4e81ecbdbbaf094fd58568aad7b55cc74e7e6",
+          "source": "gong_hit_pppp.wav",
+          "measuredHz": 144.163,
+          "fromHz": 143.801
+        }
+      ]
+    },
+    {
+      "name": "Gong Roll",
+      "desc": "a gong rolled until it roars",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 59,
+          "file": "/samples/recorded-keys/bells-gong-roll-47.flac",
+          "id": "9081b39d8da9626c93a3692ddd428c7335fae38dfb2896d5d99f51a2441a2c12",
+          "source": "gong_roll_long_ff.wav",
+          "measuredHz": 121.223,
+          "fromHz": 121.822
+        }
+      ]
+    },
+    {
+      "name": "Gong Scrape",
+      "desc": "a beater scraped across a gong",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-gong-scrape-50.flac",
+          "id": "0a12fad2cae4077ecd551091ba87f3f4d3f2dc9292b9695d87541290b8b163c2",
+          "source": "gong_scrape_mf.wav",
+          "measuredHz": 144.164,
+          "fromHz": 144.026
+        }
+      ]
+    },
+    {
+      "name": "Gong Smack",
+      "desc": "a gong smacked: bright crash",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/bells-gong-smack-50.flac",
+          "id": "c441f6bc93e9dadf067ed264a00ea7cf55352f5a2a5e9ec571a6d489fbf33d5c",
+          "source": "gong_smack_1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 143.916
+        }
+      ]
+    },
+    {
+      "name": "Low Gong Smack",
+      "desc": "a gong smacked low down",
+      "cat": "Recorded Gongs",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/bells-low-gong-smack-63.flac",
+          "id": "8aa08be2e81a085b596dc630775c16d6b3fbf02164bb4cc7a4d5dab75045b183",
+          "source": "gong_smack_low_1.wav",
+          "measuredHz": 305.469,
+          "fromHz": 313.151
         }
       ]
     }
