@@ -406,3 +406,18 @@ kbd { background: var(--bg4); border: 1px solid var(--line2); border-radius: 4px
 .lib-menu-list { position: absolute; right: 0; top: 100%; z-index: 5; display: flex; flex-direction: column; background: var(--bg3); border: 1px solid var(--line2); border-radius: 8px; padding: 4px; min-width: 120px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
 .lib-menu-list button { text-align: left; }
 @media (max-width: 700px) { .library { grid-template-columns: 1fr; } .lib-side { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* ---------- top bar: fit narrower screens (full wording stays in each tooltip) ---------- */
+.topbar { gap: 6px; }
+.tb-narrow { display: none; }
+@media (max-width: 1700px) {
+  .tb-wide { display: none; }
+  .tb-narrow { display: inline; }
+  .topbar .sep { margin: 0 1px; }
+  .topbar button { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 1380px) {
+  .tb-label { display: none; }
+  .topbar .pill { padding: 4px 8px; }
+  .topbar .pos { min-width: 78px; padding: 5px 6px; }
+}

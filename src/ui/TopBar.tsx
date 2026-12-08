@@ -18,6 +18,9 @@ function Position() {
   return <div className="pos mono" title="Bar . beat . sixteenth">{bar}.{b}.{tick}</div>;
 }
 
+/** The backup pill's wording on narrower screens (the full wording is in its tooltip). */
+const SHORT_LABEL: Record<string, string> = { local: 'Saved', queued: 'Saved', 'backing-up': 'Backing up', 'backed-up': 'Backed up', failed: 'Retry backup', conflict: 'Choose copy', 'other-account': 'Saved' };
+
 export function BackupPill() {
   const id = useStore(projectStore, (s) => s.project?.id);
   const st = useStore(syncStore, (s) => (id ? s.status[id] : undefined));
@@ -29,14 +32,14 @@ export function BackupPill() {
     <span
       className={`pill ${state}`}
       data-testid="backup-status"
-      title={st?.error ?? (user ? (state === 'local' ? 'Cloud backup is off for this project — open Projects to back it up' : '') : 'Sign in to back up to the cloud')}
+      title={[label, st?.error ?? (user ? (state === 'local' ? 'Cloud backup is off for this project — open Projects to back it up' : '') : 'Sign in to back up to the cloud')].filter(Boolean).join(' — ')}
       onClick={() => {
         if (state === 'failed' && id) void retry(id);
         else if (state === 'conflict') ui.set({ dialog: 'conflict' });
         else ui.set({ dialog: user ? 'projects' : 'account' });
       }}
     >
-      <span className="d" />{label}
+      <span className="d" /><span className="tb-label"><span className="tb-wide">{label}</span><span className="tb-narrow">{SHORT_LABEL[state]}</span></span>
     </span>
   );
 }
@@ -61,7 +64,7 @@ export function TopBar() {
     <div className="topbar">
       <div className="brand">
         <svg viewBox="0 0 64 64"><path d="M8 32c6-14 10-14 16 0s10 14 16 0 10-14 16 0" fill="none" stroke="#e8b04a" strokeWidth="6" strokeLinecap="round" /></svg>
-        432 Studio
+        <span className="tb-wide">432 Studio</span>
       </div>
       <div className="sep" />
       <button className="ghost projname" onClick={fileMenu.open} title="Project menu" data-testid="project-menu">{project.name} ▾</button>
@@ -103,12 +106,12 @@ export function TopBar() {
       <button className="ghost" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
       <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files">Import</FilePick>
       <button className="primary" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
-      <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="Stems, MIDI, format options (Ctrl/⌘ ⇧ E)">Export…</button>
+      <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="More export options: stems, MIDI, format (Ctrl/⌘ ⇧ E)" aria-label="More export options"><span className="tb-wide">Export…</span><span className="tb-narrow">▾</span></button>
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
       <button className={s.libraryOpen ? 'on' : ''} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
-        title="Library: your saved kits, drum patterns and sounds, for any project">▦ Library</button>
+        title="Library: your saved kits, drum patterns and sounds, for any project">▦<span className="tb-label"> Library</span></button>
       <button className="ghost" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className={`badge432 ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
         title={song.state === 'ok'
@@ -116,8 +119,8 @@ export function TopBar() {
           : song.state === 'check'
           ? `A4 = 432 Hz is the project tuning, but ${song.issues.length} sound${song.issues.length > 1 ? 's are' : ' is'} not confirmed at 432: ${song.issues.slice(0, 6).map((i) => i.name).join(', ')}${song.issues.length > 6 ? '…' : ''}. Click to check them.`
           : 'A4 = 432 Hz · 12-TET project tuning. Nothing with a musical note in the song yet. Click for the tuning view.'}>
-        {song.state === 'ok' ? <span className="tick">✓</span> : <span className="dot" />}A4 = 432 Hz
-        {song.state === 'ok' && <span className="okt">· whole song</span>}
+        {song.state === 'ok' ? <span className="tick">✓</span> : <span className="dot" />}<span className="tb-wide">A4 = </span>432<span className="tb-label"> Hz</span>
+        {song.state === 'ok' && <span className="okt tb-wide">· whole song</span>}
         {song.state === 'check' && <span className="warn">· {song.issues.length} to check</span>}
       </span>
     </div>

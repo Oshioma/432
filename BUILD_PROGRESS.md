@@ -867,3 +867,6 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Previews render offline through the same code as playback (`app/libraryActions.ts`), using the open project's tempo and master, then play once. The project is not touched.
 - While the page is open, shortcuts that edit the arrangement (Delete, keyboard piano, etc.) are off; Space still plays and stops.
 - Checks: stage 26, 8/8 — the button and empty page, listing and counts, search after refresh, using each kind on the project, previews, rename / duplicate / delete, shortcuts and Esc.
+- Top bar tightened so it fits without scrolling from 1280 px wide; the full wording stays in each tooltip.
+  - Up to 1700 px: the brand name and "· whole song" are hidden, "Export…" becomes ▾, and the backup pill says Saved / Backed up.
+  - Up to 1380 px: icons only for the backup pill (its dot) and Library, and the badge reads "432".
