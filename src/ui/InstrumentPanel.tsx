@@ -132,6 +132,37 @@ function SynthSounds({ t }: { t: Track }) {
   };
   const edited = isSoundEdited(s, all.find((a) => a.key === s.preset), family);
   const hasEdits = (key: string) => key === s.preset ? edited : !!t.synthEdits?.[editKey(family, key)];
+  // the sound in use is one of yours (Custom): its slot
+  const mySlot = kept?.startsWith('custom:') ? customState[family].findIndex((x) => x.sound && `custom:${x.sound.id}` === kept) : -1;
+  const useMine = (id: string) => commit((d) => {
+    const x = d.tracks.find((y) => y.id === t.id) as Track | undefined;
+    if (!x?.synth) return;
+    dropSoundEdits(x, family, x.synth.preset); // its edits now live in your sound
+    x.synth = { ...x.synth, preset: `custom:${id}`, role: family };
+  });
+  /** Save the sound in use (with its edits) into the first free Custom slot; the track is then on it. */
+  const saveAs = async () => {
+    const slot = customState[family].findIndex((x) => !x.sound);
+    if (slot < 0) { toast(`Custom is full (${customState[family].length} ${lib.label.toLowerCase()} sounds) — remove one there first`, 'error', 6000); setChosenCat(CUSTOM_CATEGORY); return; }
+    const base = kept ? nameOf(kept) : null;
+    const name = window.prompt(`Name for this ${lib.label.toLowerCase()} sound`, base ? `My ${base}`.slice(0, 24) : `My ${lib.label.toLowerCase()} ${slot + 1}`);
+    if (name === null) return;
+    const saved = await saveCustomSynth(family, slot, name, s);
+    useMine(saved.id);
+    toast(`Saved “${saved.name}” to Custom — ${syncStore.get().user ? 'synced to your account, on all your devices' : 'on this device; sign in to have it on all your devices'}`, 'ok', 4000);
+  };
+  const saveOver = async () => {
+    const c = customState[family][mySlot]?.sound;
+    if (!c) return;
+    await saveCustomSynth(family, mySlot, c.name, s, c.id);
+    toast(`Saved your changes to “${c.name}”`, 'ok', 3000);
+  };
+  const renameMine = async () => {
+    const c = customState[family][mySlot]?.sound;
+    const name = c && window.prompt('Rename this sound', c.name);
+    if (!c || !name) return;
+    await saveCustomSynth(family, mySlot, name, c.synth!, c.id);
+  };
   const saveToSlot = async (slot: number) => {
     const live = getEngine().synthPreview;
     const src = previewing && live?.trackId === t.id ? live.synth : s;
@@ -186,6 +217,9 @@ function SynthSounds({ t }: { t: Track }) {
             <button className="ghost" style={{ marginLeft: 6 }} onClick={cancelPreview}>Cancel</button></span>
         : <span className="small faint">In use: <b>{nameOf(kept)}</b>{edited ? ' (edited)' : ''}{kept ? ` — ${all.find((x) => x.key === kept)?.desc ?? ''}` : ' (your own settings)'} · notes play on the 432 grid
             {edited && <button className="ghost" style={{ marginLeft: 6 }} data-testid="sound-reset" title={`Every knob back to “${nameOf(kept)}” as it comes (Undo brings your edits back)`} onClick={resetSound}>Reset sound</button>}
+            {mySlot >= 0 && <button className="ghost" style={{ marginLeft: 6 }} data-testid="sound-save" disabled={!edited} title={`Save your changes into “${nameOf(kept)}”`} onClick={() => void saveOver()}>Save</button>}
+            <button className="ghost" style={{ marginLeft: 6 }} data-testid="sound-save-as" title={`Save the sound in use, with all its knob settings, as a ${lib.label.toLowerCase()} sound of your own (Custom)`} onClick={() => void saveAs()}>Save sound as…</button>
+            {mySlot >= 0 && <button className="ghost" style={{ marginLeft: 6 }} data-testid="sound-rename" onClick={() => void renameMine()}>Rename</button>}
             {' '}· switching sounds keeps your edits</span>}
     </div>
   );

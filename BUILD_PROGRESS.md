@@ -828,3 +828,13 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
     - rename and delete.
   - Stages 17, 23 and 24 pass; unit tests pass 71/71.
   - The cloud sync path wasn't exercised: that needs a test account, and the cloud scripts create accounts.
+
+## Stage 27 — Save Bass, Keys and Pad sounds as your own
+
+- Buttons on the "In use" line of the Bass, Keys and Pad sound browser:
+  - **Save sound as…** saves the sound in use, with all its knob settings, into the first free **Custom** slot under a name you choose. The track then switches to it.
+    - Custom holds 9 sounds per library. When it's full, a message says so and opens Custom so you can remove one.
+  - **Save** (on one of your sounds, once you've changed it) writes the changes into it.
+  - **Rename** renames it.
+- These use the same Custom slots as before: on this device, and synced to your account (`custom_sounds`). `saveCustomSynth` now takes an `id` so Save and Rename keep the sound.
+- Checks: stage 24 now passes 7/7, with Save sound as, Save, Rename and the sound coming back. Stage 14 passes; unit tests pass 71/71.
