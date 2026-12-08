@@ -758,6 +758,7 @@ export const KICK_SOUNDS = LIBRARIES.kick.sounds;
 const FAMILY_VOICE: Record<SoundFamily, DrumVoice> = { kick: 'kick', snare: 'snare', clap: 'clap', hat: 'hat', openhat: 'openhat', shaker: 'shaker', tom: 'tom', bass808: '808' };
 
 export const CUSTOM_CATEGORY = 'Custom';
+/** How many Custom slots the first version had (Custom is unlimited now; kept for bringing old saves over). */
 export const CUSTOM_SLOTS = 9;
 
 /** A user-saved slot (synced to the account; the pad that uses it carries its full settings). */

@@ -7,7 +7,7 @@ import { syncStore } from '../cloud/sync';
 import { CUSTOM_CATEGORY } from '../core/padSounds';
 import { SYNTH_FAMILIES, SYNTH_LIBRARIES, synthCategoryOf, synthFamilyOf, withSynthSound, type SynthFamily, type SynthSound } from '../core/synthSounds';
 import { dropSoundEdits, editKey, freshSound, isSoundEdited, soundParams, stashSoundEdits } from '../core/synthEdits';
-import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
+import { freeSlot, clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
 import { getDecoded, estimateBufferPitch } from '../audio/assets';
 import { getEngine } from '../audio/engine';
 import { ensureSynthAudio } from '../audio/recordedLoader';
@@ -142,8 +142,7 @@ function SynthSounds({ t }: { t: Track }) {
   });
   /** Save the sound in use (with its edits) into the first free Custom slot; the track is then on it. */
   const saveAs = async () => {
-    const slot = customState[family].findIndex((x) => !x.sound);
-    if (slot < 0) { toast(`Custom is full (${customState[family].length} ${lib.label.toLowerCase()} sounds) — remove one there first`, 'error', 6000); setChosenCat(CUSTOM_CATEGORY); return; }
+    const slot = Math.max(0, freeSlot(family));
     const base = kept ? nameOf(kept) : null;
     const name = window.prompt(`Name for this ${lib.label.toLowerCase()} sound`, base ? `My ${base}`.slice(0, 24) : `My ${lib.label.toLowerCase()} ${slot + 1}`);
     if (name === null) return;
@@ -206,6 +205,7 @@ function SynthSounds({ t }: { t: Track }) {
         {cat !== CUSTOM_CATEGORY
           ? lib.categories.find((c) => c.name === cat)!.sounds.map((snd) => btn(snd))
           : custom.map((snd, i) => snd ? btn(snd, () => void removeSlot(i))
+            : i !== custom.indexOf(null) ? null // one “Save here”: the first free slot
             : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
                 title="Save the sound you're hearing now — the preview, or the one in use with all its knob settings"
                 onClick={() => void saveToSlot(i)}><span className="plus">+</span><span className="sdesc">Save here</span></button>)}

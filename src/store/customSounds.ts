@@ -7,7 +7,8 @@ import { supabase } from '../cloud/supabase';
 import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
 
 /**
- * The user's own sounds (the “Custom” chip): 9 slots per family — every drum instrument, and the Bass / Keys / Pad
+ * The user's own sounds (the “Custom” chip): as many as you like per family (slots numbered from 0; a removed one
+ * leaves a free slot that the next save reuses) — every drum instrument, and the Bass / Keys / Pad
  * synth libraries (those slots hold synth settings).
  *
  * - Kept on this device in IndexedDB, so they survive a refresh and work offline / signed out.
@@ -27,7 +28,7 @@ interface Saved extends Slots { owner: string | null }
 
 const KEY = 'customSounds:v2';
 const FAMILIES: CustomFamily[] = ALL;
-const empty = (): Slot[] => Array.from({ length: CUSTOM_SLOTS }, () => ({ sound: null, stamp: 0 }));
+const empty = (): Slot[] => [{ sound: null, stamp: 0 }];
 
 export const customSounds = createStore<Slots & { loaded: boolean; syncing: boolean; error: string | null }>({
   ...allEmpty(), loaded: false, syncing: false, error: null,
@@ -56,7 +57,7 @@ export async function loadCustomSounds() {
     // first run after the kick-only version: bring those slots over (stamped now so they upload at next sign-in)
     const old = await idb.kvGet<(CustomSound | null)[]>('customKicks');
     saved = { owner: null, ...allEmpty() };
-    old?.forEach((c, i) => { if (c && i < CUSTOM_SLOTS) saved!.kick[i] = { sound: c, stamp: Date.now() }; });
+    old?.forEach((c, i) => { if (c && i < CUSTOM_SLOTS) saved!.kick[i] = { sound: c, stamp: Date.now() }; }); // (the old version had 9)
   }
   owner = saved.owner;
   customSounds.set({ ...Object.fromEntries(ALL.map((f) => [f, fill(saved![f])])), loaded: true });
@@ -76,7 +77,14 @@ export async function loadCustomSounds() {
   if (userId()) await syncCustomSounds(true);
 }
 
-function fill(a: Slot[] | undefined): Slot[] { return Array.from({ length: CUSTOM_SLOTS }, (_, i) => a?.[i] ?? { sound: null, stamp: 0 }); }
+/** The slots, with no gaps and always one free slot to save into. */
+function fill(a: Slot[] | undefined): Slot[] {
+  const out = Array.from({ length: a?.length ?? 0 }, (_, i) => a?.[i] ?? { sound: null, stamp: 0 });
+  if (!out.some((x) => !x.sound)) out.push({ sound: null, stamp: 0 });
+  return out;
+}
+/** Where the next sound of this family is saved: the first free slot. */
+export const freeSlot = (family: CustomFamily) => customSounds.get()[family].findIndex((x) => !x.sound);
 
 /** Signed out: sounds that came from an account leave this device (they are safe in the cloud). */
 async function forgetAccountSounds() {
@@ -104,7 +112,9 @@ export function syncCustomSounds(force = false): Promise<void> {
       if (error) throw new Error(error.message);
       for (const family of FAMILIES) {
         const slots = [...customSounds.get()[family]];
-        for (let i = 0; i < CUSTOM_SLOTS; i++) {
+        const remoteMax = Math.max(-1, ...(data ?? []).filter((x: { family: string }) => x.family === family).map((x: { slot: number }) => x.slot));
+        while (slots.length <= remoteMax) slots.push({ sound: null, stamp: 0 });
+        for (let i = 0; i < slots.length; i++) {
           const r = (data ?? []).find((x: { family: string; slot: number }) => x.family === family && x.slot === i) as
             { data: CustomSound | null; asset_id: string | null; updated_at: string } | undefined;
           const rStamp = r ? Date.parse(r.updated_at) : 0;
@@ -116,7 +126,7 @@ export function syncCustomSounds(force = false): Promise<void> {
             await push(u, family, i, l);
           }
         }
-        setFamily(family, slots);
+        setFamily(family, fill(slots));
       }
       customSounds.set({ error: null });
     } catch (e) {
@@ -142,9 +152,10 @@ async function push(u: string, family: CustomFamily, slot: number, l: Slot) {
 
 async function change(family: CustomFamily, slot: number, sound: CustomSound | null) {
   const slots = [...customSounds.get()[family]];
+  while (slots.length <= slot) slots.push({ sound: null, stamp: 0 });
   const l: Slot = { sound, stamp: Math.max(Date.now(), slots[slot].stamp + 1) };
   slots[slot] = l;
-  setFamily(family, slots);
+  setFamily(family, fill(slots));
   await persist();
   const u = userId();
   if (supabase && u && navigator.onLine) {

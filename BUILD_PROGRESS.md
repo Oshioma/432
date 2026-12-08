@@ -833,8 +833,17 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 
 - Buttons on the "In use" line of the Bass, Keys and Pad sound browser:
   - **Save sound as…** saves the sound in use, with all its knob settings, into the first free **Custom** slot under a name you choose. The track then switches to it.
-    - Custom holds 9 sounds per library. When it's full, a message says so and opens Custom so you can remove one.
+    - Custom is unlimited (Stage 28).
   - **Save** (on one of your sounds, once you've changed it) writes the changes into it.
   - **Rename** renames it.
 - These use the same Custom slots as before: on this device, and synced to your account (`custom_sounds`). `saveCustomSynth` now takes an `id` so Save and Rename keep the sound.
 - Checks: stage 24 now passes 7/7, with Save sound as, Save, Rename and the sound coming back. Stage 14 passes; unit tests pass 71/71.
+
+## Stage 28 — Custom is unlimited
+
+- Every Custom chip has no limit any more: the drum sounds and the Bass, Keys and Pad libraries.
+  - It shows your saved sounds followed by one **+ Save here**.
+  - A removed sound leaves a free slot that the next save reuses. Slots are numbered, so deletions still sync.
+- The store (`store/customSounds.ts`) grows each family's slot list as needed. Sync covers every slot either side has.
+- Supabase: `custom_sounds.slot` now allows 0–9999 instead of 0–8 (migration `20261208150000_custom_sounds_unlimited.sql`).
+- Checks: stage 24 saves 10 more Bass sounds and checks that all 11 show with one "Save here".

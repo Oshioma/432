@@ -67,5 +67,15 @@ stages[24] = async (browser) => {
   await page.waitForFunction((k) => window.__432.getProject().tracks.find((x) => x.kind === 'synth').synth.preset === k, id);
   t = await bass();
   ok('Save puts later changes into your sound; Rename renames it; picking it again brings the saved settings', canSave && t.synth.cutoff === 2222 && t.synth.wave2 === 'square', JSON.stringify({ canSave, cutoff: t.synth.cutoff }));
+  // Custom has no limit: 10 more saves, all kept, one “Save here” after them
+  for (let k = 0; k < 10; k++) {
+    answer = `Extra ${k}`;
+    await page.click('[data-testid=sound-save-as]');
+    await page.waitForFunction((n) => window.__432cloud.customSounds.get().synthbass.some((x) => x.sound?.name === n), answer);
+  }
+  await page.click('[data-testid="synthbasscat-Custom"]');
+  const pads = await page.$$eval('[data-testid=synth-sounds] .soundpad:not(.empty)', (b) => b.length);
+  const empties = await page.$$eval('[data-testid=synth-sounds] .soundpad.empty', (b) => b.length);
+  ok('Custom has no limit: 11 saved Bass sounds all show, with one “Save here” after them', pads === 11 && empties === 1, `${pads} sounds · ${empties} Save here`);
   ok('No page errors during Stage 24', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

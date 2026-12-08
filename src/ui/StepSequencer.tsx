@@ -166,6 +166,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
             : customList.map((snd, i) => snd
               ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
                   onRemove={() => void removeSlot(i)} />
+              : i !== customList.indexOf(null) ? null // one “Save here”: the first free slot
               : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
                   title={`Save the ${family} you're hearing now — the preview, or the one in use with its Tune / Level / Decay settings or loaded sample`}
                   onClick={() => void saveToSlot(i)}>
