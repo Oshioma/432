@@ -905,3 +905,15 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - Your sounds, kits and patterns load when the app starts, so they sync at sign-in too, not only once their panel has been opened.
 - The Library's search is now a draft too, cleared on sign-out like every other form.
 - Checks: stage 28, 6/6 — naming on save (and Cancel), no prompt for a named song, My songs listing, opening and search after a refresh, and the folder on a phone. Stages 5, 6 and 10 still pass. Auto backup at sign-in needs an account, and the cloud scripts create accounts, so it wasn't run here.
+
+## Stage 32 — My songs as a tree: Recent, folders
+
+- **The list is a tree now**, so it stays short however many songs you have:
+  - **▾ Recent** — the last 5 songs opened on this device, newest first;
+  - **▾ My songs** — your folders (📁, each opens and closes, with a count), then the songs that aren't in a folder, newest first.
+- **Folders:** **+ Folder** next to My songs makes one. Each song has a **⋯** menu: *Move to* a folder, back to *My songs (no folder)*, or *+ New folder…*. On a computer you can also drag a song onto a folder (or onto My songs to take it out). A folder's ⋯ renames or deletes it; deleting a folder never deletes songs, they go back to My songs. Save As puts the copy in the same folder as the original.
+- **What you left open stays open:** which groups and folders are open or closed is remembered on this device across refreshes. Folders start closed; a closed folder shows a gold dot when the open song is inside it.
+- **Search** flattens the tree and says which folder each match is in.
+- Folders are library items (`kind = 'folder'`, data = the song ids), so signed in they sync to your account like kits and patterns: newest change wins, a deleted folder is a tombstone removed by the nightly cron. Migration `20261208190000_library_song_folders.sql` allows the new kind.
+- On a phone the ⋯ buttons are finger-sized and the panel still fits the screen.
+- Checks: stage 29, 10/10 (Recent order, make a folder, ⋯ move, drag into a folder, Save As into the same folder, open state remembered after a refresh, search across closed folders, delete folder keeps songs, open from Recent, phone). Stage 28 is updated for the tree, 6/6. Folder sync to an account needs a signed-in account, so it wasn't run here.

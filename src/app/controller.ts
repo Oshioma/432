@@ -1,6 +1,6 @@
 import { FX_DEFS } from '../core/padFx';
 import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
-import { deleteItem, libItem, loadLibrary, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
+import { deleteItem, folders, libItem, loadLibrary, moveSong, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -76,9 +76,18 @@ export async function boot() {
   exposeTestHooks();
 }
 
+const RECENT = 'recentSongs';
+/** The songs opened most recently on this device, newest first (ids). Shown as “Recent” in My songs. */
+export async function recentSongs(): Promise<string[]> { return (await idb.kvGet<string[]>(RECENT)) ?? []; }
+async function noteRecent(id: string) {
+  const prev = await recentSongs();
+  await idb.kvSet(RECENT, [id, ...prev.filter((x) => x !== id)].slice(0, 12));
+}
+
 async function openProjectObject(p: Project) {
   engine().stop(0);
   await setOpenProject(p);
+  void noteRecent(p.id);
   engine().setProject(p);
   ui.set({ selectedClipIds: [], selectedTrackId: p.tracks[0]?.id ?? null, playhead: 0 });
   await refreshStatus(p.id);
@@ -115,6 +124,9 @@ export async function saveProjectAs(name: string) {
   await markNewProjectForCloud(copy.id);
   // swap to the copy in place: playback, playhead, selection and the open editor all carry on
   await setOpenProject(copy);
+  void noteRecent(copy.id);
+  const folder = folders().find((f) => f.data.songs.includes(src.id)); // the copy goes in the same folder as the original
+  if (folder) void moveSong(copy.id, folder.id);
   await refreshStatus(copy.id);
   void backupProject(copy.id);
   toast(`Saved as “${clean}” — you're now working on the copy. “${src.name}” is unchanged.`, 'ok', 5000);

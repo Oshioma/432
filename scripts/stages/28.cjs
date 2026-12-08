@@ -1,5 +1,5 @@
 // Stage 28 (post-release; BUILD_PROGRESS Stage 31): saving an untitled song asks for its name; clicking the song name
-// opens “My songs”, every song newest first, one click to open, with search (kept across a refresh). Signed-in
+// opens “My songs”, every song newest first (folders and Recent are stage 29), one click to open, with search (kept across a refresh). Signed-in
 // auto backup of every song and sound needs an account and is covered by the cloud scripts, not here.
 const { devices } = require('playwright');
 const { stages, open, ok } = require('../stages.cjs');
@@ -36,8 +36,8 @@ stages[28] = async (browser) => {
   await page.click('[data-testid=project-menu]');
   await page.waitForSelector('[data-testid=songs-panel]');
   await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 3);
-  const rows = await page.$$eval('.songs-row', (r) => r.map((x) => x.dataset.testid.slice(5)));
-  const current = await page.$eval('.songs-row.on', (r) => r.dataset.testid.slice(5));
+  const rows = await page.$$eval('[data-testid^="song-"]', (r) => r.map((x) => x.dataset.testid.slice(5)));
+  const current = await page.$eval('[data-testid^="song-"].on', (r) => r.dataset.testid.slice(5));
   await page.click('[data-testid="song-Beat Tape"]');
   await page.waitForFunction(() => window.__432.getProject().name === 'Beat Tape');
   ok('Clicking the song name shows every song (newest first, the open one marked); one click opens an old song',

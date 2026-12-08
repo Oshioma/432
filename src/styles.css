@@ -559,6 +559,29 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .songs-demos .faint { margin-right: 4px; }
 .songs-foot { display: flex; flex-direction: column; }
 .songs-foot button { text-align: left; }
+.songs-section { display: flex; flex-direction: column; gap: 2px; }
+.songs-section + .songs-section { margin-top: 6px; }
+.songs-group { display: flex; align-items: center; gap: 4px; border-radius: 8px; border: 1px dashed transparent; }
+.songs-group.drop { border-color: var(--gold2); background: #2a2414; }
+.songs-toggle { flex: 1; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: 0; padding: 6px 6px; border-radius: 8px; min-width: 0; }
+.songs-toggle:hover { background: var(--bg4); }
+.songs-caret { width: 12px; color: var(--gold2); flex: none; }
+.songs-fname { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songs-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold2); flex: none; }
+.songs-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 1px solid var(--line); margin-left: 11px; }
+.songs-item { display: flex; flex-direction: column; }
+.songs-item[draggable=true] { cursor: grab; }
+.songs-line { display: flex; align-items: center; gap: 2px; }
+.songs-line .songs-row { flex: 1; min-width: 0; }
+.songs-more { width: 30px; height: 30px; padding: 0; flex: none; opacity: .6; }
+.songs-more:hover, .songs-more.on { opacity: 1; }
+.songs-menu { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 38px; padding: 6px; background: var(--bg2); border: 1px solid var(--line2); border-radius: 8px; }
+.songs-menu button { text-align: left; background: transparent; border: 0; padding: 6px 8px; border-radius: 6px; }
+.songs-menu button:hover { background: var(--bg4); }
+.songs-menu button.on { color: var(--gold2); }
+.songs-menu .faint { padding: 0 8px 2px; }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .songs { left: 8px !important; right: 8px; width: auto; max-height: calc(100dvh - 120px); }
+  .songs-more { width: 40px; height: 40px; opacity: 1; }
+  .songs-sub { padding-left: 8px; margin-left: 6px; }
 }
