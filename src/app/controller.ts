@@ -1,6 +1,6 @@
 import { FX_DEFS } from '../core/padFx';
 import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
-import { deleteItem, libItem, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
+import { deleteItem, libItem, loadLibrary, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -31,7 +31,7 @@ import { createBackup, download, readBackup, safeName } from '../store/backup';
 import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
-import { syncCustomSounds, customSounds, saveCustomSynth, saveCustomSound } from '../store/customSounds';
+import { syncCustomSounds, customSounds, saveCustomSynth, saveCustomSound, loadCustomSounds } from '../store/customSounds';
 import { familyOf, LIBRARIES, type PadSound } from '../core/padSounds';
 import { ensureSoundAudio } from '../audio/recordedLoader';
 import { supabase } from '../cloud/supabase';
@@ -52,6 +52,8 @@ export async function boot() {
     if (s.playing !== playing || Math.abs(s.playhead - beat) > 1e-4) ui.set({ playing, playhead: beat });
   });
   await startSync();
+  // your sounds, kits and patterns: loaded at start so that signing in backs them up too (not only once a panel opens)
+  void loadCustomSounds(); void loadLibrary();
   const last = await idb.kvGet<string>('lastProjectId');
   let p = last ? await idb.getProject(last) : undefined;
   const journal = recoverJournal(p, last ?? undefined);
@@ -1247,7 +1249,15 @@ export async function loadSamplePack(f: File, trackId?: string) {
 // ------------------------------------------------------------------ shortcuts helpers
 export const currentProject = () => projectStore.get().project;
 export const songEnd = () => projectEndBeat(getProject());
+/** A song that still has its starting name (“Untitled song”, or a copy of one). */
+export const isUntitled = (name: string) => /^untitled\b/i.test(name.trim());
+/** Save (Ctrl/⌘ S, Save in the songs menu). An untitled song asks for a name first; Cancel saves it as it is. */
 export async function saveNowWithFeedback() {
+  const p = currentProject();
+  if (p && isUntitled(p.name)) {
+    const n = window.prompt('Name this song', '');
+    if (n?.trim()) commit((d) => { d.name = n.trim().slice(0, 120); });
+  }
   if (await saveNow()) toast('Saved on this device' + (syncStore.get().user ? ' · cloud backup follows automatically' : ''), 'ok', 2500);
   else toast('Save failed — see the storage message; your edits are kept in memory and will be retried', 'error', 8000);
 }

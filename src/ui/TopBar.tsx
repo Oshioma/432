@@ -6,8 +6,8 @@ import { ui, toast } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
 import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
-import { DEMOS } from '../audio/demos';
 import { FilePick, Menu, useMenu } from './common';
+import { SongsPanel } from './SongsPanel';
 
 function Position() {
   const beat = useStore(ui, (s) => s.playhead);
@@ -67,22 +67,8 @@ export function TopBar() {
         <span className="tb-wide">432 Studio</span>
       </div>
       <div className="sep" />
-      <button className="ghost projname" onClick={fileMenu.open} title="Project menu" data-testid="project-menu">{project.name} ▾</button>
-      {fileMenu.anchor && (
-        <Menu anchor={fileMenu.anchor} onClose={fileMenu.close}>
-          <button onClick={() => ui.set({ dialog: 'projects' })}>Projects…</button>
-          <button onClick={() => void C.newProject('empty')}>New empty project</button>
-          {Object.entries(DEMOS).map(([k, d]) => <button key={k} title={d.blurb} data-testid={`demo-${k}`} onClick={() => void C.newProject('demo', undefined, k)}>Demo: {k}</button>)}
-          <button data-testid="save-now" onClick={() => void C.saveNowWithFeedback()}>Save<span className="faint small" style={{ marginLeft: 'auto', paddingLeft: 16 }}>Ctrl+S</span></button>
-          <button data-testid="save-as" onClick={() => { const n = window.prompt('Save a copy of this project as…', `${project.name} copy`); if (n?.trim()) void C.saveProjectAs(n); }}>Save As…<span className="faint small" style={{ marginLeft: 'auto', paddingLeft: 16 }}>Ctrl+⇧+S</span></button>
-          <button onClick={() => { const n = window.prompt('Rename project', project.name); if (n?.trim()) commit((d) => { d.name = n.trim().slice(0, 120); }); }}>Rename…</button>
-          <hr />
-          <button onClick={() => void C.downloadBackup()}>Download project backup (.zip)</button>
-          <button onClick={() => ui.set({ dialog: 'projects' })}>Restore backup…</button>
-          <hr />
-          <button onClick={() => ui.set({ dialog: 'help' })}>Keyboard shortcuts & help</button>
-        </Menu>
-      )}
+      <button className="ghost projname" onClick={fileMenu.open} title="My songs: open another song, new, save, rename" data-testid="project-menu">{project.name} ▾</button>
+      {fileMenu.anchor && <SongsPanel anchor={fileMenu.anchor} onClose={fileMenu.close} />}
       <div className="sep" />
       <div className="row transport">
         <button title="Go to start" onClick={() => C.seek(0)}>⏮</button>

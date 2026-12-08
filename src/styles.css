@@ -533,3 +533,32 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
   .phonetabs button { flex-direction: row; gap: 6px; min-height: 40px; padding: 4px; font-size: 12px; }
   .phonetabs button .pt-icon { font-size: 15px; }
 }
+
+/* ---------- My songs (click the song name) ---------- */
+.songs {
+  position: fixed; z-index: 70; width: min(420px, calc(100vw - 16px)); max-height: calc(100dvh - 80px); display: flex; flex-direction: column; gap: 8px;
+  background: var(--bg3); border: 1px solid var(--line2); border-radius: 10px; padding: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.55);
+}
+.songs-head { display: flex; align-items: center; gap: 8px; }
+.songs-head b { font-size: 15px; }
+.songs > input { background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; }
+.songs-list { overflow: auto; min-height: 60px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; }
+.songs-row { display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 1px solid transparent; padding: 7px 8px; border-radius: 8px; }
+.songs-row:hover { background: var(--bg4); }
+.songs-row.on { background: #2a2414; border-color: #6a5422; }
+.songs-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--bg4); display: inline-flex; align-items: center; justify-content: center; color: var(--gold2); flex: none; }
+.songs-name { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.songs-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songs-state { width: 18px; text-align: center; color: var(--green); }
+.songs-state.failed, .songs-state.conflict { color: var(--warn); }
+.songs-state.cloud-only { color: var(--blue); }
+.songs-empty { padding: 14px; text-align: center; }
+.songs-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.songs-actions button { display: inline-flex; gap: 8px; align-items: center; }
+.songs-demos { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.songs-demos .faint { margin-right: 4px; }
+.songs-foot { display: flex; flex-direction: column; }
+.songs-foot button { text-align: left; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .songs { left: 8px !important; right: 8px; width: auto; max-height: calc(100dvh - 120px); }
+}

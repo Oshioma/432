@@ -114,7 +114,7 @@ export function AccountDialog() {
       {!cloudConfigured && <div className="toast error">{isPreviewDeploy ? 'This is a preview deployment: it is isolated from production accounts and data, so cloud backup is off here.' : "Cloud backup isn't configured for this deployment."} Everything still saves on this device.</div>}
       {!user ? (
         <>
-          <p className="dim small">You don't need an account — your work is saved on this device as you go. Sign in with your email to back projects up and open them on other devices. We'll send you a sign-in link.</p>
+          <p className="dim small">You don't need an account — your work is saved on this device as you go. Sign in with your email and every song, sound, kit and pattern on this device backs up automatically, and opens on your other devices. We'll send you a sign-in link.</p>
           <form className="row" onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -136,7 +136,7 @@ export function AccountDialog() {
               {locals.map((p) => <div key={p.id} className="row small"><span className="grow">{p.name}</span><button onClick={async () => { await enableBackup([p.id]); setLocals(await localProjectsNotBackedUp()); }}>Back up</button></div>)}
               <button className="primary" onClick={async () => { await enableBackup(locals.map((p) => p.id)); setLocals([]); toast('Backing up your projects…', 'ok'); }} data-testid="backup-all">Back up all {locals.length}</button>
             </div>
-          ) : <span className="small dim">All projects on this device are set to back up automatically.</span>}
+          ) : <span className="small dim">Every song on this device backs up automatically, and so do your sounds, kits and patterns.</span>}
           <button onClick={() => ui.set({ dialog: 'projects' })}>Open projects…</button>
         </>
       )}

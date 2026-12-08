@@ -208,6 +208,17 @@ export async function enableBackup(projectIds: string[]) {
   }
 }
 
+/**
+ * Signed in: every song on this device backs up (songs made signed out join the account; songs that belong to
+ * another account stay as they are). Runs at sign-in and when the app starts signed in.
+ */
+export async function backUpAllSongs() {
+  if (!uidOrNull()) return 0;
+  const ids = (await localProjectsNotBackedUp()).map((p) => p.id);
+  if (ids.length) await enableBackup(ids);
+  return ids.length;
+}
+
 export async function localProjectsNotBackedUp(): Promise<Project[]> {
   const list = await idb.listProjects();
   const out: Project[] = [];
@@ -379,14 +390,14 @@ export async function startSync() {
     const prev = uidOrNull();
     setUser(session);
     if (session?.user && session.user.id !== prev) {
-      void refreshAll(); void retryAll(); void refreshCloudList().catch(() => {});
+      void backUpAllSongs().then(() => refreshAll()); void retryAll(); void refreshCloudList().catch(() => {});
       const id = projectStore.get().project?.id;
       if (id) void pull(id);
     }
     if (!session) { syncStore.set({ cloudList: [] }); void refreshAll(); }
   });
   await refreshAll();
-  if (data.session) { void retryAll(); void refreshCloudList().catch(() => {}); }
+  if (data.session) { void backUpAllSongs().then(() => refreshAll()); void retryAll(); void refreshCloudList().catch(() => {}); }
 }
 
 export async function markNewProjectForCloud(projectId: string) {

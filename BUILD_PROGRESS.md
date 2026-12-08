@@ -888,3 +888,20 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - Fixed a bug found along the way: on touch, the browser's follow-up mouse event reached the lane under a clip and cleared the selection.
 - Also fixed: mixer channel names and faders were squashed when the editor was short, on desktop too.
 - Checks: stage 27, 7/7. Covers an iPad in portrait and landscape, and an iPhone in portrait and landscape: the top bar and page fit, tabs, tap to select, step taps, double-tap a sound, the Mixer, the Library and the ⋯ menu tempo.
+
+## Stage 31 — Name on save, My songs, back up everything on sign-in
+
+- **Saving an untitled song asks for its name.** Saving a song still called "Untitled song" (Ctrl/⌘ S, or Save in My songs) asks "Name this song" first. Cancel saves it as it is; the song autosaves anyway. Save As and Rename on an untitled song start with an empty name.
+- **My songs.** Clicking the song name in the top bar opens a folder of every song, newest first:
+  - songs on this device, plus, when signed in, songs in your cloud backup that aren't on this device yet;
+  - each row shows when it was last changed, its tracks and tempo, and a cloud mark when it's backed up;
+  - one click opens a song, and a song only in the cloud downloads first.
+- Inside My songs:
+  - a search box (a draft, so it survives a refresh and clears on sign-out);
+  - **+ New empty project**, Save, Save As…, Rename… and the demos;
+  - Manage songs & backups… (the full Projects window, with delete and revision history), Download backup, Restore backup, and help.
+- It fills the width on a phone.
+- **Signed in = everything backs up.** At sign-in, and when the app starts signed in, every song on this device turns on cloud backup. That includes songs made while signed out. Songs that belong to another account are left alone.
+- Your sounds, kits and patterns load when the app starts, so they sync at sign-in too, not only once their panel has been opened.
+- The Library's search is now a draft too, cleared on sign-out like every other form.
+- Checks: stage 28, 6/6 — naming on save (and Cancel), no prompt for a named song, My songs listing, opening and search after a refresh, and the folder on a phone. Stages 5, 6 and 10 still pass. Auto backup at sign-in needs an account, and the cloud scripts create accounts, so it wasn't run here.

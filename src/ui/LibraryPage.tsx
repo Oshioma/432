@@ -20,7 +20,7 @@ const FAMILIES: CustomFamily[] = [...SYNTH_FAMILIES, ...SOUND_FAMILIES];
 const familyLabel = (f: CustomFamily) => ((SYNTH_FAMILIES as string[]).includes(f) ? SYNTH_LIBRARIES[f as (typeof SYNTH_FAMILIES)[number]].label : LIBRARIES[f as keyof typeof LIBRARIES].label);
 
 // the search box and view survive a refresh (nothing private in them)
-const DRAFT = 'library:view';
+const DRAFT = '432studio:draft:library-view'; // a draft: cleared on sign-out like every form's
 function readDraft(): { q: string; section: Section; sort: Sort } {
   try { return { q: '', section: 'all', sort: 'recent', ...JSON.parse(localStorage.getItem(DRAFT) ?? '{}') }; }
   catch { return { q: '', section: 'all', sort: 'recent' }; }
