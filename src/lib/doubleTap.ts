@@ -5,7 +5,7 @@
  */
 export function installDoubleTap() {
   let last: { t: number; x: number; y: number; el: Element } | null = null;
-  let sentAt = 0;
+  let sentAt = -Infinity;
   let pending: number | null = null;
   window.addEventListener('pointerup', (e) => {
     if (e.pointerType !== 'touch' || !e.isPrimary) return;
