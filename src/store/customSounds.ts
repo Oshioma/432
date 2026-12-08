@@ -181,3 +181,11 @@ export async function saveCustomSynth(family: SynthFamily, slot: number, name: s
   await change(family, slot, sound);
   return sound;
 }
+
+/** Rename one of your sounds (any family), keeping its id and settings. */
+export async function renameCustomSound(family: CustomFamily, slot: number, name: string) {
+  const c = customSounds.get()[family][slot]?.sound;
+  const n = name.trim().slice(0, 24);
+  if (!c || !n) return;
+  await change(family, slot, { ...c, name: n });
+}

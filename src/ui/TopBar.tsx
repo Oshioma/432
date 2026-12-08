@@ -44,7 +44,7 @@ export function BackupPill() {
 export function TopBar() {
   const project = useStore(projectStore, (s) => s.project);
   const { canUndo, canRedo } = useStore(projectStore, (s) => ({ canUndo: s.canUndo, canRedo: s.canRedo }));
-  const s = useStore(ui, (x) => ({ playing: x.playing, recording: x.recording, metronome: x.metronome, typing: x.typing, exporting: x.exporting, inputLevel: x.inputLevel, octave: x.octave, countIn: x.countIn }));
+  const s = useStore(ui, (x) => ({ playing: x.playing, recording: x.recording, metronome: x.metronome, typing: x.typing, exporting: x.exporting, inputLevel: x.inputLevel, octave: x.octave, countIn: x.countIn, libraryOpen: x.libraryOpen }));
   const user = useStore(syncStore, (x) => x.user);
   const fileMenu = useMenu();
   const song = project ? songTuning(project) : { state: 'empty' as const, issues: [] };
@@ -107,6 +107,8 @@ export function TopBar() {
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
+      <button className={s.libraryOpen ? 'on' : ''} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
+        title="Library: your saved kits, drum patterns and sounds, for any project">▦ Library</button>
       <button className="ghost" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className={`badge432 ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
         title={song.state === 'ok'

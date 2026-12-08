@@ -31,7 +31,7 @@ import { createBackup, download, readBackup, safeName } from '../store/backup';
 import { toast, ui } from '../store/ui';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
-import { syncCustomSounds, customSounds } from '../store/customSounds';
+import { syncCustomSounds, customSounds, saveCustomSynth, saveCustomSound } from '../store/customSounds';
 import { familyOf, LIBRARIES, type PadSound } from '../core/padSounds';
 import { ensureSoundAudio } from '../audio/recordedLoader';
 import { supabase } from '../cloud/supabase';
@@ -842,7 +842,7 @@ function exposeTestHooks() {
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };
-  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject, enableBackup, syncCustomSounds, customSounds };
+  (window as any).__432cloud = { supabase, syncStore, resolveConflict, uploadStats, cloudRevisions, backupProject, enableBackup, syncCustomSounds, customSounds, saveCustomSynth, saveCustomSound };
 }
 
 // ------------------------------------------------------------------ pad sampler / slicer

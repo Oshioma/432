@@ -9,6 +9,7 @@ import * as C from '../app/controller';
 import { TopBar } from './TopBar';
 import { Arrangement } from './Arrangement';
 import { BottomEditor } from './BottomEditor';
+import { LibraryPage } from './LibraryPage';
 import { AccountDialog, ConflictDialog, HelpDialog, ProjectsDialog, TuningDialog, SectionsDialog } from './Dialogs';
 
 const KEYMAP: Record<string, number> = {
@@ -38,6 +39,10 @@ function useShortcuts() {
       if (mod && e.code === 'KeyS') { e.preventDefault(); void C.saveNowWithFeedback(); return; }
       if (mod) return;
       const st = ui.get();
+      if (st.libraryOpen) { // the Library page: only play / stop; nothing edits the arrangement from here
+        if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) void C.togglePlay(); }
+        return;
+      }
       const p = C.currentProject();
       if (e.code === 'Home' || (e.code === 'Enter' && !e.shiftKey)) { e.preventDefault(); C.seek(0); return; }
       if (e.code === 'End' && p) { e.preventDefault(); C.seek(C.songEnd()); return; }
@@ -116,6 +121,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const project = useStore(projectStore, (s) => s.project);
   const dialog = useStore(ui, (s) => s.dialog);
+  const libraryOpen = useStore(ui, (s) => s.libraryOpen);
   const pid = project?.id;
   const conflict = useStore(syncStore, (s) => (pid ? s.status[pid]?.state === 'conflict' : false));
   useShortcuts();
@@ -133,9 +139,11 @@ export function App() {
   return (
     <div className="app">
       <TopBar />
-      <Arrangement />
-      <Resizer />
-      <BottomEditor />
+      {libraryOpen ? <LibraryPage /> : <>
+        <Arrangement />
+        <Resizer />
+        <BottomEditor />
+      </>}
       {dialog === 'tuning' && <TuningDialog />}
       {dialog === 'projects' && <ProjectsDialog />}
       {dialog === 'account' && <AccountDialog />}

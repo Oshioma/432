@@ -112,7 +112,7 @@ stages[9] = async (browser) => {
   await page.waitForSelector('[data-testid=pad-sounds]');
   await page.click('[data-testid="kickcat-Custom"]');
   const survived = await page.locator('[data-testid="sound-My Classic"]').count();
-  ok('Custom has 9 slots; “Save here” stores your tweaked kick, and it is still there after a refresh', emptySlots === 9 && survived === 1, `empty slots ${emptySlots} · after reload ${survived}`);
+  ok('Custom (unlimited) offers one “Save here”; it stores your tweaked kick, and it is still there after a refresh', emptySlots === 1 && survived === 1, `empty slots ${emptySlots} · after reload ${survived}`);
   await page.click('[data-testid="kickcat-Techno"]'); await page.dblclick('[data-testid="sound-Gabber"]');
   await page.click('[data-testid="kickcat-Custom"]'); await page.dblclick('[data-testid="sound-My Classic"]');
   await sleep(100);

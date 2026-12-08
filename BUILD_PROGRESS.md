@@ -847,3 +847,23 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
 - The store (`store/customSounds.ts`) grows each family's slot list as needed. Sync covers every slot either side has.
 - Supabase: `custom_sounds.slot` now allows 0–9999 instead of 0–8 (migration `20261208150000_custom_sounds_unlimited.sql`).
 - Checks: stage 24 saves 10 more Bass sounds and checks that all 11 show with one "Save here".
+
+## Stage 29 — The Library page
+
+- A **Library** button at the right of the top bar opens a page with everything you've saved, in place of the arrangement. **← Back to project** or Esc returns.
+- Side menu: Everything, Kits, Drum patterns, Sounds, each with a count. It also shows whether the library is synced to your account or only on this device.
+- Search box and sort (recently changed, or name). The search, section and sort are kept in `localStorage` so they survive a refresh (nothing private in them).
+- **My kits** cards: each drum with its 432 note when pitched and an FX mark when it has effects on.
+  - **Use on drum track** puts the kit on the selected drum track (else the first one; a drum track is added if there is none).
+  - **▶ Play all** plays every drum once.
+  - ⋯ Rename, Duplicate, Delete.
+- **My patterns** cards: a mini step grid (full and soft hits) with drum count and swing.
+  - **Load into clip** loads into the selected drum clip, else a new one-bar clip at the playhead (same matching as the Drums page).
+  - **▶ Preview** plays two bars on the drum track's kit.
+  - ⋯ Rename, Delete.
+- **My sounds**: every Custom sound, drums and Bass / Keys / Pad, with its library.
+  - **Use on …** puts a Bass / Keys / Pad sound on a synth track of that kind (the sound it leaves keeps its edits), and a drum sound on the drum of its kind.
+  - **▶** previews it; ⋯ Rename, Delete.
+- Previews render offline through the same code as playback (`app/libraryActions.ts`), using the open project's tempo and master, then play once. The project is not touched.
+- While the page is open, shortcuts that edit the arrangement (Delete, keyboard piano, etc.) are off; Space still plays and stops.
+- Checks: stage 26, 8/8 — the button and empty page, listing and counts, search after refresh, using each kind on the project, previews, rename / duplicate / delete, shortcuts and Esc.

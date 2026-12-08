@@ -35,12 +35,14 @@ export interface UIState {
   /** Instrument tab: the track's FX panel open; the FX panel's tab (all, or one kind) */
   trackFx: boolean;
   fxTab: 'all' | 'shape' | 'grit' | 'pitch' | 'movement' | 'space';
+  /** the Library page (your kits, patterns and sounds) is open in place of the arrangement */
+  libraryOpen: boolean;
 }
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
   exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
-  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all',
+  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false,
 });
 
 export interface Toast { id: number; kind: 'info' | 'error' | 'ok'; text: string }
