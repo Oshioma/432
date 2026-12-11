@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
 import { ui, toast } from '../store/ui';
@@ -285,9 +285,6 @@ function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: 
  * the chosen drum's sounds on the right, its settings folded under “Adjust”; the loop slicer folded at the bottom.
  * With no drum clip selected the grid is greyed, with a button that adds a one-bar clip at the playhead.
  */
-/** The drum-step clipboard: copied hits by pad and step, and whether steps or clips were copied last (Ctrl/Cmd+V pastes that). */
-const stepClip: { hits: [number, number, number][]; last: 'steps' | 'clips' } = { hits: [], last: 'clips' };
-
 export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const sel = useStore(ui, (s) => s.drumPad);
   const slicerPref = useStore(ui, (s) => s.drumSlicer);
@@ -312,121 +309,6 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const cur = clip && playing && rel >= 0 && rel < clip.length ? (((Math.floor((rel + clip.patternOffset) / 0.25) % 16) + 16) % 16) : -1;
   const setStep = (pad: number, step: number, v: number) =>
     clip && commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') { while (c.steps.length < pads.length) c.steps.push(new Array(16).fill(0)); c.steps[pad][step] = v; } });
-  // ---- box select steps (like a marquee in an image editor) -------------------------------------------------------
-  // Drag across the grid to select hits; drag a selected hit to move the group (Alt copies); arrows move, Delete
-  // clears, Ctrl/Cmd+C and V copy and paste (also into another clip), Esc lets go. A plain click still toggles a step.
-  const [selSteps, setSelSteps] = useState<string[]>([]);
-  const [moveBy, setMoveBy] = useState<{ dp: number; ds: number; copy: boolean } | null>(null);
-  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const suppressClick = useRef(false);
-  useEffect(() => { setSelSteps([]); }, [clip?.id]);
-  const keyOf = (i: number, st: number) => `${i}:${st}`;
-  const parse = (k: string) => k.split(':').map(Number) as [number, number];
-  const hitsIn = (steps: number[][], keys: string[]) => keys.map(parse).filter(([i, st]) => (steps[i]?.[st] ?? 0) > 0);
-  const shifted = (steps: number[][], keys: string[], dp: number, ds: number, copy: boolean) => {
-    const out = pads.map((_, i) => [...(steps[i] ?? new Array(16).fill(0))]);
-    const vals = hitsIn(steps, keys).map(([i, st]) => [i, st, steps[i][st]] as const);
-    if (!copy) vals.forEach(([i, st]) => { out[i][st] = 0; });
-    const sel: string[] = [];
-    vals.forEach(([i, st, v]) => { const ni = i + dp, ns = st + ds; if (ni >= 0 && ni < pads.length && ns >= 0 && ns < 16) { out[ni][ns] = v; sel.push(keyOf(ni, ns)); } });
-    return { out, sel };
-  };
-  const writeSteps = (out: number[][]) => clip && commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') c.steps = out; });
-  const moveSel = (dp: number, ds: number, copy = false) => {
-    if (!clip || !selSteps.length) return;
-    const { out, sel } = shifted(clip.steps, selSteps, dp, ds, copy);
-    writeSteps(out); setSelSteps(sel);
-  };
-  const setSelLevel = (v: number) => {
-    if (!clip) return;
-    const out = pads.map((_, i) => [...(clip.steps[i] ?? new Array(16).fill(0))]);
-    selSteps.map(parse).forEach(([i, st]) => { if (v === 0 || out[i][st] > 0) out[i][st] = v; });
-    writeSteps(out);
-    if (v === 0) setSelSteps([]);
-  };
-  const selectAll = () => clip && setSelSteps(pads.flatMap((_, i) => Array.from({ length: 16 }, (_, st) => ((clip.steps[i]?.[st] ?? 0) > 0 ? keyOf(i, st) : '')).filter(Boolean)));
-  const selRef = useRef({ selSteps, clip, moveSel, setSelLevel });
-  selRef.current = { selSteps, clip, moveSel, setSelLevel };
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.closest('input, textarea, select, [contenteditable=true]') || ui.get().dialog)) return;
-      const { selSteps: sel, clip: c, moveSel: mv, setSelLevel: lvl } = selRef.current;
-      if (!c) return;
-      const mod = e.metaKey || e.ctrlKey, stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-      if (mod && e.code === 'KeyC' && !e.shiftKey) {
-        if (!sel.length) { stepClip.last = 'clips'; return; }
-        const hits = hitsIn(c.steps, sel);
-        stepClip.hits = hits.map(([i, st]) => [i, st, c.steps[i][st]]); stepClip.last = 'steps';
-        toast(`Copied ${hits.length} hit${hits.length === 1 ? '' : 's'} — Ctrl/Cmd+V pastes them into the clip that's open`, 'ok', 2500);
-        return stop();
-      }
-      if (mod && e.code === 'KeyV' && !e.shiftKey && stepClip.last === 'steps' && stepClip.hits.length) {
-        const out = pads.map((_, i) => [...(c.steps[i] ?? new Array(16).fill(0))]);
-        const pasted = stepClip.hits.filter(([i]) => i < pads.length);
-        pasted.forEach(([i, st, v]) => { out[i][st] = v; });
-        commit((d) => { const x = d.clips.find((y) => y.id === c.id); if (x?.type === 'drums') x.steps = out; });
-        setSelSteps(pasted.map(([i, st]) => keyOf(i, st)));
-        return stop();
-      }
-      if (!sel.length || mod) return;
-      const arrows: Record<string, [number, number]> = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
-      if (e.code in arrows) { stop(); const [dp, ds] = arrows[e.code]; mv(dp, ds, e.altKey); return; }
-      if (e.code === 'Delete' || e.code === 'Backspace') { stop(); lvl(0); return; }
-      if (e.code === 'Escape') { stop(); setSelSteps([]); }
-    };
-    window.addEventListener('keydown', k, true); // before the app's own shortcuts (which would move the playhead or delete the clip)
-    return () => window.removeEventListener('keydown', k, true);
-  }, [pads.length]);
-  const onGridDown = (e: React.PointerEvent) => {
-    if (!clip || e.button !== 0 || e.pointerType === 'touch') return;
-    const start = (e.target as HTMLElement).closest('button.cell') as HTMLElement | null;
-    if (!start || !gridRef.current) return;
-    e.preventDefault(); // no text selection while dragging
-    const p0 = Number(start.dataset.pad), s0 = Number(start.dataset.step);
-    const grabbing = selSteps.includes(keyOf(p0, s0)) && (clip.steps[p0]?.[s0] ?? 0) > 0;
-    const add = e.shiftKey || e.ctrlKey || e.metaKey, before = selSteps;
-    const wrap = gridRef.current, wr = () => wrap.getBoundingClientRect();
-    const a = { x: e.clientX - wr().left + wrap.scrollLeft, y: e.clientY - wr().top + wrap.scrollTop };
-    const cells = [...wrap.querySelectorAll<HTMLElement>('button.cell')];
-    let moved = false, last = { dp: 0, ds: 0, copy: false };
-    const mm = (ev: PointerEvent) => {
-      const b = { x: ev.clientX - wr().left + wrap.scrollLeft, y: ev.clientY - wr().top + wrap.scrollTop };
-      if (!moved && Math.hypot(b.x - a.x, b.y - a.y) < 5) return;
-      moved = true; suppressClick.current = true;
-      if (grabbing) {
-        const over = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest('button.cell') as HTMLElement | null;
-        if (over) last = { dp: Number(over.dataset.pad) - p0, ds: Number(over.dataset.step) - s0, copy: ev.altKey };
-        setMoveBy(last);
-        return;
-      }
-      const r = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
-      setBox(r);
-      const R = wr();
-      const inBox = cells.filter((c) => {
-        const q = c.getBoundingClientRect(), x = q.left - R.left + wrap.scrollLeft, y = q.top - R.top + wrap.scrollTop;
-        return x < r.x + r.w && x + q.width > r.x && y < r.y + r.h && y + q.height > r.y;
-      }).map((c) => keyOf(Number(c.dataset.pad), Number(c.dataset.step)));
-      setSelSteps(add ? [...new Set([...before, ...inBox])] : inBox);
-    };
-    const mu = () => {
-      window.removeEventListener('pointermove', mm);
-      window.removeEventListener('pointerup', mu);
-      window.removeEventListener('pointercancel', mu);
-      setBox(null); setMoveBy(null);
-      if (moved && grabbing && (last.dp || last.ds || last.copy)) moveSel(last.dp, last.ds, last.copy);
-      setTimeout(() => { suppressClick.current = false; }, 0);
-    };
-    window.addEventListener('pointermove', mm);
-    window.addEventListener('pointerup', mu);
-    window.addEventListener('pointercancel', mu);
-  };
-  // what the grid shows: the clip, or where a dragged group would land
-  const preview = clip && moveBy ? shifted(clip.steps, selSteps, moveBy.dp, moveBy.ds, moveBy.copy) : null;
-  const shownSteps = preview?.out ?? clip?.steps;
-  const shownSel = new Set(preview?.sel ?? selSteps);
-  const selHits = clip ? hitsIn(clip.steps, selSteps).length : 0;
   const anySolo = pads.some((p) => p.solo);
   const toggle = (i: number, k: 'mute' | 'solo') =>
     commit((d) => { const p = d.tracks.find((x) => x.id === track.id)?.drums?.pads[i]; if (p) { if (p[k]) delete p[k]; else p[k] = true; } });
@@ -465,11 +347,10 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
       <div className="steps">
         <div className="col">
           <div className="row small">
-            {clip ? <><b>{clip.name}</b><span className="faint">· 16 steps repeat across the clip · Shift-click for soft hits · drag a box to select hits · click a name to choose that drum</span></>
+            {clip ? <><b>{clip.name}</b><span className="faint">· 16 steps repeat across the clip · Shift-click for soft hits · click a name to choose that drum</span></>
               : <span className="faint">No clip selected · click a name to choose that drum</span>}
           </div>
-          <div className="gridwrap" ref={gridRef} onPointerDown={onGridDown} data-testid="step-grid">
-            {box && <div className="marquee" data-testid="step-marquee" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
+          <div className="gridwrap">
             <table className={clip ? '' : 'noclip'}>
               <tbody>
                 {pads.map((pad, i) => (
@@ -484,18 +365,12 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
                       <button className={`tbtn s ${pad.solo ? 'on' : ''}`} title={`Solo ${pad.name} (several rows can be soloed)`} aria-pressed={!!pad.solo} data-testid={`pad-solo-${i}`} onClick={() => toggle(i, 'solo')}>S</button>
                     </td>
                     {Array.from({ length: 16 }, (_, s) => {
-                      const v = shownSteps?.[i]?.[s] ?? 0;
-                      const picked = shownSel.has(`${i}:${s}`);
+                      const v = clip?.steps[i]?.[s] ?? 0;
                       return (
                         <td key={s}>
-                          <button className={`cell ${s % 4 === 0 ? 'beat' : ''} ${v > 0 ? 'v' : ''} ${cur === s ? 'cur' : ''} ${picked ? 'picked' : ''}`} style={v > 0 ? { opacity: 0.35 + 0.65 * v } : undefined}
-                            data-testid={`step-${i}-${s}`} data-pad={i} data-step={s} aria-selected={picked || undefined}
-                            title={!clip ? 'Add a clip to program a pattern' : v > 0 ? `velocity ${Math.round(v * 100)}%` : 'off'} disabled={!clip}
-                            onClick={(e) => {
-                              if (suppressClick.current) return; // the end of a box-select or a move, not a click
-                              if (selSteps.length) setSelSteps([]);
-                              setStep(i, s, v > 0 && !e.shiftKey ? 0 : e.shiftKey ? (v === 0 ? 0.5 : v > 0.4 ? 0.25 : 0) : 1);
-                            }} />
+                          <button className={`cell ${s % 4 === 0 ? 'beat' : ''} ${v > 0 ? 'v' : ''} ${cur === s ? 'cur' : ''}`} style={v > 0 ? { opacity: 0.35 + 0.65 * v } : undefined}
+                            data-testid={`step-${i}-${s}`} title={!clip ? 'Add a clip to program a pattern' : v > 0 ? `velocity ${Math.round(v * 100)}%` : 'off'} disabled={!clip}
+                            onClick={(e) => setStep(i, s, v > 0 && !e.shiftKey ? 0 : e.shiftKey ? (v === 0 ? 0.5 : v > 0.4 ? 0.25 : 0) : 1)} />
                         </td>
                       );
                     })}
@@ -510,21 +385,8 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
               </div>
             )}
           </div>
-          {clip && selSteps.length > 0 && (
-            <div className="row small stepsel" data-testid="step-selection">
-              <b data-testid="step-sel-count">{selHits} hit{selHits === 1 ? '' : 's'} selected</b>
-              <span className="faint">level</span>
-              <button className="ghost" data-testid="step-sel-full" onClick={() => setSelLevel(1)}>Full</button>
-              <button className="ghost" data-testid="step-sel-half" onClick={() => setSelLevel(0.5)}>Half</button>
-              <button className="ghost" data-testid="step-sel-soft" onClick={() => setSelLevel(0.25)}>Soft</button>
-              <button className="ghost" data-testid="step-sel-delete" title="Delete / Backspace" onClick={() => setSelLevel(0)}>Delete</button>
-              <button className="ghost" onClick={() => setSelSteps([])} title="Esc">Deselect</button>
-              <span className="faint">drag a selected hit to move them · Alt-drag copies · arrow keys nudge · Ctrl/Cmd+C, V copy and paste</span>
-            </div>
-          )}
           {clip && (
             <div className="row small">
-              <button data-testid="step-select-all" title="Select every hit in this clip" onClick={selectAll}>Select all hits</button>
               <button onClick={() => commit((d) => { const c = d.clips.find((x) => x.id === clip.id); if (c?.type === 'drums') c.steps = c.steps.map((r) => r.map(() => 0)); })}>Clear pattern</button>
               <label className="row" title="Swing delays off-beat 16ths (100% = triplet feel)">Swing
                 <input type="range" min={0} max={1} step={0.05} value={clip.swing ?? 0} data-testid="drum-swing" onChange={(e) => C.setClipSwing(clip.id, parseFloat(e.target.value))} />

@@ -985,12 +985,13 @@ Status: done.
   - A plain click still selects the track and moves the playhead.
   - Touch still scrolls the timeline.
   - The selected clips then move, copy (Ctrl/Cmd+C, V, D) and delete together, as before.
-- **Drum grid:** drag across the steps to select hits. Selected hits are outlined, and a bar shows how many there are, with Full / Half / Soft level buttons, Delete and Deselect.
-  - Drag a selected hit to move the group. Alt-drag copies it, and the copies become the selection.
-  - Arrow keys nudge the selection (left/right a step, up/down a drum).
-  - Delete or Backspace clears the hits, not the clip.
-  - Ctrl/Cmd+C and V copy and paste hits, including into another clip.
-  - Esc deselects. “Select all hits” selects every hit in the clip.
-  - A plain click still toggles a step, and Shift-click still makes a soft hit.
-  - These keys are caught before the app's own shortcuts, so they don't move the playhead or delete the clip.
+- The drum grid stays click-to-toggle. Box select there was added and then taken out on request.
 - Checks: scripts/stages/32.cjs, using real mouse drags.
+
+### Stage 35b — Box select in the piano roll
+
+- Drag on empty grid to draw a box. It selects every note it touches, and Shift, Ctrl or Cmd adds to the selection. The view scrolls past the edges.
+- The selected notes then move together (drag, Alt-drag copies), delete, quantize, humanize and nudge, as before.
+- Arrow keys move the selection: up/down a semitone (Shift: an octave), left/right one grid step. They no longer move the playhead while notes are selected.
+- A click on empty grid still adds a note. Drawing a long note in one go is now Alt + drag (previously a plain drag). On touch, a drag still draws a note.
+- Checks: scripts/stages/33.cjs.

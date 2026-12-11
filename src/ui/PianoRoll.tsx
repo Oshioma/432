@@ -114,27 +114,84 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     window.addEventListener('pointercancel', mu);
   };
 
-  const onGridDown = (e: React.MouseEvent) => {
+  // Empty grid: a click adds a note; dragging draws a box that selects every note it touches (Shift / Ctrl / Cmd adds
+  // to the selection), like a marquee in an image editor; Alt + drag draws a note and stretches it to length.
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const addNoteAt = (p: { beat: number; pitch: number }) => {
+    const n: MidiNote = { id: uid('n'), pitch: p.pitch, start: Math.max(0, floorB(p.beat)), length: lastLen, velocity: Math.round(ui.get().typingVelocity * 127) };
+    update((c) => { c.notes.push(n); }, `new-${n.id}`);
+    ui.set({ selectedNoteIds: [n.id] });
+    audition(n.pitch, n.velocity / 127);
+    return n;
+  };
+  const onGridDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || e.target !== e.currentTarget) return;
     const p = pos(e);
     if (p.pitch < 0 || p.pitch > 127 || p.beat >= clip.length) return;
-    const n: MidiNote = { id: uid('n'), pitch: p.pitch, start: Math.max(0, floorB(p.beat)), length: lastLen, velocity: Math.round(ui.get().typingVelocity * 127) };
-    const key = `new-${n.id}`;
-    update((c) => { c.notes.push(n); }, key);
-    ui.set({ selectedNoteIds: [n.id] });
-    audition(n.pitch, n.velocity / 127);
-    // drag right to stretch the new note
-    const x0 = e.clientX;
-    const mm = (ev: MouseEvent) => {
-      const dx = (ev.clientX - x0) / ppb;
-      if (dx <= 0) return;
-      const len = Math.max(snapV || 1 / 32, snapB(n.start + lastLen + dx) - n.start);
-      update((c) => { const m = c.notes.find((x) => x.id === n.id); if (m) m.length = len; }, key);
+    if (e.altKey || e.pointerType === 'touch') { // draw a note, and drag right to stretch it
+      const n = addNoteAt(p), key = `new-${n.id}`, x0 = e.clientX;
+      const mm = (ev: PointerEvent) => {
+        const dx = (ev.clientX - x0) / ppb;
+        if (dx <= 0) return;
+        const len = Math.max(snapV || 1 / 32, snapB(n.start + lastLen + dx) - n.start);
+        update((c) => { const m = c.notes.find((x) => x.id === n.id); if (m) m.length = len; }, key);
+      };
+      const mu = () => { window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); window.removeEventListener('pointercancel', mu); };
+      window.addEventListener('pointermove', mm); window.addEventListener('pointerup', mu); window.addEventListener('pointercancel', mu);
+      return;
+    }
+    e.preventDefault();
+    const g = gridRef.current!;
+    const xy = (ev: { clientX: number; clientY: number }) => { const r = g.getBoundingClientRect(); return { x: ev.clientX - r.left + g.scrollLeft, y: ev.clientY - r.top + g.scrollTop }; };
+    const a = xy(e), add = e.shiftKey || e.ctrlKey || e.metaKey, before = ui.get().selectedNoteIds;
+    let moved = false;
+    const mm = (ev: PointerEvent) => {
+      const b = xy(ev);
+      if (!moved && Math.hypot(b.x - a.x, b.y - a.y) < 5) return;
+      moved = true;
+      const r = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+      setBox(r);
+      const ids = clip.notes.filter((n) => {
+        const nx = n.start * ppb, nw = Math.max(4, n.length * ppb), ny = yOf(n.pitch);
+        return nx < r.x + r.w && nx + nw > r.x && ny < r.y + r.h && ny + ROW > r.y;
+      }).map((n) => n.id);
+      ui.set({ selectedNoteIds: add ? [...new Set([...before, ...ids])] : ids });
+      const gr = g.getBoundingClientRect(); // keep going past the visible edge
+      if (ev.clientX > gr.right - 20) g.scrollLeft += 12; else if (ev.clientX < gr.left + 20) g.scrollLeft -= 12;
+      if (ev.clientY > gr.bottom - 20) g.scrollTop += 12; else if (ev.clientY < gr.top + 20) g.scrollTop -= 12;
     };
-    const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
-    window.addEventListener('mousemove', mm);
-    window.addEventListener('mouseup', mu);
+    const mu = () => {
+      window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); window.removeEventListener('pointercancel', mu);
+      setBox(null);
+      if (!moved) { if (add && before.length) ui.set({ selectedNoteIds: before }); else addNoteAt(p); }
+    };
+    window.addEventListener('pointermove', mm); window.addEventListener('pointerup', mu); window.addEventListener('pointercancel', mu);
   };
+
+  // arrow keys nudge the selected notes: up/down a semitone (Shift: an octave), left/right one grid step
+  const nudgeRef = useRef({ selected, clip, snapV });
+  nudgeRef.current = { selected, clip, snapV };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable=true]') || ui.get().dialog || e.metaKey || e.ctrlKey) return;
+      const { selected: ids, clip: c, snapV: sv } = nudgeRef.current;
+      if (!ids.length || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) return;
+      const notes = c.notes.filter((n) => ids.includes(n.id));
+      if (!notes.length) return;
+      e.preventDefault(); e.stopImmediatePropagation(); // not the playhead
+      const step = sv > 0 ? sv : 0.25;
+      let dP = e.code === 'ArrowUp' ? (e.shiftKey ? 12 : 1) : e.code === 'ArrowDown' ? (e.shiftKey ? -12 : -1) : 0;
+      let dB = e.code === 'ArrowRight' ? step : e.code === 'ArrowLeft' ? -step : 0;
+      dP = Math.max(-Math.min(...notes.map((n) => n.pitch)), Math.min(127 - Math.max(...notes.map((n) => n.pitch)), dP));
+      dB = Math.max(-Math.min(...notes.map((n) => n.start)), dB);
+      update((cl) => { for (const n of cl.notes) if (ids.includes(n.id)) { n.pitch += dP; n.start += dB; } }, `nudge-${c.id}`);
+      if (dP && notes.length === 1) audition(notes[0].pitch + dP);
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onNoteDown = (e: React.PointerEvent, n: MidiNote, resize: boolean) => {
     if (e.button !== 0) return;
@@ -232,7 +289,8 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       <div className="proll" style={{ flex: 1, minHeight: 0 }}>
         <div className="keys" ref={keysRef}><div style={{ position: 'relative', height }}>{rows}</div></div>
         <div className="grid" ref={gridRef} onScroll={sync} data-testid="piano-grid">
-          <div style={{ position: 'relative', ...rowBg }} onMouseDown={onGridDown} data-grid-step={sub || undefined}>
+          <div style={{ position: 'relative', ...rowBg }} onPointerDown={onGridDown} data-grid-step={sub || undefined}>
+            {box && <div className="marquee" data-testid="note-marquee" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
             {shown.map((n) => (
               <div key={n.id} className={`note ${selected.includes(n.id) ? 'sel' : ''}`}
                 style={{ left: n.start * ppb, top: yOf(n.pitch) + 1, width: Math.max(4, n.length * ppb - 1), height: ROW - 2, background: track.color, opacity: n.start >= clip.length ? 0.35 : 0.45 + 0.55 * (n.velocity / 127) }}
