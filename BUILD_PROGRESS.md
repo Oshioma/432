@@ -974,3 +974,23 @@ Status: done.
 - The Patterns menu has a new Dub section with 8 grooves: Classic Dub (the earlier Reggae “Dub”, moved here), Roots Dub, Rockers Dub, Dubwise Rim, Echo Chamber, Digital Dub, UK Steppers Dub and Dubstep.
 - Each leaves room for the echo: rim pickups, open-hat splashes and tom drops for the delay to throw back.
 - There are now 72 built-in patterns in 10 genres.
+
+## Stage 35 — Box select (like a marquee in an image editor)
+
+Status: done.
+
+- **Timeline:** drag on empty lane space to draw a dashed box. Every clip it touches is selected, across tracks.
+  - Shift, Ctrl or Cmd while dragging adds to the selection.
+  - The view scrolls when you drag past an edge.
+  - A plain click still selects the track and moves the playhead.
+  - Touch still scrolls the timeline.
+  - The selected clips then move, copy (Ctrl/Cmd+C, V, D) and delete together, as before.
+- **Drum grid:** drag across the steps to select hits. Selected hits are outlined, and a bar shows how many there are, with Full / Half / Soft level buttons, Delete and Deselect.
+  - Drag a selected hit to move the group. Alt-drag copies it, and the copies become the selection.
+  - Arrow keys nudge the selection (left/right a step, up/down a drum).
+  - Delete or Backspace clears the hits, not the clip.
+  - Ctrl/Cmd+C and V copy and paste hits, including into another clip.
+  - Esc deselects. “Select all hits” selects every hit in the clip.
+  - A plain click still toggles a step, and Shift-click still makes a soft hit.
+  - These keys are caught before the app's own shortcuts, so they don't move the playhead or delete the clip.
+- Checks: scripts/stages/32.cjs, using real mouse drags.

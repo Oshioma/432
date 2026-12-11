@@ -128,6 +128,7 @@ export function Arrangement() {
   const snapWord = useIsPhone() ? '' : 'Snap: ';
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [assetDur, setAssetDur] = useState<Record<string, number>>({});
 
@@ -205,6 +206,51 @@ export function Arrangement() {
       setDrag(null);
       if (!moved) return;
       applyDrag(p0, cur);
+    };
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
+    window.addEventListener('pointercancel', mu);
+  };
+
+  // ---- box select (like a marquee in an image editor): drag on empty lane space to select every clip the box touches;
+  // Shift / Ctrl / Cmd adds to what is already selected. A click without dragging still selects the track and seeks.
+  const contentXY = (ev: { clientX: number; clientY: number }) => {
+    const el = scrollRef.current!, r = el.getBoundingClientRect();
+    return { x: ev.clientX - r.left + el.scrollLeft, y: ev.clientY - r.top + el.scrollTop };
+  };
+  const startLaneDown = (e: React.PointerEvent, t: Track) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('.clip')) return;
+    const seekHere = () => { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); };
+    if (e.pointerType === 'touch') { seekHere(); return; } // a finger scrolls the timeline
+    e.preventDefault();
+    const a = contentXY(e), add = e.shiftKey || e.ctrlKey || e.metaKey, before = ui.get().selectedClipIds;
+    let moved = false;
+    const hits = (b: { x: number; y: number }) => {
+      const x0 = Math.min(a.x, b.x) - headerW, x1 = Math.max(a.x, b.x) - headerW, y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+      const rows = project.tracks.map((tr, i) => (tops[i] < y1 && tops[i] + TRACK_H > y0 ? tr.id : null)).filter(Boolean);
+      return project.clips.filter((c) => rows.includes(c.trackId) && c.start * ppb < x1 && (c.start + c.length) * ppb > x0).map((c) => c.id);
+    };
+    const mm = (ev: PointerEvent) => {
+      const b = contentXY(ev);
+      if (!moved && Math.hypot(b.x - a.x, b.y - a.y) < 5) return;
+      moved = true;
+      setBox({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) });
+      const ids = hits(b);
+      ui.set({ selectedClipIds: add ? [...new Set([...before, ...ids])] : ids });
+      // keep the box growing when dragging past the visible edge
+      const el = scrollRef.current!, r = el.getBoundingClientRect();
+      if (ev.clientX > r.right - 24) el.scrollLeft += 16; else if (ev.clientX < r.left + headerW + 24) el.scrollLeft -= 16;
+      if (ev.clientY > r.bottom - 24) el.scrollTop += 16; else if (ev.clientY < r.top + RULER_H + 24) el.scrollTop -= 16;
+    };
+    const mu = () => {
+      window.removeEventListener('pointermove', mm);
+      window.removeEventListener('pointerup', mu);
+      window.removeEventListener('pointercancel', mu);
+      setBox(null);
+      if (!moved) { seekHere(); return; }
+      const ids = ui.get().selectedClipIds;
+      const last = project.clips.find((c) => c.id === ids.at(-1));
+      if (last) ui.set({ selectedTrackId: last.trackId, editorTab: 'clip' });
     };
     window.addEventListener('pointermove', mm);
     window.addEventListener('pointerup', mu);
@@ -309,6 +355,7 @@ export function Arrangement() {
     <div className="arrange" ref={scrollRef} data-testid="arrangement" style={{ ['--header-w' as string]: `${headerW}px` }}
       onDragOver={(e) => onDragOver(e, 'new')} onDragLeave={() => setDropTrack(null)} onDrop={(e) => onDrop(e, 'new')}>
       <div className="arrange-inner" style={{ width: headerW + width }}>
+        {box && <div className="marquee" data-testid="clip-marquee" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
         <div className="ruler">
           <div className="corner">
             <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap">
@@ -332,7 +379,7 @@ export function Arrangement() {
             <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]} />
             <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
-              onMouseDown={(e) => { if (e.button === 0 && !(e.target as HTMLElement).closest('.clip')) { ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); C.seek(snapB(beatFromClientX(e.clientX))); } }}
+              onPointerDown={(e) => startLaneDown(e, t)}
               onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}>
               {(clipsByTrack.get(t.id) ?? []).map(({ clip: c, ghost }) => {
                 const isSel = sel.ids.includes(c.id);
