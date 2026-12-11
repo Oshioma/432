@@ -171,7 +171,7 @@ export function stopTransport() {
   e.stop(wasPlaying ? pos : 0);
   ui.set({ playing: false, playhead: wasPlaying ? pos : 0 });
 }
-/** Double-click a clip: loop it (or the selected clips it's part of) and turn looping on; the same again turns it off. */
+/** Double-click a clip: loop it (or the selected clips it's part of), turn looping on and play; the same again turns the loop off (playback carries on). */
 export function loopClips(clipId: string) {
   const p = getProject(), sel = ui.get().selectedClipIds;
   const ids = sel.includes(clipId) && sel.length > 1 ? sel : [clipId];
@@ -186,6 +186,7 @@ export function loopClips(clipId: string) {
   commit((d) => { d.loop = { enabled: true, start, end }; });
   const ph = ui.get().playhead;
   if (!ui.get().playing || ph < start || ph >= end) seek(start); // play starts at the loop
+  if (!ui.get().playing) void togglePlay(); // and starts playing it (the double-click is the user gesture audio needs)
   const b0 = Math.floor(start / p.beatsPerBar) + 1, b1 = Math.max(b0, Math.ceil(end / p.beatsPerBar));
   toast(`Looping ${cs.length > 1 ? `${cs.length} clips` : `“${cs[0].name}”`} · ${b1 > b0 ? `bars ${b0}–${b1}` : `bar ${b0}`} · double-click again (or L) to stop`, 'ok', 3500);
 }

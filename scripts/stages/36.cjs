@@ -15,13 +15,17 @@ stages[36] = async (browser) => {
   });
   const loop = () => H(page, () => ({ ...window.__432.getProject().loop, ph: window.__432.ui.get().playhead }));
   await page.dblclick('[data-testid="clip-Verse"]');
-  const l1 = await loop();
+  await page.waitForFunction(() => window.__432.ui.get().playing, null, { timeout: 5000 }).catch(() => {});
+  const l1 = await loop(), playing1 = await H(page, () => window.__432.ui.get().playing);
+  await page.waitForTimeout(600);
+  const ph1 = await H(page, () => window.__432.ui.get().playhead);
   const btnOn = await page.$eval('[data-testid=loop]', (b) => b.classList.contains('on'));
-  ok('Double-clicking a clip loops it: loop on, region = the clip, playhead to its start; the loop button lights up',
-    l1.enabled && l1.start === 8 && l1.end === 16 && l1.ph === 8 && btnOn, JSON.stringify({ l1, btnOn }));
+  ok('Double-clicking a clip loops it and starts playing: loop on, region = the clip, from its start, the playhead moving inside it; the loop button lights up',
+    l1.enabled && l1.start === 8 && l1.end === 16 && l1.ph >= 7.5 && l1.ph < 9 && playing1 && ph1 > 8 && ph1 < 16 && btnOn, JSON.stringify({ l1, playing1, ph1, btnOn }));
 
   await page.dblclick('[data-testid="clip-Verse"]');
-  const l2 = await loop();
+  const l2 = await loop(), stillPlaying = await H(page, () => window.__432.ui.get().playing);
+  await page.keyboard.press('Space'); await page.waitForFunction(() => !window.__432.ui.get().playing);
   // two clips selected: the loop covers both
   await H(page, () => window.__432.ui.set({ selectedClipIds: ['Verse', 'Hook'] }));
   await page.dblclick('[data-testid="clip-Hook"]');
@@ -29,7 +33,7 @@ stages[36] = async (browser) => {
   await page.keyboard.press('Control+KeyZ');
   const l4 = await loop();
   ok('The same double-click again turns the loop off; with two clips selected the loop spans both; Undo restores the loop before',
-    !l2.enabled && l2.start === 8 && l3.enabled && l3.start === 8 && l3.end === 28 && !l4.enabled && l4.end === 16, JSON.stringify({ l2, l3, l4 }));
+    !l2.enabled && l2.start === 8 && stillPlaying && l3.enabled && l3.start === 8 && l3.end === 28 && !l4.enabled && l4.end === 16, JSON.stringify({ l2, stillPlaying, l3, l4 }));
 
   const icon = await page.$eval('[data-testid=loop]', (b) => ({ svg: !!b.querySelector('svg[data-testid=loop-icon]'), paths: b.querySelectorAll('path').length, text: b.textContent.trim() }));
   ok('The loop button shows the classic loop sign (two chasing arrows), not a refresh arrow', icon.svg && icon.paths === 4 && icon.text === '', JSON.stringify(icon));
