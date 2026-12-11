@@ -9,6 +9,7 @@ import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { DEMOS } from '../audio/demos';
 import { SYNTH_LIBRARIES, withSynthSound } from '../core/synthSounds';
+import { builtinPattern } from '../core/patternLibrary';
 import { exportWav, renderProject, renderStems, type StemResult } from '../audio/render';
 import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
@@ -1223,10 +1224,12 @@ export function matchPatternRows(rows: PatternRow[], pads: DrumPad[]): (number |
 }
 /** Put one of your patterns into a drum clip (replacing its steps), or into a new one-bar clip at the playhead. */
 export function loadPattern(trackId: string, patternId: string, clipId?: string) {
-  const it = libItem(patternId);
+  const built = builtinPattern(patternId); // a built-in pattern (by genre), else one of yours
+  const lib = built ? undefined : libItem(patternId);
+  const it = built ? { name: built.name, data: built.pattern } : lib?.kind === 'pattern' ? lib : undefined;
   const p = getProject();
   const t = p.tracks.find((x) => x.id === trackId);
-  if (!it || it.kind !== 'pattern' || !t?.drums) return;
+  if (!it || !t?.drums) return;
   const pat = it.data as SavedPattern, pads = t.drums.pads;
   const target = matchPatternRows(pat.rows, pads);
   let id = clipId && p.clips.some((c) => c.id === clipId && c.type === 'drums') ? clipId : undefined;
@@ -1241,7 +1244,8 @@ export function loadPattern(trackId: string, patternId: string, clipId?: string)
   });
   if (!id) { id = fresh!.id; ui.set({ selectedClipIds: [id], selectedTrackId: trackId, editorTab: 'clip' }); }
   const missed = pat.rows.filter((_, k) => target[k] == null).map((r) => r.name);
-  toast(missed.length ? `Loaded “${it.name}” — no drum in this kit for ${missed.join(', ')}` : `Loaded “${it.name}”`, missed.length ? 'info' : 'ok', 4000);
+  const tempo = built && Math.abs(p.bpm - built.bpm) > 2 ? ` · it grooves best around ${built.bpm} BPM (the song is at ${Math.round(p.bpm)})` : '';
+  toast(missed.length ? `Loaded “${it.name}” — no drum in this kit for ${missed.join(', ')}${tempo}` : `Loaded “${it.name}”${tempo}`, missed.length ? 'info' : 'ok', tempo ? 6000 : 4000);
 }
 /** The built-in recorded sound a pad is set to, if any. */
 function recordedSoundOf(p: DrumPad): PadSound | null {

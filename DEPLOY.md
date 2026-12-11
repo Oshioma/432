@@ -94,7 +94,7 @@ npm ci
 npm run dev                 # http://localhost:5173
 npm test                    # unit tests (vitest)
 npm run build && npx vite preview --port 4173
-node scripts/stages.cjs all http://localhost:4173 test-results   # browser checks for stages 1–3, 5–30 (from 21 on, each stage file says which BUILD_PROGRESS stage it checks)
+node scripts/stages.cjs all http://localhost:4173 test-results   # browser checks for stages 1–3, 5–31 (from 21 on, each stage file says which BUILD_PROGRESS stage it checks)
 node scripts/e2e.cjs http://localhost:4173                         # original end-to-end checkpoint
 git push origin main        # production deploy (Vercel builds main automatically)
 ```

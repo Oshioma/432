@@ -78,7 +78,7 @@ stages[25] = async (browser) => {
   await page.click('[data-testid="pattern-item-Boom Bap"] button:has-text("Rename")');
   await page.waitForSelector('[data-testid="pattern-item-Boom Bap 2"]');
   await page.click('[data-testid="pattern-delete-Boom Bap 2"]');
-  await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').disabled);
+  await page.waitForFunction(() => !document.querySelector('[data-testid=pattern-load] optgroup[label="My patterns"]')); // built-in genres stay
   await page.selectOption('[data-testid=kit-select]', `my:${kitId}`);
   await page.waitForFunction(() => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.kit?.name === 'Big Room');
   await page.click('[data-testid=kit-delete]');

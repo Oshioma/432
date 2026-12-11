@@ -18,6 +18,7 @@ import { sliceBounds } from '../core/slicer';
 import { DRUM_KITS } from '../core/project';
 import { isKitEdited, kitRefOf } from '../core/kitEdits';
 import { library, loadLibrary, kits, patterns } from '../store/library';
+import { BUILTIN_GENRES, BUILTIN_PATTERNS } from '../core/patternLibrary';
 import { SlicerPanel } from './SlicerPanel';
 import { PadFxPanel } from './PadFxPanel';
 import { ensureSoundAudio } from '../audio/recordedLoader';
@@ -397,11 +398,16 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
             <span className="faint">Patterns</span>
             {clip && <button className="ghost" data-testid="pattern-save-as" title="Save this clip's steps (soft hits too) and swing to My patterns — usable in any project, with any kit"
               onClick={() => { const n = window.prompt('Name for this pattern', clip.name || 'My pattern'); if (n !== null) void C.savePatternAs(clip.id, n); }}>Save pattern as…</button>}
-            <select data-testid="pattern-load" value="" disabled={!myPatterns.length}
-              title={clip ? 'Load one of your patterns into this clip (Undo puts the old steps back)' : 'Load one of your patterns into a new one-bar clip at the playhead'}
+            <select data-testid="pattern-load" value=""
+              title={clip ? 'Load a pattern into this clip: yours, or a built-in one by genre (Undo puts the old steps back)' : 'Load a pattern (yours, or a built-in one by genre) into a new one-bar clip at the playhead'}
               onChange={(e) => { if (e.target.value) C.loadPattern(track.id, e.target.value, clip?.id); }}>
-              <option value="">{myPatterns.length ? (clip ? 'Load into this clip…' : 'Load into a new clip…') : 'No saved patterns yet'}</option>
-              {myPatterns.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              <option value="">{clip ? 'Load into this clip…' : 'Load into a new clip…'}</option>
+              {myPatterns.length > 0 && <optgroup label="My patterns">{myPatterns.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>}
+              {BUILTIN_GENRES.map((g) => (
+                <optgroup key={g} label={g}>
+                  {BUILTIN_PATTERNS.filter((x) => x.genre === g).map((x) => <option key={x.id} value={x.id} title={x.desc}>{x.name} · {x.bpm} BPM</option>)}
+                </optgroup>
+              ))}
             </select>
             {myPatterns.length > 0 && (
               <details className="patmanage">

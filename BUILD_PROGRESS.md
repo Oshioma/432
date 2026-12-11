@@ -940,3 +940,14 @@ Regression: unit tests 58/58, stages 2 and 6 (18/18, 31/31).
   - the recorded Great Gong striking on 432's D3 (1.2 ¢), then gliding up as real big gongs do; the chimes loading;
   - all 45 modelled sounds rendering audible and finite; the sound kept after a refresh.
 - Unit tests: 72 names unique across every instrument, recorded zones fetched from bells-*.flac, modelled partials valid.
+
+## Stage 34 — Built-in drum patterns by genre
+
+Status: done.
+
+- The Drums page's **Patterns → Load into…** menu now lists 35 built-in one-bar grooves, grouped by genre under your own patterns. Each option shows a suggested BPM, and hovering shows a short description.
+  - Reggae: One Drop, Steppers, Rockers, Rub-a-Dub, and Lion Heartbeat (made here: a Nyabinghi heartbeat on the tom under a one drop, with a dub sub).
+  - Hip Hop, House, Techno, R&B, Jazz, Afrobeats, Funk and Drum & Bass.
+- Rows match drums by type, so a pattern works with any kit. With the Reggae kit, the snare row plays the cross-stick.
+- Loading a pattern replaces the selected clip's steps and swing (Undo puts them back). With no clip selected, it makes a new clip at the playhead. The toast says which tempo the groove suits best when the song's tempo is far from it.
+- Code: src/core/patternLibrary.ts. Checks: tests/patternLibrary.test.ts and scripts/stages/31.cjs. Stage 25 now expects the menu to stay enabled once your own patterns are gone.
