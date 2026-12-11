@@ -51,7 +51,9 @@ stages[25] = async (browser) => {
   await H(page, (id) => window.__432.commit((d) => { const c = d.clips.find((x) => x.id === id); c.steps[0][0] = 1; c.steps[0][8] = 1; c.steps[1][4] = 1; c.steps[1][12] = 0.5; c.swing = 0.3; }), clipId);
   answer = 'Boom Bap';
   await page.click('[data-testid=pattern-save-as]');
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=pattern-load] option')].some((o) => o.textContent === 'Boom Bap'));
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-testid=pattern-load] option')].some((o) => o.textContent.replace(/^✓ /, '') === 'Boom Bap'));
+  // the clip now matches what was saved, so the menu shows it as the one it's on
+  ok('Saved pattern shows in the menu, ticked as the one this clip is on', await page.$eval('[data-testid=pattern-load]', (s) => s.options[s.selectedIndex].textContent === '✓ Boom Bap'));
 
   // another project, a different kit: the pattern and the kit are there
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
@@ -60,7 +62,7 @@ stages[25] = async (browser) => {
   await show();
   await page.selectOption('[data-testid=kit-select]', 'Lo-fi Tape');
   await page.waitForFunction(() => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.kit?.name === 'Lo-fi Tape');
-  const pid = await page.$eval('[data-testid=pattern-load]', (s) => [...s.options].find((o) => o.textContent === 'Boom Bap')?.value);
+  const pid = await page.$eval('[data-testid=pattern-load]', (s) => [...s.options].find((o) => o.textContent.replace(/^✓ /, '') === 'Boom Bap')?.value);
   await page.selectOption('[data-testid=pattern-load]', pid);
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.type === 'drums'));
   const res = await H(page, () => {

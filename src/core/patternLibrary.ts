@@ -39,6 +39,16 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.....X.X.......', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.', tom: '.............XX.' }),
   pat('Reggae', 'Lion Heartbeat', 'made here: a Nyabinghi heartbeat on the tom under a one drop, with a dub sub', 70, 0.4, {
     kick: '........X.......', snare: '........X......g', tom: 'X.....X.X.....X.', shaker: 'g.x.g.x.g.x.g.x.', open: '......x.......x.', sub: 'X.........X.....' }),
+  pat('Reggae', 'Dancehall', '90s dancehall: a steady kick under the 3+3+2 snare (the dembow feel)', 96, 0.1, {
+    kick: 'X...X...X...X...', snare: '...X..X....X..X.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Reggae', 'Dub', 'stripped-back dub: a one drop with space, open-hat splashes and a tom drop for the echo to catch', 70, 0.35, {
+    kick: '........X.......', snare: '........X.......', open: '......X.......x.', tom: '............g.xX', sub: 'X.......X.......' }),
+  pat('Reggae', 'Ska', 'Jamaican ska: off-beat hats skanking over a walking kick, snare on 2 and 4', 150, 0, {
+    kick: 'X.......X.......', snare: '....X.......X...', hat: '..X...X...X...X.', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Reggae', 'Lovers Rock', 'sweet London reggae: a soft one drop with gentle 16th hats', 68, 0.4, {
+    kick: '........X.......', snare: '........x.....g.', hat: 'x.xgx.xgx.xgx.xg', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Reggae', 'Digital Riddim', 'mid-80s computer riddim: drum-machine kick and snare with a bouncing sub', 92, 0, {
+    kick: 'X.....X...X.....', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', sub: 'X.....X...X..X..' }),
   // ---- Hip hop
   pat('Hip Hop', 'Boom Bap', 'dusty kick and a hard snare on 2 and 4, swung hats', 90, 0.45, {
     kick: 'X.....X..XX.....', snare: '....X.......X...', hat: 'X.X.X.X.X.X.X.X.', open: '..............x.' }),
@@ -50,6 +60,14 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X..........X..X.', snare: '........X......X', hat: 'X..X..X.X..X..X.', sub: 'X.....X....X....' }),
   pat('Hip Hop', 'West Coast', 'laid-back funk bounce, clap on 2 and 4, busy hats', 92, 0.2, {
     kick: 'X..X......X.....', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx' }),
+  pat('Hip Hop', 'Old School Break', '80s drum-machine break: big kick and snare, straight hats', 100, 0.1, {
+    kick: 'X.........X.X...', snare: '....X.......X...', hat: 'X.X.X.X.X.X.X.X.', open: '.......x........' }),
+  pat('Hip Hop', 'G-Funk', '90s West Coast glide: smooth swung hats, clap, deep sub', 94, 0.3, {
+    kick: 'X......X..X.....', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', shaker: 'g.x.g.x.g.x.g.x.', sub: 'X......X..X.....' }),
+  pat('Hip Hop', 'Jazzy Hop', 'boom bap with a jazz ride and a ghosted snare', 88, 0.5, {
+    kick: 'X.......X.X.....', snare: '....X......gX...', open: 'X...x...X...x...', hat: '....g.......g...' }),
+  pat('Hip Hop', 'Phonk', 'Memphis-style half-time: hard clap on 3, chattering hats, sliding 808', 140, 0, {
+    kick: 'X.........X.....', clap: '........X.......', hat: 'X.XXX.XXX.XXX.XX', sub: 'X.....X...X.....' }),
   // ---- House
   pat('House', 'Classic House', 'four on the floor, clap on 2 and 4, open hat on the off-beats', 124, 0, {
     kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'Xg.gXg.gXg.gXg.g', open: '..X...X...X...X.' }),
@@ -59,6 +77,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X......X..X.....', snare: '....X.......X...', hat: '..X...X...X...X.', shaker: 'gxgxgxgxgxgxgxgx' }),
   pat('House', 'Disco House', 'four on the floor, snare on 2 and 4, sizzling open hats', 122, 0, {
     kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'Xx.xXx.xXx.xXx.x', open: '..X...X...X...X.' }),
+  pat('House', 'Tech House', 'punchy four with shuffled hats, rim ticks and an off-beat bass', 126, 0.1, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'ggXgggXgggXgggXg', snare: '.......g......g.', sub: '...x...x...x...x' }),
+  pat('House', 'Chicago Jack', 'raw drum-machine jack: every 16th on the hat', 124, 0.15, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', open: '..x...x...x...x.', tom: '.......x.......x' }),
+  pat('House', 'Afro House', 'four on the floor under polyrhythmic toms and rim', 122, 0.2, {
+    kick: 'X...X...X...X...', shaker: 'gxgxgxgxgxgxgxgx', tom: '...x..x....x..x.', snare: '..g...g.g...g...', open: '..x...x...x...x.' }),
   // ---- Techno
   pat('Techno', 'Driving Techno', 'straight four, off-beat open hat, ticking 16ths', 130, 0, {
     kick: 'X...X...X...X...', clap: '....X.......X...', hat: '.g.g.g.g.g.g.g.g', open: '..X...X...X...X.' }),
@@ -68,6 +92,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X...X...X...X.X.', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', tom: '..g...g...g...g.' }),
   pat('Techno', 'Rolling', 'four on the floor with a rolling off-beat sub', 128, 0, {
     kick: 'X...X...X...X...', sub: '..xx..xx..xx..xx', open: '..X...X...X...X.', shaker: 'gggggggggggggggg' }),
+  pat('Techno', 'Detroit', 'soulful machine groove: four, clap and ticking 16ths', 128, 0.1, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', open: '..x...x...x...x.', snare: '.............g.g' }),
+  pat('Techno', 'Acid', 'four on the floor with a busy, squelchy 808 line underneath', 132, 0, {
+    kick: 'X...X...X...X...', hat: '.x.x.x.x.x.x.x.x', clap: '....X.......X...', sub: 'x.x.xx.xx.x.xx.x' }),
+  pat('Techno', 'Hard Techno', 'fast and hard: pounding four, every 16th, rumbling toms', 150, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', open: '..X...X...X...X.', tom: 'x..x..x..x..x...' }),
   // ---- R&B
   pat('R&B', 'New Jack Swing', 'swung, punchy and busy: late-80s R&B', 108, 0.65, {
     kick: 'X..X..X...X..X..', snare: '....X.......X...', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx' }),
@@ -77,6 +107,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.......X.x.....', snare: '....X.......X...', open: '.............x..', shaker: 'g.g.g.g.g.g.g.g.' }),
   pat('R&B', 'Modern R&B', 'half-time clap with trap hats and an 808', 70, 0.3, {
     kick: 'X......X..X.....', clap: '....X.......X...', hat: 'X.X.XxXxX.X.XXXX', sub: 'X......X..X.....' }),
+  pat('R&B', '90s R&B', 'smooth swung 90s groove, the kick pushing ahead of beat 3', 92, 0.4, {
+    kick: 'X..X......X.....', snare: '....X.......X...', hat: 'x.xxx.xxx.xxx.xx', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('R&B', 'Quiet Storm', 'late-night soft groove: gentle snare, brushed shaker', 72, 0.35, {
+    kick: 'X.......x.......', snare: '....x.......x...', shaker: 'gxgxgxgxgxgxgxgx', open: '..............g.' }),
+  pat('R&B', 'Alt R&B', 'moody half-time with gaps in the hats and a broken kick', 76, 0.25, {
+    kick: 'X..X.....X..X...', clap: '........X.......', snare: '...g.......g...g', hat: 'X.Xx..X.X.Xx..X.', sub: 'X..X.....X......' }),
   // ---- Jazz: the open hat stands in for the ride
   pat('Jazz', 'Swing Ride', '“ding, ding-a ding”: ride, hat foot on 2 and 4, feathered kick', 130, 0, {
     open: 'X...X..xX...X..x', hat: '....X.......X...', kick: 'g...g...g...g...', snare: '......g.......g.' }),
@@ -86,6 +122,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     shaker: 'xgxgxgxgxgxgxgxg', snare: '....x.......x...', kick: 'g.......g.......', hat: '....x.......x...' }),
   pat('Jazz', 'Up-tempo Swing', 'fast ride with snare “bombs” and kick drops', 180, 0, {
     open: 'X..xX..xX..xX..x', hat: '....X.......X...', snare: '..g.....g..X....', kick: '...........g..X.' }),
+  pat('Jazz', 'Shuffle', 'blues shuffle: a dotted hat with the backbeat on the snare', 120, 0.66, {
+    hat: 'X..xX..xX..xX..x', kick: 'X.......X.......', snare: '....X.......X...' }),
+  pat('Jazz', 'Songo', 'Afro-Cuban songo: bell pattern on the ride, snare and tom in conversation', 110, 0, {
+    kick: '...X......X.....', snare: '..g.X..g.gX...g.', open: 'X.xxX.xxX.xxX.xx', tom: '......X.......XX' }),
+  pat('Jazz', 'Fusion', '70s jazz-funk fusion: busy 16ths and a syncopated kick', 116, 0.1, {
+    kick: 'X..X..X...X.X...', snare: '....X..g.g..X.gg', hat: 'XxXxXxXxXxXxXxXx', open: '..............X.' }),
   // ---- Afrobeats
   pat('Afrobeats', 'Afrobeats', 'Lagos bounce: syncopated rim over a steady shaker', 104, 0.2, {
     kick: 'X.....X...X.....', snare: '...X..X....X..X.', shaker: 'XgXgXgXgXgXgXgXg', tom: '......x.......x.' }),
@@ -93,6 +135,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X..X....X.X..X..', snare: '....X..g.g..X.g.', hat: 'x.xxx.xxx.xxx.xx', open: '..x...x...x...x.' }),
   pat('Afrobeats', 'Amapiano', 'South African: soft four, log-drum sub, shaker and rim', 113, 0.3, {
     kick: 'X...X...X...X...', sub: '..X..X....X..X..', shaker: 'gxgxgxgxgxgxgxgx', clap: '....X.......X...', snare: '...g..g...g..g..' }),
+  pat('Afrobeats', 'Afroswing', 'UK afroswing: afrobeats bounce with a clap on the 3+3+2', 102, 0.35, {
+    kick: 'X.....X...X.....', snare: '....X.......X...', clap: '...X..X....X..X.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Afrobeats', 'Highlife', 'Ghanaian highlife: bright shaker, rim pattern, talking-drum tom', 120, 0.1, {
+    kick: 'X.......X.......', snare: '..x..x....x..x..', hat: 'x.x.x.x.x.x.x.x.', tom: '......x.......xx', shaker: 'XgXgXgXgXgXgXgXg' }),
+  pat('Afrobeats', 'Gqom', 'Durban gqom: a broken, tribal kick (no four on the floor) and dark toms', 126, 0, {
+    kick: 'X..X..X.X..X..X.', snare: '...x......x.....', tom: '..X....X..X....X', shaker: 'g.g.g.g.g.g.g.g.' }),
   // ---- Funk
   pat('Funk', 'Ghost Note Funk', 'tight 16th hats and ghost notes around 2 and 4', 100, 0.15, {
     kick: 'X.X....X..X.....', snare: '....X..g.g..X..g', hat: 'XxXxXxXxXxXxXxXx' }),
@@ -100,6 +148,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X..X....X.X.....', snare: '..g.X.g...g.X.gg', tom: '......X.......X.' }),
   pat('Funk', 'Go-Go', 'Washington DC swing with conga-style tom', 96, 0.45, {
     kick: 'X.....X...X.....', snare: '....X.......X...', tom: '..X..X.X..X..X.X', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Funk', 'Disco', '70s disco: four on the floor, open hat on every off-beat', 118, 0, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'x.Xxx.Xxx.Xxx.Xx', open: '..X...X...X...X.' }),
+  pat('Funk', 'Breakbeat', 'classic funk break: two-kick start, ghosted snare', 104, 0.15, {
+    kick: 'X.X.......X.....', snare: '....X..g.X..X..g', hat: 'X.X.X.X.X.X.XxX.' }),
+  pat('Funk', 'Syncopated Funk', 'busy displaced kick, snare ghosts dancing around 2 and 4', 98, 0.1, {
+    kick: 'X..X..X...X.X...', snare: '....X.g..g..X.g.', hat: 'XxXxXxXxXxXxXxXx', open: '.......x........' }),
   // ---- Drum & bass
   pat('Drum & Bass', 'Two-Step D&B', 'the classic kick-snare two-step', 174, 0, {
     kick: 'X.........X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', shaker: 'gggggggggggggggg' }),
@@ -107,6 +161,12 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.........X..X..', snare: '....X..g.g..X..X', hat: 'XgxgXgxgXgxgXgxg', tom: '..............xx' }),
   pat('Drum & Bass', 'Liquid', 'smooth two-step with open hats and a soft shaker', 172, 0, {
     kick: 'X.........X.....', snare: '....X.......X...', open: '..x...x...x...x.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Drum & Bass', 'Halftime', 'half-time D&B: snare on 3 only, heavy and spacious', 170, 0, {
+    kick: 'X.........X.....', snare: '........X.......', hat: 'x..x..x.x..x..x.', sub: 'X.....X...X.....' }),
+  pat('Drum & Bass', 'Neurofunk', 'tight, technical two-step with ghost hits', 174, 0, {
+    kick: 'X.........X..X..', snare: '....X.......X..g', hat: 'xgxgxgxgxgxgxgxg', tom: '.......g......g.' }),
+  pat('Drum & Bass', 'Jump Up', 'bouncy rave two-step with a bass stab', 175, 0, {
+    kick: 'X.X.......X.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.', open: '......x.......x.', sub: 'X..X......X..X..' }),
 ];
 
 export const BUILTIN_GENRES = [...new Set(BUILTIN_PATTERNS.map((p) => p.genre))];

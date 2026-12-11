@@ -1,6 +1,6 @@
 import { FX_DEFS } from '../core/padFx';
 import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
-import { deleteItem, folders, libItem, loadLibrary, moveSong, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
+import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -9,7 +9,7 @@ import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { DEMOS } from '../audio/demos';
 import { SYNTH_LIBRARIES, withSynthSound } from '../core/synthSounds';
-import { builtinPattern } from '../core/patternLibrary';
+import { BUILTIN_PATTERNS, builtinPattern } from '../core/patternLibrary';
 import { exportWav, renderProject, renderStems, type StemResult } from '../audio/render';
 import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
@@ -1222,6 +1222,24 @@ export function matchPatternRows(rows: PatternRow[], pads: DrumPad[]): (number |
     return i >= 0 ? take(i) : null;
   });
 }
+/** A pattern laid out on these pads: one 16-step row per pad. */
+export function patternSteps(pat: SavedPattern, pads: DrumPad[]): number[][] {
+  const steps = pads.map(() => new Array(16).fill(0));
+  matchPatternRows(pat.rows, pads).forEach((i, k) => { if (i != null) steps[i] = pat.rows[k].steps.slice(0, 16); });
+  return steps;
+}
+/** The pattern behind a drum clip's first bar — the one last loaded into it (edited or not), else any whose steps and
+ *  swing it matches exactly — for the Patterns menu's “you are here”. */
+export function clipPattern(clip: DrumClip, pads: DrumPad[]): { id: string; name: string; edited: boolean } | null {
+  const mine = patterns(library.get().items).map((x) => ({ id: x.id, name: x.name, pat: x.data as SavedPattern }));
+  const all = [...mine, ...BUILTIN_PATTERNS.map((b) => ({ id: b.id, name: b.name, pat: b.pattern }))];
+  const same = (pat: SavedPattern) => (pat.swing ?? 0) === (clip.swing ?? 0)
+    && patternSteps(pat, pads).every((r, i) => r.every((v, k) => v === (clip.steps[i]?.[k] ?? 0)));
+  const named = clip.patternId ? all.find((x) => x.id === clip.patternId) : undefined;
+  if (named) return { id: named.id, name: named.name, edited: !same(named.pat) };
+  const hit = all.find((x) => same(x.pat));
+  return hit ? { id: hit.id, name: hit.name, edited: false } : null;
+}
 /** Put one of your patterns into a drum clip (replacing its steps), or into a new one-bar clip at the playhead. */
 export function loadPattern(trackId: string, patternId: string, clipId?: string) {
   const built = builtinPattern(patternId); // a built-in pattern (by genre), else one of yours
@@ -1238,9 +1256,9 @@ export function loadPattern(trackId: string, patternId: string, clipId?: string)
     let c = id ? d.clips.find((x) => x.id === id) : undefined;
     if (!c) { d.clips.push({ ...fresh!, name: it.name.slice(0, 20) }); c = d.clips[d.clips.length - 1]; }
     if (c.type !== 'drums') return;
-    c.steps = pads.map(() => new Array(16).fill(0));
-    pat.rows.forEach((r, k) => { const i = target[k]; if (i != null) c!.steps[i] = r.steps.slice(0, 16); });
+    c.steps = patternSteps(pat, pads);
     if (pat.swing) c.swing = pat.swing; else delete c.swing;
+    c.patternId = patternId;
   });
   if (!id) { id = fresh!.id; ui.set({ selectedClipIds: [id], selectedTrackId: trackId, editorTab: 'clip' }); }
   const missed = pat.rows.filter((_, k) => target[k] == null).map((r) => r.name);

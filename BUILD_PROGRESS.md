@@ -951,3 +951,20 @@ Status: done.
 - Rows match drums by type, so a pattern works with any kit. With the Reggae kit, the snare row plays the cross-stick.
 - Loading a pattern replaces the selected clip's steps and swing (Undo puts them back). With no clip selected, it makes a new clip at the playhead. The toast says which tempo the groove suits best when the song's tempo is far from it.
 - Code: src/core/patternLibrary.ts. Checks: tests/patternLibrary.test.ts and scripts/stages/31.cjs. Stage 25 now expects the menu to stay enabled once your own patterns are gone.
+
+### Stage 34b — More grooves, and the menu shows which one you're on
+
+- Added 30 more patterns, for 65 in all:
+  - Reggae: Dancehall, Dub, Ska, Lovers Rock, Digital Riddim (10 in all).
+  - Hip Hop: Old School Break, G-Funk, Jazzy Hop, Phonk.
+  - House: Tech House, Chicago Jack, Afro House.
+  - Techno: Detroit, Acid, Hard Techno.
+  - R&B: 90s R&B, Quiet Storm, Alt R&B.
+  - Jazz: Shuffle, Songo, Fusion.
+  - Afrobeats: Afroswing, Highlife, Gqom.
+  - Funk: Disco, Breakbeat, Syncopated Funk.
+  - Drum & Bass: Halftime, Neurofunk, Jump Up.
+- The Patterns menu shows the pattern the selected clip is on, with a tick, and the browser highlights it when the menu opens.
+  - It is the last pattern loaded into the clip (stored as `patternId` on the clip). For older clips, it is any pattern whose steps and swing match exactly, your own included.
+  - Changing a step marks it “(edited)” and shows a “↺ Back to …” button that reloads it (Undo brings your edits back).
+- Code: `patternSteps` and `clipPattern` in src/app/controller.ts. The unit test checks that no two built-ins are the same groove. Stages 25 and 31 check the tick.

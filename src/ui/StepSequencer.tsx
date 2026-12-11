@@ -296,6 +296,9 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const lib = useStore(library, (x) => x.items);
   useEffect(() => { void loadLibrary(); }, []);
   const myKits = kits(lib), myPatterns = patterns(lib);
+  // which pattern this clip is on (shown ticked in the Patterns menu; “edited” once you change a step)
+  const here = clip ? C.clipPattern(clip, pads) : null;
+  const mark = (id: string, label: string) => (here?.id === id ? `✓ ${label}${here.edited ? ' (edited)' : ''}` : label);
   const ref = kitRefOf(track);
   const mine = kit?.libraryId ? myKits.find((k) => k.id === kit.libraryId) : undefined;
   const kitOk = !!DRUM_KITS[ref] || !!mine;
@@ -398,17 +401,19 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
             <span className="faint">Patterns</span>
             {clip && <button className="ghost" data-testid="pattern-save-as" title="Save this clip's steps (soft hits too) and swing to My patterns — usable in any project, with any kit"
               onClick={() => { const n = window.prompt('Name for this pattern', clip.name || 'My pattern'); if (n !== null) void C.savePatternAs(clip.id, n); }}>Save pattern as…</button>}
-            <select data-testid="pattern-load" value=""
+            <select data-testid="pattern-load" value={here?.id ?? ''} data-current={here ? `${here.name}${here.edited ? ' (edited)' : ''}` : ''}
               title={clip ? 'Load a pattern into this clip: yours, or a built-in one by genre (Undo puts the old steps back)' : 'Load a pattern (yours, or a built-in one by genre) into a new one-bar clip at the playhead'}
               onChange={(e) => { if (e.target.value) C.loadPattern(track.id, e.target.value, clip?.id); }}>
               <option value="">{clip ? 'Load into this clip…' : 'Load into a new clip…'}</option>
-              {myPatterns.length > 0 && <optgroup label="My patterns">{myPatterns.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>}
+              {myPatterns.length > 0 && <optgroup label="My patterns">{myPatterns.map((x) => <option key={x.id} value={x.id}>{mark(x.id, x.name)}</option>)}</optgroup>}
               {BUILTIN_GENRES.map((g) => (
                 <optgroup key={g} label={g}>
-                  {BUILTIN_PATTERNS.filter((x) => x.genre === g).map((x) => <option key={x.id} value={x.id} title={x.desc}>{x.name} · {x.bpm} BPM</option>)}
+                  {BUILTIN_PATTERNS.filter((x) => x.genre === g).map((x) => <option key={x.id} value={x.id} title={x.desc}>{mark(x.id, `${x.name} · ${x.bpm} BPM`)}</option>)}
                 </optgroup>
               ))}
             </select>
+            {here?.edited && clip && <button className="ghost" data-testid="pattern-reset" title={`Put this clip back to “${here.name}” as it loaded (Undo brings your edits back)`}
+              onClick={() => C.loadPattern(track.id, here.id, clip.id)}>↺ Back to {here.name}</button>}
             {myPatterns.length > 0 && (
               <details className="patmanage">
                 <summary data-testid="pattern-manage">Manage</summary>

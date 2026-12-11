@@ -14,17 +14,31 @@ stages[31] = async (browser) => {
   const menu = await page.$$eval('[data-testid=pattern-load] optgroup', (gs) => gs.map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.textContent)]));
   const reggae = (menu.find(([g]) => g === 'Reggae') || [, []])[1];
   const total = menu.reduce((a, [, o]) => a + o.length, 0);
-  ok('The Patterns menu lists 35 built-in grooves in 9 genres; Reggae has One Drop, Steppers, Rockers, Rub-a-Dub and Lion Heartbeat',
-    total === 35 && menu.length === 9 && ['One Drop', 'Steppers', 'Rockers', 'Rub-a-Dub', 'Lion Heartbeat'].every((n) => reggae.some((o) => o.startsWith(n + ' ·'))) && !(await page.$eval('[data-testid=pattern-load]', (s) => s.disabled)),
+  ok('The Patterns menu lists 65 built-in grooves in 9 genres; Reggae has One Drop, Steppers, Rockers, Rub-a-Dub, Lion Heartbeat, Dancehall, Dub, Ska, Lovers Rock and Digital Riddim',
+    total === 65 && menu.length === 9 && ['One Drop', 'Steppers', 'Rockers', 'Rub-a-Dub', 'Lion Heartbeat', 'Dancehall', 'Dub', 'Ska', 'Lovers Rock', 'Digital Riddim'].every((n) => reggae.some((o) => o.startsWith(n + ' ·'))) && !(await page.$eval('[data-testid=pattern-load]', (s) => s.disabled)),
     JSON.stringify(menu.map(([g, o]) => `${g} ${o.length}`)));
 
   // load One Drop into a new clip: kick and snare (rim) only on beat 3, swing kept
-  const val = (g, n) => page.$eval('[data-testid=pattern-load]', (s, [g, n]) => [...s.querySelectorAll(`optgroup[label="${g}"] option`)].find((o) => o.textContent.startsWith(n + ' ·')).value, [g, n]);
+  const val = (g, n) => page.$eval('[data-testid=pattern-load]', (s, [g, n]) => [...s.querySelectorAll(`optgroup[label="${g}"] option`)].find((o) => o.textContent.replace(/^✓ /, '').startsWith(n + ' ·')).value, [g, n]);
   await page.selectOption('[data-testid=pattern-load]', await val('Reggae', 'One Drop'));
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.type === 'drums' && c.name === 'One Drop'));
   const od = await H(page, () => { const p = window.__432.getProject(); const t = p.tracks.find((x) => x.kind === 'drums'); const c = p.clips.find((x) => x.name === 'One Drop'); const row = (n) => c.steps[t.drums.pads.findIndex((x) => x.name === n)]; return { kick: row('Kick'), snare: row('Snare'), hat: row('Closed Hat'), swing: c.swing }; });
   const on = (r) => r.map((v, i) => (v ? i : -1)).filter((i) => i >= 0).join(',');
   ok('One Drop loads: kick and rim only on beat 3 (step 9), off-beat hats, swing', on(od.kick) === '8' && on(od.snare) === '8' && od.hat.filter((v) => v === 1).length === 4 && od.swing === 0.35, JSON.stringify({ kick: on(od.kick), snare: on(od.snare), swing: od.swing }));
+
+  // the menu shows which pattern the clip is on; editing a step marks it edited, with a button back
+  const shown = () => page.$eval('[data-testid=pattern-load]', (s) => ({ value: s.value, text: s.options[s.selectedIndex]?.textContent, current: s.dataset.current }));
+  const s1 = await shown();
+  await page.click('[data-testid=step-0-0]');
+  await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').dataset.current === 'One Drop (edited)');
+  const s2 = await shown();
+  await page.click('[data-testid=pattern-reset]');
+  await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').dataset.current === 'One Drop');
+  const s3 = await shown();
+  const noReset = !(await page.isVisible('[data-testid=pattern-reset]'));
+  ok('The Patterns menu shows the pattern the clip is on (ticked); a changed step marks it “edited” with a “Back to One Drop” button that puts it back',
+    s1.value === 'builtin:Reggae/One Drop' && s1.text === '✓ One Drop · 74 BPM' && s2.text === '✓ One Drop · 74 BPM (edited)' && s3.text === '✓ One Drop · 74 BPM' && noReset,
+    JSON.stringify({ s1, s2, s3, noReset }));
 
   // Steppers into the same clip replaces it; Lion Heartbeat uses tom and 808
   const cid = await H(page, () => window.__432.getProject().clips.find((c) => c.name === 'One Drop').id);
@@ -32,14 +46,16 @@ stages[31] = async (browser) => {
   await page.selectOption('[data-testid=pattern-load]', await val('Reggae', 'Steppers'));
   await page.waitForFunction((id) => { const p = window.__432.getProject(); const t = p.tracks.find((x) => x.kind === 'drums'); const c = p.clips.find((x) => x.id === id); return c.steps[t.drums.pads.findIndex((x) => x.name === 'Kick')].filter((v) => v === 1).length === 4; }, cid);
   await page.selectOption('[data-testid=pattern-load]', await val('Reggae', 'Lion Heartbeat'));
+  await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').dataset.current === 'Lion Heartbeat');
+  const sLion = await shown();
   const lion = await H(page, (id) => { const p = window.__432.getProject(); const t = p.tracks.find((x) => x.kind === 'drums'); const c = p.clips.find((x) => x.id === id); const row = (n) => c.steps[t.drums.pads.findIndex((x) => x.name === n)]; return { tom: row('Tom').filter(Boolean).length, sub: row('808').filter(Boolean).length, clips: p.clips.length }; }, cid);
   ok('Loading into the selected clip replaces its steps (Steppers: kick on all four beats); Lion Heartbeat brings in the tom heartbeat and a dub 808',
-    lion.tom === 4 && lion.sub === 2 && lion.clips === 1, JSON.stringify(lion));
+    lion.tom === 4 && lion.sub === 2 && lion.clips === 1 && sLion.text === '✓ Lion Heartbeat · 70 BPM', JSON.stringify({ lion, sLion }));
 
   // every built-in loads and plays without errors
   const ids = await page.$$eval('[data-testid=pattern-load] optgroup option', (o) => o.map((x) => x.value));
   for (const id of ids) await page.selectOption('[data-testid=pattern-load]', id);
   await page.keyboard.press('Space'); await page.waitForTimeout(800); await page.keyboard.press('Space');
-  ok('All 35 load into the clip and play', ids.length === 35, `${ids.length}`);
+  ok('All 65 load into the clip and play', ids.length === 65, `${ids.length}`);
   ok('No page errors during Stage 31', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

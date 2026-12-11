@@ -214,6 +214,8 @@ export interface DrumClip extends ClipBase {
   steps: number[][];
   /** where in the pattern playback starts (for left-trimmed clips), in beats */
   patternOffset: number;
+  /** the pattern last loaded into this clip (a built-in id or one of yours), so the Patterns menu can show it */
+  patternId?: string;
 }
 
 export type PitchClass = 'pitched' | 'unpitched';
