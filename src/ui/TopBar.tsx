@@ -84,7 +84,7 @@ export function TopBar() {
         <input type="number" min={30} max={300} step={1} value={project.bpm} data-testid="bpm"
           onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) commit((d) => { d.bpm = v; }, { coalesce: 'bpm' }); }} />
       </label>
-      <button className={`tb-t2 ${project.loop.enabled ? 'on' : ''}`} title="Loop on/off — drag on the top strip of the ruler to set the region" onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop">⟳</button>
+      <button className={`tb-t2 ${project.loop.enabled ? 'on' : ''}`} title="Loop on/off — drag on the top strip of the ruler to set the region" onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop"><LoopIcon /></button>
       <button className={`tb-t2 ${s.metronome ? 'on' : ''}`} title="Metronome click (live only, not exported)" onClick={() => C.setMetronome(!s.metronome)}>♩</button>
       <button className={`tb-t2 ${s.typing ? 'on' : ''}`} title="Computer-keyboard piano (A–; keys, Z/X octave)" onClick={() => ui.set({ typing: !s.typing })}>⌨ {s.typing ? `C${s.octave}` : 'off'}</button>
       <div className="sep tb-t1" />
@@ -144,7 +144,7 @@ function MoreMenu() {
                 onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) commit((d) => { d.bpm = v; }, { coalesce: 'bpm' }); }} />
             </label>
           </div>
-          <button onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="more-loop">⟳ Loop<span className="menu-state">{project.loop.enabled ? 'on' : 'off'}</span></button>
+          <button onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="more-loop"><LoopIcon /> Loop<span className="menu-state">{project.loop.enabled ? 'on' : 'off'}</span></button>
           <button onClick={() => C.setMetronome(!s.metronome)}>♩ Metronome<span className="menu-state">{s.metronome ? 'on' : 'off'}</span></button>
           <button className="tb-desk-only" onClick={() => ui.set({ typing: !s.typing })}>⌨ Computer keyboard<span className="menu-state">{s.typing ? `C${s.octave}` : 'off'}</span></button>
           <hr />
@@ -162,5 +162,17 @@ function MoreMenu() {
         </Menu>
       )}
     </>
+  );
+}
+
+/** The classic loop / repeat sign: two arrows chasing each other round a rounded box. */
+function LoopIcon() {
+  return (
+    <svg className="loopicon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-testid="loop-icon">
+      <path d="M17 2.5l3 3-3 3" />
+      <path d="M4 11.5v-2a4 4 0 0 1 4-4h12" />
+      <path d="M7 21.5l-3-3 3-3" />
+      <path d="M20 12.5v2a4 4 0 0 1-4 4H4" />
+    </svg>
   );
 }

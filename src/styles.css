@@ -594,3 +594,4 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
   .songs-more { width: 40px; height: 40px; opacity: 1; }
   .songs-sub { padding-left: 8px; margin-left: 6px; }
 }
+.loopicon { display: inline-block; vertical-align: -3px; }

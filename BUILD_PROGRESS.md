@@ -1027,3 +1027,14 @@ Status: done.
 - The shortcuts use Shift because plain Z and F are musical-typing keys. They're listed in the Help (?) dialog.
 - To make room in the ruler corner, the snap menu shows just its value (e.g. “1/16”); its tooltip says what it is.
 - Checks: scripts/stages/35.cjs.
+
+## Stage 38 — Double-click a clip to loop it; classic loop icon
+
+Status: done.
+
+- Double-clicking a clip sets the loop to it and turns looping on. If you double-click one of several selected clips, the loop covers all of them.
+  - When stopped, or when the playhead is outside the new loop, it jumps to the loop start, so Play plays the loop.
+  - The same double-click again (or L) turns the loop off. Undo puts the old loop back.
+  - Double-click still opens the clip's editor (on phones, the Edit view).
+- The loop button (top bar and the ⋯ menu) shows the classic loop sign: two arrows chasing each other round a rounded box, drawn as an SVG. It replaces the “⟳” refresh arrow.
+- Code: `loopClips` in src/app/controller.ts and `LoopIcon` in src/ui/TopBar.tsx. Checks: scripts/stages/36.cjs.

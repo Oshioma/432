@@ -494,7 +494,8 @@ export function Arrangement() {
                   <div key={c.id + (ghost ? '-g' : '')} className={`clip ${isSel ? 'sel' : ''}`} data-testid={`clip-${c.name}`}
                     style={{ left: c.start * ppb, width: w, background: t.color, opacity: ghost ? 0.6 : 1, filter: c.type === 'audio' ? 'saturate(.8)' : undefined }}
                     onPointerDown={(e) => startClipDrag(e, c, 'move')}
-                    onDoubleClick={(e) => { e.stopPropagation(); ui.set({ editorTab: 'clip', mobileView: 'edit' }); }}>
+                    onDoubleClick={(e) => { e.stopPropagation(); if (!ghost) C.loopClips(c.id); ui.set({ editorTab: 'clip', mobileView: 'edit' }); }}
+                    title={`${c.name} · double-click to loop it`}>
                     <div className="label">{c.name} {tag && <span className="tag">· {tag}</span>}</div>
                     <ClipCanvas clip={c} track={t} width={w} bpm={project.bpm} />
                     <div className="edge l" onPointerDown={(e) => startClipDrag(e, c, 'l')} title="Trim start" />

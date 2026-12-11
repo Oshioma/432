@@ -171,6 +171,24 @@ export function stopTransport() {
   e.stop(wasPlaying ? pos : 0);
   ui.set({ playing: false, playhead: wasPlaying ? pos : 0 });
 }
+/** Double-click a clip: loop it (or the selected clips it's part of) and turn looping on; the same again turns it off. */
+export function loopClips(clipId: string) {
+  const p = getProject(), sel = ui.get().selectedClipIds;
+  const ids = sel.includes(clipId) && sel.length > 1 ? sel : [clipId];
+  const cs = p.clips.filter((c) => ids.includes(c.id));
+  if (!cs.length) return;
+  const start = Math.min(...cs.map((c) => c.start)), end = Math.max(...cs.map((c) => c.start + c.length));
+  if (p.loop.enabled && Math.abs(p.loop.start - start) < 1e-6 && Math.abs(p.loop.end - end) < 1e-6) {
+    commit((d) => { d.loop.enabled = false; });
+    toast('Loop off', 'info', 2000);
+    return;
+  }
+  commit((d) => { d.loop = { enabled: true, start, end }; });
+  const ph = ui.get().playhead;
+  if (!ui.get().playing || ph < start || ph >= end) seek(start); // play starts at the loop
+  const b0 = Math.floor(start / p.beatsPerBar) + 1, b1 = Math.max(b0, Math.ceil(end / p.beatsPerBar));
+  toast(`Looping ${cs.length > 1 ? `${cs.length} clips` : `“${cs[0].name}”`} · ${b1 > b0 ? `bars ${b0}–${b1}` : `bar ${b0}`} · double-click again (or L) to stop`, 'ok', 3500);
+}
 export function seek(beat: number) {
   const b = Math.max(0, beat);
   ui.set({ playhead: b });
@@ -1007,7 +1025,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits
