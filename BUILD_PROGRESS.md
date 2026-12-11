@@ -968,3 +968,9 @@ Status: done.
   - It is the last pattern loaded into the clip (stored as `patternId` on the clip). For older clips, it is any pattern whose steps and swing match exactly, your own included.
   - Changing a step marks it “(edited)” and shows a “↺ Back to …” button that reloads it (Undo brings your edits back).
 - Code: `patternSteps` and `clipPattern` in src/app/controller.ts. The unit test checks that no two built-ins are the same groove. Stages 25 and 31 check the tick.
+
+### Stage 34c — Dub
+
+- The Patterns menu has a new Dub section with 8 grooves: Classic Dub (the earlier Reggae “Dub”, moved here), Roots Dub, Rockers Dub, Dubwise Rim, Echo Chamber, Digital Dub, UK Steppers Dub and Dubstep.
+- Each leaves room for the echo: rim pickups, open-hat splashes and tom drops for the delay to throw back.
+- There are now 72 built-in patterns in 10 genres.

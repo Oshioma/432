@@ -41,14 +41,29 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: '........X.......', snare: '........X......g', tom: 'X.....X.X.....X.', shaker: 'g.x.g.x.g.x.g.x.', open: '......x.......x.', sub: 'X.........X.....' }),
   pat('Reggae', 'Dancehall', '90s dancehall: a steady kick under the 3+3+2 snare (the dembow feel)', 96, 0.1, {
     kick: 'X...X...X...X...', snare: '...X..X....X..X.', hat: 'x.x.x.x.x.x.x.x.' }),
-  pat('Reggae', 'Dub', 'stripped-back dub: a one drop with space, open-hat splashes and a tom drop for the echo to catch', 70, 0.35, {
-    kick: '........X.......', snare: '........X.......', open: '......X.......x.', tom: '............g.xX', sub: 'X.......X.......' }),
   pat('Reggae', 'Ska', 'Jamaican ska: off-beat hats skanking over a walking kick, snare on 2 and 4', 150, 0, {
     kick: 'X.......X.......', snare: '....X.......X...', hat: '..X...X...X...X.', shaker: 'g.g.g.g.g.g.g.g.' }),
   pat('Reggae', 'Lovers Rock', 'sweet London reggae: a soft one drop with gentle 16th hats', 68, 0.4, {
     kick: '........X.......', snare: '........x.....g.', hat: 'x.xgx.xgx.xgx.xg', shaker: 'g.g.g.g.g.g.g.g.' }),
   pat('Reggae', 'Digital Riddim', 'mid-80s computer riddim: drum-machine kick and snare with a bouncing sub', 92, 0, {
     kick: 'X.....X...X.....', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', sub: 'X.....X...X..X..' }),
+  // ---- Dub: space for the echo — the rim, the open hat and the tom drops are what the delay throws back
+  pat('Dub', 'Classic Dub', 'stripped-back dub: a one drop with space, open-hat splashes and a tom drop for the echo to catch', 70, 0.35, {
+    kick: '........X.......', snare: '........X.......', open: '......X.......x.', tom: '............g.xX', sub: 'X.......X.......' }),
+  pat('Dub', 'Roots Dub', 'deep and slow: a one drop, a soft shaker and a walking sub', 66, 0.4, {
+    kick: '........X.......', snare: '........X.......', shaker: 'g.g.g.g.g.g.g.g.', open: '..x.......x.....', sub: 'X.....X...X.....' }),
+  pat('Dub', 'Rockers Dub', 'rockers kick on 1 and 3 with off-beat hats and a tom fill to send into the echo', 76, 0.3, {
+    kick: 'X.......X.......', snare: '........X......g', hat: '..x...x...x...x.', tom: '..........g.x.X.' }),
+  pat('Dub', 'Dubwise Rim', 'rim shots placed for the delay: a pickup, the drop, an answer at the end', 72, 0.35, {
+    kick: '........X.......', snare: '...g....X..g...x', hat: 'x...x...x...x...', tom: '..............XX' }),
+  pat('Dub', 'Echo Chamber', 'almost empty on purpose: one tom, one splash, the drop — let the echo fill it', 68, 0.4, {
+    kick: '........X.......', snare: '........X.....xg', open: '......x.........', tom: 'X...............', shaker: '..g...g...g...g.' }),
+  pat('Dub', 'Digital Dub', '80s drum-machine dub: machine kick, rim on 3 and a bouncing sub', 88, 0, {
+    kick: 'X.....X...X.....', snare: '........X.......', hat: 'x.x.x.x.x.x.x.x.', sub: 'X..X..X...X..X..', open: '.......x........' }),
+  pat('Dub', 'UK Steppers Dub', 'UK sound-system steppers: kick on every beat, rim on 3, heavy sub', 140, 0, {
+    kick: 'X...X...X...X...', snare: '........X.......', hat: '..X...X...X...X.', open: '..............x.', sub: 'X.......X.......' }),
+  pat('Dub', 'Dubstep', 'early half-time dubstep: snare on 3, sparse kick and a wobbling sub', 140, 0, {
+    kick: 'X.........X.....', snare: '........X.......', hat: '..x...x...x...x.', sub: 'X.....x.....X...' }),
   // ---- Hip hop
   pat('Hip Hop', 'Boom Bap', 'dusty kick and a hard snare on 2 and 4, swung hats', 90, 0.45, {
     kick: 'X.....X..XX.....', snare: '....X.......X...', hat: 'X.X.X.X.X.X.X.X.', open: '..............x.' }),
