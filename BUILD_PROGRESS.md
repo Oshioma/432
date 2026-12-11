@@ -1011,3 +1011,19 @@ Status: done.
 - With notes selected, a click on empty grid (or past the clip's end) only deselects them and adds no note. The next click adds one.
 - Clicking a note that's already selected deletes it, so a note you've just made goes with one more click. An unselected note is selected by the first click and deleted by the second.
 - In a box-selected group, a click picks just that note. Dragging still moves notes, a tiny jiggle counts as a click, and double-click and right-click still delete.
+
+## Stage 37 — Timeline navigation: wheel zoom, zoom to fit, Follow modes
+
+Status: done.
+
+- **Zoom with the wheel or a pinch:** Ctrl/Cmd + scroll, or a trackpad pinch, zooms the timeline around the pointer, so the beat under it stays put. A plain scroll or two-finger swipe still scrolls. The − and + buttons zoom around the middle of the view.
+- **Zoom to fit:** Shift+Z or the ⤢ button fits the selected clips to the view and scrolls their tracks into sight. With nothing selected, it fits the whole song.
+- **Follow** (menu by the zoom buttons, or Shift+F):
+  - Page (the default) turns the page when the playhead reaches the edge.
+  - Smooth keeps the playhead a third of the way in and scrolls the song under it.
+  - Off leaves the view alone, so you can work elsewhere while it plays.
+  - Shift+F flips between Off and the last mode you used. The choice is remembered on this device.
+  - On phones the menu is hidden and it follows by page.
+- The shortcuts use Shift because plain Z and F are musical-typing keys. They're listed in the Help (?) dialog.
+- To make room in the ruler corner, the snap menu shows just its value (e.g. “1/16”); its tooltip says what it is.
+- Checks: scripts/stages/35.cjs.

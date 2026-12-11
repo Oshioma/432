@@ -267,6 +267,9 @@ export function HelpDialog() {
         <tr><td><kbd>←</kbd> <kbd>→</kbd> (<kbd>⇧</kbd>)</td><td>Move the playhead by a bar (by a beat)</td></tr>
         <tr><td><kbd>M</kbd> · <kbd>⇧ M</kbd></td><td>Metronome · show/hide the mixer</td></tr>
         <tr><td><kbd>L</kbd></td><td>Loop on/off (when ⌨ Keys is off)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + scroll · pinch</td><td>Zoom the timeline around the pointer</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Zoom to fit: the selected clips, or the whole song</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>F</kbd></td><td>Follow playback on/off (Page or Smooth in the menu by the zoom buttons)</td></tr>
         <tr><td><kbd>Q</kbd></td><td>Quantise selected notes (or the whole selected MIDI clip) to 1/16</td></tr>
         <tr><td><kbd>?</kbd></td><td>This help</td></tr>
         <tr><td>Alt-drag</td><td>Copy clips or notes while dragging</td></tr>

@@ -39,12 +39,28 @@ export interface UIState {
   libraryOpen: boolean;
   /** phones: which full-screen view is showing (the Library is libraryOpen; the Mixer is the editor on its Mixer tab) */
   mobileView: 'song' | 'edit';
+  /** the timeline during playback: turns a page when the playhead reaches the edge, scrolls smoothly under it, or stays put */
+  follow: FollowMode;
+}
+export type FollowMode = 'page' | 'smooth' | 'off';
+const savedFollow = (): FollowMode => { try { const v = localStorage.getItem('432.follow'); return v === 'smooth' || v === 'off' ? v : 'page'; } catch { return 'page'; } };
+/** Set how the timeline follows playback (remembered on this device); Shift+F flips between off and the last way it followed. */
+export function setFollow(f: FollowMode) {
+  ui.set({ follow: f });
+  try { localStorage.setItem('432.follow', f); if (f !== 'off') localStorage.setItem('432.followOn', f); } catch { /* private mode */ }
+}
+export function toggleFollow() {
+  let on: FollowMode = 'page';
+  try { on = localStorage.getItem('432.followOn') === 'smooth' ? 'smooth' : 'page'; } catch { /* */ }
+  setFollow(ui.get().follow === 'off' ? on : 'off');
+  toast(ui.get().follow === 'off' ? 'Follow off — the timeline stays put while playing (Shift+F)' : `Follow on — ${ui.get().follow === 'smooth' ? 'scrolls smoothly' : 'turns the page'} with the playhead (Shift+F)`, 'info', 2500);
 }
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
   exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
   drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, mobileView: 'song',
+  follow: savedFollow(),
 });
 
 export interface Toast { id: number; kind: 'info' | 'error' | 'ok'; text: string }

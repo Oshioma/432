@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { commit, projectStore } from '../store/projectStore';
-import { ui } from '../store/ui';
+import { ui, setFollow, type FollowMode } from '../store/ui';
 import * as C from '../app/controller';
 import { clipStretch } from '../core/audioSpec';
 import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimClipStart, duplicateClip } from '../core/project';
@@ -127,7 +127,7 @@ export function Arrangement() {
   const project = useStore(projectStore, (s) => s.project);
   const sel = useStore(ui, (s) => ({ ids: s.selectedClipIds, track: s.selectedTrackId, ppb: s.pxPerBeat, snap: s.snap, auto: s.showAutomation }));
   const headerW = useHeaderW();
-  const snapWord = useIsPhone() ? '' : 'Snap: ';
+  const snapWord = ''; // the corner is full: the menu's tooltip says it's the grid snap
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -146,6 +146,66 @@ export function Arrangement() {
     const bar = project.beatsPerBar;
     return Math.ceil(Math.max(projectEndBeat(project) + bar * 8, 64, project.loop.end + bar * 2) / bar) * bar;
   }, [project]);
+  // ---- zoom: Ctrl/Cmd + wheel or a trackpad pinch zooms around the pointer; the − / + buttons around the middle;
+  // Shift+Z or Fit zooms to the selected clips (or the whole song). The beat under the pointer stays put.
+  const anchor = useRef<{ beat: number; px: number } | null>(null);
+  const nav = useRef({ project, headerW, ids: sel.ids, tops: [] as number[] });
+  nav.current.project = project; nav.current.headerW = headerW; nav.current.ids = sel.ids;
+  const clampZ = (z: number) => Math.max(6, Math.min(200, z));
+  const zoomTo = (next: number, aroundClientX?: number) => {
+    const el = scrollRef.current, cur = ui.get().pxPerBeat, hw = nav.current.headerW;
+    next = clampZ(next);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const px = aroundClientX != null ? Math.max(0, aroundClientX - r.left - hw) : (el.clientWidth - hw) / 2;
+      const beat = anchor.current ? anchor.current.beat + (px - anchor.current.px) / cur : (el.scrollLeft + px) / cur;
+      anchor.current = { beat, px };
+    }
+    if (next !== cur) ui.set({ pxPerBeat: next }); else anchor.current = null;
+  };
+  useLayoutEffect(() => {
+    const el = scrollRef.current, a = anchor.current;
+    if (!el || !a) return;
+    anchor.current = null;
+    el.scrollLeft = Math.max(0, a.beat * sel.ppb - a.px);
+  }, [sel.ppb]);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return; // plain wheel / two-finger swipe still scrolls
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      zoomTo(ui.get().pxPerBeat * Math.exp(-dy * 0.0025), e.clientX);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!project]);
+  useEffect(() => {
+    const fit = () => {
+      const { project: p, ids, headerW: hw, tops: tp } = nav.current, el = scrollRef.current;
+      if (!p || !el) return;
+      const picked = p.clips.filter((c) => ids.includes(c.id));
+      const b0 = picked.length ? Math.min(...picked.map((c) => c.start)) : 0;
+      const b1 = picked.length ? Math.max(...picked.map((c) => c.start + c.length)) : Math.max(projectEndBeat(p), p.beatsPerBar * 4);
+      const next = clampZ((el.clientWidth - hw - 32) / Math.max(1, b1 - b0));
+      anchor.current = { beat: b0, px: 16 };
+      if (next !== ui.get().pxPerBeat) ui.set({ pxPerBeat: next });
+      else { el.scrollLeft = Math.max(0, b0 * next - 16); anchor.current = null; }
+      // and bring the selected clips' tracks into view
+      if (picked.length) {
+        const rows = picked.map((c) => p.tracks.findIndex((t) => t.id === c.trackId)).filter((i) => i >= 0);
+        const y0 = tp[Math.min(...rows)], y1 = tp[Math.max(...rows) + 1];
+        if (y0 != null && y1 != null && (y0 < el.scrollTop + RULER_H + SECTION_H || y1 > el.scrollTop + el.clientHeight)) el.scrollTop = Math.max(0, y0 - RULER_H - SECTION_H - 8);
+      } else el.scrollTop = 0;
+    };
+    window.addEventListener('432:zoom-fit', fit);
+    return () => window.removeEventListener('432:zoom-fit', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const follow = useStore(ui, (s) => s.follow);
+
   if (!project) return <div className="arrange" />;
   const ppb = sel.ppb;
   const width = totalBeats * ppb;
@@ -160,6 +220,7 @@ export function Arrangement() {
   // track rows can be followed by automation lanes, so rows have varying heights
   const tops: number[] = [];
   { let y = RULER_H + SECTION_H; for (const t of project.tracks) { tops.push(y); y += TRACK_H + visibleLanes(t, !!sel.auto[t.id]).length * AUTO_H; } tops.push(y); }
+  nav.current.tops = tops;
   const trackIndexFromClientY = (clientY: number) => {
     const el = scrollRef.current!;
     const r = el.getBoundingClientRect();
@@ -396,12 +457,17 @@ export function Arrangement() {
         {reorder && <div className="track-drop" data-testid="track-drop" style={{ top: tops[reorder.to] - 2 }} />}
         <div className="ruler">
           <div className="corner">
-            <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap">
+            <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap: where clips land when you drag them">
               <option value={4}>{snapWord}bar</option><option value={1}>{snapWord}beat</option><option value={0.5}>{snapWord}1/8</option>
               <option value={0.25}>{snapWord}1/16</option><option value={0}>{snapWord}off</option>
             </select>
-            <button className="ghost" title="Zoom out" onClick={() => ui.set({ pxPerBeat: Math.max(6, ppb / 1.4) })}>−</button>
-            <button className="ghost" title="Zoom in" onClick={() => ui.set({ pxPerBeat: Math.min(200, ppb * 1.4) })}>+</button>
+            <button className="ghost" title="Zoom out (or Ctrl/Cmd + scroll, or pinch)" data-testid="zoom-out" onClick={() => zoomTo(ppb / 1.4)}>−</button>
+            <button className="ghost" title="Zoom in (or Ctrl/Cmd + scroll, or pinch)" data-testid="zoom-in" onClick={() => zoomTo(ppb * 1.4)}>+</button>
+            <button className="ghost" title="Zoom to fit: the selected clips, or the whole song (Shift+Z)" data-testid="zoom-fit" onClick={() => window.dispatchEvent(new CustomEvent('432:zoom-fit'))}>⤢</button>
+            <select className="followsel" data-testid="follow-mode" value={follow} onChange={(e) => setFollow(e.target.value as FollowMode)}
+              title="Follow playback — Page: turns the page at the edge · Smooth: scrolls under the playhead · Off: stays put so you can work elsewhere (Shift+F)">
+              <option value="page">⇥ Page</option><option value="smooth">⇥ Smooth</option><option value="off">⇥ Off</option>
+            </select>
           </div>
           <div className="scale" style={{ width }} onPointerDown={onRulerDown} data-testid="ruler">
             <div className="loopbar" title="Drag to set the loop region">
@@ -460,13 +526,15 @@ function Playhead({ ppb }: { ppb: number }) {
   const headerW = useHeaderW();
   const beat = useStore(ui, (s) => s.playhead);
   const playing = useStore(ui, (s) => s.playing);
+  const follow = useStore(ui, (s) => s.follow);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!playing || !ref.current) return;
+    if (!playing || !ref.current || follow === 'off') return;
     const sc = ref.current.closest('.arrange') as HTMLDivElement | null;
     if (!sc) return;
     const x = headerW + beat * ppb;
-    if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + headerW) sc.scrollLeft = Math.max(0, x - headerW - 40);
-  }, [beat, playing, ppb]);
+    if (follow === 'smooth') sc.scrollLeft = Math.max(0, x - headerW - (sc.clientWidth - headerW) * 0.3); // the playhead rides a third of the way in
+    else if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + headerW) sc.scrollLeft = Math.max(0, x - headerW - 40);
+  }, [beat, playing, ppb, follow]);
   return <div ref={ref} className="playhead" style={{ left: headerW + beat * ppb }} />;
 }

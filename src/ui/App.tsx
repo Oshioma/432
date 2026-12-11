@@ -3,7 +3,7 @@ import { ExportDialog, MidiTuningDialog } from './ExportDialog';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit } from '../store/projectStore';
-import { ui, toasts } from '../store/ui';
+import { ui, toasts, toggleFollow } from '../store/ui';
 import { syncStore } from '../cloud/sync';
 import * as C from '../app/controller';
 import { TopBar } from './TopBar';
@@ -54,6 +54,9 @@ function useShortcuts() {
         return;
       }
       if (e.code === 'Slash' && e.shiftKey) { ui.set({ dialog: 'help' }); return; }
+      // navigation (Shift, so they don't clash with musical typing): zoom to fit, follow playback on/off
+      if (e.code === 'KeyZ' && e.shiftKey) { e.preventDefault(); window.dispatchEvent(new CustomEvent('432:zoom-fit')); return; }
+      if (e.code === 'KeyF' && e.shiftKey) { e.preventDefault(); toggleFollow(); return; }
       if (e.code === 'KeyM' && e.shiftKey) { ui.set({ editorTab: st.editorTab === 'mixer' ? 'clip' : 'mixer' }); return; }
       if (e.code === 'KeyM') { C.setMetronome(!st.metronome); return; }
       if (e.code === 'KeyQ') { C.quantizeSelection(); return; }
