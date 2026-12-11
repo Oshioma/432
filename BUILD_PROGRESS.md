@@ -1046,3 +1046,10 @@ Status: done.
   - Esc or a click anywhere else hands the arrows back to the playhead.
 - Browsing loads quietly, with no toast for each one: the menu shows which pattern is on. Undo still steps back through them.
 - Checks: added to scripts/stages/31.cjs.
+
+### Stage 34e — Browse drum kits with ◀ ▶ and the arrow keys
+
+- The Kit menu gets the same ◀ ▶ buttons, stepping through built-in kits then My kits and wrapping round.
+- After picking a kit from the menu or with ◀ ▶, the arrow keys browse kits, with the same gold outline and hint. Esc or a click elsewhere stops. Kit and pattern browsing share the arrow keys: whichever you used last owns them.
+- Recorded kits load their files first, so a quick run of presses could finish out of order. `setDrumKit` now keeps only the newest choice per track.
+- Checks: added to scripts/stages/31.cjs.

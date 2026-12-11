@@ -299,10 +299,23 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   // which pattern this clip is on (shown ticked in the Patterns menu; “edited” once you change a step)
   const here = clip ? C.clipPattern(clip, pads) : null;
   const mark = (id: string, label: string) => (here?.id === id ? `✓ ${label}${here.edited ? ' (edited)' : ''}` : label);
+  const ref = kitRefOf(track);
+  const mine = kit?.libraryId ? myKits.find((k) => k.id === kit.libraryId) : undefined;
+  const kitOk = !!DRUM_KITS[ref] || !!mine;
   // ◀ ▶ browse the patterns in menu order (yours, then each genre), wrapping round; after choosing one, ← → do the same
   // until you click elsewhere or press Esc
   const patOrder = [...myPatterns.map((x) => x.id), ...BUILTIN_PATTERNS.map((x) => x.id)];
-  const [browsing, setBrowsing] = useState(false);
+  const [browsing, setBrowsing] = useState<null | 'kit' | 'pattern'>(null);
+  const kitRowRef = useRef<HTMLDivElement>(null);
+  // the Kit menu in order (built-in kits, then yours); ◀ ▶ and, after choosing, ← → step through it the same way
+  const kitOrder = [...Object.keys(DRUM_KITS), ...myKits.map((k) => `my:${k.id}`)];
+  const stepKit = (dir: 1 | -1) => {
+    const { kitOrder: order, kitNow } = browseRef.current;
+    if (!order.length) return;
+    const i = order.indexOf(kitNow);
+    void C.setDrumKit(track.id, order[i < 0 ? (dir > 0 ? 0 : order.length - 1) : (i + dir + order.length) % order.length]);
+    setBrowsing('kit');
+  };
   const patRowRef = useRef<HTMLDivElement>(null);
   const stepPattern = (dir: 1 | -1) => {
     const { here: h, clip: c, patOrder: order } = browseRef.current;
@@ -310,28 +323,27 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
     const i = h ? order.indexOf(h.id) : -1;
     const next = order[i < 0 ? (dir > 0 ? 0 : order.length - 1) : (i + dir + order.length) % order.length];
     C.loadPattern(track.id, next, c?.id, true);
-    setBrowsing(true);
+    setBrowsing('pattern');
   };
-  const browseRef = useRef({ here, clip, patOrder, stepPattern });
-  browseRef.current = { here, clip, patOrder, stepPattern };
+  const kitNow = kitOk ? ref : '';
+  const browseRef = useRef({ here, clip, patOrder, stepPattern, kitOrder, kitNow, stepKit });
+  browseRef.current = { here, clip, patOrder, stepPattern, kitOrder, kitNow, stepKit };
   useEffect(() => {
     if (!browsing) return;
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, [contenteditable=true]') || ui.get().dialog || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); browseRef.current.stepPattern(1); }
-      else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); browseRef.current.stepPattern(-1); }
-      else if (e.code === 'Escape') { e.stopImmediatePropagation(); setBrowsing(false); }
+      const go = browsing === 'kit' ? browseRef.current.stepKit : browseRef.current.stepPattern;
+      if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); go(1); }
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); go(-1); }
+      else if (e.code === 'Escape') { e.stopImmediatePropagation(); setBrowsing(null); }
     };
-    const away = (e: PointerEvent) => { if (!patRowRef.current?.contains(e.target as Node)) setBrowsing(false); };
+    const away = (e: PointerEvent) => { const row = browsing === 'kit' ? kitRowRef.current : patRowRef.current; if (!row?.contains(e.target as Node)) setBrowsing(null); };
     window.addEventListener('keydown', key, true); // before the playhead's arrow keys
     window.addEventListener('pointerdown', away, true);
     return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', away, true); };
   }, [browsing]);
-  useEffect(() => { setBrowsing(false); }, [track.id]);
-  const ref = kitRefOf(track);
-  const mine = kit?.libraryId ? myKits.find((k) => k.id === kit.libraryId) : undefined;
-  const kitOk = !!DRUM_KITS[ref] || !!mine;
+  useEffect(() => { setBrowsing(null); }, [track.id]);
   const edited = isKitEdited(track);
   const hasEdits = (r: string) => (r === ref ? edited : !!track.drums!.kitEdits?.[r]);
   const slicerOpen = slicerPref ?? !!track.drums!.slicer;
@@ -345,9 +357,9 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   const choose = (i: number) => { ui.set({ drumPad: i }); void getEngine().noteOn(track.id, i, 0.9); };
   return (
     <div className="drumspage" data-testid="drums-page">
-      <div className="kitbar">
+      <div className={`kitbar ${browsing === 'kit' ? 'browsing' : ''}`} ref={kitRowRef}>
         <label className="row">Kit
-          <select data-testid="kit-select" value={kitOk ? ref : ''} onChange={(e) => { if (e.target.value) void C.setDrumKit(track.id, e.target.value); }}
+          <select data-testid="kit-select" value={kitOk ? ref : ''} onChange={(e) => { if (e.target.value) { void C.setDrumKit(track.id, e.target.value); setBrowsing('kit'); e.target.blur(); } }}
             title="Switching kits keeps your edits: choose a kit again to get them back">
             {!kitOk && <option value="">{kit?.name ?? 'Choose a kit…'}</option>}
             {Object.keys(DRUM_KITS).map((k) => <option key={k} value={k}>{k}{hasEdits(k) ? ' · edited' : ''}</option>)}
@@ -358,6 +370,9 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
             )}
           </select>
         </label>
+        <button className="ghost patnav" data-testid="kit-prev" title="Previous kit (← once you've picked one)" onClick={() => stepKit(-1)}>◀</button>
+        <button className="ghost patnav" data-testid="kit-next" title="Next kit (→ once you've picked one)" onClick={() => stepKit(1)}>▶</button>
+        {browsing === 'kit' && <span className="faint small" data-testid="kit-browse-hint">← → to browse · Esc to stop</span>}
         {edited && (
           <button className="ghost" data-testid="kit-reset" title={`Put every drum back to “${mine?.name ?? ref}” as it comes (Undo brings your edits back)`}
             onClick={() => void C.setDrumKit(track.id, ref, true)}>Reset kit</button>
@@ -427,13 +442,13 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
               </label>
             </div>
           )}
-          <div className={`row small patterns ${browsing ? 'browsing' : ''}`} data-testid="patterns" ref={patRowRef}>
+          <div className={`row small patterns ${browsing === 'pattern' ? 'browsing' : ''}`} data-testid="patterns" ref={patRowRef}>
             <span className="faint">Patterns</span>
             {clip && <button className="ghost" data-testid="pattern-save-as" title="Save this clip's steps (soft hits too) and swing to My patterns — usable in any project, with any kit"
               onClick={() => { const n = window.prompt('Name for this pattern', clip.name || 'My pattern'); if (n !== null) void C.savePatternAs(clip.id, n); }}>Save pattern as…</button>}
             <select data-testid="pattern-load" value={here?.id ?? ''} data-current={here ? `${here.name}${here.edited ? ' (edited)' : ''}` : ''}
               title={clip ? 'Load a pattern into this clip: yours, or a built-in one by genre (Undo puts the old steps back)' : 'Load a pattern (yours, or a built-in one by genre) into a new one-bar clip at the playhead'}
-              onChange={(e) => { if (e.target.value) { C.loadPattern(track.id, e.target.value, clip?.id); setBrowsing(true); e.target.blur(); } }}>
+              onChange={(e) => { if (e.target.value) { C.loadPattern(track.id, e.target.value, clip?.id); setBrowsing('pattern'); e.target.blur(); } }}>
               <option value="">{clip ? 'Load into this clip…' : 'Load into a new clip…'}</option>
               {myPatterns.length > 0 && <optgroup label="My patterns">{myPatterns.map((x) => <option key={x.id} value={x.id}>{mark(x.id, x.name)}</option>)}</optgroup>}
               {BUILTIN_GENRES.map((g) => (
@@ -444,7 +459,7 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
             </select>
             <button className="ghost patnav" data-testid="pattern-prev" title="Previous pattern (← once you've picked one)" onClick={() => stepPattern(-1)}>◀</button>
             <button className="ghost patnav" data-testid="pattern-next" title="Next pattern (→ once you've picked one)" onClick={() => stepPattern(1)}>▶</button>
-            {browsing && <span className="faint" data-testid="pattern-browse-hint">← → to browse · Esc to stop</span>}
+            {browsing === 'pattern' && <span className="faint" data-testid="pattern-browse-hint">← → to browse · Esc to stop</span>}
             {here?.edited && clip && <button className="ghost" data-testid="pattern-reset" title={`Put this clip back to “${here.name}” as it loaded (Undo brings your edits back)`}
               onClick={() => C.loadPattern(track.id, here.id, clip.id)}>↺ Back to {here.name}</button>}
             {myPatterns.length > 0 && (

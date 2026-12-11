@@ -74,6 +74,24 @@ stages[31] = async (browser) => {
     nav.next === 'Steppers' && nav.right === 'Rockers' && nav.left === 'Steppers' && nav.prev === 'One Drop' && nav.wrap === 'Jump Up' && nav.hint && nav.afterEsc === 'Jump Up' && nav.phMoved && nav.clips === 1,
     JSON.stringify(nav));
 
+  // the Kit menu gets the same ◀ ▶ and arrow keys
+  const kitOpts = await page.$$eval('[data-testid=kit-select] option', (o) => o.map((x) => x.value).filter(Boolean));
+  const kitVal = () => H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); return t.drums.kit?.libraryId ? `my:${t.drums.kit.libraryId}` : t.drums.kit?.name; });
+  const kstep = async (fn) => { const b = await kitVal(); await fn(); await page.waitForFunction((b) => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); return (t.drums.kit?.name) !== b; }, b, { timeout: 15000 }).catch(() => {}); return kitVal(); };
+  await page.selectOption('[data-testid=kit-select]', kitOpts[0]);
+  await page.waitForFunction((k) => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.kit?.name === k, kitOpts[0], { timeout: 15000 });
+  const kn = { next: await kstep(() => page.click('[data-testid=kit-next]')) };
+  kn.right = await kstep(() => page.keyboard.press('ArrowRight'));
+  kn.left = await kstep(() => page.keyboard.press('ArrowLeft'));
+  kn.prev = await kstep(() => page.click('[data-testid=kit-prev]'));
+  kn.wrap = await kstep(() => page.click('[data-testid=kit-prev]'));
+  kn.hint = await page.isVisible('[data-testid=kit-browse-hint]');
+  await page.keyboard.press('Escape'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
+  kn.afterEsc = await kitVal();
+  ok('Kits: ◀ ▶ step through the Kit menu, → ← too once one is picked, ◀ from the first wraps to the last; Esc stops',
+    kn.next === kitOpts[1] && kn.right === kitOpts[2] && kn.left === kitOpts[1] && kn.prev === kitOpts[0] && kn.wrap === kitOpts.at(-1) && kn.hint && kn.afterEsc === kitOpts.at(-1),
+    JSON.stringify({ kn, kitOpts }));
+
   // every built-in loads and plays without errors
   const ids = await page.$$eval('[data-testid=pattern-load] optgroup option', (o) => o.map((x) => x.value));
   for (const id of ids) await page.selectOption('[data-testid=pattern-load]', id);

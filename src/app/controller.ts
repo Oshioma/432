@@ -1154,7 +1154,9 @@ function fitDrumRows(d: Project, trackId: string, n: number) {
  * Switch the drum track's kit: a built-in kit's name, or `my:<id>` for one of your saved kits. The kit you leave keeps
  * your edits (core/kitEdits); `original` = the kit as it comes.
  */
+const kitRequest: Record<string, number> = {}; // newest kit choice per track, so a slow load can't land after a later pick
 export async function setDrumKit(trackId: string, ref: string, original = false) {
+  const req = (kitRequest[trackId] = (kitRequest[trackId] ?? 0) + 1);
   const t0 = getProject().tracks.find((x) => x.id === trackId);
   const mine = ref.startsWith('my:') ? libItem(ref.slice(3)) : undefined;
   if (!t0?.drums || (!DRUM_KITS[ref] && !mine)) return;
@@ -1167,6 +1169,7 @@ export async function setDrumKit(trackId: string, ref: string, original = false)
     try { await Promise.all(recorded.map((s) => ensureSoundAudio(s))); }
     catch (e) { toast((e as Error).message, 'error', 6000); return; }
     finally { ui.set({ busy: null }); }
+    if (req !== kitRequest[trackId]) return; // a later choice (browsing with ◀ ▶ / arrows) wins
   }
   const restored = !original && !!t0.drums.kitEdits?.[ref];
   commit((d) => {
