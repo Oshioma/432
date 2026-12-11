@@ -64,7 +64,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     return { beat: (e.clientX - r.left + g.scrollLeft) / ppb, pitch: 127 - Math.floor((e.clientY - r.top + g.scrollTop) / ROW) };
   };
 
-  const beginDrag = (e: React.PointerEvent, ids: string[], mode: NDrag['mode'], coalesceKey?: string) => {
+  const beginDrag = (e: React.PointerEvent, ids: string[], mode: NDrag['mode'], coalesceKey?: string, onStill?: () => void) => {
     const p0 = pos(e);
     const copy = e.altKey && mode === 'move';
     let cur: NDrag = { mode, ids, dBeat: 0, dPitch: 0, dLen: 0, copy };
@@ -73,6 +73,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     const anchor = notes0[0];
     const mm = (ev: MouseEvent) => {
       const p = pos(ev);
+      if (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 4) return; // a click, not a drag
       moved = true;
       if (mode === 'move') {
         const nb = snapB(anchor.start + (p.beat - p0.beat));
@@ -93,7 +94,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
       window.removeEventListener('pointerup', mu);
       window.removeEventListener('pointercancel', mu);
       setDrag(null);
-      if (!moved) return;
+      if (!moved) { onStill?.(); return; }
       const minLen = snapV || 1 / 32;
       if (cur.copy) {
         const copies = notes0.map((n) => ({ ...n, id: uid('n'), start: n.start + cur.dBeat, pitch: n.pitch + cur.dPitch }));
@@ -127,7 +128,7 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
   const onGridDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || e.target !== e.currentTarget) return;
     const p = pos(e);
-    if (p.pitch < 0 || p.pitch > 127 || p.beat >= clip.length) return;
+    if (p.pitch < 0 || p.pitch > 127 || p.beat >= clip.length) { if (!e.shiftKey) ui.set({ selectedNoteIds: [] }); return; } // past the clip: just let go
     if (e.altKey || e.pointerType === 'touch') { // draw a note, and drag right to stretch it
       const n = addNoteAt(p), key = `new-${n.id}`, x0 = e.clientX;
       const mm = (ev: PointerEvent) => {
@@ -163,7 +164,12 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     const mu = () => {
       window.removeEventListener('pointermove', mm); window.removeEventListener('pointerup', mu); window.removeEventListener('pointercancel', mu);
       setBox(null);
-      if (!moved) { if (add && before.length) ui.set({ selectedNoteIds: before }); else addNoteAt(p); }
+      if (moved) return;
+      // a click away from a selection lets go of it (no new note); with nothing selected, a click adds a note
+      const live = before.filter((id) => clip.notes.some((n) => n.id === id));
+      if (add && live.length) ui.set({ selectedNoteIds: live });
+      else if (live.length) ui.set({ selectedNoteIds: [] });
+      else addNoteAt(p);
     };
     window.addEventListener('pointermove', mm); window.addEventListener('pointerup', mu); window.addEventListener('pointercancel', mu);
   };
@@ -193,15 +199,20 @@ export function PianoRoll({ clip, track }: { clip: MidiClip; track: Track }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Clicking a note (no drag) selects it; clicking it again while it is the selected one deletes it — so a note you
+  // just made goes with one more click. In a selected group, a click picks just that note. Dragging still moves.
   const onNoteDown = (e: React.PointerEvent, n: MidiNote, resize: boolean) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    const soleSelected = selected.length === 1 && selected[0] === n.id;
+    const inGroup = selected.length > 1 && selected.includes(n.id);
     let ids = selected;
     if (e.shiftKey) ids = ids.includes(n.id) ? ids.filter((i) => i !== n.id) : [...ids, n.id];
     else if (!ids.includes(n.id)) ids = [n.id];
     ui.set({ selectedNoteIds: ids });
-    if (!resize) audition(n.pitch, n.velocity / 127);
-    if (ids.includes(n.id)) beginDrag(e, resize ? [n.id, ...ids.filter((i) => i !== n.id)] : [n.id, ...ids.filter((i) => i !== n.id)], resize ? 'resize' : 'move');
+    if (!resize && !soleSelected) audition(n.pitch, n.velocity / 127);
+    const still = resize || e.shiftKey ? undefined : soleSelected ? () => deleteNote(n.id) : inGroup ? () => ui.set({ selectedNoteIds: [n.id] }) : undefined;
+    if (ids.includes(n.id)) beginDrag(e, [n.id, ...ids.filter((i) => i !== n.id)], resize ? 'resize' : 'move', undefined, still);
   };
 
   const deleteNote = (id: string) => { update((c) => { c.notes = c.notes.filter((x) => x.id !== id); }); ui.set({ selectedNoteIds: selected.filter((x) => x !== id) }); };

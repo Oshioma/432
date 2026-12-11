@@ -47,15 +47,36 @@ stages[33] = async (browser) => {
   // a plain click on empty space adds a note (selected); Alt-drag draws a longer one
   const g = await page.locator('[data-testid=piano-grid]').boundingBox();
   const empty = { x: D.x - 2 * D.width, y: D.y + 4 * D.height };
+  // with notes selected, a click on empty grid only lets go of them; the next click adds a note
+  await page.mouse.click(empty.x, empty.y);
+  const away = { n: Object.keys(await notes()).length, sel: (await H(page, () => window.__432.ui.get().selectedNoteIds)).length };
   await page.mouse.click(empty.x, empty.y);
   const n4 = await notes(), s4 = (await H(page, () => window.__432.ui.get().selectedNoteIds)).length;
+  // click the new (selected) note again: it goes; make it again for the next checks
+  const made = await H(page, () => window.__432.ui.get().selectedNoteIds[0]);
+  const nb = await page.locator('[data-testid=piano-grid] .note.sel').boundingBox();
+  await page.mouse.click(nb.x + 3, nb.y + nb.height / 2);
+  const gone = await H(page, (id) => !window.__432.getProject().clips.find((c) => c.id === 'clp_pr').notes.some((n) => n.id === id), made);
+  // an unselected note: the first click selects it, the second deletes it
+  await page.mouse.click(empty.x, empty.y); // nothing selected now → adds
+  await page.mouse.click(empty.x, empty.y + 2 * D.height); // an empty spot inside the clip: lets go of it
+  const lone = await H(page, () => window.__432.getProject().clips.find((c) => c.id === 'clp_pr').notes.at(-1).id);
+  const lb = await page.locator('[data-testid=piano-grid] .note').last().boundingBox();
+  await page.mouse.click(lb.x + 3, lb.y + lb.height / 2);
+  const firstClick = await H(page, (id) => ({ sel: window.__432.ui.get().selectedNoteIds.join() === id, there: window.__432.getProject().clips.find((c) => c.id === 'clp_pr').notes.some((n) => n.id === id) }), lone);
+  await page.mouse.click(lb.x + 3, lb.y + lb.height / 2);
+  const secondClick = await H(page, (id) => window.__432.getProject().clips.find((c) => c.id === 'clp_pr').notes.some((n) => n.id === id), lone);
+  ok('Clicking empty grid with notes selected only deselects (no new note); a note you just made goes with one more click; an unselected note: first click selects, second deletes',
+    away.n === 4 && away.sel === 0 && Object.keys(n4).length === 5 && s4 === 1 && gone && firstClick.sel && firstClick.there && !secondClick,
+    JSON.stringify({ away, n4: Object.keys(n4).length, s4, gone, firstClick, secondClick }));
+  await page.mouse.click(empty.x, empty.y); // add it back: 5 notes, selected
   await page.keyboard.down('Alt');
   await page.mouse.move(empty.x, empty.y + 3 * D.height); await page.mouse.down(); await page.mouse.move(empty.x + 4 * D.width, empty.y + 3 * D.height, { steps: 5 }); await page.mouse.up();
   await page.keyboard.up('Alt');
   const n5 = await notes();
   const longest = Math.max(...Object.values(n5).map((v) => parseFloat(v.split('/')[1])));
-  ok('Shift + drag adds to the selection; a click on empty grid still adds a note; Alt + drag draws a note and stretches it',
-    s3 === 'abcd' && Object.keys(n4).length === 5 && s4 === 1 && Object.keys(n5).length === 6 && longest > 0.5 && g.width > 0, JSON.stringify({ s3, count4: Object.keys(n4).length, s4, count5: Object.keys(n5).length, longest }));
+  ok('Shift + drag adds to the selection; Alt + drag draws a note and stretches it',
+    s3 === 'abcd' && Object.keys(n5).length === 6 && longest > 0.5 && g.width > 0, JSON.stringify({ s3, count4: Object.keys(n4).length, s4, count5: Object.keys(n5).length, longest }));
 
   // box-select everything and Delete removes only the notes (the clip stays)
   const D2 = await box(3); // start inside the clip's 4 beats (past them the grid is not the clip's)

@@ -1005,3 +1005,9 @@ Status: done.
 - The track's clips, mixer strip, effects and automation go with it. Each move is one Undo step.
 - A plain click still just selects the track.
 - Code: `moveTrack` in src/app/controller.ts and `startTrackMove` in src/ui/Arrangement.tsx. Checks: scripts/stages/34.cjs.
+
+### Stage 35c — Piano roll clicks
+
+- With notes selected, a click on empty grid (or past the clip's end) only deselects them and adds no note. The next click adds one.
+- Clicking a note that's already selected deletes it, so a note you've just made goes with one more click. An unselected note is selected by the first click and deleted by the second.
+- In a box-selected group, a click picks just that note. Dragging still moves notes, a tiny jiggle counts as a click, and double-click and right-click still delete.
