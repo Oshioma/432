@@ -601,6 +601,17 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .synthsounds.browsing .soundpad.kept, .synthsounds.browsing [aria-current=true] { outline: 1px solid var(--accent, #e8b04a); }
 /* Effects tab: two rows of round knobs */
 .effects { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px; }
+.fxbody { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; }
+.fxknobs { display: flex; flex-direction: column; gap: 10px; }
+.fxpresets { display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px; min-width: 0; }
+.fxpreset-name { min-width: 150px; text-align: center; font-weight: 600; color: var(--gold2); }
+.fxpreset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.fxpreset { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 9px; text-align: left; border-radius: 8px; background: var(--bg4); border: 1px solid var(--line2); }
+.fxpreset b { font-size: 12.5px; }
+.fxpreset span { font-size: 10.5px; line-height: 1.25; color: var(--dim, #9aa3b5); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fxpreset:hover { border-color: var(--gold); }
+.fxpreset.on { background: #2a210d; border-color: var(--gold); color: var(--gold2); }
+@media (max-width: 700px) { .fxpreset-grid { grid-template-columns: repeat(2, 1fr); } .fxpreset span { display: none; } }
 .effects .fxrow { display: grid; grid-template-columns: repeat(4, minmax(72px, 110px)); gap: 14px 22px; }
 .rknob { display: flex; flex-direction: column; align-items: center; gap: 2px; user-select: none; }
 .rknob-dial { width: 56px; height: 56px; border-radius: 50%; cursor: ns-resize; touch-action: none; outline: none; }

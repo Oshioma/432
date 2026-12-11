@@ -22,7 +22,7 @@ test('synth libraries: 10 categories × 9 (Retro + Reggae, then Recorded), names
     }
   }
   expect(clash, 'names used twice').toEqual([]);
-  expect(seen.size).toBe(299 + 1 + 7 + 4 + 18 + 72);
+  expect(seen.size).toBe(299 + 1 + 7 + 4 + 18 + 102);
   for (const name of Object.keys(SYNTH_PRESETS)) {
     const s = SYNTH_FAMILIES.flatMap((f) => SYNTH_LIBRARIES[f].sounds).find((x) => x.key === name);
     expect(s?.params, name).toEqual(SYNTH_PRESETS[name]);
@@ -57,11 +57,11 @@ test('Lo-fi: one recording each, stretched over the keyboard', () => {
   }
 });
 
-test('Bells: 8 categories × 9 — recorded bells, gongs and struck metal between modelled ancient, temple, world and dream bells', () => {
+test('Bells: 11 categories — recorded bells, gongs and struck metal between modelled ancient, temple, world, dream, hand, chime and synth bells', () => {
   const l = SYNTH_LIBRARIES.bells;
-  expect(l.categories.map((c) => c.name)).toEqual(['Recorded Bells', 'Ancient Bells', 'Temples & Towers', 'World Bells', 'Recorded Gongs', 'World Gongs', 'Struck Metal', 'Dream Bells']);
-  for (const c of l.categories) expect(c.sounds.length, c.name).toBe(9);
-  expect(l.categories.filter((c) => /gong/i.test(c.name)).length).toBe(2);
+  expect(l.categories.map((c) => c.name)).toEqual(['Recorded Bells', 'Ancient Bells', 'Temples & Towers', 'World Bells', 'Recorded Gongs', 'World Gongs', 'Struck Metal', 'Dream Bells', 'Hand & Orchestral', 'Chimes & Gongs', 'Synth Bells']);
+  for (const c of l.categories) expect(c.sounds.length, c.name).toBe(l.categories.indexOf(c) < 8 ? 9 : 10);
+  expect(l.categories.filter((c) => /gong/i.test(c.name)).length).toBe(3);
   for (const c of l.categories) for (const s of c.sounds) {
     const recorded = c.name.startsWith('Recorded') || c.name === 'Struck Metal';
     if (recorded) {

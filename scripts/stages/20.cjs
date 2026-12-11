@@ -12,11 +12,11 @@ stages[20] = async (browser) => {
   const tabs = await page.$$eval('.editor-tabs .tab', (b) => b.map((x) => x.textContent.trim()));
   const parts = await H(page, () => ['kit-select', 'pad-sounds', 'step-0-0', 'pad-mute-0'].map((t) => !!document.querySelector(`[data-testid=${t}]`)));
   ok('A drum clip opens one Drums page: kit menu, pattern grid, M/S and the sound browser together; no separate Instrument tab',
-    tabs.join(',') === 'Drums,Mixer,Tuner' && parts.every(Boolean), `${tabs.join(' | ')} · ${parts}`);
+    tabs.join(',') === 'Drums,Effects,Mixer,Tuner' && parts.every(Boolean), `${tabs.join(' | ')} · ${parts}`);
 
   await H(page, () => { const H = window.__432; const t = H.getProject().tracks.find((x) => x.kind === 'drums'); H.ui.set({ selectedTrackId: t.id, editorTab: 'instrument' }); });
   const same = await H(page, () => !!document.querySelector('[data-testid=drums-page]') && [...document.querySelectorAll('.editor-tabs .tab')].map((x) => x.textContent.trim()).join(','));
-  ok('The old Instrument route for a drum track shows the same page', same === 'Drums,Mixer,Tuner', String(same));
+  ok('The old Instrument route for a drum track shows the same page', same === 'Drums,Effects,Mixer,Tuner', String(same));
 
   await page.click('[data-testid=padsel-1]');
   const head = await page.textContent('.drumside .drumhead b');

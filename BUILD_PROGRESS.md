@@ -1081,3 +1081,26 @@ Status: done.
   - Width adds side signal plus a short delayed copy of the middle, so mono sounds widen too. It is kept at about half the middle's level at full, so the sound stays solid in mono.
   - Crush is a bit-depth reduction (16 down to 3 bits). The Filter is a resonant low-pass from wide open down to 150 Hz.
 - Checks: scripts/stages/38.cjs. It renders each knob alone against all-off and confirms the change: level, brightness, stereo width, echoes.
+
+## Stage 41 — 73 effect presets, 30 more bells, 20 more drum patterns
+
+Status: done.
+
+- **Effects presets** (src/core/effectPresets.ts): 73 starting points for the eight knobs, in 9 categories:
+  - Space, Lo-fi & Grit, Filter, Width & Motion, Dub & Echo, Bass, Drums, Keys & Pads, Creative.
+  - They are modelled on the channel-effect presets common in DAW and groove-box browsers, written here, with no brand names.
+  - Category chips, a grid of preset buttons (each with a one-line description), and ◀ ▶ to step through them all.
+  - The panel shows which preset the knobs are on. Turning any knob after that shows “Custom”.
+  - Picking a preset sets all eight knobs (Delay and Reverb are the Mixer sends) as one Undo step.
+- **Bells**: 30 new modelled bells in three new categories, ten each. That makes 102 bells and gongs in 11 categories (75 modelled).
+  - Hand & Orchestral: tubular bell (strike note from modes 4–6 of a free bar), English handbell, handchime, crotale, glockenspiel bar, motor vibes, jingle harness, desk bell, bicycle bell, door chime.
+  - Chimes & Gongs: aluminium and bamboo wind chimes, drilbu, steel triangle, steel plate bell, agung, khong wong, wind gong, water gong, Burmese gong row.
+  - Synth Bells: FM bell, glass FM bell, tine bell, ring-mod bell, digital chime, chiptune bell, bell pad swell, shimmer bell, vapor bell, sine ping.
+  - No pitch bends that would end off the 432 grid.
+- **Drum patterns**: 20 more, in three new genres, for 92 patterns in 13 genres.
+  - Latin (7): Dembow, Son Clave Groove, Bossa Nova, Samba, Cumbia, Baile Funk, Salsa Cascara.
+  - Breaks & Electro (7): Electro Funk, Big Beat, Nu Skool Breaks, Miami Bass, UK Garage, Footwork, Amen-Style Break.
+  - Trip Hop & Lo-fi (6): Trip Hop, Lo-fi Study, Chillhop, Downtempo, Boom Bap Dust, Rainy Window.
+- Checks:
+  - tests/effectPresets.test.ts, tests/patternLibrary.test.ts, tests/synthSoundNames.test.ts.
+  - Stages 30 (102 bells; all 75 modelled ones render cleanly), 31 (92 patterns load and play), 38 (presets).

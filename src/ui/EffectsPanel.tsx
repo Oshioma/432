@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as C from '../app/controller';
 import type { MacroFx, Track, TrackFx } from '../core/types';
+import { EFFECT_PRESETS, EFFECT_PRESET_CATEGORIES, matchEffectPreset, type EffectPreset, type FxValues } from '../core/effectPresets';
 
 /**
  * The Effects tab: eight knobs in two rows, for any track (instruments, drums, audio), like the quick effects on a
@@ -35,8 +36,24 @@ function setValue(t: Track, k: Key, v: number) {
   }, `macro-${k}-${t.id}`); // a whole drag is one Undo step
 }
 
+const valuesOf = (fx: TrackFx | undefined): FxValues => ({
+  drive: valueOf(fx, 'drive'), crush: valueOf(fx, 'crush'), filter: valueOf(fx, 'filter'), reso: valueOf(fx, 'reso'),
+  chorus: valueOf(fx, 'chorus'), delay: valueOf(fx, 'delay'), reverb: valueOf(fx, 'reverb'), width: valueOf(fx, 'width'),
+});
+function applyPreset(t: Track, p: EffectPreset) {
+  const { delay, reverb, ...macro } = p.values;
+  C.setTrackFx(t.id, (fx) => { fx.macro = { ...macro }; fx.sendDelay = delay; fx.sendReverb = reverb; }); // one Undo step
+}
+
 export function EffectsPanel({ t }: { t: Track }) {
   const any = KNOBS.flat().some((k) => valueOf(t.fx, k.key) > 0);
+  const current = matchEffectPreset(valuesOf(t.fx));
+  const [cat, setCat] = useState(current?.category ?? EFFECT_PRESET_CATEGORIES[0]);
+  const step = (d: number) => {
+    const i = current ? EFFECT_PRESETS.indexOf(current) : d > 0 ? -1 : 0;
+    const p = EFFECT_PRESETS[(i + d + EFFECT_PRESETS.length) % EFFECT_PRESETS.length];
+    applyPreset(t, p); setCat(p.category);
+  };
   return (
     <div className="effects" data-testid="effects-panel">
       <div className="row small">
@@ -46,12 +63,37 @@ export function EffectsPanel({ t }: { t: Track }) {
         <button className="ghost" data-testid="effects-reset" disabled={!any}
           onClick={() => C.setTrackFx(t.id, (fx) => { fx.macro = { ...ZERO }; fx.sendDelay = 0; fx.sendReverb = 0; })}>All off</button>
       </div>
-      {KNOBS.map((row, r) => (
-        <div className="fxrow" key={r}>
-          {row.map((k) => <RotaryKnob key={k.key} label={k.label} title={`${k.label}: ${k.desc}`} value={valueOf(t.fx, k.key)} fmt={k.fmt ?? pct}
-            testid={`fx-${k.key}`} onChange={(v) => setValue(t, k.key, v)} />)}
+      <div className="fxbody">
+        <div className="fxknobs">
+          {KNOBS.map((row, r) => (
+            <div className="fxrow" key={r}>
+              {row.map((k) => <RotaryKnob key={k.key} label={k.label} title={`${k.label}: ${k.desc}`} value={valueOf(t.fx, k.key)} fmt={k.fmt ?? pct}
+                testid={`fx-${k.key}`} onChange={(v) => setValue(t, k.key, v)} />)}
+            </div>
+          ))}
         </div>
-      ))}
+        <div className="fxpresets" data-testid="fx-presets">
+          <div className="row small soundcats">
+            <span className="faint">Presets</span>
+            <button className="ghost patnav" data-testid="fxpreset-prev" title="Previous preset" aria-label="Previous preset" onClick={() => step(-1)}>◀</button>
+            <span className="fxpreset-name" data-testid="fxpreset-current">{current ? `${current.category} · ${current.name}` : any ? 'Custom' : 'None'}</span>
+            <button className="ghost patnav" data-testid="fxpreset-next" title="Next preset" aria-label="Next preset" onClick={() => step(1)}>▶</button>
+            <span className="faint">{EFFECT_PRESETS.length} presets · click one, then fine-tune with the knobs</span>
+          </div>
+          <div className="row small soundcats">
+            {EFFECT_PRESET_CATEGORIES.map((c) => (
+              <button key={c} className={`chip ${c === cat ? 'on' : ''} ${current?.category === c ? 'hasKept' : ''}`} data-testid={`fxcat-${c}`} onClick={() => setCat(c)}>{c}</button>
+            ))}
+          </div>
+          <div className="fxpreset-grid">
+            {EFFECT_PRESETS.filter((p) => p.category === cat).map((p) => (
+              <button key={p.id} className={`fxpreset ${current === p ? 'on' : ''}`} data-testid={`fxpreset-${p.id}`} title={p.desc} onClick={() => applyPreset(t, p)}>
+                <b>{p.name}</b><span>{p.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

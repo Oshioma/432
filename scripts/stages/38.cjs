@@ -68,5 +68,22 @@ stages[38] = async (browser) => {
   await H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); window.__432.ui.set({ selectedTrackId: t.id, selectedClipIds: [] }); });
   const drumTab = await page.isVisible('[data-testid=tab-effects]') && (await page.textContent('.effects b')).includes('Drums');
   ok('“All off” turns every knob off; drum tracks have the Effects tab too', cleared && rev0 === 0 && mixerRev === 0 && drumTab, JSON.stringify({ cleared, rev0, drumTab }));
+  // presets: categories, a click sets all eight knobs (one Undo step), ◀ ▶ browse, the knobs then show Custom
+  const cats = await page.$$eval('[data-testid^="fxcat-"]', (b) => b.map((x) => x.textContent));
+  await page.click('[data-testid="fxcat-Dub & Echo"]');
+  await page.click('[data-testid=fxpreset-dub-echo]');
+  const dub = await H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); return { ...t.fx.macro, delay: t.fx.sendDelay, reverb: t.fx.sendReverb }; });
+  const name1 = await page.textContent('[data-testid=fxpreset-current]');
+  const on1 = await page.getAttribute('[data-testid=fxpreset-dub-echo]', 'class');
+  await page.click('[data-testid=fxpreset-next]');
+  const name2 = await page.textContent('[data-testid=fxpreset-current]');
+  await page.keyboard.press('Control+z');
+  const name3 = await page.textContent('[data-testid=fxpreset-current]');
+  await page.locator('[data-testid=fx-drive]').focus(); await page.keyboard.press('ArrowUp');
+  const name4 = await page.textContent('[data-testid=fxpreset-current]');
+  ok('Presets: 9 categories, 73 presets; clicking “Dub Echo” sets all eight knobs and lights up; ▶ goes to the next one, Undo goes back, turning a knob makes it Custom',
+    cats.length === 9 && /73 presets/.test(await page.textContent('[data-testid=fx-presets]')) && Math.abs(dub.delay - 0.65) < 1e-6 && Math.abs(dub.filter - 0.3) < 1e-6 && Math.abs(dub.drive - 0.15) < 1e-6 && dub.reverb === 0.3
+      && name1 === 'Dub & Echo · Dub Echo' && /\bon\b/.test(on1) && name2 === 'Dub & Echo · Spring Dub' && name3 === name1 && name4 === 'Custom',
+    JSON.stringify({ cats, dub, name1, name2, name3, name4 }));
   ok('No page errors during Stage 38', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

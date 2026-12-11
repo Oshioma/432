@@ -434,6 +434,44 @@ const BELL_SYNTH: [string, SynthSound[]][] = [
     Bl('Toy Piano Rods', 'metal rods struck by tiny hammers', [[1, 1, 1.4], [2, 0.2, 0.8], [2.76, 0.35, 0.7], [5.4, 0.2, 0.4], [8.9, 0.1, 0.25]], { strike: 0.35, strikeTone: 8, release: 1 }),
     Bl('Deep Space Gong', 'an impossible gong: slow beats and a rising shimmer', [[0.5, 0.6, 20, 0.15], [1, 1, 18, 0.3], [1.73, 0.5, 14, 0.5, 1], [2.62, 0.4, 12, 0.8, 2], [3.81, 0.3, 10, 1.1, 3], [5.2, 0.2, 8, 0, 4]], { strike: 0.05, strikeTone: 1.5, release: 10, gain: 0.9 }),
   ]],
+  ['Hand & Orchestral', [
+    // a free bar's modes are 1 : 2.76 : 5.40 : 8.93 : 13.34 : 18.64; a tubular bell's strike note is heard from modes 4–6
+    Bl('Tubular Bell', 'orchestral chime tube struck at the top with a rawhide mallet', [[0.62, 0.15, 3], [1.21, 0.35, 4], [2, 1, 6], [2.99, 0.7, 4.5], [4.17, 0.45, 3.5], [5.5, 0.2, 2.5]], { strike: 0.3, strikeTone: 4, release: 5 }),
+    Bl('English Handbell', 'cast bronze handbell, tuned so its twelfth rings above the note', [[1, 1, 4], [3, 0.5, 2.2], [5.1, 0.15, 1.2], [6.8, 0.1, 0.8]], { strike: 0.2, strikeTone: 5, release: 4 }),
+    Bl('Handchime', 'aluminium tube handchime: softer and rounder than a handbell', [[1, 1, 3.5], [2.76, 0.18, 1.6], [5.4, 0.06, 0.8]], { strike: 0.08, strikeTone: 3, release: 3 }),
+    Bl('Crotale', 'small thick antique cymbal, tuned: a high pure ping that hangs', [[1, 1, 7], [2.4, 0.4, 4, 1.5], [4.6, 0.25, 2.5], [7.3, 0.1, 1.5]], { strike: 0.25, strikeTone: 6, release: 6 }),
+    Bl('Glockenspiel Bar', 'steel bar struck with a hard mallet', [[1, 1, 2.5], [2.76, 0.35, 1.2], [5.4, 0.15, 0.6]], { strike: 0.4, strikeTone: 8, release: 2.5 }),
+    Bl('Motor Vibes', 'vibraphone with its fans turning: a pulsing shimmer', [[1, 1, 4, 5.5], [4, 0.25, 1.5, 5.5], [10, 0.06, 0.6]], { strike: 0.12, strikeTone: 5, release: 3 }),
+    Bl('Jingle Harness', 'a strap of round jingle bells shaken once', [[1, 0.6, 0.35, 9], [1.12, 0.55, 0.3], [1.27, 0.5, 0.35, 12], [1.41, 0.45, 0.3], [2.3, 0.4, 0.25], [2.65, 0.35, 0.2], [3.2, 0.3, 0.2]], { strike: 1, strikeTone: 7, release: 0.5 }),
+    Bl('Desk Bell', 'hotel reception bell under a flat palm', [[1, 1, 2.2, 2.5], [2.32, 0.5, 1.4], [3.92, 0.35, 0.9, 4], [5.8, 0.15, 0.6]], { strike: 0.4, strikeTone: 6, release: 2 }),
+    Bl('Bicycle Bell', 'thumb-flicked dome: two close tones that warble', [[1, 1, 1.5, 8], [1.53, 0.7, 1.2, 10], [2.6, 0.4, 0.8], [3.7, 0.2, 0.5]], { strike: 0.5, strikeTone: 6, release: 1.2 }),
+    Bl('Door Chime', 'the soft bar in a front-door ding-dong', [[1, 1, 3], [2.76, 0.2, 1.5], [5.4, 0.08, 0.8]], { strike: 0.1, strikeTone: 3, release: 2.5 }),
+  ]],
+  ['Chimes & Gongs', [
+    Bl('Aluminium Wind Chime', 'long tuned tubes knocked by the wind clapper', [[1, 1, 5], [2.76, 0.5, 3], [5.4, 0.3, 2], [8.93, 0.15, 1.2]], { strike: 0.25, strikeTone: 6, release: 4 }),
+    Bl('Bamboo Wind Chime', 'hollow bamboo knocking together: dry and woody', [[1, 1, 0.4], [2.6, 0.4, 0.22], [5.1, 0.2, 0.12]], { strike: 0.7, strikeTone: 3, release: 0.4 }),
+    Bl('Drilbu', 'Tibetan ritual hand bell rung with the vajra', [[1, 1, 5, 3], [2.6, 0.6, 4, 4], [4.5, 0.4, 3], [6.5, 0.2, 2]], { strike: 0.2, strikeTone: 5, release: 5 }),
+    Bl('Steel Triangle', 'a bent steel rod struck with a beater: bright and dense', [[1, 0.5, 3], [1.57, 0.5, 2.8], [2.24, 0.6, 2.6], [3.08, 0.5, 2.2], [4.13, 0.4, 1.8], [5.36, 0.35, 1.4], [6.9, 0.25, 1]], { strike: 0.3, strikeTone: 10, bright: 0.8, release: 3 }),
+    Bl('Steel Plate Bell', 'a sheet of steel hung up and hit: clangorous and long', [[1, 0.8, 5], [1.34, 0.6, 4.5, 0.8], [1.83, 0.6, 4], [2.47, 0.5, 3.5, 1.3], [3.21, 0.4, 3], [4.06, 0.3, 2.5], [5.2, 0.2, 2]], { strike: 0.35, strikeTone: 3, bright: 0.6, release: 5 }),
+    Bl('Agung', 'deep bossed gong of the southern Philippines, played in pairs', [[1, 1, 8, 1.2], [2.05, 0.3, 5], [3.1, 0.2, 3], [4.3, 0.1, 2]], { strike: 0.12, strikeTone: 1.5, release: 6, gain: 0.9 }),
+    Bl('Khong Wong', 'Thai circle of small bossed gongs that plays the melody', [[1, 1, 2], [2.9, 0.3, 1.2], [4.6, 0.15, 0.8]], { strike: 0.3, strikeTone: 4, release: 1.8 }),
+    Bl('Wind Gong', 'flat Chinese gong with no boss: a wash that keeps building', [[1, 0.8, 8], [1.38, 0.6, 7, 0.5, 0.2], [1.91, 0.5, 6, 0, 0.4], [2.6, 0.4, 5, 0.9, 0.6], [3.5, 0.3, 4, 0, 0.8], [4.7, 0.2, 3, 0, 1]], { strike: 0.35, strikeTone: 2, bright: 0.6, release: 8, gain: 0.9 }),
+    Bl('Water Gong', 'a gong lowered into water as it rings: its pitch sinks away', [[1, 1, 6], [1.47, 0.5, 5], [2.1, 0.35, 4], [2.9, 0.2, 3]], { strike: 0.2, strikeTone: 2, bend: { cents: -350, time: 2 }, release: 5 }),
+    Bl('Burmese Gong Row', 'tuned gongs in a frame from Myanmar: round and soft', [[1, 1, 4], [2.3, 0.3, 2.5], [3.2, 0.2, 1.6], [4.6, 0.08, 1]], { strike: 0.2, strikeTone: 3, release: 3 }),
+  ]],
+  ['Synth Bells', [
+    // FM-style bells: partials at carrier ± n × modulator, which is why they sound metallic
+    Bl('FM Bell', 'the classic digital bell: carrier and modulator at 1 : 3.5', [[1, 1, 3], [2.5, 0.5, 1.8], [4.5, 0.45, 1.4], [6, 0.25, 1], [8, 0.15, 0.7]], { strike: 0.05, strikeTone: 6, release: 3 }),
+    Bl('Glass FM Bell', 'bright glassy FM bell for pop ballads', [[1, 1, 2.5], [1.41, 0.4, 1.6], [3.41, 0.45, 1.2], [5.83, 0.25, 0.8], [8.24, 0.12, 0.5]], { strike: 0.08, strikeTone: 9, release: 2.5 }),
+    Bl('Tine Bell', 'electric-piano tine pushed hard into a bell tone', [[1, 1, 2.8], [2, 0.3, 1.2], [7.1, 0.35, 0.4], [14.2, 0.1, 0.15]], { strike: 0.15, strikeTone: 7, release: 1.5 }),
+    Bl('Ring Mod Bell', 'ring modulation at 1 : 1.41: hollow, inharmonic, robotic', [[0.41, 0.6, 3], [1, 0.4, 3], [2.41, 1, 2.5], [3.82, 0.3, 1.5]], { strike: 0.05, strikeTone: 4, release: 3 }),
+    Bl('Digital Chime', 'short sparkling chime for arpeggios', [[1, 1, 1.2], [3, 0.3, 0.6], [4.2, 0.35, 0.5], [6.9, 0.15, 0.3]], { strike: 0.1, strikeTone: 8, release: 1 }),
+    Bl('Chiptune Bell', 'square-wave bell from an old games console: odd harmonics only', [[1, 1, 1.2], [3, 0.33, 0.9], [5, 0.2, 0.7], [7, 0.14, 0.5], [9, 0.1, 0.4]], { release: 0.8, gain: 0.7 }),
+    Bl('Bell Pad Swell', 'a bell that fades in like a pad', [[1, 1, 10, 0.4, 0.8], [2, 0.4, 8, 0.6, 1], [3.5, 0.35, 6, 0.9, 1.2], [5.6, 0.15, 4, 0, 1.5]], { release: 6 }),
+    Bl('Shimmer Bell', 'detuned bell pair with an octave sparkle on top', [[1, 1, 5, 1.8], [2, 0.5, 4, 2.6], [4, 0.3, 3, 3.4], [5.4, 0.2, 2]], { strike: 0.1, strikeTone: 6, release: 5 }),
+    Bl('Vapor Bell', 'soft, airy, slightly seasick: an 80s ballad bell through tape', [[1, 1, 4, 0.7], [2.01, 0.35, 3, 1], [3.5, 0.3, 2], [4.98, 0.12, 1.4]], { strike: 0.05, strikeTone: 4, release: 4 }),
+    Bl('Sine Ping', 'a near-pure sine bell with a whisper of overtone: clean for melodies', [[1, 1, 2], [2, 0.08, 1], [3.01, 0.04, 0.6]], { strike: 0.03, strikeTone: 6, release: 2 }),
+  ]],
 ];
 
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
@@ -507,6 +545,7 @@ const modelled = (name: string) => BELL_SYNTH.find(([n]) => n === name)!;
 const BELLS: [string, SynthSound[]][] = [
   recordedBells('Recorded Bells'), modelled('Ancient Bells'), modelled('Temples & Towers'), modelled('World Bells'),
   recordedBells('Recorded Gongs'), modelled('World Gongs'), recordedBells('Struck Metal'), modelled('Dream Bells'),
+  modelled('Hand & Orchestral'), modelled('Chimes & Gongs'), modelled('Synth Bells'),
 ];
 
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {

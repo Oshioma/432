@@ -182,6 +182,49 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.........X..X..', snare: '....X.......X..g', hat: 'xgxgxgxgxgxgxgxg', tom: '.......g......g.' }),
   pat('Drum & Bass', 'Jump Up', 'bouncy rave two-step with a bass stab', 175, 0, {
     kick: 'X.X.......X.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.', open: '......x.......x.', sub: 'X..X......X..X..' }),
+  // ---- Latin: the tom row plays the hand drums (conga / timbale part), the snare row the rim or clave-like accents
+  pat('Latin', 'Dembow', 'the reggaeton engine: kick on every beat, snare on the “boom-ch-boom-chick”', 95, 0, {
+    kick: 'X...X...X...X...', snare: '...X..X....X..X.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Latin', 'Son Clave Groove', '3-2 son clave on the rim over a soft tumbao kick', 100, 0, {
+    kick: '...X.....X.X....', snare: 'X..X..X...X.X...', tom: '......XX......XX', shaker: 'xgxgxgxgxgxgxgxg' }),
+  pat('Latin', 'Bossa Nova', 'brushed Brazilian groove: rim on the bossa clave, kick in the samba long-short', 140, 0, {
+    kick: 'X..XX..XX..XX..X', snare: 'X..X..X...X..X..', hat: 'xxxxxxxxxxxxxxxx' }),
+  pat('Latin', 'Samba', 'Carnival drive: surdo on 2 and 4, tamborim-style rim and a busy shaker', 100, 0, {
+    kick: 'x...X...x...X...', snare: 'X.XX.X.XX.X.X.X.', shaker: 'XxxxXxxxXxxxXxxx', tom: '.......X.......X' }),
+  pat('Latin', 'Cumbia', 'Colombian shuffle: güiro-style shaker “chk-chikka”, kick on 1 and 3', 92, 0, {
+    kick: 'X.......X.......', snare: '....X.......X...', shaker: 'X.xxX.xxX.xxX.xx', tom: '......X.......X.' }),
+  pat('Latin', 'Baile Funk', 'Rio favela funk: the stuttering tamborzão kick with claps on top', 130, 0, {
+    kick: 'X..X..X...X..X..', clap: '...X....X..X..X.', hat: 'x.x.x.x.x.x.x.x.', sub: 'X......X..X.....' }),
+  pat('Latin', 'Salsa Cascara', 'cáscara pattern on the timbale shell with conga open tones', 180, 0, {
+    kick: '...X.......X....', snare: 'X.X.XX.X.X.XX.X.', tom: '......XX......XX', shaker: 'x.x.x.x.x.x.x.x.' }),
+  // ---- Breaks & Electro
+  pat('Breaks & Electro', 'Electro Funk', 'early-80s drum-machine electro: syncopated kick, claps on 2 and 4', 120, 0, {
+    kick: 'X......X..X.....', snare: '....X.......X...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tom: '..............Xx' }),
+  pat('Breaks & Electro', 'Big Beat', 'late-90s block-rocking break: fat kick, cracking snare, open hat lift', 128, 0.1, {
+    kick: 'X.X.......X..X..', snare: '....X.......X...', hat: 'X.XxX.X.X.XxX.X.', open: '...............X' }),
+  pat('Breaks & Electro', 'Nu Skool Breaks', 'tight 2000s breakbeat with a rolling sub', 132, 0, {
+    kick: 'X.........X.X...', snare: '....X..g....X...', hat: 'xxXxxxXxxxXxxxXx', sub: 'X.....X...X.....' }),
+  pat('Breaks & Electro', 'Miami Bass', 'booming 808 bass music: long kicks, rapid hats, claps on the backbeat', 130, 0, {
+    kick: 'X......X..X.....', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', sub: 'X......X..X..X..' }),
+  pat('Breaks & Electro', 'UK Garage', '2-step garage: skippy kick that misses beat 3, shuffled hats', 132, 0.35, {
+    kick: 'X.........X..X..', snare: '....X.......X...', hat: '..x...x...x...xx', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Breaks & Electro', 'Footwork', 'Chicago juke at 160: triplet-feel kicks, sparse claps', 160, 0, {
+    kick: 'X..X..X...X..X..', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tom: '.X......X.....X.' }),
+  pat('Breaks & Electro', 'Amen-Style Break', 'a chopped classic-break feel: ghosted snare runs and a late kick', 136, 0, {
+    kick: 'X.X.......XX....', snare: '....X..g.g..X..g', hat: 'XxXxXxXxXxXxXxXx' }),
+  // ---- Trip Hop & Lo-fi
+  pat('Trip Hop & Lo-fi', 'Trip Hop', 'slow, heavy Bristol break with a lazy snare', 84, 0.2, {
+    kick: 'X.....X...X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.xxx.x.', shaker: '..g...g...g...g.' }),
+  pat('Trip Hop & Lo-fi', 'Lo-fi Study', 'dusty laid-back beat for studying: soft kick, rim, swung hats', 80, 0.55, {
+    kick: 'X......X..X.....', snare: '....x.......x...', hat: 'x.xgx.xgx.xgx.xg' }),
+  pat('Trip Hop & Lo-fi', 'Chillhop', 'jazzy head-nod with a shaker and a pickup kick', 88, 0.4, {
+    kick: 'X.....X.X.......', snare: '....X.......X..g', hat: 'x.x.x.x.x.x.x.x.', shaker: 'gggggggggggggggg' }),
+  pat('Trip Hop & Lo-fi', 'Downtempo', 'spacious and slow: kick, clap and an open hat breathing', 90, 0.15, {
+    kick: 'X.......X.X.....', clap: '....X.......X...', open: '..x.......x.....', hat: 'x...x...x...x...' }),
+  pat('Trip Hop & Lo-fi', 'Boom Bap Dust', 'crunchy sampler boom bap with ghosted snares and a late kick', 86, 0.5, {
+    kick: 'X.......XX......', snare: '....X..g....X.g.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Trip Hop & Lo-fi', 'Rainy Window', 'barely-there groove: brushed rim, tom heartbeat, almost no hats', 72, 0.3, {
+    kick: 'X.........X.....', snare: '....g.......x...', tom: '.......g.......g', shaker: 'g.g.g.g.g.g.g.g.' }),
 ];
 
 export const BUILTIN_GENRES = [...new Set(BUILTIN_PATTERNS.map((p) => p.genre))];
