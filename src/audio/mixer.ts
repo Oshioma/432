@@ -15,6 +15,90 @@ export interface Channel {
   input: GainNode; eqLow: BiquadFilterNode; eqMid: BiquadFilterNode; eqHigh: BiquadFilterNode;
   comp: DynamicsCompressorNode; compWet: GainNode; compDry: GainNode; makeup: GainNode;
   vol: GainNode; pan: StereoPannerNode; gate: GainNode; sendRev: GainNode; sendDel: GainNode; meter: AnalyserNode | null;
+  macro: MacroNodes;
+}
+/** The Effects tab's chain, in front of the EQ: drive → crush → filter → chorus → width. At 0 each one is bypassed. */
+export interface MacroNodes {
+  driveIn: GainNode; driveShaper: WaveShaperNode; driveWet: GainNode; driveDry: GainNode; driveOut: GainNode;
+  crushShaper: WaveShaperNode; crushWet: GainNode; crushDry: GainNode; crushOut: GainNode; crushBits: number;
+  filter: BiquadFilterNode; filterWet: GainNode; filterDry: GainNode;
+  chorusWet: GainNode; chorusDepth: GainNode; chorusOut: GainNode;
+  sideGain: GainNode; haas: GainNode; out: GainNode;
+}
+const tanhCurve = (() => { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(x * 3) / Math.tanh(3); } return c; })();
+function stairCurve(bits: number) {
+  const n = 4096, c = new Float32Array(n), steps = Math.pow(2, bits) / 2;
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.round(x * steps) / steps; }
+  return c;
+}
+function buildMacro(ctx: BaseAudioContext, input: AudioNode, dest: AudioNode): MacroNodes {
+  // drive: a soft-clip with the gain pushed in front of it, blended in as the knob turns
+  const driveIn = ctx.createGain(), driveShaper = ctx.createWaveShaper(), driveWet = ctx.createGain(), driveDry = ctx.createGain(), driveOut = ctx.createGain();
+  driveShaper.curve = tanhCurve; driveShaper.oversample = '2x'; driveWet.gain.value = 0;
+  input.connect(driveIn).connect(driveShaper).connect(driveWet).connect(driveOut);
+  input.connect(driveDry).connect(driveOut);
+  // crush: fewer bits (a staircase), blended in
+  const crushShaper = ctx.createWaveShaper(), crushWet = ctx.createGain(), crushDry = ctx.createGain(), crushOut = ctx.createGain();
+  crushShaper.curve = stairCurve(16); crushWet.gain.value = 0;
+  driveOut.connect(crushShaper).connect(crushWet).connect(crushOut);
+  driveOut.connect(crushDry).connect(crushOut);
+  // filter: a resonant low-pass, wide open at 0
+  const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 20000; filter.Q.value = 0.7;
+  const filterWet = ctx.createGain(), filterDry = ctx.createGain(), filterOut = ctx.createGain(); filterWet.gain.value = 0;
+  crushOut.connect(filter).connect(filterWet).connect(filterOut);
+  crushOut.connect(filterDry).connect(filterOut); // knob at 0: straight through, untouched
+  // chorus: two slowly swaying short delays, one per side
+  const chorusOut = ctx.createGain(), chorusWet = ctx.createGain(); chorusWet.gain.value = 0;
+  filterOut.connect(chorusOut);
+  const merge = ctx.createChannelMerger(2);
+  const chorusDepth = ctx.createGain(); chorusDepth.gain.value = 0.004;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.7; lfo.connect(chorusDepth);
+  [0.014, 0.021].forEach((base, side) => {
+    const d = ctx.createDelay(0.05); d.delayTime.value = base;
+    const inv = ctx.createGain(); inv.gain.value = side ? -1 : 1; // the sides sway in opposite directions
+    chorusDepth.connect(inv).connect(d.delayTime);
+    filterOut.connect(d).connect(merge, 0, side);
+  });
+  merge.connect(chorusWet).connect(chorusOut);
+  lfo.start();
+  // width: mid/side — more side, plus a short delayed copy of the middle into the side so mono sounds get wide too
+  const split = ctx.createChannelSplitter(2), toSt = ctx.createGain(); toSt.channelCount = 2; toSt.channelCountMode = 'explicit';
+  chorusOut.connect(toSt).connect(split);
+  const mid = ctx.createGain(), side = ctx.createGain(); mid.gain.value = 0.5; side.gain.value = 0.5;
+  const negR = ctx.createGain(); negR.gain.value = -1;
+  split.connect(mid, 0); split.connect(mid, 1); split.connect(side, 0); split.connect(negR, 1).connect(side);
+  const sideGain = ctx.createGain(); sideGain.gain.value = 1;
+  const haasDelay = ctx.createDelay(0.05); haasDelay.delayTime.value = 0.011;
+  const haas = ctx.createGain(); haas.gain.value = 0;
+  side.connect(sideGain); mid.connect(haasDelay).connect(haas).connect(sideGain);
+  const outL = ctx.createGain(), outR = ctx.createGain(), sideNeg = ctx.createGain(); sideNeg.gain.value = -1;
+  mid.connect(outL); sideGain.connect(outL);
+  mid.connect(outR); sideGain.connect(sideNeg).connect(outR);
+  const outMerge = ctx.createChannelMerger(2);
+  outL.connect(outMerge, 0, 0); outR.connect(outMerge, 0, 1);
+  const out = ctx.createGain();
+  outMerge.connect(out).connect(dest);
+  return { driveIn, driveShaper, driveWet, driveDry, driveOut, crushShaper, crushWet, crushDry, crushOut, crushBits: 16, filter, filterWet, filterDry, chorusWet, chorusDepth, chorusOut, sideGain, haas, out };
+}
+/** Knob values (0..1) → the chain. Smoothed so turning a knob while it plays doesn't click. */
+function applyMacro(m: MacroNodes, mf: { drive: number; crush: number; filter: number; reso: number; chorus: number; width: number } | undefined, now: number, smooth: boolean) {
+  const v = mf ?? { drive: 0, crush: 0, filter: 0, reso: 0, chorus: 0, width: 0 };
+  const set = (a: AudioParam, x: number) => (smooth ? a.setTargetAtTime(x, now, 0.02) : (a.value = x));
+  set(m.driveIn.gain, 1 + v.drive * 14);
+  set(m.driveWet.gain, v.drive > 0 ? Math.min(1, v.drive * 2.5) / Math.pow(1 + v.drive * 14, 0.65) : 0); // pushed in hard, brought back down so it doesn't just get louder
+  set(m.driveDry.gain, v.drive > 0 ? 1 - Math.min(1, v.drive * 2.5) : 1);
+  const bits = Math.round(16 - v.crush * 13); // 16 → 3 bits
+  if (bits !== m.crushBits) { m.crushShaper.curve = stairCurve(bits); m.crushBits = bits; }
+  set(m.crushWet.gain, v.crush > 0 ? Math.min(1, v.crush * 3) : 0);
+  set(m.crushDry.gain, v.crush > 0 ? 1 - Math.min(1, v.crush * 3) : 1);
+  set(m.filter.frequency, 20000 * Math.pow(0.0075, v.filter)); // 20 kHz open → 150 Hz
+  set(m.filter.Q, 0.7 + v.reso * 14);
+  const filtOn = v.filter > 0 || v.reso > 0;
+  set(m.filterWet.gain, filtOn ? 1 : 0); set(m.filterDry.gain, filtOn ? 0 : 1);
+  set(m.chorusWet.gain, v.chorus * 0.8);
+  set(m.chorusDepth.gain, 0.002 + v.chorus * 0.004);
+  set(m.sideGain.gain, 1 + v.width * 1.5);
+  set(m.haas.gain, v.width * 0.2); // (it goes through sideGain too: about half the middle's level at full width)
 }
 
 export interface MixGraph {
@@ -112,14 +196,16 @@ export function buildChannel(g: MixGraph, dest: AudioNode = g.master, sends = tr
   const gate = ctx.createGain();
   const sendRev = ctx.createGain(); sendRev.gain.value = 0;
   const sendDel = ctx.createGain(); sendDel.gain.value = 0;
-  input.connect(eqLow).connect(eqMid).connect(eqHigh);
+  const macroIn = ctx.createGain();
+  const macro = buildMacro(ctx, input, macroIn);
+  macroIn.connect(eqLow).connect(eqMid).connect(eqHigh);
   eqHigh.connect(comp).connect(compWet).connect(makeup);
   eqHigh.connect(compDry).connect(makeup);
   makeup.connect(vol).connect(pan).connect(gate).connect(dest);
   if (sends) { gate.connect(sendRev).connect(g.reverbIn); gate.connect(sendDel).connect(g.delayIn); }
   let meter: AnalyserNode | null = null;
   if (g.meters) { meter = ctx.createAnalyser(); meter.fftSize = 512; gate.connect(meter); }
-  return { input, eqLow, eqMid, eqHigh, comp, compWet, compDry, makeup, vol, pan, gate, sendRev, sendDel, meter };
+  return { input, eqLow, eqMid, eqHigh, comp, compWet, compDry, makeup, vol, pan, gate, sendRev, sendDel, meter, macro };
 }
 
 export function channelParam(ch: Channel, p: AutomationParam): AudioParam | null {
@@ -160,6 +246,7 @@ function applyTrack(g: MixGraph, ch: Channel, t: Track, audible: boolean, smooth
   set(ch.compDry.gain, c.on ? 0 : 1);
   ch.comp.threshold.value = c.threshold; ch.comp.ratio.value = c.ratio; ch.comp.attack.value = c.attack; ch.comp.release.value = c.release; ch.comp.knee.value = 6;
   set(ch.makeup.gain, c.on ? Math.pow(10, c.makeup / 20) : 1);
+  applyMacro(ch.macro, fx.macro, now, smooth);
 }
 
 /**

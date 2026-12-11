@@ -177,7 +177,11 @@ export interface TrackFx {
   comp: { on: boolean; threshold: number; ratio: number; attack: number; release: number; makeup: number };
   sendReverb: number; // 0..1
   sendDelay: number; // 0..1
+  /** the Effects tab's knobs (0 = off): drive, crush, filter (darker as it turns), resonance, chorus, width.
+   *  Delay and Reverb there are sendDelay / sendReverb above. */
+  macro?: MacroFx;
 }
+export interface MacroFx { drive: number; crush: number; filter: number; reso: number; chorus: number; width: number }
 
 export type AutomationParam = 'volume' | 'pan' | 'sendReverb' | 'sendDelay' | 'eqLow' | 'eqHigh' | 'cutoff';
 export interface AutomationPoint { beat: number; value: number }

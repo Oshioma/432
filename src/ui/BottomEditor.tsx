@@ -8,6 +8,7 @@ import { WaveformEditor } from './WaveformEditor';
 import { InstrumentPanel } from './InstrumentPanel';
 import { TunerPanel } from './TunerPanel';
 import { Mixer } from './Mixer';
+import { EffectsPanel } from './EffectsPanel';
 
 export function BottomEditor() {
   const project = useStore(projectStore, (s) => s.project);
@@ -20,6 +21,7 @@ export function BottomEditor() {
   const drums = track?.kind === 'drums' ? track : null;
   let body: React.ReactNode;
   if (tab === 'tuner') body = <TunerPanel />;
+  else if (tab === 'effects') body = track ? <EffectsPanel t={track} key={track.id} /> : <div className="empty-ed">Select a track</div>;
   else if (tab === 'mixer') body = <Mixer />;
   else if (drums) body = <DrumsPage track={drums} clip={clip?.type === 'drums' ? clip : undefined} key={drums.id} />;
   else if (tab === 'instrument') body = track ? <InstrumentPanel t={track} key={track.id} /> : <div className="empty-ed">Select a track</div>;
@@ -45,6 +47,7 @@ export function BottomEditor() {
             <button className={`tab ${tab === 'instrument' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'instrument' })}>Instrument{track ? ` · ${track.name}` : ''}</button>
           </>
         )}
+        <button className={`tab ${tab === 'effects' ? 'on' : ''}`} data-testid="tab-effects" title="Eight knobs of effects for this track" onClick={() => ui.set({ editorTab: 'effects' })}>Effects</button>
         <button className={`tab ${tab === 'mixer' ? 'on' : ''}`} data-testid="tab-mixer" onClick={() => ui.set({ editorTab: 'mixer' })}>Mixer</button>
         <button className={`tab ${tab === 'tuner' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'tuner' })}>Tuner</button>
         <div className="grow" />

@@ -1053,3 +1053,31 @@ Status: done.
 - After picking a kit from the menu or with ◀ ▶, the arrow keys browse kits, with the same gold outline and hint. Esc or a click elsewhere stops. Kit and pattern browsing share the arrow keys: whichever you used last owns them.
 - Recorded kits load their files first, so a quick run of presses could finish out of order. `setDrumKit` now keeps only the newest choice per track.
 - Checks: added to scripts/stages/31.cjs.
+
+## Stage 39 — Browse instrument sounds with ◀ ▶ and the arrow keys
+
+Status: done.
+
+- ◀ ▶ beside the sound-library menu (Bass, Keys, Pads, Bells) switch the track to the previous or next sound: every category in order, then Custom, wrapping round.
+  - The category tab follows, and the sound's pad shows as in use.
+  - When the song is stopped, each new sound plays a short audition. There's no toast for each one.
+- After ◀ ▶ or a double-click on a sound, the arrow keys browse too, with a hint shown. Esc or a click outside the panel stops (Esc still cancels a preview, as before).
+- Recorded sounds load first; only the newest choice is applied. Your edits to a sound are kept as you browse past it.
+- Checks: scripts/stages/37.cjs.
+
+## Stage 40 — Effects tab: eight knobs in two rows
+
+Status: done.
+
+- A new **Effects** editor tab (next to Instrument / Drums, Mixer and Tuner) for any track: instruments, drums and audio.
+- Round knobs, each off at 0:
+  - Top row: Drive, Crush, Filter, Resonance.
+  - Bottom row: Chorus, Delay, Reverb, Width.
+- Controls: drag up or down (Shift for fine), scroll over a knob, arrow keys, Page Up/Down or Home/End when focused, double-click for off. “All off” clears the track. A whole drag is one Undo step.
+- Sound: Drive, Crush, Filter, Resonance, Chorus and Width run in the track's channel, in front of its EQ (src/audio/mixer.ts, `buildMacro` / `applyMacro`). That is the same channel the live engine and exports use, so a mixdown matches what you hear.
+  - Delay and Reverb are the track's existing sends, the same values as in the Mixer.
+  - Every stage is bypassed at 0, so a track with the knobs at 0 renders exactly as before (checked sample by sample).
+  - Drive turns its level back down as it saturates, so it doesn't just get louder.
+  - Width adds side signal plus a short delayed copy of the middle, so mono sounds widen too. It is kept at about half the middle's level at full, so the sound stays solid in mono.
+  - Crush is a bit-depth reduction (16 down to 3 bits). The Filter is a resonant low-pass from wide open down to 150 Hz.
+- Checks: scripts/stages/38.cjs. It renders each knob alone against all-off and confirms the change: level, brightness, stereo width, echoes.

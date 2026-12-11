@@ -104,11 +104,15 @@ function SynthSounds({ t }: { t: Track }) {
     }
     audition(params);
   };
-  const keep = async (snd: SynthSound) => {
+  const keepReq = useRef(0); // the newest choice wins when browsing fast through recorded sounds
+  const keep = async (snd: SynthSound, browse = false) => {
     getEngine().synthPreview = null;
     setPreviewing(null);
+    const req = ++keepReq.current;
+    if (!browse) setBrowsing(true); // double-click: the arrow keys now browse from here
     if (snd.params.sample) {
       try { await ensureSynthAudio(snd.params); } catch (err) { toast((err as Error).message, 'error', 5000); setPreviewing(null); return; }
+      if (req !== keepReq.current) return;
     }
     if (snd.key === s.preset) { // already in use (with its edits): only make sure it belongs to this library
       if (s.role !== family) commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth.role = family; });
@@ -123,8 +127,43 @@ function SynthSounds({ t }: { t: Track }) {
       x.synth = next;
       dropSoundEdits(x, family, snd.key);
     });
+    if (browse) { // ◀ ▶ / arrow keys: no toast each time (the panel says what's in use); let it be heard when stopped
+      if (!ui.get().playing) { if (next.sample) await getEngine().prepare(); if (req === keepReq.current) { audition(next); getEngine().synthPreview = null; } }
+      return;
+    }
     toast(restored ? `${t.name} is “${snd.name}” again, with your edits (Reset sound for the original)` : `${t.name} is now “${snd.name}”`, 'ok', 3000);
   };
+  // ◀ ▶: every sound of this library in order (each category, then Custom), wrapping round; after ◀ ▶ or a
+  // double-click, ← → (↑ ↓) do the same until Esc or a click outside the panel
+  const order = [...lib.categories.flatMap((c) => c.sounds), ...custom.filter((x): x is SynthSound => !!x)];
+  const [browsing, setBrowsing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const stepSound = (dir: 1 | -1) => {
+    const { order: o, kept: k, keep: kp } = nav.current;
+    if (!o.length) return;
+    const i = o.findIndex((x) => x.key === k);
+    const next = o[i < 0 ? (dir > 0 ? 0 : o.length - 1) : (i + dir + o.length) % o.length];
+    setChosenCat(null); // the category tab follows the sound
+    setBrowsing(true);
+    void kp(next, true);
+  };
+  const nav = useRef({ order, kept, keep, stepSound });
+  nav.current = { order, kept, keep, stepSound };
+  useEffect(() => {
+    if (!browsing) return;
+    const key = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest('input, textarea, select, [contenteditable=true]') || ui.get().dialog || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { e.preventDefault(); e.stopImmediatePropagation(); nav.current.stepSound(1); }
+      else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); nav.current.stepSound(-1); }
+      else if (e.code === 'Escape') setBrowsing(false); // (Esc also cancels a preview, as before)
+    };
+    const away = (e: PointerEvent) => { if (!panelRef.current?.contains(e.target as Node)) setBrowsing(false); };
+    window.addEventListener('keydown', key, true); // before the playhead's arrow keys
+    window.addEventListener('pointerdown', away, true);
+    return () => { window.removeEventListener('keydown', key, true); window.removeEventListener('pointerdown', away, true); };
+  }, [browsing]);
+  useEffect(() => { setBrowsing(false); }, [t.id, family]);
   const resetSound = () => {
     const snd = all.find((a) => a.key === s.preset);
     if (!snd) return;
@@ -190,12 +229,15 @@ function SynthSounds({ t }: { t: Track }) {
     </button>
   );
   return (
-    <div className="col soundpanel synthsounds" data-testid="synth-sounds">
+    <div className={`col soundpanel synthsounds ${browsing ? 'browsing' : ''}`} data-testid="synth-sounds" ref={panelRef}>
       <div className="row soundcats" role="tablist">
         <select className="small" data-testid="synth-family" value={family} title="Which sound library this track browses"
           onChange={(e) => { const f = e.target.value as SynthFamily; cancelPreview(); setChosenCat(null); commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x?.synth) x.synth.role = f; }); }}>
           {SYNTH_FAMILIES.map((f) => <option key={f} value={f}>{SYNTH_LIBRARIES[f].label} sounds</option>)}
         </select>
+        <button className="ghost patnav" data-testid="sound-prev" title="Previous sound — switches to it and plays it (← once you're browsing)" onClick={() => stepSound(-1)}>◀</button>
+        <button className="ghost patnav" data-testid="sound-next" title="Next sound — switches to it and plays it (→ once you're browsing)" onClick={() => stepSound(1)}>▶</button>
+        {browsing && <span className="small faint" data-testid="sound-browse-hint">← → to browse · Esc to stop</span>}
         {[...lib.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
             className={`chip ${cat === c ? 'on' : ''} ${synthCategoryOf(kept, family) === c && kept ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>

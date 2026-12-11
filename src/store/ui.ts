@@ -1,6 +1,6 @@
 import { createStore } from '../lib/createStore';
 
-export type EditorTab = 'clip' | 'instrument' | 'tuner' | 'mixer';
+export type EditorTab = 'clip' | 'instrument' | 'effects' | 'tuner' | 'mixer';
 export interface UIState {
   selectedTrackId: string | null;
   selectedClipIds: string[];
