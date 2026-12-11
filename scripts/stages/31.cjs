@@ -52,6 +52,28 @@ stages[31] = async (browser) => {
   ok('Loading into the selected clip replaces its steps (Steppers: kick on all four beats); Lion Heartbeat brings in the tom heartbeat and a dub 808',
     lion.tom === 4 && lion.sub === 2 && lion.clips === 1 && sLion.text === '✓ Lion Heartbeat · 70 BPM', JSON.stringify({ lion, sLion }));
 
+  // ◀ ▶ and the arrow keys browse in menu order, wrapping round; Esc (or a click elsewhere) stops the arrow keys
+  const cur = () => page.$eval('[data-testid=pattern-load]', (s) => s.dataset.current);
+  const step = async (sel) => { const before = await cur(); await (typeof sel === 'string' ? page.click(sel) : sel()); await page.waitForFunction((b) => document.querySelector('[data-testid=pattern-load]').dataset.current !== b, before, { timeout: 5000 }).catch(() => {}); return cur(); };
+  await page.selectOption('[data-testid=pattern-load]', await val('Reggae', 'One Drop'));
+  await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').dataset.current === 'One Drop');
+  const nav = { next: await step('[data-testid=pattern-next]') };
+  nav.right = await step(() => page.keyboard.press('ArrowRight'));
+  nav.left = await step(() => page.keyboard.press('ArrowLeft'));
+  nav.prev = await step('[data-testid=pattern-prev]');
+  nav.wrap = await step('[data-testid=pattern-prev]'); // before the first built-in: the last one
+  nav.hint = await page.isVisible('[data-testid=pattern-browse-hint]');
+  const ph0 = await H(page, () => window.__432.ui.get().playhead);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
+  nav.afterEsc = await cur();
+  nav.phMoved = (await H(page, () => window.__432.ui.get().playhead)) !== ph0;
+  nav.clips = await H(page, () => window.__432.getProject().clips.length);
+  ok('◀ ▶ step through the patterns (One Drop → Steppers), so do → ← once one is picked; ◀ from the first wraps to the last; Esc hands the arrows back to the playhead',
+    nav.next === 'Steppers' && nav.right === 'Rockers' && nav.left === 'Steppers' && nav.prev === 'One Drop' && nav.wrap === 'Jump Up' && nav.hint && nav.afterEsc === 'Jump Up' && nav.phMoved && nav.clips === 1,
+    JSON.stringify(nav));
+
   // every built-in loads and plays without errors
   const ids = await page.$$eval('[data-testid=pattern-load] optgroup option', (o) => o.map((x) => x.value));
   for (const id of ids) await page.selectOption('[data-testid=pattern-load]', id);

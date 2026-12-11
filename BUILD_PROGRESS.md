@@ -1038,3 +1038,11 @@ Status: done.
   - Double-click still opens the clip's editor (on phones, the Edit view).
 - The loop button (top bar and the ⋯ menu) shows the classic loop sign: two arrows chasing each other round a rounded box, drawn as an SVG. It replaces the “⟳” refresh arrow.
 - Code: `loopClips` in src/app/controller.ts and `LoopIcon` in src/ui/TopBar.tsx. Checks: scripts/stages/36.cjs.
+
+### Stage 34d — Browse drum patterns with ◀ ▶ and the arrow keys
+
+- ◀ ▶ buttons beside the Patterns menu load the previous or next pattern into the clip, in menu order (yours, then each genre), wrapping round. With no clip selected, the first press makes a new clip, and the rest load into it.
+- After picking a pattern from the menu or with ◀ ▶, the arrow keys browse too (→/↓ next, ←/↑ previous). The menu gets a gold outline and a “← → to browse · Esc to stop” hint.
+  - Esc or a click anywhere else hands the arrows back to the playhead.
+- Browsing loads quietly, with no toast for each one: the menu shows which pattern is on. Undo still steps back through them.
+- Checks: added to scripts/stages/31.cjs.

@@ -1269,7 +1269,7 @@ export function clipPattern(clip: DrumClip, pads: DrumPad[]): { id: string; name
   return hit ? { id: hit.id, name: hit.name, edited: false } : null;
 }
 /** Put one of your patterns into a drum clip (replacing its steps), or into a new one-bar clip at the playhead. */
-export function loadPattern(trackId: string, patternId: string, clipId?: string) {
+export function loadPattern(trackId: string, patternId: string, clipId?: string, quiet = false) {
   const built = builtinPattern(patternId); // a built-in pattern (by genre), else one of yours
   const lib = built ? undefined : libItem(patternId);
   const it = built ? { name: built.name, data: built.pattern } : lib?.kind === 'pattern' ? lib : undefined;
@@ -1291,6 +1291,7 @@ export function loadPattern(trackId: string, patternId: string, clipId?: string)
   if (!id) { id = fresh!.id; ui.set({ selectedClipIds: [id], selectedTrackId: trackId, editorTab: 'clip' }); }
   const missed = pat.rows.filter((_, k) => target[k] == null).map((r) => r.name);
   const tempo = built && Math.abs(p.bpm - built.bpm) > 2 ? ` · it grooves best around ${built.bpm} BPM (the song is at ${Math.round(p.bpm)})` : '';
+  if (quiet && !missed.length) return; // browsing with ◀ ▶ / arrow keys: the menu shows which one it's on
   toast(missed.length ? `Loaded “${it.name}” — no drum in this kit for ${missed.join(', ')}${tempo}` : `Loaded “${it.name}”${tempo}`, missed.length ? 'info' : 'ok', tempo ? 6000 : 4000);
 }
 /** The built-in recorded sound a pad is set to, if any. */

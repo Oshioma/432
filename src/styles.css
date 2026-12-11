@@ -595,3 +595,5 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
   .songs-sub { padding-left: 8px; margin-left: 6px; }
 }
 .loopicon { display: inline-block; vertical-align: -3px; }
+.patterns .patnav { padding: 3px 8px; }
+.patterns.browsing select { outline: 1px solid var(--accent, #e8b04a); }
