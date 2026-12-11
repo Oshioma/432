@@ -113,11 +113,15 @@ a { color: var(--gold2); }
 .trackrow { display: flex; height: var(--track-h); border-bottom: 1px solid var(--line); }
 .trackhead {
   position: sticky; left: 0; z-index: 4; width: var(--header-w); flex: none; background: var(--bg2); border-right: 1px solid var(--line);
-  display: grid; grid-template-columns: 5px 1fr; cursor: default;
+  display: grid; grid-template-columns: 5px 11px 1fr; cursor: default; user-select: none;
 }
 .trackhead.sel { background: #1d2230; }
 .trackhead .color { height: 100%; }
-.trackhead .body { padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trackhead .grip { display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: -2px; color: var(--faint, #7a8090); cursor: grab; touch-action: none; user-select: none; }
+.trackhead .grip:hover { color: var(--fg, #e6e6e6); }
+.trackhead.lifted { opacity: .55; }
+.track-drop { position: absolute; left: 0; right: 0; height: 4px; z-index: 31; background: var(--accent, #e8b04a); border-radius: 2px; pointer-events: none; box-shadow: 0 0 6px rgba(232,176,74,.6); }
+.trackhead .body { padding: 6px 8px 6px 2px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .trackhead .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
 .trackhead .name input { width: 100%; padding: 1px 4px; }
 .trackhead .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: var(--faint); }

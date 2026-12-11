@@ -995,3 +995,13 @@ Status: done.
 - Arrow keys move the selection: up/down a semitone (Shift: an octave), left/right one grid step. They no longer move the playhead while notes are selected.
 - A click on empty grid still adds a note. Drawing a long note in one go is now Alt + drag (previously a plain drag). On touch, a drag still draws a note.
 - Checks: scripts/stages/33.cjs.
+
+## Stage 36 — Reorder tracks by dragging
+
+Status: done.
+
+- Drag a track header up or down: anywhere on it except its buttons, sliders and name field, or by the ⋮⋮ grip next to the colour strip. The grip also works with a finger.
+- A glowing line shows where the track will land, and the timeline scrolls when you drag past the edge.
+- The track's clips, mixer strip, effects and automation go with it. Each move is one Undo step.
+- A plain click still just selects the track.
+- Code: `moveTrack` in src/app/controller.ts and `startTrackMove` in src/ui/Arrangement.tsx. Checks: scripts/stages/34.cjs.

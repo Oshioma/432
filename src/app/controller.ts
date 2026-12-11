@@ -197,6 +197,15 @@ export function addBellsTrack() {
   ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'instrument' });
   return t.id;
 }
+/** Move a track to a new place in the list (0 = top); its clips, mixer strip and automation go with it. */
+export function moveTrack(id: string, to: number) {
+  commit((d) => {
+    const from = d.tracks.findIndex((t) => t.id === id);
+    if (from < 0) return;
+    const [t] = d.tracks.splice(from, 1);
+    d.tracks.splice(Math.max(0, Math.min(d.tracks.length, to)), 0, t);
+  });
+}
 export function deleteTrack(id: string) {
   commit((d) => { d.tracks = d.tracks.filter((t) => t.id !== id); d.clips = d.clips.filter((c) => c.trackId !== id); });
   ui.set({ selectedTrackId: getProject().tracks[0]?.id ?? null, selectedClipIds: [] });
@@ -998,7 +1007,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

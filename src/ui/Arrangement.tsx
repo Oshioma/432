@@ -26,15 +26,17 @@ function useAssetsTick() {
   useEffect(() => onAssetsChanged(() => set((n) => n + 1)), []);
 }
 
-function TrackHeader({ t, selected, clipCount, autoShown }: { t: Track; selected: boolean; clipCount: number; autoShown: boolean }) {
+function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted }: { t: Track; selected: boolean; clipCount: number; autoShown: boolean; onReorderDown: (e: React.PointerEvent, grip: boolean) => void; lifted: boolean }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(t.name);
   useEffect(() => setName(t.name), [t.name]);
   const upd = (fn: (x: Track) => void, coalesce?: string) => commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x) fn(x as Track); }, { coalesce });
   const kindLabel = { synth: t.synth?.preset ?? 'Synth', sampler: 'Sampler', drums: 'Drums · 16-step', audio: 'Audio' }[t.kind];
   return (
-    <div className={`trackhead ${selected ? 'sel' : ''}`} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}>
+    <div className={`trackhead ${selected ? 'sel' : ''} ${lifted ? 'lifted' : ''}`} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}
+      onPointerDown={(e) => onReorderDown(e, false)}>
       <div className="color" style={{ background: t.color }} />
+      <div className="grip" data-testid={`track-grip-${t.name}`} title="Drag to move this track up or down" onPointerDown={(e) => { e.stopPropagation(); onReorderDown(e, true); }}>⋮⋮</div>
       <div className="body">
         <div className="row" style={{ gap: 4 }}>
           <div className="name" onDoubleClick={() => setEditing(true)} title="Double-click to rename">
@@ -129,6 +131,7 @@ export function Arrangement() {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [reorder, setReorder] = useState<{ id: string; to: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [assetDur, setAssetDur] = useState<Record<string, number>>({});
 
@@ -257,6 +260,40 @@ export function Arrangement() {
     window.addEventListener('pointercancel', mu);
   };
 
+  // ---- reorder tracks: drag a header (anywhere but its controls; on touch, by the ⋮⋮ grip) up or down
+  const startTrackMove = (e: React.PointerEvent, t: Track, grip: boolean) => {
+    if (e.button !== 0 || (!grip && e.pointerType === 'touch')) return;
+    if (!grip && (e.target as HTMLElement).closest('button, input, select, textarea, label, .auto-toggle, .name input')) return;
+    if (grip) e.preventDefault();
+    const from = project.tracks.findIndex((x) => x.id === t.id), y0 = e.clientY;
+    let to: number | null = null;
+    const slotAt = (clientY: number) => {
+      const el = scrollRef.current!, y = clientY - el.getBoundingClientRect().top + el.scrollTop;
+      let k = 0;
+      while (k < project.tracks.length && y > (tops[k] + tops[k + 1]) / 2) k++;
+      return k; // insert before track k (k = length: at the bottom)
+    };
+    const mm = (ev: PointerEvent) => {
+      if (to == null && Math.abs(ev.clientY - y0) < 6) return;
+      ev.preventDefault();
+      to = slotAt(ev.clientY);
+      setReorder({ id: t.id, to });
+      const el = scrollRef.current!, r = el.getBoundingClientRect();
+      if (ev.clientY > r.bottom - 24) el.scrollTop += 12; else if (ev.clientY < r.top + RULER_H + 24) el.scrollTop -= 12;
+    };
+    const mu = () => {
+      window.removeEventListener('pointermove', mm);
+      window.removeEventListener('pointerup', mu);
+      window.removeEventListener('pointercancel', mu);
+      setReorder(null);
+      if (to == null || to === from || to === from + 1) return;
+      C.moveTrack(t.id, to > from ? to - 1 : to);
+    };
+    window.addEventListener('pointermove', mm);
+    window.addEventListener('pointerup', mu);
+    window.addEventListener('pointercancel', mu);
+  };
+
   const targetTrack = (p: Project, c: Clip, dTrack: number): Track | null => {
     const i = p.tracks.findIndex((t) => t.id === c.trackId);
     const t = p.tracks[i + dTrack];
@@ -356,6 +393,7 @@ export function Arrangement() {
       onDragOver={(e) => onDragOver(e, 'new')} onDragLeave={() => setDropTrack(null)} onDrop={(e) => onDrop(e, 'new')}>
       <div className="arrange-inner" style={{ width: headerW + width }}>
         {box && <div className="marquee" data-testid="clip-marquee" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
+        {reorder && <div className="track-drop" data-testid="track-drop" style={{ top: tops[reorder.to] - 2 }} />}
         <div className="ruler">
           <div className="corner">
             <select value={sel.snap} onChange={(e) => ui.set({ snap: parseFloat(e.target.value) })} title="Grid snap">
@@ -376,7 +414,8 @@ export function Arrangement() {
         {project.tracks.map((t) => (
           <React.Fragment key={t.id}>
           <div className="trackrow">
-            <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]} />
+            <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]}
+              onReorderDown={(e, grip) => startTrackMove(e, t, grip)} lifted={reorder?.id === t.id} />
             <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
               onPointerDown={(e) => startLaneDown(e, t)}
