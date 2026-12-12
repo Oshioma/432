@@ -1256,7 +1256,22 @@ Status: done.
   - **Pop & Indie (7):** Indie Disco, Dance-Punk, Synth-Pop, Hi-NRG, Surf Beat, Bedroom Pop, Stadium Stomp.
   - **Blues & Gospel (6):** Slow Blues, Chicago Shuffle, Texas Shuffle, Boogie Woogie, Gospel Chops, Praise Break.
 - Shuffles and blues use the pattern swing (0.55–0.66) for their triplet feel.
+- Later: Country & Folk and Pop & Indie were removed in Stage 53, at the user's request.
 - **Checks:**
   - Unit tests: 152 unique patterns, 22 genres.
   - Stage 31: all 152 load and play; ◀ from the first pattern wraps to Praise Break.
+
+## Stage 53 — More Reggae, Hip Hop, House and Techno patterns
+
+Status: done.
+
+- **Removed** Country & Folk and Pop & Indie (14 patterns), at the user's request.
+- **Added five patterns to each of four genres**, for 158 built-in patterns in 20 genres:
+  - **Reggae (14):** Rocksteady, Flying Cymbal, Early Reggae, Militant Steppers, Ragga.
+  - **Hip Hop (14):** Golden Era, Dirty South, Crunk, Chopped & Screwed, Underground.
+  - **House (12):** Acid House, Soulful House, Funky House, Progressive House, Ghetto House.
+  - **Techno (12):** Dub Techno, Peak Time, Hypnotic, Broken Techno, Melodic Techno.
+- **Checks:**
+  - Unit tests: 158 unique patterns, 20 genres, the Reggae list.
+  - Stage 31: all 158 load and play.
 
