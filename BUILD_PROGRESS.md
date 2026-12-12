@@ -1233,3 +1233,17 @@ Status: done.
   - Unit tests: unique names, at least 4 zones and gaps of 7 semitones or less in every recorded sound.
   - Stage 16: all 33 recorded pads play their 432 notes within ±10 ¢ in the right octave, and keep sounding past the end of the recordings.
 
+## Stage 51 — 20 more bells
+
+Status: done.
+
+- **Two new modelled categories, ten each**, for 172 bells and gongs in 18 categories (145 modelled).
+  - **Keyboards & Combs:** Bell Lyra, Tubaphone, Dulcitone, Tuning Fork, Music Box Comb, Typophone, Keyed Glockenspiel, Gender Wayang, Stone Chime and Glass Marimba.
+    - These use the overtone ratios of their real vibrating parts: free bars (2.76, 5.4), forks and comb tines (6.27, 17.55), and stone and glass slabs.
+  - **Sea & Sky:** Buoy Bell, Lighthouse Bell, Raindrop Chime, Seashell Chime, Tide Bell, Comet Ping, Twinkle Star, Nebula Gong, Rainbow Bell and Sunset Chime.
+    - Comet Ping glides up 500 ¢ after the strike. Tide Bell and Nebula Gong swell in.
+- Every bell's partials hang off the note played, so it lands on the A4 = 432 grid.
+- **Checks:**
+  - Unit tests: 18 categories, unique names, at least 3 partials per modelled bell.
+  - Stage 30: 18 categories and 172 bells; all 145 modelled bells render audibly, finite and not too loud.
+

@@ -549,6 +549,30 @@ const BELL_SYNTH: [string, SynthSound[]][] = [
     Bl('Haunted Bell', 'a cracked old bell beating slowly in the dark', [[0.5, 0.5, 9, 0.6], [1, 0.8, 8, 1.1], [1.19, 0.6, 7, 1.7], [2.03, 1, 6, 0.9], [2.66, 0.3, 4], [3.1, 0.2, 3]], { strike: 0.2, strikeTone: 2.5, release: 8 }),
     Bl('Portal Chime', 'a shimmering gateway opening: slow beats and a rising halo', [[1, 1, 8, 0.5, 0.3], [1.5, 0.4, 7, 0.9, 0.6], [2.01, 0.4, 6, 1.4, 0.9], [3.02, 0.25, 5, 2, 1.2], [4.5, 0.1, 4, 0, 1.5]], { release: 8 }),
   ]],
+  ['Keyboards & Combs', [
+    Bl('Bell Lyra', 'marching-band lyre glockenspiel: aluminium bars, bright and cutting', [[1, 1, 2.2], [2.76, 0.35, 1.2], [5.4, 0.15, 0.6]], { strike: 0.3, strikeTone: 9, release: 2 }),
+    Bl('Tubaphone', 'metal tubes laid out like a xylophone: hollow and quick', [[1, 1, 1.2], [2.76, 0.4, 0.7], [5.4, 0.2, 0.4]], { strike: 0.35, strikeTone: 7, release: 1.2 }),
+    Bl('Dulcitone', 'a keyboard that hammers tuning forks: pure and gentle', [[1, 1, 3], [2, 0.04, 1.2], [6.27, 0.12, 0.4]], { strike: 0.1, strikeTone: 4, release: 3 }),
+    Bl('Tuning Fork', 'one fork struck and held up: an almost pure tone', [[1, 1, 6], [2, 0.02, 2], [6.27, 0.05, 0.3]], { strike: 0.02, strikeTone: 3, release: 6 }),
+    Bl('Music Box Comb', 'the steel comb of a music box, each tine plucked', [[1, 1, 1.8], [6.27, 0.25, 0.4], [17.55, 0.08, 0.15]], { strike: 0.2, strikeTone: 10, release: 1.8 }),
+    Bl('Typophone', 'an early celesta of tuning forks in wooden boxes: soft and woody', [[1, 1, 2.4], [2, 0.12, 1.2], [6.27, 0.08, 0.3]], { strike: 0.12, strikeTone: 5, release: 2.4 }),
+    Bl('Keyed Glockenspiel', 'a glockenspiel played from a little keyboard: dainty and clear', [[1, 1, 1.8], [2.76, 0.3, 1], [5.4, 0.12, 0.5]], { strike: 0.15, strikeTone: 8, release: 1.8 }),
+    Bl('Gender Wayang', 'Balinese bronze keys over bamboo tubes, paired to beat against each other', [[1, 1, 3.5, 6], [2.4, 0.3, 2, 7], [4.2, 0.12, 1.2]], { strike: 0.2, strikeTone: 4, release: 3.5 }),
+    Bl('Stone Chime', 'an ancient tuned stone slab (bianqing): dry, ringing and mysterious', [[1, 1, 1.8], [2.28, 0.45, 1.1], [3.68, 0.25, 0.7], [5.2, 0.1, 0.4]], { strike: 0.3, strikeTone: 3, release: 1.8 }),
+    Bl('Glass Marimba', 'bars of thick glass struck with soft mallets', [[1, 1, 2.6], [3.93, 0.3, 1.2], [9.1, 0.1, 0.5]], { strike: 0.12, strikeTone: 7, release: 2.6 }),
+  ]],
+  ['Sea & Sky', [
+    Bl('Buoy Bell', 'a sea buoy bell rocking on the waves', [[0.5, 0.5, 10, 0.3], [1, 1, 8, 0.5], [1.19, 0.5, 6], [2, 0.6, 5, 0.8], [2.66, 0.2, 3]], { strike: 0.2, strikeTone: 2, release: 8 }),
+    Bl('Lighthouse Bell', 'a fog bell tolling slowly from the rocks', [[0.5, 0.6, 14, 0.2], [1, 1, 12, 0.3], [1.19, 0.55, 9], [1.5, 0.2, 7], [2, 0.8, 6, 0.5], [3, 0.15, 3]], { strike: 0.25, strikeTone: 1.8, release: 10, gain: 0.85 }),
+    Bl('Raindrop Chime', 'single drops plinking on a metal roof', [[1, 1, 0.8], [2.76, 0.35, 0.4], [5.4, 0.15, 0.25]], { strike: 0.1, strikeTone: 9, release: 0.9 }),
+    Bl('Seashell Chime', 'a string of shells clinking in the breeze', [[1, 0.8, 0.5], [1.37, 0.6, 0.4], [2.21, 0.4, 0.3], [3.4, 0.2, 0.2]], { strike: 0.5, strikeTone: 6, release: 0.6 }),
+    Bl('Tide Bell', 'swells in slowly, like a wave rolling in', [[1, 1, 8, 0.4, 0.8], [2, 0.4, 7, 0.6, 1.2], [3, 0.2, 6, 0, 1.6], [4.5, 0.08, 4]], { strike: 0.01, strikeTone: 2, release: 8 }),
+    Bl('Comet Ping', 'a bright ping that streaks upward', [[1, 1, 2], [2.76, 0.3, 1.2], [5.4, 0.1, 0.6]], { strike: 0.1, strikeTone: 8, bend: { cents: 500, time: 1.2 }, release: 2 }),
+    Bl('Twinkle Star', 'tiny high bell with a fast sparkle', [[1, 1, 2.5, 7], [2, 0.4, 2, 9], [4.01, 0.15, 1.2]], { strike: 0.12, strikeTone: 10, release: 2.5 }),
+    Bl('Nebula Gong', 'a vast gong cloud that blooms and drifts', [[0.5, 0.4, 14, 0.3, 0.5], [1, 1, 12, 0.5], [1.41, 0.4, 10, 0.8, 0.8], [2.16, 0.35, 8, 0, 1.1], [3.3, 0.2, 6, 1.2, 1.4]], { strike: 0.15, strikeTone: 1.5, bright: 0.5, release: 10, gain: 0.85 }),
+    Bl('Rainbow Bell', 'a bright bell whose overtones fan out in colours', [[1, 1, 5, 0.8], [1.5, 0.35, 4.5, 1.6], [2, 0.4, 4, 2.4], [2.5, 0.25, 3.5, 3.2], [3, 0.2, 3, 4]], { strike: 0.08, strikeTone: 6, release: 5 }),
+    Bl('Sunset Chime', 'warm and golden, fading slowly', [[1, 1, 7, 0.5, 0.2], [2, 0.35, 6, 0.7], [3, 0.2, 4.5], [4, 0.08, 3]], { strike: 0.04, strikeTone: 3, release: 7 }),
+  ]],
 ];
 
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
@@ -625,6 +649,7 @@ const BELLS: [string, SynthSound[]][] = [
   modelled('Hand & Orchestral'), modelled('Chimes & Gongs'), modelled('Synth Bells'),
   modelled('Folk & Ritual'), modelled('Clocks & Signals'), modelled('Ambient Bells'),
   modelled('Steel & Glass'), modelled('Fantasy Bells'),
+  modelled('Keyboards & Combs'), modelled('Sea & Sky'),
 ];
 
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {
