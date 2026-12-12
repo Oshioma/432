@@ -2,7 +2,7 @@
 // bells and gongs in 8 categories (Recorded Bells, Ancient Bells, Temples & Towers, World Bells, Recorded Gongs,
 // World Gongs, Struck Metal, Dream Bells). Modelled bells ring at their real partial ratios on the 432 grid, the
 // opera gong bends, the rubbed bowl blooms, big bells keep ringing; recorded gongs and chimes load and play on 432.
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const C4 = 432 * 2 ** (-9 / 12); // 256.87 Hz
 
@@ -11,7 +11,7 @@ stages[30] = async (browser) => {
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
 
-  await page.click('[data-testid=add-bells]');
+  await addTrack(page, 'bells');
   await page.waitForSelector('[data-testid=synth-sounds]');
   const tr = await H(page, () => { const p = window.__432.getProject(); const t = p.tracks[p.tracks.length - 1]; return { name: t.name, role: t.synth.role, preset: t.synth.preset, fam: document.querySelector('[data-testid=synth-family]').value }; });
   const cats = await page.$$eval('[data-testid^="bellscat-"]', (b) => b.map((x) => x.dataset.testid.slice(9)));

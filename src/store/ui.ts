@@ -41,6 +41,10 @@ export interface UIState {
   mobileView: 'song' | 'edit';
   /** the timeline during playback: turns a page when the playhead reaches the edge, scrolls smoothly under it, or stays put */
   follow: FollowMode;
+  /** the bottom editor tucked away (only its tab bar shows); remembered on this device with its height */
+  editorCollapsed: boolean;
+  /** Focus: the editor fills the workspace (the arrangement is hidden, nothing else changes); Esc or the button leaves */
+  focus: boolean;
 }
 export type FollowMode = 'page' | 'smooth' | 'off';
 const savedFollow = (): FollowMode => { try { const v = localStorage.getItem('432.follow'); return v === 'smooth' || v === 'off' ? v : 'page'; } catch { return 'page'; } };
@@ -55,13 +59,39 @@ export function toggleFollow() {
   setFollow(ui.get().follow === 'off' ? on : 'off');
   toast(ui.get().follow === 'off' ? 'Follow off — the timeline stays put while playing (Shift+F)' : `Follow on — ${ui.get().follow === 'smooth' ? 'scrolls smoothly' : 'turns the page'} with the playhead (Shift+F)`, 'info', 2500);
 }
+/** Workspace layout remembered on this device: the editor's height and whether it is collapsed. */
+const LAYOUT_KEY = '432.layout';
+function savedLayout(): { editorHeight?: number; editorCollapsed?: boolean } {
+  try { const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+const defaultEditorHeight = () => Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43)));
+const layout = savedLayout();
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
-  exporting: false, busy: null, editorHeight: Math.round(Math.min(420, Math.max(300, (typeof window !== 'undefined' ? window.innerHeight : 900) * 0.43))), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
+  exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', countIn: null, showAutomation: {},
   drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, mobileView: 'song',
-  follow: savedFollow(),
+  follow: savedFollow(), editorCollapsed: layout.editorCollapsed === true, focus: false,
 });
+// remember the layout whenever it changes (cheap: two fields, only written when they differ)
+let lastLayout = '';
+ui.subscribe(() => {
+  const st = ui.get();
+  const v = JSON.stringify({ editorHeight: Math.round(st.editorHeight), editorCollapsed: st.editorCollapsed });
+  if (v === lastLayout) return;
+  lastLayout = v;
+  try { localStorage.setItem(LAYOUT_KEY, v); } catch { /* private mode */ }
+});
+/** Collapse or restore the bottom editor (the backslash key, the ▾ button, or double-click the divider). Leaving it collapsed also leaves Focus. */
+export function toggleEditor(open?: boolean) {
+  const collapsed = open === undefined ? !ui.get().editorCollapsed : !open;
+  ui.set({ editorCollapsed: collapsed, ...(collapsed ? { focus: false } : {}) });
+}
+/** Focus mode: the editor takes the whole workspace; toggling again (or Esc) puts the previous layout back. */
+export function toggleFocus(on?: boolean) {
+  const f = on ?? !ui.get().focus;
+  ui.set({ focus: f, ...(f ? { editorCollapsed: false } : {}) });
+}
 
 export interface Toast { id: number; kind: 'info' | 'error' | 'ok'; text: string }
 export const toasts = createStore<{ list: Toast[] }>({ list: [] });

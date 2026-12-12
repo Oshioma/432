@@ -18,7 +18,7 @@ stages[28] = async (browser) => {
   answer = 'Beat Tape';
   await page.keyboard.press('Control+s');
   await page.waitForFunction(() => window.__432.getProject().name === 'Beat Tape');
-  const toast1 = await page.waitForSelector('.toast:has-text("Saved on this device")', { timeout: 3000 }).then(() => true, () => false);
+  const toast1 = await page.waitForSelector('.toast:has-text("Saved locally")', { timeout: 3000 }).then(() => true, () => false);
   const asked = prompts.length;
   await page.keyboard.press('Control+s'); await page.waitForTimeout(300);
   ok('Saving an “Untitled song” asks for its name and saves it under that name; a named song saves without asking',
@@ -29,7 +29,7 @@ stages[28] = async (browser) => {
   await page.waitForFunction(() => /^Untitled/.test(window.__432.getProject().name));
   answer = null; prompts = [];
   await page.click('[data-testid=project-menu]'); await page.click('[data-testid=save-now]');
-  const toast2 = await page.waitForSelector('.toast:has-text("Saved on this device")', { timeout: 3000 }).then(() => true, () => false);
+  const toast2 = await page.waitForSelector('.toast:has-text("Saved locally")', { timeout: 3000 }).then(() => true, () => false);
   ok('Save from the songs menu asks too; Cancel keeps “Untitled song” and still saves', prompts.length === 1 && toast2 && /^Untitled/.test(await name()), JSON.stringify({ prompts: prompts.length, toast2 }));
 
   // ---- the songs folder

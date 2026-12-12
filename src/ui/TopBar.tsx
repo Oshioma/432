@@ -6,7 +6,7 @@ import { ui, toast } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
 import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
-import { FilePick, Menu, useMenu } from './common';
+import { Menu, useMenu } from './common';
 import { SongsPanel } from './SongsPanel';
 
 function Position() {
@@ -19,7 +19,18 @@ function Position() {
 }
 
 /** The backup pill's wording on narrower screens (the full wording is in its tooltip). */
-const SHORT_LABEL: Record<string, string> = { local: 'Saved', queued: 'Saved', 'backing-up': 'Backing up', 'backed-up': 'Backed up', failed: 'Retry backup', conflict: 'Choose copy', 'other-account': 'Saved' };
+const SHORT_LABEL: Record<string, string> = { local: 'Saved', queued: 'Saved', 'backing-up': 'Backing up', 'backed-up': 'In cloud', failed: 'Attention', conflict: 'Attention', 'other-account': 'Saved', offline: 'Offline' };
+/** What each state means, in one sentence (the pill's tooltip). Technical details only appear when something needs fixing. */
+const STATE_HELP: Record<string, string> = {
+  local: 'Your work is saved in this browser.',
+  queued: 'Saved in this browser; the cloud backup will run shortly.',
+  'backing-up': 'Saved in this browser; copying the project and its audio to your cloud backup now.',
+  'backed-up': 'Saved in this browser and backed up to the cloud — the project and all its audio.',
+  failed: 'Saved in this browser, but the cloud backup did not finish. Click to retry.',
+  conflict: 'This project was changed on two devices. Click to choose which version to keep.',
+  'other-account': 'Saved in this browser (this project belongs to another account’s backup).',
+  offline: 'You are offline. Everything is saved in this browser and will back up when you reconnect.',
+};
 
 export function BackupPill() {
   const id = useStore(projectStore, (s) => s.project?.id);
@@ -27,19 +38,24 @@ export function BackupPill() {
   const online = useStore(syncStore, (s) => s.online);
   const user = useStore(syncStore, (s) => s.user);
   const state = st?.state ?? 'local';
-  const label = STATE_LABEL[state] + (state === 'queued' || (!online && user) ? ' · offline' : '');
+  // offline only matters to someone with a backup; it never hides a problem that needs their attention
+  const offline = !online && !!user && state !== 'failed' && state !== 'conflict';
+  const key = offline ? 'offline' : state;
+  const label = offline ? 'Offline · saved locally' : STATE_LABEL[state];
+  const hint = !user ? 'Sign in to back up to the cloud.' : state === 'local' ? 'Cloud backup is off for this project — click to turn it on.' : '';
+  const problem = (state === 'failed' || state === 'conflict') && st?.error ? `Details: ${st.error}` : '';
   return (
     <span
-      className={`pill tb-ph ${state}`}
-      data-testid="backup-status"
-      title={[label, st?.error ?? (user ? (state === 'local' ? 'Cloud backup is off for this project — open Projects to back it up' : '') : 'Sign in to back up to the cloud')].filter(Boolean).join(' — ')}
+      className={`pill tb-ph ${state}${offline ? ' offline' : ''}`}
+      data-testid="backup-status" data-state={key}
+      title={[label, STATE_HELP[key], hint, problem].filter(Boolean).join(' — ')}
       onClick={() => {
         if (state === 'failed' && id) void retry(id);
         else if (state === 'conflict') ui.set({ dialog: 'conflict' });
         else ui.set({ dialog: user ? 'projects' : 'account' });
       }}
     >
-      <span className="d" /><span className="tb-label"><span className="tb-wide">{label}</span><span className="tb-narrow">{SHORT_LABEL[state]}</span></span>
+      <span className="d" /><span className="tb-label"><span className="tb-wide">{label}</span><span className="tb-narrow">{SHORT_LABEL[key]}</span></span>
     </span>
   );
 }
@@ -71,11 +87,11 @@ export function TopBar() {
       {fileMenu.anchor && <SongsPanel anchor={fileMenu.anchor} onClose={fileMenu.close} />}
       <div className="sep" />
       <div className="row transport">
-        <button title="Go to start" onClick={() => C.seek(0)}>⏮</button>
-        <button className={`play ${s.playing && !s.recording ? 'on' : ''}`} title="Play / pause (Space)" onClick={() => void C.togglePlay()} data-testid="play">{s.playing ? '❚❚' : '▶'}</button>
-        <button title="Stop (press twice to return to start)" onClick={() => C.stopTransport()} data-testid="stop">■</button>
-        <button className={`rec ${s.recording ? 'on' : ''}`} title="Record onto armed tracks (R)" onClick={() => void C.toggleRecord()} data-testid="record">●</button>
-        <button className="ghost tb-ph" title="Recording setup: input, count-in, monitoring, latency" onClick={() => ui.set({ dialog: 'record' })} data-testid="rec-settings">⚙</button>
+        <button title="Go to start (Home)" aria-label="Go to start" onClick={() => C.seek(0)}>⏮</button>
+        <button className={`play ${s.playing && !s.recording ? 'on' : ''}`} title="Play / pause (Space)" aria-label="Play or pause" onClick={() => void C.togglePlay()} data-testid="play">{s.playing ? '❚❚' : '▶'}</button>
+        <button title="Stop — press twice to return to the start" aria-label="Stop" onClick={() => C.stopTransport()} data-testid="stop">■</button>
+        <button className={`rec ${s.recording ? 'on' : ''}`} title="Record onto armed tracks (R) — add a Voice track to record a microphone" aria-label="Record" onClick={() => void C.toggleRecord()} data-testid="record">●</button>
+        <button className="ghost tb-ph" title="Recording setup: microphone, count-in, monitoring, latency, MIDI" aria-label="Recording setup" onClick={() => ui.set({ dialog: 'record' })} data-testid="rec-settings">⚙</button>
         {s.recording && s.countIn != null && <span className="countin" data-testid="countin">Count-in {s.countIn}</span>}
         {s.recording && <div className="levelmeter" title="Input level"><div style={{ width: `${Math.min(100, s.inputLevel * 100)}%`, background: s.inputLevel > 0.98 ? 'var(--red)' : undefined }} /></div>}
       </div>
@@ -84,20 +100,20 @@ export function TopBar() {
         <input type="number" min={30} max={300} step={1} value={project.bpm} data-testid="bpm"
           onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 30 && v <= 300) commit((d) => { d.bpm = v; }, { coalesce: 'bpm' }); }} />
       </label>
-      <button className={`tb-t2 ${project.loop.enabled ? 'on' : ''}`} title="Loop on/off — drag on the top strip of the ruler to set the region" onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop"><LoopIcon /></button>
-      <button className={`tb-t2 ${s.metronome ? 'on' : ''}`} title="Metronome click (live only, not exported)" onClick={() => C.setMetronome(!s.metronome)}>♩</button>
-      <button className={`tb-t2 ${s.typing ? 'on' : ''}`} title="Computer-keyboard piano (A–; keys, Z/X octave)" onClick={() => ui.set({ typing: !s.typing })}>⌨ {s.typing ? `C${s.octave}` : 'off'}</button>
+      <button className={`tb-t2 ${project.loop.enabled ? 'on' : ''}`} title="Loop on/off (L) — drag on the top strip of the ruler to set the region" aria-label="Loop" aria-pressed={project.loop.enabled} onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="loop"><LoopIcon /></button>
+      <button className={`tb-t2 ${s.metronome ? 'on' : ''}`} title="Metronome click (M) — heard while playing and recording, never exported" aria-label="Metronome" aria-pressed={s.metronome} onClick={() => C.setMetronome(!s.metronome)}>♩</button>
+      <button className={`tb-t2 ${s.typing ? 'on' : ''}`} title="Play notes with your computer keyboard: A W S E D F T G Y H U J K O L P ; · Z / X octave · C / V velocity" aria-pressed={s.typing} onClick={() => ui.set({ typing: !s.typing })}>⌨ {s.typing ? `C${s.octave}` : 'off'}</button>
       <div className="sep tb-t1" />
       <button className="ghost tb-t1" disabled={!canUndo} onClick={undo} title="Undo (Ctrl/Cmd+Z)">↶</button>
       <button className="ghost tb-t1" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
-      <FilePick accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi" multiple onFiles={(f) => void C.importFiles(f)} title="Import audio or MIDI files" className="tb-t1">Import</FilePick>
-      <button className="primary tb-ph" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
+      <button className="primary tb-ph" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} title="Export the finished song as a WAV file (the export dialog has stems, MIDI and formats: Ctrl/⌘ ⇧ E)" data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
       <button className="tb-t1" disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="More export options: stems, MIDI, format (Ctrl/⌘ ⇧ E)" aria-label="More export options"><span className="tb-wide">Export…</span><span className="tb-narrow">▾</span></button>
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
       <BackupPill />
       <button className={`tb-ph ${s.libraryOpen ? 'on' : ''}`} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
         title="Library: your saved kits, drum patterns and sounds, for any project">▦<span className="tb-label"> Library</span></button>
+      <button className="ghost tb-t1" onClick={() => ui.set({ dialog: 'help' })} data-testid="help-open" title="Shortcuts & help (?)" aria-label="Shortcuts and help">?</button>
       <button className="ghost tb-ph" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className={`badge432 tb-ph ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
         title={song.state === 'ok'
@@ -155,6 +171,7 @@ function MoreMenu() {
           <button disabled={s.exporting} onClick={exportNow} data-testid="more-export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
           <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })}>Export options…</button>
           <button onClick={() => ui.set({ dialog: 'record' })}>Recording setup…</button>
+          <button onClick={() => ui.set({ dialog: 'help' })}>Keyboard shortcuts…<span className="menu-state">?</span></button>
           <hr />
           <button onClick={() => ui.set({ dialog: 'tuning' })} data-testid="more-tuning">{song.state === 'ok' ? '✓ Whole song at A4 = 432 Hz' : song.state === 'check' ? `A4 = 432 Hz · ${song.issues.length} to check` : 'A4 = 432 Hz tuning'}</button>
           <button onClick={() => ui.set({ dialog: user ? 'projects' : 'account' })}>{STATE_LABEL[state]}</button>

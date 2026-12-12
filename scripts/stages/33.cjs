@@ -1,14 +1,14 @@
 // Stage 33 (post-release; BUILD_PROGRESS Stage 35b): box select in the piano roll. Drag on empty grid to select every
 // note the box touches (Shift adds); arrows nudge (up/down a semitone, Shift an octave; left/right a grid step);
 // a click still adds a note; Alt + drag draws one and stretches it.
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
 stages[33] = async (browser) => {
   const { page, errors } = await open(browser);
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-synth]');
+  await addTrack(page, 'synth');
   await page.waitForFunction(() => window.__432.getProject().tracks.some((t) => t.kind !== 'drums'));
   await H(page, () => {
     const { commit, getProject, ui } = window.__432; const s = getProject().tracks.find((t) => t.kind !== 'drums');

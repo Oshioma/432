@@ -132,7 +132,7 @@ stages[2] = async (browser) => {
 
   // MIDI bassline import through the top bar
   await page.evaluate(() => window.__432.ui.set({ playhead: 0 }));
-  await pick(page, 'Import', bassFile);
+  await pick(page, 'Add track', bassFile);
   await page.waitForFunction(() => window.__432.getProject().tracks.some((t) => t.name === 'Bassline'));
   const bass = await page.evaluate(() => { const p = window.__432.getProject(); const t = p.tracks.find((x) => x.name === 'Bassline'); const c = p.clips.find((x) => x.trackId === t.id); return { notes: c.notes.length, first: c.notes[0].pitch }; });
   ok('MIDI bassline imported', bass.notes === 8 && bass.first === 33, JSON.stringify(bass));
@@ -159,7 +159,7 @@ stages[2] = async (browser) => {
 
   // audio clip tempo matching (import loop as an audio clip, warp it)
   await page.evaluate(() => { const H = window.__432; const a = H.getProject().tracks.find((t) => t.kind === 'audio'); H.ui.set({ selectedTrackId: a.id, playhead: 32 }); });
-  await pick(page, 'Import', loopFile);
+  await pick(page, 'Add track', loopFile);
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.type === 'audio' && c.name === 'drum-loop-120' && c.start === 32));
   await page.click('[data-testid=warp]');
   await page.waitForTimeout(300);

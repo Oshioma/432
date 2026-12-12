@@ -50,11 +50,21 @@ export function Menu({ anchor, onClose, children }: { anchor: DOMRect; onClose: 
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); onClose(); } };
     setTimeout(() => window.addEventListener('mousedown', h));
-    return () => window.removeEventListener('mousedown', h);
+    window.addEventListener('keydown', k, true); // Esc closes the menu before anything else hears it
+    return () => { window.removeEventListener('mousedown', h); window.removeEventListener('keydown', k, true); };
   }, [onClose]);
-  const left = Math.min(anchor.left, window.innerWidth - 240);
-  return <div ref={ref} className="menu" style={{ left, top: anchor.bottom + 4, position: 'fixed' }} onClick={onClose}>{children}</div>;
+  // keep the menu on screen: flip it above its anchor when there is no room below
+  const [top, setTop] = useState(anchor.bottom + 4);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const hgt = el.offsetHeight;
+    if (anchor.bottom + 4 + hgt > window.innerHeight - 8) setTop(Math.max(8, Math.min(anchor.top - 4 - hgt, window.innerHeight - 8 - hgt)));
+  }, [anchor]);
+  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - 250));
+  return <div ref={ref} className="menu" role="menu" style={{ left, top, position: 'fixed' }} onClick={onClose}>{children}</div>;
 }
 
 export function useMenu() {

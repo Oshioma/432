@@ -156,7 +156,7 @@ stages[3] = async (browser) => {
 
   // ---- 440 test tone: one-click conversion; frequency changes, duration unchanged
   await page.evaluate(() => { const H = window.__432; const a = H.getProject().tracks.find((t) => t.kind === 'audio'); H.ui.set({ selectedTrackId: a.id, playhead: 40 }); H.commit((d) => { d.tracks.forEach((t) => { t.mute = false; }); }); });
-  await pick(page, 'Import', toneFile);
+  await pick(page, 'Add track', toneFile);
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.name === 'test-tone-440'));
   await page.selectOption('[data-testid=source-tuning]', '440');
   await page.click('[data-testid=convert-440]');
@@ -194,7 +194,7 @@ stages[3] = async (browser) => {
 
   // ---- monophonic correction with adjustable strength; vibrato kept
   await page.evaluate(() => window.__432.ui.set({ playhead: 60 }));
-  await pick(page, 'Import', vocalFile);
+  await pick(page, 'Add track', vocalFile);
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.name === 'vocal-sharp'));
   await page.click('[data-testid=correction-analyse]');
   await page.waitForFunction(() => window.__432.getProject().clips.find((c) => c.name === 'vocal-sharp').correction, null, { timeout: 20000 });
@@ -214,7 +214,7 @@ stages[3] = async (browser) => {
 
   // ---- ambiguous / polyphonic material stays unknown
   await page.evaluate(() => window.__432.ui.set({ playhead: 70 }));
-  await pick(page, 'Import', chordFile);
+  await pick(page, 'Add track', chordFile);
   await page.waitForFunction(() => window.__432.getProject().clips.some((c) => c.name === 'chord'));
   await page.click('button:has-text("Estimate pitch")');
   await page.waitForTimeout(1500);

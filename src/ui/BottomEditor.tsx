@@ -1,7 +1,7 @@
 import React from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore } from '../store/projectStore';
-import { ui } from '../store/ui';
+import { ui, toggleEditor, toggleFocus } from '../store/ui';
 import { PianoRoll } from './PianoRoll';
 import { DrumsPage } from './StepSequencer';
 import { WaveformEditor } from './WaveformEditor';
@@ -12,7 +12,7 @@ import { EffectsPanel } from './EffectsPanel';
 
 export function BottomEditor() {
   const project = useStore(projectStore, (s) => s.project);
-  const s = useStore(ui, (x) => ({ tab: x.editorTab, ids: x.selectedClipIds, track: x.selectedTrackId, h: x.editorHeight }));
+  const s = useStore(ui, (x) => ({ tab: x.editorTab, ids: x.selectedClipIds, track: x.selectedTrackId, h: x.editorHeight, collapsed: x.editorCollapsed, focus: x.focus }));
   if (!project) return <div className="editor" />;
   const clip = s.ids.length ? project.clips.find((c) => c.id === s.ids[s.ids.length - 1]) : undefined;
   const track = project.tracks.find((t) => t.id === (clip?.trackId ?? s.track));
@@ -30,35 +30,43 @@ export function BottomEditor() {
       : clip.type === 'audio' ? <WaveformEditor clip={clip} track={track} project={project} key={clip.id} /> : null;
   } else body = (
     <div className="empty-ed">
-      Select a clip to edit it here — piano roll for MIDI, the Drums page for drums, waveform for audio.<br />
-      Double-click an instrument lane to create a clip · drop audio/MIDI files onto the timeline · arm an audio track and press ● to record.
+      <b>Click a clip to edit it here.</b><br />
+      Double-click a track's lane to start a new clip · drop audio or MIDI files onto the timeline · <b>+ Add track</b> for a new instrument, drums or a voice.
     </div>
   );
+  // collapse / restore with any tab: clicking a tab always brings the editor back
+  const tabTo = (t: typeof tab) => ui.set({ editorTab: t, editorCollapsed: false });
   return (
-    <div className="editor" style={{ height: s.h }} data-testid="editor">
+    <div className={`editor${s.collapsed ? ' collapsed' : ''}${s.focus ? ' focus' : ''}`} style={s.focus ? undefined : { height: s.collapsed ? undefined : s.h }} data-testid="editor" data-collapsed={s.collapsed || undefined}>
       <div className="editor-tabs">
         {drums ? (
-          <button className={`tab ${tab === 'clip' || tab === 'instrument' ? 'on' : ''}`} data-testid="tab-drums" onClick={() => ui.set({ editorTab: 'clip' })}>{drums.name === 'Drums' ? 'Drums' : `Drums · ${drums.name}`}</button>
+          <button className={`tab ${tab === 'clip' || tab === 'instrument' ? 'on' : ''}`} data-testid="tab-drums" onClick={() => tabTo('clip')}>{drums.name === 'Drums' ? 'Drums' : `Drums · ${drums.name}`}</button>
         ) : (
           <>
-            <button className={`tab ${tab === 'clip' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'clip' })}>
+            <button className={`tab ${tab === 'clip' ? 'on' : ''}`} onClick={() => tabTo('clip')}>
               {clip ? (clip.type === 'midi' ? 'Piano roll' : 'Waveform') : 'Clip'}
             </button>
-            <button className={`tab ${tab === 'instrument' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'instrument' })}>Instrument{track ? ` · ${track.name}` : ''}</button>
+            <button className={`tab ${tab === 'instrument' ? 'on' : ''}`} onClick={() => tabTo('instrument')}>Instrument{track ? ` · ${track.name}` : ''}</button>
           </>
         )}
-        <button className={`tab ${tab === 'effects' ? 'on' : ''}`} data-testid="tab-effects" title="Eight knobs of effects for this track" onClick={() => ui.set({ editorTab: 'effects' })}>Effects</button>
-        <button className={`tab ${tab === 'mixer' ? 'on' : ''}`} data-testid="tab-mixer" onClick={() => ui.set({ editorTab: 'mixer' })}>Mixer</button>
-        <button className={`tab ${tab === 'tuner' ? 'on' : ''}`} onClick={() => ui.set({ editorTab: 'tuner' })}>Tuner</button>
+        <button className={`tab ${tab === 'effects' ? 'on' : ''}`} data-testid="tab-effects" title="Eight knobs of effects for this track" onClick={() => tabTo('effects')}>Effects</button>
+        <button className={`tab ${tab === 'mixer' ? 'on' : ''}`} data-testid="tab-mixer" title="All tracks side by side (⇧M)" onClick={() => tabTo('mixer')}>Mixer</button>
+        <button className={`tab ${tab === 'tuner' ? 'on' : ''}`} title="Tune an instrument or voice to 432" onClick={() => tabTo('tuner')}>Tuner</button>
         <div className="grow" />
         <MidiStatus />
+        <button className={`ghost ed-btn ${s.focus ? 'on' : ''}`} data-testid="editor-focus" onClick={() => toggleFocus()} aria-pressed={s.focus}
+          title={s.focus ? 'Leave Focus and put the timeline back (Esc)' : 'Focus: give this editor the whole screen (Esc to leave)'}>{s.focus ? '⤡ Leave focus' : '⤢ Focus'}</button>
+        <button className="ghost ed-btn" data-testid="editor-collapse" onClick={() => toggleEditor()} aria-expanded={!s.collapsed}
+          title={s.collapsed ? 'Show the editor (\\ · or double-click the divider)' : 'Hide the editor for more timeline (\\ · or double-click the divider)'}>{s.collapsed ? '▴' : '▾'}</button>
       </div>
-      <div className="editor-body">{body}</div>
+      {!s.collapsed && <div className="editor-body">{body}</div>}
     </div>
   );
 }
 
+/** Shown only when a MIDI controller is connected; otherwise nothing (the details are in Recording setup). */
 function MidiStatus() {
   const m = useStore(ui, (x) => x.midiStatus);
-  return <span className="small faint">{m}</span>;
+  const connected = /^MIDI: (?!not supported|no controller|unavailable|checking)/.test(m);
+  return connected ? <span className="pill small" title={m} data-testid="midi-status">🎹 {m.slice(6)}</span> : null;
 }

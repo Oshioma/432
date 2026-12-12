@@ -3,7 +3,7 @@ import { ExportDialog, MidiTuningDialog } from './ExportDialog';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit } from '../store/projectStore';
-import { ui, toasts, toggleFollow } from '../store/ui';
+import { ui, toasts, toggleFollow, toggleEditor, toggleFocus } from '../store/ui';
 import { syncStore } from '../cloud/sync';
 import * as C from '../app/controller';
 import { TopBar } from './TopBar';
@@ -53,7 +53,7 @@ function useShortcuts() {
         C.seek(Math.max(0, (Math.round(st.playhead / step) + dir) * step));
         return;
       }
-      if (e.code === 'Slash' && e.shiftKey) { ui.set({ dialog: 'help' }); return; }
+      if (e.code === 'Slash' && e.shiftKey) { e.preventDefault(); ui.set({ dialog: 'help' }); return; }
       // navigation (Shift, so they don't clash with musical typing): zoom to fit, follow playback on/off
       if (e.code === 'KeyZ' && e.shiftKey) { e.preventDefault(); window.dispatchEvent(new CustomEvent('432:zoom-fit')); return; }
       if (e.code === 'KeyF' && e.shiftKey) { e.preventDefault(); toggleFollow(); return; }
@@ -73,7 +73,8 @@ function useShortcuts() {
         return;
       }
       if (e.code === 'KeyR' && !e.repeat) { void C.toggleRecord(); return; }
-      if (e.code === 'Escape') { ui.set({ selectedClipIds: [], selectedNoteIds: [] }); return; }
+      if (e.code === 'Escape') { if (st.focus) toggleFocus(false); else ui.set({ selectedClipIds: [], selectedNoteIds: [] }); return; }
+      if (e.code === 'Backslash') { e.preventDefault(); toggleEditor(); return; }
       const s = ui.get();
       if (!s.typing) return;
       if (e.code === 'KeyZ') { ui.set({ octave: Math.max(0, s.octave - 1) }); return; }
@@ -121,9 +122,13 @@ function PhoneTabs() {
 
 function Resizer() {
   return (
-    <div className="resizer" onMouseDown={(e) => {
-      const y0 = e.clientY, h0 = ui.get().editorHeight;
-      const mm = (ev: MouseEvent) => ui.set({ editorHeight: Math.max(140, Math.min(window.innerHeight - 220, h0 - (ev.clientY - y0))) });
+    <div className="resizer" data-testid="editor-resizer" title="Drag to resize the editor · double-click to hide or show it (\\)"
+      onDoubleClick={() => toggleEditor()} onMouseDown={(e) => {
+      const y0 = e.clientY, h0 = ui.get().editorCollapsed ? 140 : ui.get().editorHeight;
+      const mm = (ev: MouseEvent) => {
+        if (Math.abs(ev.clientY - y0) < 3) return; // a click (or the first half of a double-click) is not a drag
+        ui.set({ editorCollapsed: false, editorHeight: Math.max(140, Math.min(window.innerHeight - 220, h0 - (ev.clientY - y0))) });
+      };
       const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); };
       window.addEventListener('mousemove', mm);
       window.addEventListener('mouseup', mu);
@@ -148,6 +153,7 @@ export function App() {
   const dialog = useStore(ui, (s) => s.dialog);
   const libraryOpen = useStore(ui, (s) => s.libraryOpen);
   const mobileView = useStore(ui, (s) => s.mobileView);
+  const focus = useStore(ui, (s) => s.focus);
   const phone = useIsPhone();
   const pid = project?.id;
   const conflict = useStore(syncStore, (s) => (pid ? s.status[pid]?.state === 'conflict' : false));
@@ -169,7 +175,7 @@ export function App() {
       {phone ? (
         // phones: one full-screen view at a time, chosen from the tab bar at the bottom
         libraryOpen ? <LibraryPage /> : mobileView === 'song' ? <Arrangement /> : <BottomEditor />
-      ) : libraryOpen ? <LibraryPage /> : <>
+      ) : libraryOpen ? <LibraryPage /> : focus ? <BottomEditor /> : <>
         <Arrangement />
         <Resizer />
         <BottomEditor />

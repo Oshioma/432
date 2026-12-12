@@ -95,7 +95,13 @@ stages[1] = async (browser) => {
   ok('Stage 1: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 };
 
-module.exports = { stages, open, ok, rms, wavBuf, sine, drumLoop, outDir, path, fs };
+/** Add a track through the one “+ Add track” menu: kind is synth (Keys), bass, pad, drums, bells, sampler, audio (voice). */
+async function addTrack(page, kind) {
+  await page.click('[data-testid=add-track]');
+  await page.click(`[data-testid=add-${kind}]`);
+}
+
+module.exports = { stages, open, ok, rms, wavBuf, sine, drumLoop, outDir, path, fs, addTrack };
 
 if (require.main === module) {
   // later stages live in scripts/stages/*.cjs and register themselves

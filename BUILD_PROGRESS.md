@@ -1275,3 +1275,35 @@ Status: done.
   - Unit tests: 158 unique patterns, 20 genres, the Reggae list.
   - Stage 31: all 158 load and play.
 
+
+## Stage 54 — Simplification and UX optimisation
+
+Status: done. The full audit, classification, before/after workflows and recommendations are in `docs/UX_AUDIT.md`.
+No new dependencies, no database migration, no project-format change (old projects open unchanged).
+
+- **One “+ Add track” button** replaces five: Instrument (keys), Bass, Pad, Drums, Bells, Sampler, Voice (an audio
+  track, armed and selected), Import audio or MIDI…. Import moved here from the top bar. New tracks get free names
+  (Keys, Keys 2…) and open the editor.
+- **Editor layout:** collapse / expand (▾ button, double-click the divider, `\`); height and collapsed state are
+  remembered between sessions (`localStorage 432.layout`). **Focus** gives the editor the whole screen; Esc leaves.
+- **Right-click menus** on clips (Edit, Convert to 432 / Undo conversion, Duplicate, Copy, Split at playhead, Loop,
+  Delete), empty lanes (New clip here, Paste here, Move playhead here) and tracks (Rename, Instrument, Effects, Arm,
+  Delete). The track ✕ became a ⋯ menu button. Menus close on Esc and flip above their anchor near the bottom.
+- **432 statuses on clips:** ✓ Aligned to 432 · ⇄ Converted to 432 · ! 440 · convert · ? Unverified · ◌ Unpitched,
+  with colour, icon and words (icon only on short clips, full words on hover). The 440 tag converts in one click,
+  non-destructively (duration kept, original preserved). Nothing is labelled 432 without evidence.
+- **Templates** in the song menu (*Start from*): Empty studio, Make a beat (Boom Bap groove + bass at 90 BPM),
+  Write a song (drums, bass, keys, pad, voice; Intro/Verse/Chorus/Verse 2/Chorus 2/Outro sections), Record vocals
+  (armed voice + keys), Ambient music (pad, bells, keys with reverb), Import existing music (opens files as a new song).
+- **Tone knobs:** Brightness (the Mixer’s high EQ, up to +12 dB) and Punch (the Mixer’s compressor, slow attack)
+  under the eight effect knobs — shortcuts to real processing, not new effects.
+- **Toolbar & status:** tooltips carry shortcuts; a ? button opens a **searchable shortcut reference**; save status
+  reads Saved locally · Backing up… · Saved to cloud · Offline · saved locally · Backup needs attention (cloud success
+  is still only shown once the project and every audio asset are saved).
+- **Visual fixes:** track headers fit their Vol/Pan row; the permanent “MIDI: unavailable” line only appears when a
+  controller is connected (and in the record dialog).
+- **Bugs found by the new tests:** Esc in the help search did nothing; `?` typed itself into the search box; the 432
+  tag was hidden on short clips.
+- **Checks:** Stage 40 (`scripts/stages/40.cjs`) runs 11 workflows by clicks and keys and measures actions and time
+  against targets, plus the tone knobs in a render. Stages 2, 3, 5, 6, 8, 28, 30, 32–34, 37, 38 updated for the
+  Add-track menu and the new wording.

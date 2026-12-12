@@ -11,6 +11,7 @@ import { Dialog } from './common';
 export function RecordDialog() {
   const p = useStore(projectStore, (s) => s.project)!;
   const metronome = useStore(ui, (s) => s.metronome);
+  const midiStatus = useStore(ui, (s) => s.midiStatus);
   const rs = C.recordingSettings();
   const [inputs, setInputs] = useState<MediaDeviceInfo[]>([]);
   const [lvl, setLvl] = useState<number | null>(null);
@@ -52,6 +53,7 @@ export function RecordDialog() {
   return (
     <Dialog title="Recording setup" onClose={() => { stopTest(); ui.set({ dialog: null }); }}>
       <div className="col" style={{ gap: 10 }}>
+        <span className="small dim" data-testid="rec-midi-status">{midiStatus}</span>
         <label className="row small">Input
           <select value={rs.inputDeviceId ?? ''} data-testid="rec-input" onChange={(ev) => C.setRecordingSettings((r) => { r.inputDeviceId = ev.target.value || null; })}>
             <option value="">Default input</option>

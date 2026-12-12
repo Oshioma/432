@@ -1,6 +1,6 @@
 // Stage 6: exports (WAV / stems / MIDI with tuning), export accuracy, playback ↔ export consistency,
 // session robustness, keyboard shortcuts and error feedback.
-const { stages, open, ok, wavBuf, sine, outDir, path, fs } = require('../stages.cjs');
+const { stages, open, ok, wavBuf, sine, outDir, path, fs, addTrack } = require('../stages.cjs');
 const { unzipSync, strFromU8, zipSync, strToU8 } = require('fflate');
 const { Midi } = require('@tonejs/midi');
 
@@ -245,7 +245,7 @@ stages[6] = async (browser) => {
   const m0 = await H(page, () => window.__432.ui.get().metronome); await page.keyboard.press('m'); const m1 = await H(page, () => window.__432.ui.get().metronome); await page.keyboard.press('m');
   await page.keyboard.press('Shift+M'); const tab = await H(page, () => window.__432.ui.get().editorTab); await page.keyboard.press('Shift+M');
   const l0 = await H(page, () => window.__432.getProject().loop.enabled); await page.keyboard.press('l'); const l1 = await H(page, () => window.__432.getProject().loop.enabled); await page.keyboard.press('l');
-  await page.keyboard.press('Control+s'); const saved = await page.waitForSelector('.toast:has-text("Saved on this device")', { timeout: 3000 }).then(() => 1, () => 0);
+  await page.keyboard.press('Control+s'); const saved = await page.waitForSelector('.toast:has-text("Saved locally")', { timeout: 3000 }).then(() => 1, () => 0);
   await H(page, () => { const H = window.__432; const c = H.getProject().clips.find((x) => x.type === 'midi'); H.commit((d) => { d.clips.find((x) => x.id === c.id).notes[0].start = 0.07; }); H.ui.set({ selectedClipIds: [c.id], selectedNoteIds: [] }); });
   await page.keyboard.press('q'); const qd = await H(page, () => { const H = window.__432; const id = H.ui.get().selectedClipIds[0]; return H.getProject().clips.find((x) => x.id === id).notes[0].start; });
   await page.keyboard.press('Shift+Slash'); const help = await page.locator('text=Shortcuts & help').count(); await page.keyboard.press('Escape');
@@ -307,7 +307,7 @@ stages[6] = async (browser) => {
   // =============== a short recording with the loop on is kept (it used to be discarded: "too short for a full pass")
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-audio]');
+  await addTrack(page, 'audio');
   await H(page, () => { const H = window.__432; H.commit((d) => { d.tracks.forEach((x) => { x.armed = x.kind === 'audio'; }); d.recording.countInBars = 0; d.recording.loopTakes = true; d.bpm = 120; d.loop = { enabled: true, start: 0, end: 32 }; }); H.ui.set({ playhead: 0 }); H.engine.setPosition(0); });
   await page.click('[data-testid=record]'); await sleep(1500);
   await page.click('[data-testid=stop]');
@@ -324,7 +324,7 @@ stages[6] = async (browser) => {
   // =============== long recording + reload recovery
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-audio]');
+  await addTrack(page, 'audio');
   await H(page, () => { const H = window.__432; H.commit((d) => { d.tracks.forEach((x) => { x.armed = x.kind === 'audio'; }); d.recording.countInBars = 0; }); });
   await page.click('[data-testid=record]');
   await sleep(62000);

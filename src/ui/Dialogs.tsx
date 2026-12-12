@@ -248,34 +248,65 @@ export function ConflictDialog() {
   );
 }
 
+/** Every shortcut in one list: the Help dialog searches it (by key or by what it does). */
+export const SHORTCUTS: { keys: string; does: string; group: string }[] = [
+  { group: 'Transport', keys: 'Space', does: 'Play / pause from the playhead' },
+  { group: 'Transport', keys: 'R', does: 'Record onto armed tracks (a Voice track from + Add track comes armed)' },
+  { group: 'Transport', keys: 'Home · Enter', does: 'Go to the start' },
+  { group: 'Transport', keys: 'End', does: 'Go to the end of the song' },
+  { group: 'Transport', keys: '← →  (⇧ ← →)', does: 'Move the playhead by a bar (by a beat)' },
+  { group: 'Transport', keys: 'L', does: 'Loop on / off (when the computer keyboard piano is off)' },
+  { group: 'Transport', keys: 'M', does: 'Metronome on / off' },
+  { group: 'Editing', keys: 'Ctrl/⌘ Z · Ctrl/⌘ ⇧ Z (or Ctrl Y)', does: 'Undo · redo' },
+  { group: 'Editing', keys: 'Delete · Backspace', does: 'Delete the selected notes or clips' },
+  { group: 'Editing', keys: 'Ctrl/⌘ D', does: 'Duplicate the selected clips' },
+  { group: 'Editing', keys: 'Ctrl/⌘ C · Ctrl/⌘ V', does: 'Copy selected clips · paste right after them (press again for more copies)' },
+  { group: 'Editing', keys: 'Ctrl/⌘ E', does: 'Split the selected clips at the playhead' },
+  { group: 'Editing', keys: 'Q', does: 'Quantise the selected notes (or the whole selected MIDI clip) to 1/16' },
+  { group: 'Editing', keys: 'Shift-click · drag on empty space', does: 'Select several clips' },
+  { group: 'Editing', keys: 'Alt-drag', does: 'Copy clips or notes while dragging' },
+  { group: 'Editing', keys: 'Drag a clip edge', does: 'Trim the clip' },
+  { group: 'Editing', keys: 'Double-click a lane', does: 'New MIDI clip or beat' },
+  { group: 'Editing', keys: 'Double-click a clip', does: 'Loop it and open its editor' },
+  { group: 'Editing', keys: 'Double-click a name', does: 'Rename a track' },
+  { group: 'Editing', keys: 'Right-click', does: 'Menu for a clip, a track or an empty spot (duplicate, split, convert to 432, delete…)' },
+  { group: 'Editing', keys: 'Esc', does: 'Close a menu · leave Focus · clear the selection' },
+  { group: 'View', keys: '\\', does: 'Hide / show the editor (or double-click the divider)' },
+  { group: 'View', keys: '⇧ M', does: 'Show / hide the mixer' },
+  { group: 'View', keys: '⇧ Z', does: 'Zoom to fit: the selected clips, or the whole song' },
+  { group: 'View', keys: 'Ctrl/⌘ + scroll · pinch', does: 'Zoom the timeline around the pointer' },
+  { group: 'View', keys: '⇧ F', does: 'Follow playback on / off' },
+  { group: 'Playing notes', keys: 'A W S E D F T G Y H U J K O L P ;', does: 'Play notes on the selected instrument (when ⌨ is on)' },
+  { group: 'Playing notes', keys: 'Z · X', does: 'Octave down · up' },
+  { group: 'Playing notes', keys: 'C · V', does: 'Softer · louder' },
+  { group: 'Song', keys: 'Ctrl/⌘ S', does: 'Save now (projects also save automatically)' },
+  { group: 'Song', keys: 'Ctrl/⌘ ⇧ S', does: 'Save As… (keep working on a copy)' },
+  { group: 'Song', keys: 'Ctrl/⌘ ⇧ E', does: 'Export dialog (mix WAV, stems, MIDI)' },
+  { group: 'Help', keys: '?', does: 'This list' },
+];
+
 export function HelpDialog() {
+  const [q, setQ] = React.useState('');
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = SHORTCUTS.filter((x) => terms.every((t) => `${x.keys} ${x.does} ${x.group}`.toLowerCase().includes(t)));
+  const groups = [...new Set(list.map((x) => x.group))];
   return (
     <Dialog title="Shortcuts & help" onClose={() => ui.set({ dialog: null })}>
-      <table><tbody>
-        <tr><td><kbd>Space</kbd></td><td>Play / pause from the playhead</td></tr>
-        <tr><td><kbd>R</kbd></td><td>Record onto armed tracks</td></tr>
-        <tr><td><kbd>A W S E D F T G Y H U J K O L P ;</kbd></td><td>Play notes (when ⌨ Keys is on) · <kbd>Z</kbd>/<kbd>X</kbd> octave · <kbd>C</kbd>/<kbd>V</kbd> velocity</td></tr>
-        <tr><td><kbd>Delete</kbd></td><td>Delete selected notes or clips</td></tr>
-        <tr><td><kbd>Ctrl/⌘ C</kbd> · <kbd>Ctrl/⌘ V</kbd></td><td>Copy selected clips · paste right after them on the same rows (press again to keep adding copies)</td></tr>
-        <tr><td><kbd>Ctrl/⌘ D</kbd></td><td>Duplicate selected clips</td></tr>
-        <tr><td><kbd>Ctrl/⌘ E</kbd></td><td>Split at playhead</td></tr>
-        <tr><td><kbd>Ctrl/⌘ Z</kbd> · <kbd>Ctrl/⌘ ⇧ Z</kbd></td><td>Undo · redo</td></tr>
-        <tr><td><kbd>Ctrl/⌘ S</kbd></td><td>Save now (projects also save automatically)</td></tr>
-        <tr><td><kbd>Ctrl/⌘ ⇧ S</kbd></td><td>Save As… (copy the project under a new name and keep working on the copy)</td></tr>
-        <tr><td><kbd>Ctrl/⌘ ⇧ E</kbd></td><td>Export dialog (mix WAV, stems, MIDI)</td></tr>
-        <tr><td><kbd>Home</kbd> / <kbd>Enter</kbd> · <kbd>End</kbd></td><td>Go to start · go to end of song</td></tr>
-        <tr><td><kbd>←</kbd> <kbd>→</kbd> (<kbd>⇧</kbd>)</td><td>Move the playhead by a bar (by a beat)</td></tr>
-        <tr><td><kbd>M</kbd> · <kbd>⇧ M</kbd></td><td>Metronome · show/hide the mixer</td></tr>
-        <tr><td><kbd>L</kbd></td><td>Loop on/off (when ⌨ Keys is off)</td></tr>
-        <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + scroll · pinch</td><td>Zoom the timeline around the pointer</td></tr>
-        <tr><td><kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Zoom to fit: the selected clips, or the whole song</td></tr>
-        <tr><td><kbd>Shift</kbd>+<kbd>F</kbd></td><td>Follow playback on/off (Page or Smooth in the menu by the zoom buttons)</td></tr>
-        <tr><td><kbd>Q</kbd></td><td>Quantise selected notes (or the whole selected MIDI clip) to 1/16</td></tr>
-        <tr><td><kbd>?</kbd></td><td>This help</td></tr>
-        <tr><td>Alt-drag</td><td>Copy clips or notes while dragging</td></tr>
-        <tr><td>Double-click lane</td><td>New MIDI / drum clip</td></tr>
-      </tbody></table>
-      <span className="small dim">Projects save to this browser automatically (IndexedDB). Use “Download project backup” to move work between devices or domains without an account. WAV export is separate and contains only the mixed audio.</span>
+      <input type="search" autoFocus placeholder="Search shortcuts — e.g. loop, split, undo, record" value={q} onChange={(e) => setQ(e.target.value)}
+        data-testid="shortcut-search" aria-label="Search shortcuts" style={{ width: '100%', marginBottom: 8 }}
+        onKeyDown={(e) => { if (e.key === 'Escape') ui.set({ dialog: null }); e.stopPropagation(); }} />
+      <div style={{ maxHeight: '55vh', overflow: 'auto' }} data-testid="shortcut-list">
+        {groups.map((g) => (
+          <React.Fragment key={g}>
+            <div className="small faint" style={{ margin: '8px 0 2px', textTransform: 'uppercase', letterSpacing: '.6px' }}>{g}</div>
+            <table><tbody>
+              {list.filter((x) => x.group === g).map((x) => <tr key={x.keys + x.does}><td style={{ whiteSpace: 'nowrap', paddingRight: 12 }}><kbd>{x.keys}</kbd></td><td>{x.does}</td></tr>)}
+            </tbody></table>
+          </React.Fragment>
+        ))}
+        {!list.length && <p className="small dim">No shortcut matches “{q}”.</p>}
+      </div>
+      <span className="small dim">Projects save to this browser automatically. “Download project backup” (song menu) keeps an editable copy with all its audio; Export WAV is the finished mix only.</span>
     </Dialog>
   );
 }

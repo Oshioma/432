@@ -1,13 +1,13 @@
 // Stage 34 (post-release; BUILD_PROGRESS Stage 36): reorder tracks by dragging — a header (anywhere but its controls)
 // or its ⋮⋮ grip; a line shows where it lands; clips and settings go with the track; Undo puts it back.
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
 stages[34] = async (browser) => {
   const { page, errors } = await open(browser);
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-synth]'); await page.click('[data-testid=add-bells]');
+  await addTrack(page, 'synth'); await addTrack(page, 'bells');
   await page.waitForFunction(() => window.__432.getProject().tracks.length >= 3);
   await H(page, () => { const { commit, getProject } = window.__432; const b = getProject().tracks.at(-1);
     commit((d) => { d.clips.push({ id: 'clp_bell', type: 'midi', trackId: b.id, name: 'Chimes', start: 0, length: 4, notes: [{ id: 'n1', pitch: 72, start: 0, length: 1, velocity: 100 }] }); d.tracks.at(-1).volume = 0.6; }); });

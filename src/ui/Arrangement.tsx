@@ -10,6 +10,8 @@ import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
 import { idb } from '../store/db';
 import { useIsPhone, useMedia } from '../lib/useMedia';
 import { AUTO_H, AutomationRow, AutomationToggle, SECTION_H, SectionStrip, visibleLanes } from './ArrangeExtras';
+import { Menu } from './common';
+import { clipTuning, TUNING_LOOK } from './tuningLook';
 
 const TRACK_H = 66;
 const HEADER_W = 268;
@@ -26,7 +28,7 @@ function useAssetsTick() {
   useEffect(() => onAssetsChanged(() => set((n) => n + 1)), []);
 }
 
-function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted }: { t: Track; selected: boolean; clipCount: number; autoShown: boolean; onReorderDown: (e: React.PointerEvent, grip: boolean) => void; lifted: boolean }) {
+function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted, onMenu }: { t: Track; selected: boolean; clipCount: number; autoShown: boolean; onReorderDown: (e: React.PointerEvent, grip: boolean) => void; lifted: boolean; onMenu: (x: number, y: number, rename: () => void) => void }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(t.name);
   useEffect(() => setName(t.name), [t.name]);
@@ -34,6 +36,7 @@ function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted 
   const kindLabel = { synth: t.synth?.preset ?? 'Synth', sampler: 'Sampler', drums: 'Drums · 16-step', audio: 'Audio' }[t.kind];
   return (
     <div className={`trackhead ${selected ? 'sel' : ''} ${lifted ? 'lifted' : ''}`} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}
+      onContextMenu={(e) => { e.preventDefault(); ui.set({ selectedTrackId: t.id }); onMenu(e.clientX, e.clientY, () => setEditing(true)); }}
       onPointerDown={(e) => onReorderDown(e, false)}>
       <div className="color" style={{ background: t.color }} />
       <div className="grip" data-testid={`track-grip-${t.name}`} title="Drag to move this track up or down" onPointerDown={(e) => { e.stopPropagation(); onReorderDown(e, true); }}>⋮⋮</div>
@@ -49,7 +52,8 @@ function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted 
           <button className={`tbtn m ${t.mute ? 'on' : ''}`} title="Mute" onClick={() => upd((x) => { x.mute = !x.mute; })}>M</button>
           <button className={`tbtn s ${t.solo ? 'on' : ''}`} title="Solo" onClick={() => upd((x) => { x.solo = !x.solo; })}>S</button>
           <button className={`tbtn r ${t.armed ? 'on' : ''}`} title={t.kind === 'audio' ? 'Arm for microphone recording' : 'Arm for MIDI / keyboard recording'} onClick={() => upd((x) => { x.armed = !x.armed; })} data-testid={`arm-${t.name}`}>●</button>
-          <button className="tbtn ghost" title="Delete track" onClick={() => { if (!clipCount || window.confirm(`Delete “${t.name}” and its ${clipCount} clip(s)?`)) C.deleteTrack(t.id); }}>✕</button>
+          <button className="tbtn ghost" title="Track menu: rename, automation, delete (or right-click the track)" data-testid={`track-menu-${t.name}`}
+            onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); onMenu(r.left, r.bottom, () => setEditing(true)); }}>⋯</button>
         </div>
         <div className="row" style={{ gap: 4 }}><div className="kind grow">{kindLabel}</div><AutomationToggle t={t} shown={autoShown} /></div>
         <div className="sliders">
@@ -130,6 +134,7 @@ export function Arrangement() {
   const snapWord = ''; // the corner is full: the menu's tooltip says it's the grid snap
   const [drag, setDrag] = useState<Drag | null>(null);
   const [dropTrack, setDropTrack] = useState<string | 'new' | null>(null);
+  const [ctx, setCtx] = useState<Ctx | null>(null);
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [reorder, setReorder] = useState<{ id: string; to: number } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -481,22 +486,36 @@ export function Arrangement() {
           <React.Fragment key={t.id}>
           <div className="trackrow">
             <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]}
-              onReorderDown={(e, grip) => startTrackMove(e, t, grip)} lifted={reorder?.id === t.id} />
+              onReorderDown={(e, grip) => startTrackMove(e, t, grip)} lifted={reorder?.id === t.id}
+              onMenu={(x, y, rename) => setCtx({ kind: 'track', x, y, id: t.id, rename })} />
             <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
               onPointerDown={(e) => startLaneDown(e, t)}
-              onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}>
+              onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                const clipEl = (e.target as HTMLElement).closest('[data-clip-id]') as HTMLElement | null;
+                const beat = Math.max(0, snapB(beatFromClientX(e.clientX)));
+                if (clipEl) {
+                  const id = clipEl.dataset.clipId!;
+                  if (!ui.get().selectedClipIds.includes(id)) ui.set({ selectedClipIds: [id], selectedTrackId: t.id, selectedNoteIds: [] });
+                  setCtx({ kind: 'clip', x: e.clientX, y: e.clientY, id, beat });
+                } else {
+                  ui.set({ selectedTrackId: t.id });
+                  setCtx({ kind: 'lane', x: e.clientX, y: e.clientY, id: t.id, beat });
+                }
+              }}>
               {(clipsByTrack.get(t.id) ?? []).map(({ clip: c, ghost }) => {
                 const isSel = sel.ids.includes(c.id);
                 const w = Math.max(4, c.length * ppb);
-                const tag = c.type === 'audio' ? (c.sourceTuning === '440' && c.convert440 ? '440→432' : c.pitchClass === 'unpitched' ? 'unpitched' : c.sourceTuning === 'unknown' ? '?' : '432') : '';
+                const tune = c.type === 'audio' ? clipTuning(c) : null;
                 return (
-                  <div key={c.id + (ghost ? '-g' : '')} className={`clip ${isSel ? 'sel' : ''}`} data-testid={`clip-${c.name}`}
+                  <div key={c.id + (ghost ? '-g' : '')} className={`clip ${isSel ? 'sel' : ''}`} data-testid={`clip-${c.name}`} data-clip-id={ghost ? undefined : c.id}
                     style={{ left: c.start * ppb, width: w, background: t.color, opacity: ghost ? 0.6 : 1, filter: c.type === 'audio' ? 'saturate(.8)' : undefined }}
                     onPointerDown={(e) => startClipDrag(e, c, 'move')}
-                    onDoubleClick={(e) => { e.stopPropagation(); if (!ghost) C.loopClips(c.id); ui.set({ editorTab: 'clip', mobileView: 'edit' }); }}
-                    title={`${c.name} · double-click to loop it`}>
-                    <div className="label">{c.name} {tag && <span className="tag">· {tag}</span>}</div>
+                    onDoubleClick={(e) => { e.stopPropagation(); if (!ghost) C.loopClips(c.id); ui.set({ editorTab: 'clip', mobileView: 'edit', editorCollapsed: false }); }}
+                    title={`${c.name} · double-click to loop it · right-click for more`}>
+                    <div className="label">{tune && <TuningTag clipId={c.id} status={tune} compact={w < 150} />}<span className="clip-name">{c.name}</span></div>
                     <ClipCanvas clip={c} track={t} width={w} bpm={project.bpm} />
                     <div className="edge l" onPointerDown={(e) => startClipDrag(e, c, 'l')} title="Trim start" />
                     <div className="edge r" onPointerDown={(e) => startClipDrag(e, c, 'r')} title="Trim end" />
@@ -508,16 +527,10 @@ export function Arrangement() {
           {visibleLanes(t, !!sel.auto[t.id]).map((l) => <AutomationRow key={l.id} t={t} lane={l} ppb={ppb} width={width} headerW={headerW} snapTo={sel.snap >= 1 ? 0.25 : sel.snap} />)}
           </React.Fragment>
         ))}
-        <div className="addtrack">
-          <span className="small faint" style={{ width: '100%' }}>Add track</span>
-          <button onClick={() => C.addTrack('synth')} data-testid="add-synth">+ Synth</button>
-          <button onClick={() => C.addBellsTrack()} data-testid="add-bells" title="Bells and gongs from around the world: recorded and modelled">+ Bells</button>
-          <button onClick={() => C.addTrack('sampler')}>+ Sampler</button>
-          <button onClick={() => C.addTrack('drums')}>+ Drums</button>
-          <button onClick={() => C.addTrack('audio')} data-testid="add-audio">+ Audio</button>
-        </div>
+        <AddTrack />
         <Playhead ppb={ppb} />
       </div>
+      {ctx && <ArrangeMenu ctx={ctx} project={project} onClose={() => setCtx(null)} />}
       {dropTrack && <div className="droptip">Drop audio or MIDI files {dropTrack === 'new' ? 'to import' : 'onto this track'}</div>}
     </div>
   );
@@ -538,4 +551,102 @@ function Playhead({ ppb }: { ppb: number }) {
     else if (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + headerW) sc.scrollLeft = Math.max(0, x - headerW - 40);
   }, [beat, playing, ppb, follow]);
   return <div ref={ref} className="playhead" style={{ left: headerW + beat * ppb }} />;
+}
+
+/** One audio clip's tuning, in words and an icon. A 440 clip that is not converted yet converts with one click. */
+function TuningTag({ clipId, status, compact }: { clipId: string; status: keyof typeof TUNING_LOOK; compact?: boolean }) {
+  const look = TUNING_LOOK[status];
+  const convert = status === 'convert';
+  return (
+    <span className={`tag tt ${look.cls}${convert ? ' act' : ''}`} title={look.long} data-testid={`tuning-${status}`}
+      onPointerDown={convert ? (e) => e.stopPropagation() : undefined}
+      onClick={convert ? (e) => { e.stopPropagation(); C.convertClipTo432(clipId); } : undefined}>
+      {look.icon}{compact ? '' : ` ${look.short}`}
+    </span>
+  );
+}
+
+type Ctx = { kind: 'clip' | 'lane' | 'track'; x: number; y: number; id: string; beat?: number; rename?: () => void };
+
+/** Right-click menus: a clip, an empty spot on a lane, or a track header (also the track's ⋯ button). */
+function ArrangeMenu({ ctx, project, onClose }: { ctx: Ctx; project: Project; onClose: () => void }) {
+  const anchor = useMemo(() => new DOMRect(ctx.x, ctx.y, 0, 0), [ctx]);
+  const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
+  const Item = ({ k, label, keys, on, disabled, danger }: { k: string; label: string; keys?: string; on: () => void; disabled?: boolean; danger?: boolean }) => (
+    <button data-testid={`ctx-${k}`} disabled={disabled} className={danger ? 'danger' : undefined} onClick={on}>{label}{keys && <span className="menu-state">{keys}</span>}</button>
+  );
+  let body: React.ReactNode = null;
+  if (ctx.kind === 'clip') {
+    const c = project.clips.find((x) => x.id === ctx.id);
+    if (!c) return null;
+    const n = ui.get().selectedClipIds.length;
+    const many = n > 1 ? ` ${n} clips` : '';
+    const tune = c.type === 'audio' ? clipTuning(c) : null;
+    body = <>
+      <Item k="edit" label={c.type === 'midi' ? 'Edit in piano roll' : c.type === 'drums' ? 'Edit beat' : 'Edit waveform'} on={() => ui.set({ selectedClipIds: [c.id], selectedTrackId: c.trackId, editorTab: 'clip', editorCollapsed: false, mobileView: 'edit' })} />
+      {tune === 'convert' && <Item k="convert" label="Convert to 432 Hz" on={() => C.convertClipTo432(c.id)} />}
+      {tune === 'converted' && <Item k="unconvert" label="Revert to the original 440 Hz" on={() => C.convertClipTo432(c.id, false)} />}
+      <hr />
+      <Item k="duplicate" label={`Duplicate${many}`} keys={`${mod}D`} on={() => C.duplicateSelected()} />
+      <Item k="copy" label={`Copy${many}`} keys={`${mod}C`} on={() => C.copySelected()} />
+      <Item k="split" label="Split at playhead" keys={`${mod}E`} on={() => C.splitSelectedAt()} />
+      <Item k="loop" label="Loop this clip" on={() => C.loopClips(c.id)} />
+      <hr />
+      <Item k="delete" label={`Delete${many}`} keys="Del" danger on={() => C.deleteSelected()} />
+    </>;
+  } else if (ctx.kind === 'lane') {
+    const t = project.tracks.find((x) => x.id === ctx.id);
+    if (!t) return null;
+    body = <>
+      {t.kind !== 'audio' && <Item k="new-clip" label={t.kind === 'drums' ? 'New beat here' : 'New MIDI clip here'} on={() => C.createClipAt(t.id, ctx.beat ?? 0)} />}
+      <Item k="paste" label="Paste" keys={`${mod}V`} on={() => C.pasteClipboard()} />
+      <Item k="seek" label="Move the playhead here" on={() => C.seek(ctx.beat ?? 0)} />
+    </>;
+  } else {
+    const t = project.tracks.find((x) => x.id === ctx.id);
+    if (!t) return null;
+    const clips = project.clips.filter((c) => c.trackId === t.id).length;
+    body = <>
+      <Item k="rename" label="Rename" on={() => ctx.rename?.()} />
+      {t.kind !== 'drums' && <Item k="instrument" label={t.kind === 'audio' ? 'Track settings' : 'Instrument'} on={() => ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: t.kind === 'audio' ? 'clip' : 'instrument', editorCollapsed: false })} />}
+      <Item k="effects" label="Effects" on={() => ui.set({ selectedTrackId: t.id, editorTab: 'effects', editorCollapsed: false })} />
+      <Item k="arm" label={t.armed ? 'Disarm recording' : 'Arm for recording'} on={() => commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x) x.armed = !x.armed; })} />
+      <hr />
+      <Item k="delete-track" label="Delete track" danger on={() => { if (!clips || window.confirm(`Delete “${t.name}” and its ${clips} clip(s)? (You can undo this.)`)) C.deleteTrack(t.id); }} />
+    </>;
+  }
+  return <Menu anchor={anchor} onClose={onClose}>{body}</Menu>;
+}
+
+/** The one place to add a track: pick what you want to make; the track arrives set up, selected, with its editor open. */
+function AddTrack() {
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const Opt = ({ k, icon, label, desc, on }: { k: string; icon: string; label: string; desc: string; on: () => void }) => (
+    <button data-testid={`add-${k}`} onClick={on} className="addopt">
+      <span className="ao-icon" aria-hidden="true">{icon}</span>
+      <span className="ao-text"><b>{label}</b><span className="small faint">{desc}</span></span>
+    </button>
+  );
+  return (
+    <div className="addtrack">
+      <button className="primary addtrack-btn" data-testid="add-track" aria-haspopup="menu" aria-expanded={!!anchor}
+        onClick={(e) => setAnchor((e.currentTarget as HTMLElement).getBoundingClientRect())} title="Add an instrument, drums, a voice track or import a file">+ Add track</button>
+      <input ref={file} type="file" multiple hidden accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff,.mid,.midi"
+        onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void C.importFiles(f); }} />
+      {anchor && (
+        <Menu anchor={anchor} onClose={() => setAnchor(null)}>
+          <Opt k="synth" icon="🎹" label="Keys" desc="piano, organ, synth keys" on={() => C.addInstrumentTrack('keys')} />
+          <Opt k="bass" icon="〰" label="Bass" desc="synth and recorded basses" on={() => C.addInstrumentTrack('synthbass')} />
+          <Opt k="pad" icon="☁" label="Pad" desc="strings, choirs, held chords" on={() => C.addInstrumentTrack('synthpad')} />
+          <Opt k="drums" icon="🥁" label="Drums" desc="a kit with a step sequencer and patterns" on={() => C.addTrack('drums')} />
+          <Opt k="bells" icon="🔔" label="Bells" desc="bells and gongs from around the world" on={() => C.addBellsTrack()} />
+          <Opt k="sampler" icon="◉" label="Sampler" desc="play your own sound across the keyboard" on={() => C.addTrack('sampler')} />
+          <hr />
+          <Opt k="audio" icon="🎙" label="Voice or audio" desc="armed and ready: press R to record" on={() => C.addVoiceTrack()} />
+          <Opt k="import" icon="⇪" label="Import audio or MIDI…" desc="or drag files onto the timeline" on={() => file.current?.click()} />
+        </Menu>
+      )}
+    </div>
+  );
 }

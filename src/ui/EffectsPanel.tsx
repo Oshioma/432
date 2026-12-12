@@ -39,6 +39,25 @@ function setValue(t: Track, k: Key, v: number) {
   }, `macro-${k}-${t.id}`); // a whole drag is one Undo step
 }
 
+/**
+ * Two tone shortcuts onto the track's real Mixer EQ and compressor (not extra processing): Brightness lifts the
+ * high shelf up to +12 dB; Punch switches the compressor on with a slow attack, so hits keep their front edge while
+ * the body is held in. Both show what the Mixer holds, so they never disagree with it.
+ */
+const TONE = [
+  { key: 'bright', label: 'Brightness', desc: 'lifts the top end (the Mixer’s high EQ, up to +12 dB)', fmt: (v: number) => (v <= 0 ? 'Off' : `+${(v * 12).toFixed(1)} dB`) },
+  { key: 'punch', label: 'Punch', desc: 'compression that keeps the attack: tighter, harder hits (the Mixer’s compressor)', fmt: pct },
+] as const;
+const toneOf = (fx: TrackFx | undefined, k: 'bright' | 'punch') =>
+  k === 'bright' ? Math.max(0, Math.min(1, (fx?.eq?.high ?? 0) / 12)) : fx?.comp?.on ? Math.max(0.01, Math.min(1, (-6 - fx.comp.threshold) / 24)) : 0;
+function setTone(t: Track, k: 'bright' | 'punch', v: number) {
+  C.setTrackFx(t.id, (fx) => {
+    if (k === 'bright') fx.eq.high = Math.round(v * 24) / 2;
+    else if (v <= 0) fx.comp.on = false;
+    else fx.comp = { ...fx.comp, on: true, threshold: Math.round(-6 - 24 * v), ratio: Math.round((2 + 4 * v) * 10) / 10, attack: 0.025, release: 0.15, makeup: Math.round(v * 6 * 2) / 2 };
+  }, `tone-${k}-${t.id}`);
+}
+
 const valuesOf = (fx: TrackFx | undefined): FxValues => ({
   drive: valueOf(fx, 'drive'), crush: valueOf(fx, 'crush'), filter: valueOf(fx, 'filter'), reso: valueOf(fx, 'reso'),
   chorus: valueOf(fx, 'chorus'), delay: valueOf(fx, 'delay'), reverb: valueOf(fx, 'reverb'), width: valueOf(fx, 'width'),
@@ -100,6 +119,10 @@ export function EffectsPanel({ t }: { t: Track }) {
                 testid={`fx-${k.key}`} onChange={(v) => setValue(t, k.key, v)} />)}
             </div>
           ))}
+          <div className="fxrow fxtone" data-testid="fx-tone">
+            {TONE.map((k) => <RotaryKnob key={k.key} label={k.label} title={`${k.label}: ${k.desc}`} value={toneOf(t.fx, k.key)} fmt={k.fmt}
+              testid={`fx-${k.key}`} onChange={(v) => setTone(t, k.key, v)} />)}
+          </div>
         </div>
         <div className="fxpresets" data-testid="fx-presets">
           <div className="row small soundcats">

@@ -8,6 +8,7 @@ import { library, folders as foldersOf, saveFolder, moveSong, renameItem, delete
 import { syncStore, refreshCloudList, STATE_LABEL, type BackupState } from '../cloud/sync';
 import * as C from '../app/controller';
 import { DEMOS } from '../audio/demos';
+import { TEMPLATES } from '../core/templates';
 import type { Project } from '../core/types';
 
 /**
@@ -122,6 +123,7 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   const toggle = (key: string) => setOpen(key, !isOpen(key));
 
   const run = (fn: () => void) => () => { onClose(); fn(); };
+  const importRef = useRef<HTMLInputElement>(null);
   const open = (r: Row) => {
     onClose();
     if (r.id === project.id) return;
@@ -234,6 +236,12 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
         {item('Save', run(() => void C.saveNowWithFeedback()), 'save-now', 'Ctrl+S')}
         {item('Save As…', run(saveAs), 'save-as', 'Ctrl+⇧+S')}
         {item('Rename…', run(rename), 'songs-rename')}
+        <div className="sm-sep" />
+        <div className="sm-head faint small">Start from</div>
+        {TEMPLATES.map((t) => item(<><span className="sm-icon">{t.icon}</span>{t.name}</>, run(() => void C.newProject('template', undefined, t.key)), `template-${t.key}`, undefined, t.blurb))}
+        {item(<><span className="sm-icon">⇪</span>Import existing music…</>, () => importRef.current?.click(), 'template-import', undefined, 'Open audio or MIDI files as a new song')}
+        <input ref={importRef} type="file" hidden multiple accept="audio/*,.mid,.midi,.wav,.mp3,.flac,.ogg,.m4a,.aif,.aiff" data-testid="template-import-file"
+          onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ''; if (!files.length) return; onClose(); void (async () => { await C.newProject('empty', files[0].name.replace(/\.[^.]+$/, '')); await C.importFiles(files); })(); }} />
         <div className="sm-sep" />
         {item('Manage songs & backups…', run(() => ui.set({ dialog: 'projects' })), 'songs-manage')}
         {item('Download project backup (.zip)', run(() => void C.downloadBackup()), 'songs-download')}

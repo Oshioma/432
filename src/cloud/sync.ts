@@ -22,13 +22,13 @@ export const syncStore = createStore<SyncState>({
 });
 
 export const STATE_LABEL: Record<BackupState, string> = {
-  local: 'Saved on this device',
-  queued: 'Saved on this device',
-  'backing-up': 'Backing up',
-  'backed-up': 'Backed up',
-  failed: 'Backup failed · Retry',
-  conflict: 'Changed on two devices · Choose',
-  'other-account': 'Saved on this device',
+  local: 'Saved locally',
+  queued: 'Saved locally · backup waiting',
+  'backing-up': 'Backing up…',
+  'backed-up': 'Saved to cloud',
+  failed: 'Backup needs attention',
+  conflict: 'Backup needs attention · two versions',
+  'other-account': 'Saved locally',
 };
 
 const running = new Set<string>();

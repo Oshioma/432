@@ -1,6 +1,6 @@
 // Stage 5 checkpoint: 8-bar loop → arrangement with sections, automated transition, mix, groove, kits,
 // sample-pack import, demos, and reopen with every edit intact.
-const { stages, open, ok, wavBuf, sine, outDir, path, fs } = require('../stages.cjs');
+const { stages, open, ok, wavBuf, sine, outDir, path, fs, addTrack } = require('../stages.cjs');
 const { zipSync, strToU8 } = require('fflate');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,9 +19,9 @@ stages[5] = async (browser) => {
     const dr = C.newProject ? null : null; void dr;
   });
   // tracks via UI
-  await page.click('[data-testid=add-synth]'); // bass
-  await page.click('[data-testid=add-synth]'); // keys
-  await page.click('text=+ Drums');
+  await addTrack(page, 'synth'); // bass
+  await addTrack(page, 'synth'); // keys
+  await addTrack(page, 'drums');
   const ids = await H(page, () => {
     const { commit, getProject } = window.__432;
     const p = getProject();

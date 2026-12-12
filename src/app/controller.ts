@@ -8,8 +8,9 @@ import { clipStretch } from '../core/audioSpec';
 import { audioSegments } from '../core/schedule';
 import { createDemoProject } from '../audio/demo';
 import { DEMOS } from '../audio/demos';
-import { SYNTH_LIBRARIES, withSynthSound } from '../core/synthSounds';
+import { SYNTH_LIBRARIES, withSynthSound, type SynthFamily } from '../core/synthSounds';
 import { BUILTIN_PATTERNS, builtinPattern } from '../core/patternLibrary';
+import { TEMPLATES, templateProject } from '../core/templates';
 import { exportWav, renderProject, renderStems, type StemResult } from '../audio/render';
 import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
@@ -96,10 +97,13 @@ async function openProjectObject(p: Project) {
   void pull(p.id);
 }
 
-export async function newProject(kind: 'empty' | 'demo', name?: string, demo?: string) {
+export async function newProject(kind: 'empty' | 'demo' | 'template', name?: string, demo?: string) {
   ui.set({ busy: kind === 'demo' ? 'Building demo…' : null });
   try {
-    const p = kind === 'demo' ? await (demo && DEMOS[demo] ? DEMOS[demo].make() : createDemoProject()) : newEmptyProject(name || 'Untitled song');
+    const tpl = kind === 'template' ? TEMPLATES.find((x) => x.key === demo) : undefined;
+    const p = kind === 'demo' ? await (demo && DEMOS[demo] ? DEMOS[demo].make() : createDemoProject())
+      : tpl ? templateProject(tpl.key, name || (tpl.key === 'studio' ? 'Untitled song' : tpl.name))
+      : newEmptyProject(name || 'Untitled song');
     if (name && kind === 'demo') p.name = name;
     await idb.putProject(p);
     const m = await idb.getSync(p.id);
@@ -107,8 +111,26 @@ export async function newProject(kind: 'empty' | 'demo', name?: string, demo?: s
     await idb.putSync(m);
     await markNewProjectForCloud(p.id);
     await openProjectObject(p);
+    if (tpl) startTemplate(tpl);
     void backupProject(p.id);
   } finally { ui.set({ busy: null }); }
+}
+/** A template's first moment: the thing you came to do is selected and open (a groove loaded, the voice armed). */
+function startTemplate(tpl: (typeof TEMPLATES)[number]) {
+  const p = getProject();
+  ui.set({ playhead: 0, editorCollapsed: false, focus: false });
+  if (tpl.pattern) {
+    const drums = p.tracks.find((t) => t.kind === 'drums');
+    if (drums) loadPattern(drums.id, tpl.pattern, undefined, true);
+    toast('Press Space to hear the groove — click the grid to change it', 'info', 5000);
+  } else if (tpl.key === 'vocals') {
+    const v = p.tracks.find((t) => t.kind === 'audio');
+    if (v) ui.set({ selectedTrackId: v.id, selectedClipIds: [], editorTab: 'clip' });
+    toast('Your Voice track is armed — press R (or ●) to record', 'info', 6000);
+  } else {
+    const first = p.tracks.find((t) => t.kind === 'synth') ?? p.tracks[0];
+    if (first) ui.set({ selectedTrackId: first.id, selectedClipIds: [], editorTab: first.kind === 'synth' ? 'instrument' : 'clip' });
+  }
 }
 
 /** Save As: copy the open project (with all its audio) under a new name and switch to the copy. The original stays as it was last saved. */
@@ -171,6 +193,18 @@ export function stopTransport() {
   e.stop(wasPlaying ? pos : 0);
   ui.set({ playing: false, playhead: wasPlaying ? pos : 0 });
 }
+/**
+ * One action to convert a 440 Hz audio clip to 432 (or back): non-destructive — the original audio is kept and the
+ * shift is duration-preserving, exactly as the waveform editor's Convert button. Only clips labelled 440 qualify;
+ * unverified audio is never converted on a guess.
+ */
+export function convertClipTo432(clipId: string, on = true) {
+  const c = getProject().clips.find((x) => x.id === clipId);
+  if (!c || c.type !== 'audio' || c.sourceTuning !== '440') return false;
+  commit((d) => { const x = d.clips.find((y) => y.id === clipId); if (x?.type === 'audio') x.convert440 = on; });
+  toast(on ? `“${c.name}” converted to 432 Hz — original kept, length unchanged` : `“${c.name}” back to its original 440 Hz`, 'ok', 3000);
+  return true;
+}
 /** Double-click a clip: loop it (or the selected clips it's part of), turn looping on and play; the same again turns the loop off (playback carries on). */
 export function loopClips(clipId: string) {
   const p = getProject(), sel = ui.get().selectedClipIds;
@@ -202,18 +236,42 @@ export function addTrack(kind: TrackKind) {
   const p = getProject();
   const t = makeTrack(kind, p.tracks.length);
   commit((d) => { d.tracks.push(t); });
-  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: kind === 'audio' ? 'clip' : 'instrument' });
+  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: kind === 'audio' ? 'clip' : 'instrument', editorCollapsed: false });
+  return t.id;
+}
+/** The first free name in a series: “Bass”, then “Bass 2”, “Bass 3”… */
+function freeName(base: string) {
+  const names = new Set(getProject().tracks.map((x) => x.name));
+  if (!names.has(base)) return base;
+  let n = 2;
+  while (names.has(`${base} ${n}`)) n++;
+  return `${base} ${n}`;
+}
+const FAMILY_START: Record<SynthFamily, { name: string; sound: string }> = {
+  keys: { name: 'Keys', sound: 'Soft Keys' }, synthbass: { name: 'Bass', sound: 'Deep Bass' },
+  synthpad: { name: 'Pad', sound: 'Warm Pad' }, bells: { name: 'Bells', sound: 'Carillon' },
+};
+/** An instrument track ready to play: Keys, Bass, Pad or Bells, on that library's starting sound, with its sound browser open. */
+export function addInstrumentTrack(family: SynthFamily) {
+  const p = getProject();
+  const start = FAMILY_START[family];
+  const t = makeTrack('synth', p.tracks.length, freeName(start.name));
+  const lib = SYNTH_LIBRARIES[family];
+  const snd = lib.sounds.find((x) => x.key === start.sound) ?? lib.sounds[0];
+  t.synth = withSynthSound(snd.params, family, snd.key);
+  commit((d) => { d.tracks.push(t); });
+  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'instrument', editorCollapsed: false });
   return t.id;
 }
 /** A Bells track: a synth track browsing the Bells library, starting on the tower bell. */
-export function addBellsTrack() {
+export function addBellsTrack() { return addInstrumentTrack('bells'); }
+/** A voice / audio track, armed and selected: press Record (R) and sing. */
+export function addVoiceTrack() {
   const p = getProject();
-  const n = p.tracks.filter((x) => x.synth?.role === 'bells').length;
-  const t = makeTrack('synth', p.tracks.length, n ? `Bells ${n + 1}` : 'Bells');
-  const snd = SYNTH_LIBRARIES.bells.sounds.find((x) => x.key === 'Carillon') ?? SYNTH_LIBRARIES.bells.sounds[0];
-  t.synth = withSynthSound(snd.params, 'bells', snd.key);
+  const t = makeTrack('audio', p.tracks.length, freeName('Voice'));
+  t.armed = true;
   commit((d) => { d.tracks.push(t); });
-  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'instrument' });
+  ui.set({ selectedTrackId: t.id, selectedClipIds: [], editorTab: 'clip' });
   return t.id;
 }
 /** Move a track to a new place in the list (0 = top); its clips, mixer strip and automation go with it. */
@@ -1336,7 +1394,7 @@ export async function saveNowWithFeedback() {
     const n = window.prompt('Name this song', '');
     if (n?.trim()) commit((d) => { d.name = n.trim().slice(0, 120); });
   }
-  if (await saveNow()) toast('Saved on this device' + (syncStore.get().user ? ' · cloud backup follows automatically' : ''), 'ok', 2500);
+  if (await saveNow()) toast('Saved locally' + (syncStore.get().user ? ' · the cloud backup follows automatically' : ''), 'ok', 2500);
   else toast('Save failed — see the storage message; your edits are kept in memory and will be retried', 'error', 8000);
 }
 /** Q: quantise the selected MIDI clip's selected notes (or all) to 1/16 at 100 %. */

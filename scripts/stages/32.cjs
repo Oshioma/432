@@ -1,14 +1,14 @@
 // Stage 32 (post-release; BUILD_PROGRESS Stage 35): box select, like a marquee in an image editor.
 // Timeline: drag on empty lane space to select every clip the box touches (Shift adds); a click still seeks.
 // (The drum grid stays click-to-toggle — box select there was taken back out on request.)
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
 stages[32] = async (browser) => {
   const { page, errors } = await open(browser);
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-synth]');
+  await addTrack(page, 'synth');
   await page.waitForFunction(() => window.__432.getProject().tracks.length >= 2);
   // clips: drums at bars 1, 3 and 9; synth at bar 2 and 9
   await H(page, () => {

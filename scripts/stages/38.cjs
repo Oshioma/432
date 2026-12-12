@@ -1,13 +1,13 @@
 // Stage 38 (post-release; BUILD_PROGRESS Stage 40): the Effects tab — eight round knobs in two rows (Drive, Crush,
 // Filter, Resonance / Chorus, Delay, Reverb, Width) for any track; off at 0; each one audibly changes the render.
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
 stages[38] = async (browser) => {
   const { page, errors } = await open(browser);
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-synth]');
+  await addTrack(page, 'synth');
   await page.waitForFunction(() => window.__432.getProject().tracks.some((t) => t.kind === 'synth'));
   const tid = await H(page, () => {
     const { commit, getProject, ui } = window.__432; const s = getProject().tracks.find((t) => t.kind === 'synth');

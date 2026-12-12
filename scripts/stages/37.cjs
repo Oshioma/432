@@ -1,13 +1,13 @@
 // Stage 37 (post-release; BUILD_PROGRESS Stage 39): ◀ ▶ beside an instrument's sound library switch the track to the
 // previous / next sound (category tab follows, it plays when stopped); after ◀ ▶ or a double-click, ← → browse too.
-const { stages, open, ok } = require('../stages.cjs');
+const { stages, open, ok, addTrack } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 
 stages[37] = async (browser) => {
   const { page, errors } = await open(browser);
   await page.click('[data-testid=project-menu]'); await page.click('text=New empty project');
   await page.waitForFunction(() => window.__432.getProject().clips.length === 0);
-  await page.click('[data-testid=add-bells]');
+  await addTrack(page, 'bells');
   await page.waitForFunction(() => window.__432.getProject().tracks.some((t) => t.synth?.role === 'bells'));
   const tid = await H(page, () => window.__432.getProject().tracks.find((t) => t.synth?.role === 'bells').id);
   await H(page, (id) => window.__432.ui.set({ selectedTrackId: id, editorTab: 'instrument' }), tid);
