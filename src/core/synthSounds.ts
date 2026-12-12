@@ -472,6 +472,42 @@ const BELL_SYNTH: [string, SynthSound[]][] = [
     Bl('Vapor Bell', 'soft, airy, slightly seasick: an 80s ballad bell through tape', [[1, 1, 4, 0.7], [2.01, 0.35, 3, 1], [3.5, 0.3, 2], [4.98, 0.12, 1.4]], { strike: 0.05, strikeTone: 4, release: 4 }),
     Bl('Sine Ping', 'a near-pure sine bell with a whisper of overtone: clean for melodies', [[1, 1, 2], [2, 0.08, 1], [3.01, 0.04, 0.6]], { strike: 0.03, strikeTone: 6, release: 2 }),
   ]],
+  ['Folk & Ritual', [
+    Bl('Atoke', 'small boat-shaped Ewe iron bell, held in the palm and tapped', [[1, 1, 0.5], [2.4, 0.45, 0.3], [3.7, 0.3, 0.2], [5.3, 0.15, 0.12]], { strike: 0.6, strikeTone: 4, bright: 0.8, release: 0.4 }),
+    Bl('Ogan', 'Yoruba iron bell that keeps the time-line for the drums', [[1, 1, 0.8, 4], [1.85, 0.5, 0.6], [2.9, 0.4, 0.4], [4.4, 0.2, 0.25]], { strike: 0.5, strikeTone: 3, bright: 0.7, release: 0.6 }),
+    Bl('Cencerro', 'Cuban hand cowbell played with a stick: dry and cutting', [[1, 1, 0.45, 6], [1.48, 0.7, 0.4], [2.13, 0.45, 0.3], [3.3, 0.25, 0.2]], { strike: 0.6, strikeTone: 2.5, release: 0.4 }),
+    Bl('Mambo Bell', 'big open cowbell for the mambo section: rings a little longer', [[1, 1, 0.9, 5], [1.52, 0.65, 0.7], [2.2, 0.4, 0.5], [3.4, 0.2, 0.3]], { strike: 0.5, strikeTone: 2.5, release: 0.8 }),
+    Bl('Manjira', 'pair of small Indian hand cymbals struck edge to edge', [[1, 1, 3, 5], [2.46, 0.55, 2.2, 7], [4.1, 0.35, 1.5], [6.2, 0.2, 1]], { strike: 0.35, strikeTone: 7, release: 3 }),
+    Bl('Suzu', 'cluster of Shinto shrine bells shaken on a handle', [[1, 0.7, 0.6, 7], [1.09, 0.6, 0.55], [1.2, 0.55, 0.6, 9], [2.25, 0.45, 0.4], [2.5, 0.35, 0.35], [3.1, 0.25, 0.3]], { strike: 0.8, strikeTone: 8, release: 0.8 }),
+    Bl('Shepherd’s Bell', 'small hammered bell worn by a sheep on the hillside', [[1, 1, 0.9, 3], [1.62, 0.55, 0.7], [2.4, 0.4, 0.5], [3.5, 0.2, 0.3]], { strike: 0.45, strikeTone: 4, release: 0.9 }),
+    Bl('Goat Bell', 'thin tin bell: rattly, nasal and bright', [[1, 1, 0.4, 9], [1.37, 0.7, 0.35], [2.02, 0.6, 0.3, 12], [2.9, 0.35, 0.2]], { strike: 0.7, strikeTone: 5, bright: 0.8, release: 0.4 }),
+    Bl('Prayer Bell', 'small brass bell rung at the start of prayer', [[1, 1, 3, 1.5], [2.6, 0.5, 2], [4.2, 0.3, 1.4], [6.1, 0.15, 0.9]], { strike: 0.25, strikeTone: 5, release: 3 }),
+    Bl('Kane', 'Japanese hand gong-bell struck in Buddhist chanting', [[1, 1, 2.5], [1.96, 0.35, 1.8], [3.02, 0.25, 1.2], [4.4, 0.12, 0.8]], { strike: 0.35, strikeTone: 3, release: 2.5 }),
+  ]],
+  ['Clocks & Signals', [
+    Bl('Grandfather Clock', 'long coiled-rod chime in a tall wooden case', [[1, 1, 5], [2.76, 0.3, 2.5], [5.4, 0.12, 1.4], [8.93, 0.05, 0.8]], { strike: 0.15, strikeTone: 3, release: 5 }),
+    Bl('Mantel Clock', 'small clock gong on a shelf striking the hour', [[1, 1, 3], [2.76, 0.4, 1.6], [5.4, 0.18, 0.9]], { strike: 0.2, strikeTone: 4, release: 3 }),
+    Bl('Pocket Watch Chime', 'tiny repeater chime inside a watch', [[1, 1, 1], [2.76, 0.35, 0.5], [5.4, 0.15, 0.3]], { strike: 0.25, strikeTone: 10, release: 0.9 }),
+    Bl('Boxing Ring Bell', 'round brass bell struck to start the round', [[1, 1, 2, 3], [2.1, 0.6, 1.6, 4], [3.4, 0.4, 1.2], [5, 0.25, 0.8]], { strike: 0.5, strikeTone: 4, bright: 0.6, release: 2 }),
+    Bl('Typewriter Bell', 'the little ding at the end of the line', [[1, 1, 0.8], [2.3, 0.5, 0.5], [3.9, 0.25, 0.3]], { strike: 0.4, strikeTone: 8, release: 0.8 }),
+    Bl('Trolley Bell', 'foot-stamped bell of a city tram: clang, clang', [[1, 1, 1.5, 4], [1.6, 0.6, 1.2], [2.35, 0.5, 1, 6], [3.3, 0.3, 0.7]], { strike: 0.6, strikeTone: 4, bright: 0.7, release: 1.4 }),
+    Bl('Fire Station Bell', 'big brass alarm gong on the station wall', [[1, 1, 3, 2], [2.2, 0.6, 2.4, 3], [3.6, 0.45, 1.8], [5.3, 0.3, 1.2], [7.4, 0.15, 0.8]], { strike: 0.5, strikeTone: 3, bright: 0.7, release: 3 }),
+    Bl('Elevator Ding', 'soft two-bar chime as the doors open', [[1, 1, 1.6], [2, 0.12, 0.8], [3, 0.05, 0.5]], { strike: 0.05, strikeTone: 4, release: 1.6 }),
+    Bl('Kitchen Timer', 'small steel dome struck by the timer’s hammer', [[1, 1, 1.4, 5], [2.32, 0.5, 0.9], [3.9, 0.3, 0.6]], { strike: 0.5, strikeTone: 7, release: 1.2 }),
+    Bl('School Hand Bell', 'brass hand bell swung to end break time', [[1, 0.7, 2.5, 1.5], [1.2, 0.5, 2], [2, 1, 2, 2.5], [2.5, 0.4, 1.5], [3, 0.3, 1.2], [4.1, 0.15, 0.8]], { strike: 0.5, strikeTone: 5, bright: 0.6, release: 2.5 }),
+  ]],
+  ['Ambient Bells', [
+    Bl('Frozen Lake', 'cold, glassy ring that hangs in the air', [[1, 1, 9, 0.4], [2.76, 0.4, 6, 0.6], [5.4, 0.25, 4], [8.93, 0.1, 2.5]], { strike: 0.05, strikeTone: 8, release: 8 }),
+    Bl('Starfield', 'sparkling high bell with slow shimmering beats', [[1, 1, 7, 0.9], [2, 0.4, 6, 1.4], [3.01, 0.3, 5, 2], [4.5, 0.2, 4, 2.6], [6.1, 0.1, 3]], { strike: 0.05, strikeTone: 9, release: 7 }),
+    Bl('Aurora Bell', 'a bell that blooms in slowly, like light over the horizon', [[1, 1, 12, 0.3, 1.2], [2, 0.5, 10, 0.5, 1.6], [3, 0.3, 8, 0.7, 2], [4.02, 0.15, 6, 0, 2.4]], { release: 8 }),
+    Bl('Bell Drone', 'a long, almost endless low ring for beds and intros', [[0.5, 0.6, 20, 0.15], [1, 1, 20, 0.25], [1.5, 0.3, 16], [2, 0.4, 14, 0.4], [3, 0.15, 10]], { strike: 0.03, strikeTone: 1.5, release: 10, gain: 0.85 }),
+    Bl('Deep Sea Bell', 'a muffled bell far below the surface', [[1, 1, 8, 0.5], [1.83, 0.3, 6], [2.6, 0.15, 4]], { strike: 0.05, strikeTone: 1.5, release: 7 }),
+    Bl('Sunrise Bell', 'warm, round and gently opening', [[1, 1, 6, 0.6, 0.3], [2, 0.45, 5, 0.8, 0.45], [3, 0.25, 4, 0, 0.6], [5, 0.1, 3]], { strike: 0.05, strikeTone: 4, release: 6 }),
+    Bl('Prism Bell', 'bright bell split into close shimmering colours', [[1, 1, 5, 2.2], [1.5, 0.35, 4, 3], [2.01, 0.45, 4, 3.6], [3.02, 0.25, 3, 4.4], [4.5, 0.15, 2]], { strike: 0.1, strikeTone: 7, release: 5 }),
+    Bl('Lullaby Bell', 'soft and sweet, for music-box melodies at bedtime', [[1, 1, 3], [2, 0.18, 1.6], [3.9, 0.08, 0.8]], { strike: 0.04, strikeTone: 5, release: 3 }),
+    Bl('Meditation Bell', 'one slow strike to begin a meditation', [[0.5, 0.3, 14, 0.2], [1, 1, 14, 0.35], [2.7, 0.45, 10, 0.6], [5.1, 0.2, 6], [8, 0.08, 4]], { strike: 0.06, strikeTone: 2, release: 10, gain: 0.9 }),
+    Bl('Cloud Chime', 'airy wind-chime cluster drifting in and out', [[1, 0.8, 6, 0.7], [1.26, 0.6, 5.5, 1], [1.5, 0.6, 5, 1.3], [2.52, 0.35, 4], [3, 0.25, 3.5]], { strike: 0.1, strikeTone: 7, release: 6 }),
+  ]],
 ];
 
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
@@ -546,6 +582,7 @@ const BELLS: [string, SynthSound[]][] = [
   recordedBells('Recorded Bells'), modelled('Ancient Bells'), modelled('Temples & Towers'), modelled('World Bells'),
   recordedBells('Recorded Gongs'), modelled('World Gongs'), recordedBells('Struck Metal'), modelled('Dream Bells'),
   modelled('Hand & Orchestral'), modelled('Chimes & Gongs'), modelled('Synth Bells'),
+  modelled('Folk & Ritual'), modelled('Clocks & Signals'), modelled('Ambient Bells'),
 ];
 
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {

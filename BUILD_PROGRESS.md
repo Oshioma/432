@@ -1129,3 +1129,14 @@ Status: done.
   - They're library items (`fxpreset`), kept on this device and synced to your account like kits and patterns. The database's allowed library kinds now include `fxpreset` (supabase/migrations/20261212100000_library_effect_presets.sql).
 - **Demo songs are no longer listed in My Tunes** (Recent, All tunes or search). They're under Demo songs. A demo you give a name of your own with Save As or Rename shows up in My Tunes like any other song.
 - Checks: scripts/stages/38.cjs (save, refresh, use on another track, rename, delete), 28.cjs and 29.cjs (no demo in My Tunes).
+
+## Stage 44 — 30 more bells (132 in all)
+
+Status: done.
+
+- Three new modelled categories, ten each. That makes 132 bells and gongs in 14 categories (105 modelled).
+  - **Folk & Ritual:** Atoke, Ogan, Cencerro, Mambo Bell, Manjira, Suzu, Shepherd's Bell, Goat Bell, Prayer Bell, Kane.
+  - **Clocks & Signals:** Grandfather Clock, Mantel Clock, Pocket Watch Chime, Boxing Ring Bell, Typewriter Bell, Trolley Bell, Fire Station Bell, Elevator Ding, Kitchen Timer, School Hand Bell.
+  - **Ambient Bells:** Frozen Lake, Starfield, Aurora Bell, Bell Drone, Deep Sea Bell, Sunrise Bell, Prism Bell, Lullaby Bell, Meditation Bell, Cloud Chime.
+- None of them bends in pitch, so every note stays on the 432 grid.
+- Checks: tests/synthSoundNames.test.ts and stage 30 (all 105 modelled bells render: audible, finite, none too loud).
