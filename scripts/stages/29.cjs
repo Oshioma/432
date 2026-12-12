@@ -15,7 +15,7 @@ stages[29] = async (browser) => {
     if (!(await page.isVisible('[data-testid=songs-panel]'))) await page.click('[data-testid=project-menu]');
     await page.waitForSelector('[data-testid=songs-panel]');
     if (!(await page.isVisible('[data-testid=songs-flyout]'))) await page.click('[data-testid=menu-mytunes]');
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid^="song-"]').length >= 1);
+    await page.waitForSelector('[data-testid=songs-flyout] .songs-toggle');
   };
   const ids = (sel) => page.$$eval(sel, (r) => r.map((x) => x.dataset.testid));
   const demo = await name();
@@ -28,11 +28,11 @@ stages[29] = async (browser) => {
     await page.waitForFunction((n) => window.__432.getProject().name === n, n);
   }
   await panel();
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid^="recent-"]').length >= 3);
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid^="recent-"]').length >= 2);
   const recent = await ids('[data-testid^="recent-"]');
   const groups = await ids('.songs-toggle');
-  ok('“Recent” lists the songs opened last, newest first, above “All tunes”',
-    recent[0] === 'recent-Beta' && recent[1] === 'recent-Alpha' && recent.includes(`recent-${demo}`) && groups[0] === 'group-recent' && groups[1] === 'group-mine', JSON.stringify({ recent, groups }));
+  ok('“Recent” lists the songs opened last, newest first, above “All tunes”; the demo song is left out of My Tunes',
+    recent[0] === 'recent-Beta' && recent[1] === 'recent-Alpha' && !recent.includes(`recent-${demo}`) && groups[0] === 'group-recent' && groups[1] === 'group-mine', JSON.stringify({ recent, groups }));
 
   // make a folder, file a song with ⋯
   answers.push('Drafts'); await page.click('[data-testid=songs-new-folder]');
@@ -85,7 +85,7 @@ stages[29] = async (browser) => {
   await page.waitForSelector('[data-testid="folder-Drafts"]', { state: 'detached' });
   const loose = await ids('[data-testid^="song-"]');
   ok('Deleting a folder keeps its songs (they go back to All tunes)',
-    ['song-Alpha', 'song-Alpha 2', 'song-Beta', `song-${demo}`].every((x) => loose.includes(x)), JSON.stringify(loose));
+    ['song-Alpha', 'song-Alpha 2', 'song-Beta'].every((x) => loose.includes(x)) && !loose.includes(`song-${demo}`), JSON.stringify(loose));
 
   // open from Recent
   await page.click('[data-testid="group-recent"]');
@@ -97,6 +97,7 @@ stages[29] = async (browser) => {
 
   // phone: ⋯ menu is reachable and the panel still fits
   const P = await open(browser, devices['iPhone 13']);
+  await P.page.evaluate(() => window.__432.commit((d) => { d.name = 'Phone Song'; })); // a song of your own (demos aren't in My Tunes)
   await P.page.tap('[data-testid=project-menu]'); await P.page.tap('[data-testid=menu-mytunes]');
   await P.page.waitForSelector('[data-testid^="songmenu-"]');
   await P.page.tap('[data-testid^="songmenu-"]');

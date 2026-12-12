@@ -81,9 +81,33 @@ stages[38] = async (browser) => {
   const name3 = await page.textContent('[data-testid=fxpreset-current]');
   await page.locator('[data-testid=fx-drive]').focus(); await page.keyboard.press('ArrowUp');
   const name4 = await page.textContent('[data-testid=fxpreset-current]');
-  ok('Presets: 9 categories, 73 presets; clicking “Dub Echo” sets all eight knobs and lights up; ▶ goes to the next one, Undo goes back, turning a knob makes it Custom',
-    cats.length === 9 && /73 presets/.test(await page.textContent('[data-testid=fx-presets]')) && Math.abs(dub.delay - 0.65) < 1e-6 && Math.abs(dub.filter - 0.3) < 1e-6 && Math.abs(dub.drive - 0.15) < 1e-6 && dub.reverb === 0.3
+  ok('Presets: 9 categories of 73 presets plus My presets; clicking “Dub Echo” sets all eight knobs and lights up; ▶ goes to the next one, Undo goes back, turning a knob makes it Custom',
+    cats.length === 10 && cats.at(-1) === 'My presets' && /73 presets/.test(await page.textContent('[data-testid=fx-presets]')) && Math.abs(dub.delay - 0.65) < 1e-6 && Math.abs(dub.filter - 0.3) < 1e-6 && Math.abs(dub.drive - 0.15) < 1e-6 && dub.reverb === 0.3
       && name1 === 'Dub & Echo · Dub Echo' && /\bon\b/.test(on1) && name2 === 'Dub & Echo · Spring Dub' && name3 === name1 && name4 === 'Custom',
     JSON.stringify({ cats, dub, name1, name2, name3, name4 }));
+  // your own presets: Save preset… names the knobs; they show under My presets, light up, survive a refresh; rename, delete
+  const answers = ['Big Drum Dub'];
+  page.on('dialog', (d) => { if (d.type() === 'prompt') { const a = answers.shift(); a == null ? d.dismiss() : d.accept(a); } else d.accept(); });
+  const saveOff = await page.isDisabled('[data-testid=fxpreset-save]') === false; // knobs are on (Custom) after the last check
+  await page.click('[data-testid=fxpreset-save]');
+  await page.waitForSelector('[data-testid="myfxpreset-Big Drum Dub"]');
+  const mineName = await page.textContent('[data-testid=fxpreset-current]');
+  const lib = await H(page, () => window.__432.getProject && true);
+  await page.reload(); await page.waitForFunction(() => window.__432?.getProject()?.tracks.length);
+  await H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'drums'); window.__432.ui.set({ selectedTrackId: t.id, editorTab: 'effects' }); });
+  await page.click('[data-testid=tab-effects]');
+  await page.click('[data-testid="fxcat-My presets"]');
+  const kept = await page.isVisible('[data-testid="myfxpreset-Big Drum Dub"]');
+  // use it on another track
+  await H(page, () => { const t = window.__432.getProject().tracks.find((x) => x.kind === 'synth'); window.__432.ui.set({ selectedTrackId: t.id }); });
+  await page.click('[data-testid="fxcat-My presets"]');
+  await page.click('[data-testid="myfxpreset-Big Drum Dub"]');
+  const synthName = await page.textContent('[data-testid=fxpreset-current]');
+  answers.push('Dub Drums 2'); await page.click('[data-testid="myfxpreset-rename-Big Drum Dub"]');
+  await page.waitForSelector('[data-testid="myfxpreset-Dub Drums 2"]');
+  await page.click('[data-testid="myfxpreset-delete-Dub Drums 2"]');
+  await page.waitForSelector('[data-testid=myfxpreset-empty]');
+  ok('Save preset… stores the knobs under My presets (it lights up); it is still there after a refresh, works on another track, renames and deletes',
+    saveOff && lib && mineName === 'My presets · Big Drum Dub' && kept && synthName === 'My presets · Big Drum Dub', JSON.stringify({ saveOff, mineName, kept, synthName }));
   ok('No page errors during Stage 38', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

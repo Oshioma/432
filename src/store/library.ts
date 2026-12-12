@@ -4,10 +4,11 @@ import { supabase } from '../cloud/supabase';
 import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
 import type { DrumPad, KitInfo } from '../core/types';
 import { setUserKitSource } from '../core/kitEdits';
+import type { FxValues } from '../core/effectPresets';
 
 /**
- * The user's own drum kits and drum patterns (“My kits”, “My patterns”), usable in any project, and the folders of
- * “My songs”.
+ * The user's own drum kits and drum patterns (“My kits”, “My patterns”), Effects-tab presets (“My presets”), usable
+ * in any project, and the folders of “My Tunes”.
  *
  * - Kept on this device in IndexedDB (works offline and signed out).
  * - Signed in, they sync to the account (table `library_items`, owner-only RLS), item by item: the newest change
@@ -21,8 +22,10 @@ export interface PatternRow { role: string | null; name: string; index: number; 
 export interface SavedPattern { rows: PatternRow[]; swing?: number }
 /** A folder in “My songs”: just the ids of the songs filed in it (a song sits in one folder, or none). */
 export interface SongFolder { songs: string[] }
-export type LibKind = 'kit' | 'pattern' | 'folder';
-export interface LibItem<T = SavedKit | SavedPattern | SongFolder> { id: string; kind: LibKind; name: string; data: T | null; stamp: number }
+/** A preset of the Effects tab's eight knobs. */
+export type SavedFxPreset = FxValues;
+export type LibKind = 'kit' | 'pattern' | 'folder' | 'fxpreset';
+export interface LibItem<T = SavedKit | SavedPattern | SongFolder | SavedFxPreset> { id: string; kind: LibKind; name: string; data: T | null; stamp: number }
 
 const KEY = 'library:v1';
 interface Saved { owner: string | null; items: LibItem[] }
@@ -39,6 +42,7 @@ const persist = () => idb.kvSet(KEY, { owner, items: library.get().items } as Sa
 /** Live kits / patterns, by name. */
 export const kits = (items = library.get().items) => items.filter((x): x is LibItem<SavedKit> & { data: SavedKit } => x.kind === 'kit' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const patterns = (items = library.get().items) => items.filter((x): x is LibItem<SavedPattern> & { data: SavedPattern } => x.kind === 'pattern' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
+export const fxPresets = (items = library.get().items) => items.filter((x): x is LibItem<SavedFxPreset> & { data: SavedFxPreset } => x.kind === 'fxpreset' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const folders = (items = library.get().items) => items.filter((x): x is LibItem<SongFolder> & { data: SongFolder } => x.kind === 'folder' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const libItem = (id: string) => library.get().items.find((x) => x.id === id && x.data);
 
@@ -94,7 +98,7 @@ export function syncLibrary(force = false): Promise<void> {
       owner = u;
       const { data, error } = await supabase!.from('library_items').select('id,kind,name,data,asset_ids,updated_at');
       if (error) throw new Error(error.message);
-      const rows = (data ?? []) as { id: string; kind: LibKind; name: string; data: SavedKit | SavedPattern | SongFolder | null; asset_ids: string[]; updated_at: string }[];
+      const rows = (data ?? []) as { id: string; kind: LibKind; name: string; data: SavedKit | SavedPattern | SongFolder | SavedFxPreset | null; asset_ids: string[]; updated_at: string }[];
       const local = new Map(library.get().items.map((x) => [x.id, x]));
       const merged = new Map(local);
       for (const r of rows) {
@@ -141,6 +145,9 @@ export async function saveKit(name: string, kit: SavedKit, id?: string) {
 }
 export async function savePattern(name: string, pattern: SavedPattern, id?: string) {
   return change({ id: id ?? crypto.randomUUID(), kind: 'pattern', name: clean(name, 'My pattern'), data: JSON.parse(JSON.stringify(pattern)), stamp: 0 }) as Promise<LibItem<SavedPattern>>;
+}
+export async function saveFxPreset(name: string, values: SavedFxPreset, id?: string) {
+  return change({ id: id ?? crypto.randomUUID(), kind: 'fxpreset', name: clean(name, 'My preset'), data: { ...values }, stamp: 0 }) as Promise<LibItem<SavedFxPreset>>;
 }
 export async function saveFolder(name: string, songs: string[] = [], id?: string) {
   return change({ id: id ?? crypto.randomUUID(), kind: 'folder', name: clean(name, 'New folder'), data: { songs: [...new Set(songs)] }, stamp: 0 }) as Promise<LibItem<SongFolder>>;

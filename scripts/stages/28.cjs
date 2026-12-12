@@ -37,17 +37,17 @@ stages[28] = async (browser) => {
   await page.waitForSelector('[data-testid=songs-panel]');
   const menuOrder = await page.$$eval('.sm-list .sm-item', (b) => b.map((x) => x.dataset.testid));
   await page.hover('[data-testid=menu-mytunes]');
-  await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 3);
+  await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 2);
   const rows = await page.$$eval('[data-testid^="song-"]', (r) => r.map((x) => x.dataset.testid.slice(5)));
   const current = await page.$eval('[data-testid^="song-"].on', (r) => r.dataset.testid.slice(5));
   await page.click('[data-testid="song-Beat Tape"]');
   await page.waitForFunction(() => window.__432.getProject().name === 'Beat Tape');
-  ok('Clicking the song name opens the menu: My Tunes, Demo songs, then New / Save / Save As / Rename and the rest; hovering My Tunes shows every song to the right (newest first, the open one marked); one click opens an old song',
-    menuOrder.slice(0, 6).join() === 'menu-mytunes,menu-demos,songs-new,save-now,save-as,songs-rename' && rows.length >= 3 && rows.includes('Beat Tape') && /^Untitled/.test(current) && rows[0] === current && !(await page.isVisible('[data-testid=songs-panel]')), JSON.stringify({ menuOrder, rows, current }));
+  ok('Clicking the song name opens the menu: My Tunes, Demo songs, then New / Save / Save As / Rename and the rest; hovering My Tunes shows your songs to the right (newest first, the open one marked; demo songs are not in it); one click opens an old song',
+    menuOrder.slice(0, 6).join() === 'menu-mytunes,menu-demos,songs-new,save-now,save-as,songs-rename' && rows.length >= 2 && !rows.some((r) => r.startsWith('Demo ·')) && rows.includes('Beat Tape') && /^Untitled/.test(current) && rows[0] === current && !(await page.isVisible('[data-testid=songs-panel]')), JSON.stringify({ menuOrder, rows, current }));
 
   // search, kept across a refresh
   await page.click('[data-testid=project-menu]'); await page.click('[data-testid=menu-mytunes]');
-  await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 3);
+  await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 2);
   await page.fill('[data-testid=songs-search]', 'beat');
   await page.waitForFunction(() => document.querySelectorAll('.songs-row').length === 1);
   const found = await page.$$eval('.songs-row', (r) => r.map((x) => x.dataset.testid));
@@ -65,6 +65,7 @@ stages[28] = async (browser) => {
 
   // ---- phone: the folder fits the screen
   const P = await open(browser, devices['iPhone 13']);
+  await P.page.evaluate(() => window.__432.commit((d) => { d.name = 'Phone Song'; })); // a song of your own (demos aren't in My Tunes)
   await P.page.tap('[data-testid=project-menu]');
   await P.page.waitForSelector('[data-testid=songs-panel]');
   await P.page.tap('[data-testid=menu-mytunes]');

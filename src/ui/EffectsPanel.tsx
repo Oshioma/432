@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as C from '../app/controller';
 import type { MacroFx, Track, TrackFx } from '../core/types';
-import { EFFECT_PRESETS, EFFECT_PRESET_CATEGORIES, matchEffectPreset, type EffectPreset, type FxValues } from '../core/effectPresets';
+import { EFFECT_PRESETS, EFFECT_PRESET_CATEGORIES, type EffectPreset, type FxValues } from '../core/effectPresets';
+import { useStore } from '../lib/createStore';
+import { library, fxPresets, saveFxPreset, renameItem, deleteItem } from '../store/library';
+import { toast } from '../store/ui';
 
 /**
  * The Effects tab: eight knobs in two rows, for any track (instruments, drums, audio), like the quick effects on a
@@ -40,6 +43,11 @@ const valuesOf = (fx: TrackFx | undefined): FxValues => ({
   drive: valueOf(fx, 'drive'), crush: valueOf(fx, 'crush'), filter: valueOf(fx, 'filter'), reso: valueOf(fx, 'reso'),
   chorus: valueOf(fx, 'chorus'), delay: valueOf(fx, 'delay'), reverb: valueOf(fx, 'reverb'), width: valueOf(fx, 'width'),
 });
+/** “My presets”: the ones you saved (library items, synced to your account like kits and patterns). */
+const MINE = 'My presets';
+const KEYS: (keyof FxValues)[] = ['drive', 'crush', 'filter', 'reso', 'chorus', 'delay', 'reverb', 'width'];
+const same = (a: FxValues, b: FxValues) => KEYS.every((k) => Math.abs(a[k] - b[k]) < 0.002);
+
 function applyPreset(t: Track, p: EffectPreset) {
   const { delay, reverb, ...macro } = p.values;
   C.setTrackFx(t.id, (fx) => { fx.macro = { ...macro }; fx.sendDelay = delay; fx.sendReverb = reverb; }); // one Undo step
@@ -47,13 +55,34 @@ function applyPreset(t: Track, p: EffectPreset) {
 
 export function EffectsPanel({ t }: { t: Track }) {
   const any = KNOBS.flat().some((k) => valueOf(t.fx, k.key) > 0);
-  const current = matchEffectPreset(valuesOf(t.fx));
+  const items = useStore(library, (s) => s.items);
+  const mine: EffectPreset[] = fxPresets(items).map((x) => ({ id: `my:${x.id}`, category: MINE, name: x.name, desc: 'your preset', values: { ...x.data } }));
+  const all = [...EFFECT_PRESETS, ...mine];
+  const now = valuesOf(t.fx);
+  const current = any ? mine.find((p) => same(p.values, now)) ?? EFFECT_PRESETS.find((p) => same(p.values, now)) : undefined; // yours first
   const [cat, setCat] = useState(current?.category ?? EFFECT_PRESET_CATEGORIES[0]);
+  const cats = [...EFFECT_PRESET_CATEGORIES, MINE];
   const step = (d: number) => {
-    const i = current ? EFFECT_PRESETS.indexOf(current) : d > 0 ? -1 : 0;
-    const p = EFFECT_PRESETS[(i + d + EFFECT_PRESETS.length) % EFFECT_PRESETS.length];
+    const i = current ? all.indexOf(current) : d > 0 ? -1 : 0;
+    const p = all[(i + d + all.length) % all.length];
     applyPreset(t, p); setCat(p.category);
   };
+  const save = async () => {
+    const suggestion = current?.category === MINE ? current.name : current ? `${current.name} (mine)` : '';
+    const n = window.prompt('Save these eight knob settings as a preset called…', suggestion)?.trim();
+    if (!n) return;
+    const existing = fxPresets().find((x) => x.name.toLowerCase() === n.toLowerCase());
+    if (existing && !window.confirm(`Replace your preset “${existing.name}” with these settings?`)) return;
+    await saveFxPreset(n, now, existing?.id);
+    setCat(MINE);
+    toast(`Saved preset “${n.slice(0, 40)}” — it's under My presets on every track`);
+  };
+  const rename = (p: EffectPreset) => {
+    const n = window.prompt('Rename this preset', p.name)?.trim();
+    if (n) void renameItem(p.id.slice(3), n);
+  };
+  const remove = (p: EffectPreset) => { if (window.confirm(`Delete your preset “${p.name}”? Tracks keep their knob settings.`)) void deleteItem(p.id.slice(3)); };
+  const shown = cat === MINE ? mine : EFFECT_PRESETS.filter((p) => p.category === cat);
   return (
     <div className="effects" data-testid="effects-panel">
       <div className="row small">
@@ -78,19 +107,32 @@ export function EffectsPanel({ t }: { t: Track }) {
             <button className="ghost patnav" data-testid="fxpreset-prev" title="Previous preset" aria-label="Previous preset" onClick={() => step(-1)}>◀</button>
             <span className="fxpreset-name" data-testid="fxpreset-current">{current ? `${current.category} · ${current.name}` : any ? 'Custom' : 'None'}</span>
             <button className="ghost patnav" data-testid="fxpreset-next" title="Next preset" aria-label="Next preset" onClick={() => step(1)}>▶</button>
-            <span className="faint">{EFFECT_PRESETS.length} presets · click one, then fine-tune with the knobs</span>
+            <span className="faint">{all.length} presets · click one, then fine-tune with the knobs</span>
+            <div className="grow" />
+            <button className="ghost" data-testid="fxpreset-save" disabled={!any} title={any ? 'Save these eight knob settings as your own preset' : 'Turn some knobs first'} onClick={() => void save()}>Save preset…</button>
           </div>
           <div className="row small soundcats">
-            {EFFECT_PRESET_CATEGORIES.map((c) => (
-              <button key={c} className={`chip ${c === cat ? 'on' : ''} ${current?.category === c ? 'hasKept' : ''}`} data-testid={`fxcat-${c}`} onClick={() => setCat(c)}>{c}</button>
+            {cats.map((c) => (
+              <button key={c} className={`chip ${c === cat ? 'on' : ''} ${current?.category === c ? 'hasKept' : ''}`} data-testid={`fxcat-${c}`} onClick={() => setCat(c)}>{c}{c === MINE && mine.length ? ` ${mine.length}` : ''}</button>
             ))}
           </div>
           <div className="fxpreset-grid">
-            {EFFECT_PRESETS.filter((p) => p.category === cat).map((p) => (
+            {shown.map((p) => p.category === MINE ? (
+              <div key={p.id} className={`fxpreset mine ${current === p ? 'on' : ''}`}>
+                <button className="fxpreset-pick" data-testid={`myfxpreset-${p.name}`} title="Your preset: click to use it" onClick={() => applyPreset(t, p)}>
+                  <b>{p.name}</b><span>{p.desc}</span>
+                </button>
+                <span className="fxpreset-tools">
+                  <button className="ghost" title="Rename" aria-label={`Rename preset “${p.name}”`} data-testid={`myfxpreset-rename-${p.name}`} onClick={() => rename(p)}>✎</button>
+                  <button className="ghost" title="Delete" aria-label={`Delete preset “${p.name}”`} data-testid={`myfxpreset-delete-${p.name}`} onClick={() => remove(p)}>✕</button>
+                </span>
+              </div>
+            ) : (
               <button key={p.id} className={`fxpreset ${current === p ? 'on' : ''}`} data-testid={`fxpreset-${p.id}`} title={p.desc} onClick={() => applyPreset(t, p)}>
                 <b>{p.name}</b><span>{p.desc}</span>
               </button>
             ))}
+            {cat === MINE && !mine.length && <div className="faint small fxpreset-empty" data-testid="myfxpreset-empty">No presets of your own yet: set the knobs how you like, then “Save preset…”.</div>}
           </div>
         </div>
       </div>

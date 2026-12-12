@@ -1117,3 +1117,15 @@ Status: done.
 - Clicking (or tapping) My Tunes or Demo songs opens the fly-out too. Esc closes the fly-out first, then the menu.
 - Without room on the right, the fly-out opens to the left. On a phone it opens in place of the menu, with a ‹ Back button.
 - Checks: scripts/stages/28.cjs (menu order, hover, Esc, phone Back) and 29.cjs (folders inside My Tunes).
+
+## Stage 43 — Save your own Effects presets; demo songs out of My Tunes
+
+Status: done.
+
+- **Save preset…** on the Effects tab stores the eight knobs (Drive, Crush, Filter, Resonance, Chorus, Delay, Reverb, Width) under a name you give it.
+  - Your presets appear under a new **My presets** category, on every track and in every song. ◀ ▶ step through them after the built-in ones. The panel lights up yours when the knobs match it.
+  - ✎ renames a preset. ✕ deletes it: tracks keep their knob settings.
+  - Saving under the name of one of yours asks before replacing it.
+  - They're library items (`fxpreset`), kept on this device and synced to your account like kits and patterns. The database's allowed library kinds now include `fxpreset` (supabase/migrations/20261212100000_library_effect_presets.sql).
+- **Demo songs are no longer listed in My Tunes** (Recent, All tunes or search). They're under Demo songs. A demo you give a name of your own with Save As or Rename shows up in My Tunes like any other song.
+- Checks: scripts/stages/38.cjs (save, refresh, use on another track, rename, delete), 28.cjs and 29.cjs (no demo in My Tunes).

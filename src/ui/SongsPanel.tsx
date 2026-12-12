@@ -23,7 +23,8 @@ import type { Project } from '../core/types';
  *   ▾ All tunes   your folders (each opens and closes), then the songs that aren't in a folder
  * Every song on this device (and, signed in, the ones in your cloud backup that aren't here yet), one click to open.
  * Folders are library items, so they sync to your account like kits and patterns. Which groups are open is remembered
- * on this device. Searching flattens the tree. On a phone the fly-out opens in place of the menu, with a Back button.
+ * on this device. Searching flattens the tree. Demo songs are left out of My Tunes (they're under Demo songs) until you
+ * give one a name of your own with Save As or Rename. On a phone the fly-out opens in place of the menu, with a Back button.
  */
 interface Row { id: string; name: string; updated: number; detail: string; state: BackupState | 'cloud-only'; local: boolean }
 
@@ -38,6 +39,10 @@ const ago = (t: number) => {
 };
 const ICON: Record<Row['state'], string> = { 'backed-up': '☁', 'backing-up': '⟳', queued: '⟳', failed: '!', conflict: '!', local: '', 'other-account': '', 'cloud-only': '☁' };
 const RECENT_SHOWN = 5;
+// demo songs live under “Demo songs”, not in My Tunes: a song still carrying a demo's own name is left out
+// (Save As or Rename gives it a name of yours, and then it shows)
+const DEMO_NAMES = new Set(Object.keys(DEMOS).map((k) => `Demo · ${k}`));
+const isDemo = (name: string) => DEMO_NAMES.has(name.trim());
 
 // which groups are open: a display preference for this device (not a form, nothing typed)
 const OPEN_KEY = '432studio:songs-tree';
@@ -95,7 +100,7 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
       detail: `${p.tracks.length} tracks · ${p.bpm} BPM`, state: (status[p.id]?.state ?? 'local') as BackupState, local: true,
     })),
     ...cloudList.filter((c) => !localIds.has(c.id)).map((c) => ({ id: c.id, name: c.name, updated: Date.parse(c.updated_at), detail: 'in your cloud backup', state: 'cloud-only' as const, local: false })),
-  ].sort((a, b) => b.updated - a.updated);
+  ].filter((r) => !isDemo(r.name)).sort((a, b) => b.updated - a.updated);
   const byId = new Map(rows.map((r) => [r.id, r]));
 
   const folders = foldersOf(libItems);
