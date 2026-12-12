@@ -424,6 +424,166 @@
           "desc": "recorded vintage keyboard synth, clav-like",
           "dir": "Clavisynth",
           "pattern": "Clavisynth_{n}_vl2.wav"
+        },
+        {
+          "name": "Lively Grand",
+          "desc": "real concert grand, a brighter, livelier tone",
+          "dir": "Grand Piano, Kawai",
+          "pattern": "GPiano_sus_{n}_v3_rr1_Player.wav"
+        },
+        {
+          "name": "Soft Grand",
+          "desc": "real concert grand, played gently with the sustain pedal down: warm and blooming",
+          "dir": "Grand Piano, Steinway B",
+          "pattern": "JHPiano_Sus_Close_{n}_vl2_rr1.wav"
+        },
+        {
+          "name": "Studio Upright",
+          "desc": "real upright piano, clear and even",
+          "dir": "Upright Piano, Yamaha",
+          "pattern": "Upright1_Sus_{n}_vl3_rr1.wav"
+        },
+        {
+          "name": "Parlour Upright",
+          "desc": "real old upright piano, homely and a little honky",
+          "lib": "vsco2",
+          "dir": "Keys/Upright Nr1",
+          "pattern": "UR1_{n}_mf_RR1.wav"
+        },
+        {
+          "name": "FM Grand",
+          "desc": "real 80s digital FM piano, glassy and bright",
+          "dir": "Piano 1",
+          "pattern": "Piano 1_{n}_vl2.wav"
+        },
+        {
+          "name": "Flemish Harpsichord",
+          "desc": "real Flemish harpsichord, deep and rich",
+          "dir": "Harpsichord, Flemish",
+          "pattern": "HarpsiRH_Low_Far_{n}_rr1.wav"
+        },
+        {
+          "name": "French Harpsichord",
+          "desc": "real French harpsichord, sweet and round",
+          "dir": "Harpsichord, French",
+          "pattern": "Harpsi2_Normal_{n}_rr1_Main.wav"
+        },
+        {
+          "name": "Italian Harpsichord",
+          "desc": "real Italian harpsichord, crisp and snappy",
+          "dir": "Harpsichord, Italian",
+          "pattern": "Harpsichord_stop1_{n}_1.wav"
+        },
+        {
+          "name": "Pipe Organ",
+          "desc": "real church pipe organ, open principal stop",
+          "dir": "Pipe Organ",
+          "pattern": "Rode_Man3Open_{n}.wav",
+          "loop": true,
+          "range": [
+            53,
+            88
+          ]
+        },
+        {
+          "name": "Soft Pipe Organ",
+          "desc": "real church pipe organ, quiet flute stop",
+          "dir": "Pipe Organ",
+          "pattern": "NT5_Man3Quiet_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Folk Harp",
+          "desc": "real lever harp, plucked",
+          "dir": "Folk Harp",
+          "pattern": "EWHarp_Normal_{n}_v3_RR1.wav",
+          "range": [
+            40,
+            84
+          ]
+        },
+        {
+          "name": "Strumstick",
+          "desc": "real strumstick (a small folk dulcimer-guitar), fingerpicked",
+          "dir": "Strumstick",
+          "pattern": "Strumstick_Finger_Str3_Main_{n}_vl3_rr1.wav",
+          "range": [
+            48,
+            90
+          ]
+        },
+        {
+          "name": "Violin Pizzicato",
+          "desc": "real solo violin, plucked",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Violin/Pizz",
+          "pattern": "LLVln_Pizz_{n}_f_RR1.wav",
+          "range": [
+            55,
+            96
+          ]
+        },
+        {
+          "name": "Concert Marimba",
+          "desc": "real marimba, medium mallets",
+          "dir": "Marimba",
+          "pattern": "Marimba_hit_Outrigger_{n}_med_01.wav",
+          "range": [
+            45,
+            96
+          ]
+        },
+        {
+          "name": "Soft Vibes",
+          "desc": "real vibraphone, soft mallets: mellow and warm",
+          "dir": "Vibraphone",
+          "pattern": "Vibes_soft_{n}_v2_rr1_Main.wav"
+        },
+        {
+          "name": "Soft Xylophone",
+          "desc": "real xylophone, soft mallets: woody and gentle",
+          "dir": "Xylophone",
+          "pattern": "Xylo_Soft_{n}_pp_01_far.wav",
+          "range": [
+            55,
+            96
+          ]
+        },
+        {
+          "name": "Bold Grand",
+          "desc": "real concert grand, played hard: big and ringing",
+          "dir": "Grand Piano, Steinway B",
+          "pattern": "JHPiano_NoSus_Close_{n}_vl4_rr1.wav"
+        },
+        {
+          "name": "Low Mbira",
+          "desc": "real Zimbabwean mbira, deep and buzzy",
+          "dir": "Mbira Mavembe (Gandanga), Zimbabwe, Low G",
+          "pattern": "Mbira5_Normal_MainSpirit_{n}_k*_vl2_rr1.wav",
+          "range": [
+            36,
+            84
+          ]
+        },
+        {
+          "name": "Nyamaropa Mbira",
+          "desc": "real Zimbabwean mbira dzaVadzimu, warm and ringing",
+          "dir": "Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B",
+          "pattern": "MBira4_pluck_Main_{n}_*_50_100_rr*.wav",
+          "range": [
+            36,
+            84
+          ]
+        },
+        {
+          "name": "Nyunga Nyunga",
+          "desc": "real Mozambican nyunga nyunga thumb piano, bright",
+          "dir": "Nyunga Nyunga, Mozambique, Low F",
+          "pattern": "Mbira2_Normal_MainSpirit_{n}_k*_vl3_rr2.wav",
+          "range": [
+            40,
+            90
+          ]
         }
       ]
     },

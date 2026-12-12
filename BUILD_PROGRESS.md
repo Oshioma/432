@@ -1199,3 +1199,21 @@ Status: done.
   - Stage 16: all 32 recorded basses play their 432 notes within ±10 ¢ in the export.
   - Stage 14: the Bass categories and counts.
   - Stage 39 (new): Filter on the LFO box makes the bass wobble every eighth note, at 0.25 s at 120 BPM and 0.5 s at 60 BPM. A volume LFO pulses at its free rate. The box switches on, off and between speeds.
+
+## Stage 49 — 20 more recorded keys
+
+Status: done.
+
+- **Keys › Recorded: 20 more real instruments**, for 36 in total. All are CC0, retuned to A4 = 432 and multisampled.
+  - **Pianos:** Lively Grand, Soft Grand (pedal down), Bold Grand (played hard), Studio Upright, Parlour Upright, and FM Grand (a recorded 80s FM piano).
+  - **Harpsichords and organs:** Flemish, French and Italian Harpsichord, Pipe Organ (open principal), and Soft Pipe Organ (quiet flute stop). Both organs loop seamlessly.
+  - **Plucked:** Folk Harp, Strumstick and Violin Pizzicato.
+  - **Mallets and thumb pianos:** Concert Marimba, Soft Vibes, Soft Xylophone, Low Mbira, Nyamaropa Mbira and Nyunga Nyunga.
+- **Sources:** VCSL, and VSCO 2 CE for Parlour Upright and Violin Pizzicato.
+- **Left out:**
+  - A Tanzanian kalimba, whose keys are in their own tuning and whose pitch reads an octave off.
+  - The two lowest Pipe Organ recordings, which sound mostly an octave up. Pipe Organ starts at F3.
+- **Checks:**
+  - Unit tests: unique names, at least 4 zones and gaps of 7 semitones or less in every recorded sound.
+  - Stage 16: all 36 recorded keys play their 432 notes within ±10 ¢, in the right octave, in the export.
+

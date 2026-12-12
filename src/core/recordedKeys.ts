@@ -4588,6 +4588,2216 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "fromHz": 1047.332
         }
       ]
+    },
+    {
+      "name": "Lively Grand",
+      "desc": "real concert grand, a brighter, livelier tone",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-lively-grand-48.flac",
+          "id": "2e458aeb596a85beba606c6d39583df5927aa4a07e6a9803c6d72403b2e30456",
+          "source": "GPiano_sus_C2_v3_rr1_Player.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.407
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/keys-lively-grand-50.flac",
+          "id": "5fe874dba26e289e0cf549ac9564dc47407e285379c6f575b764a499eb20c5a3",
+          "source": "GPiano_sus_D2_v3_rr1_Player.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.39
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-lively-grand-52.flac",
+          "id": "6845f0c1bdb2c20d232222dc2dd7166b897ce26e513e6279a2ffecd574df86f2",
+          "source": "GPiano_sus_E2_v3_rr1_Player.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.329
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-lively-grand-54.flac",
+          "id": "87d68512542a586cdb2e7f5a054453e3a38d32bde4b6b471081a7ee91c10797f",
+          "source": "GPiano_sus_F#2_v3_rr1_Player.wav",
+          "measuredHz": 181.634,
+          "fromHz": 184.722
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-lively-grand-56.flac",
+          "id": "496fec3f85c65bdceb0ee103f7b763413aca23525c64726dfda3587207c05489",
+          "source": "GPiano_sus_G#2_v3_rr1_Player.wav",
+          "measuredHz": 203.875,
+          "fromHz": 207.082
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-lively-grand-58.flac",
+          "id": "6ad551ca35a7fa545d7c42daabac927b96842c8a7731c100c56afeb9494e912a",
+          "source": "GPiano_sus_A#2_v3_rr1_Player.wav",
+          "measuredHz": 228.843,
+          "fromHz": 232.18
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-lively-grand-60.flac",
+          "id": "ea156c0236abc2990b60d45eeb0ffacaf1bba37f0861c81ad473a90d5a62c5a8",
+          "source": "GPiano_sus_C3_v3_rr1_Player.wav",
+          "measuredHz": 256.87,
+          "fromHz": 260.998
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-lively-grand-62.flac",
+          "id": "7202debe3395cf7ea88228bb29d4804d15df5b4d9a05b0fe4e377939ec41c54b",
+          "source": "GPiano_sus_D3_v3_rr1_Player.wav",
+          "measuredHz": 288.325,
+          "fromHz": 292.708
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-lively-grand-64.flac",
+          "id": "267a54fe090f6b8ace98e09ac1ec65d87f06e8dd51526e8bdda755509f58eb23",
+          "source": "GPiano_sus_E3_v3_rr1_Player.wav",
+          "measuredHz": 323.637,
+          "fromHz": 328.801
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-lively-grand-66.flac",
+          "id": "deb590c0fe0d93ca72185d6dd57f472fac228ebbe09e1e31f083e6c82be8e32f",
+          "source": "GPiano_sus_F#3_v3_rr1_Player.wav",
+          "measuredHz": 363.27,
+          "fromHz": 368.635
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-lively-grand-68.flac",
+          "id": "9e8387c1d960df8dd5f5c239dd5534d42de1ee79bd69ff67d69898b67303a38e",
+          "source": "GPiano_sus_G#3_v3_rr1_Player.wav",
+          "measuredHz": 407.756,
+          "fromHz": 415.424
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-lively-grand-70.flac",
+          "id": "8d4e98f75e94eaf5aeef1441ebb4dd133d0ad0e7c4cfec4094c69916427c487e",
+          "source": "GPiano_sus_A#3_v3_rr1_Player.wav",
+          "measuredHz": 457.69,
+          "fromHz": 465.383
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-lively-grand-72.flac",
+          "id": "f0bf369b9473d6d469a277ac2945423f38ea82c1b90bd8359b2fb0fa2a9b3753",
+          "source": "GPiano_sus_C4_v3_rr1_Player.wav",
+          "measuredHz": 513.736,
+          "fromHz": 522.683
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-lively-grand-74.flac",
+          "id": "c56400a7d41573f359ec8bde46df2c3d36e898f9dc252e055016d4016e9fce0b",
+          "source": "GPiano_sus_D4_v3_rr1_Player.wav",
+          "measuredHz": 576.509,
+          "fromHz": 588.273
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-lively-grand-76.flac",
+          "id": "2552f72fd63cd59bea97bff905fbc15fa5535efcb9236844d07cd6be26048de8",
+          "source": "GPiano_sus_E4_v3_rr1_Player.wav",
+          "measuredHz": 647.296,
+          "fromHz": 660.546
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-lively-grand-78.flac",
+          "id": "fe318712a7d06bac6342492975e2c4729900fa52b7daebd73015d7cf85b706d7",
+          "source": "GPiano_sus_F#4_v3_rr1_Player.wav",
+          "measuredHz": 726.552,
+          "fromHz": 742.408
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-lively-grand-80.flac",
+          "id": "975ddff23eb6de3beeb287b12425ef1eeee88be02511d0021e3a896071cd005c",
+          "source": "GPiano_sus_G#4_v3_rr1_Player.wav",
+          "measuredHz": 815.498,
+          "fromHz": 832.488
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-lively-grand-82.flac",
+          "id": "16cc69d9eb547f52eb25f44ffa69b16f605f823ca8ebc067295a449e863e2e92",
+          "source": "GPiano_sus_A#4_v3_rr1_Player.wav",
+          "measuredHz": 915.388,
+          "fromHz": 934.45
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-lively-grand-84.flac",
+          "id": "a699f6faeb18c195cf8276b409697bc64355c00fef189887d407b9f4c1c2f347",
+          "source": "GPiano_sus_C5_v3_rr1_Player.wav",
+          "measuredHz": 1027.467,
+          "fromHz": 1046.069
+        }
+      ]
+    },
+    {
+      "name": "Soft Grand",
+      "desc": "real concert grand, played gently with the sustain pedal down: warm and blooming",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-soft-grand-48.flac",
+          "id": "4fde604ced42535b9fbad81f11b606d0c3e7eb78698c67f152f6fd1b818d991e",
+          "source": "JHPiano_Sus_Close_C3_vl2_rr1.wav",
+          "measuredHz": 128.433,
+          "fromHz": 130.634
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/keys-soft-grand-50.flac",
+          "id": "e0ffc10f90e542f0ce98adcdcf64adb062e7222b6282817d1b02887f55618afc",
+          "source": "JHPiano_Sus_Close_D3_vl2_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.62
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-soft-grand-52.flac",
+          "id": "6c4ddaef6a9bb993a1153eb9b5bb41b775ed660172629bfe9a5bc9ee27cccddb",
+          "source": "JHPiano_Sus_Close_E3_vl2_rr1.wav",
+          "measuredHz": 161.818,
+          "fromHz": 164.541
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-soft-grand-54.flac",
+          "id": "69684d01629337e01daae0258837dee069ecd72f904d037d17e49cc9078a0b47",
+          "source": "JHPiano_Sus_Close_F#3_vl2_rr1.wav",
+          "measuredHz": 181.637,
+          "fromHz": 184.654
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-soft-grand-56.flac",
+          "id": "522b8471ec5486b8bac3a029311c588b7bca2a4075f0ed0d98d3d8c80a26f0f1",
+          "source": "JHPiano_Sus_Close_G#3_vl2_rr1.wav",
+          "measuredHz": 203.881,
+          "fromHz": 207.319
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-soft-grand-58.flac",
+          "id": "b14ee657a9aed4c389bb851d8c9f4f0e395ad429a19ca2654adfa177844871d5",
+          "source": "JHPiano_Sus_Close_A#3_vl2_rr1.wav",
+          "measuredHz": 228.851,
+          "fromHz": 232.693
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-soft-grand-60.flac",
+          "id": "8cbe69e0a50cd73e43d6dd58adbaa8b3180e174187f019eb76b434eb9c51bf0d",
+          "source": "JHPiano_Sus_Close_C4_vl2_rr1.wav",
+          "measuredHz": 256.866,
+          "fromHz": 261.414
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-soft-grand-62.flac",
+          "id": "d228077d2b713733fb7e57823ff0028fbc72d97e51dd56ce0c5a301898d8d5d8",
+          "source": "JHPiano_Sus_Close_D4_vl2_rr1.wav",
+          "measuredHz": 288.319,
+          "fromHz": 293.354
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-soft-grand-64.flac",
+          "id": "291853c52e6a1bcd831b2feac6c2cf3b9504edab4a32a306d7d8e4dfb6bcc34c",
+          "source": "JHPiano_Sus_Close_E4_vl2_rr1.wav",
+          "measuredHz": 323.632,
+          "fromHz": 329.5
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-soft-grand-66.flac",
+          "id": "16fbc07431adf7ea6ecc84e1ada59ec2197f2d9e6bb7cbb5fe558cc5c59d5e81",
+          "source": "JHPiano_Sus_Close_F#4_vl2_rr1.wav",
+          "measuredHz": 363.264,
+          "fromHz": 370.009
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-soft-grand-68.flac",
+          "id": "f5fd4d0efca79ef702a082184a55912f12676ed6f98926665e15b03f4c9c5ca1",
+          "source": "JHPiano_Sus_Close_G#4_vl2_rr1.wav",
+          "measuredHz": 407.748,
+          "fromHz": 415.647
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-soft-grand-70.flac",
+          "id": "5a54373831fb4f51b81a6b30b997313f173779ff44ffc86a916c31498a4df821",
+          "source": "JHPiano_Sus_Close_A#4_vl2_rr1.wav",
+          "measuredHz": 457.686,
+          "fromHz": 466.611
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-soft-grand-72.flac",
+          "id": "d287e426242b1c70767a4598629cbb3270e66d589378a09938e22ddf1a75b0f0",
+          "source": "JHPiano_Sus_Close_C5_vl2_rr1.wav",
+          "measuredHz": 513.742,
+          "fromHz": 523.236
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-soft-grand-74.flac",
+          "id": "1e05c4ba6f4bb1e3357e5b20851cb1bb1f431e36d5464ce62db23519cc10e22a",
+          "source": "JHPiano_Sus_Close_D5_vl2_rr1.wav",
+          "measuredHz": 576.664,
+          "fromHz": 587.859
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-soft-grand-76.flac",
+          "id": "f65d6d1ed3c49fcbca016449021185721c4c462a3952db915489081d5a75d20b",
+          "source": "JHPiano_Sus_Close_E5_vl2_rr1.wav",
+          "measuredHz": 647.266,
+          "fromHz": 660.187
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-soft-grand-78.flac",
+          "id": "d193c878e13a71f5c77c2b74267820c4d076ce710c35263f12a156a2a50d5b6d",
+          "source": "JHPiano_Sus_Close_F#5_vl2_rr1.wav",
+          "measuredHz": 726.526,
+          "fromHz": 740.688
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-soft-grand-80.flac",
+          "id": "6a1964a266265be56380e5bd88d143438229696a65ae60401bd86294b0e0bd65",
+          "source": "JHPiano_Sus_Close_G#5_vl2_rr1.wav",
+          "measuredHz": 815.497,
+          "fromHz": 830.417
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-soft-grand-82.flac",
+          "id": "c941345c7d278dbb692ad41cb394df78607b4c6f734718e4c25e90d68ce490a6",
+          "source": "JHPiano_Sus_Close_A#5_vl2_rr1.wav",
+          "measuredHz": 915.385,
+          "fromHz": 934.789
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-soft-grand-84.flac",
+          "id": "cc4d5ab4be32660de9b02e753a3f83ac873686fad69cc3d0f24975f36b4522f5",
+          "source": "JHPiano_Sus_Close_C6_vl2_rr1.wav",
+          "measuredHz": 1027.525,
+          "fromHz": 1052.023
+        }
+      ]
+    },
+    {
+      "name": "Studio Upright",
+      "desc": "real upright piano, clear and even",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-studio-upright-48.flac",
+          "id": "a2a083a8f093eb3782a20252d0dccc6bde2faabb23550a21e8405112f925ef8d",
+          "source": "Upright1_Sus_C2_vl3_rr1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.522
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/keys-studio-upright-55.flac",
+          "id": "f6af116cbd6de79d898097ad236d1460c00ef7f7b154370e29a58c0f712e6304",
+          "source": "Upright1_Sus_G2_vl3_rr1.wav",
+          "measuredHz": 192.435,
+          "fromHz": 195.737
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-studio-upright-60.flac",
+          "id": "d8b432c24bd51f51d3a27645afd1ba7875d1a528abda0cc2145fc753ad3eaa0d",
+          "source": "Upright1_Sus_C3_vl3_rr1.wav",
+          "measuredHz": 256.874,
+          "fromHz": 261.49
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-studio-upright-67.flac",
+          "id": "8a9ac04f43d765a780a71a0f080a861e5f64c993a501fa60defbcf1eb8f479be",
+          "source": "Upright1_Sus_G3_vl3_rr1.wav",
+          "measuredHz": 384.882,
+          "fromHz": 392.36
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-studio-upright-72.flac",
+          "id": "a0948f8b50662882d178fac40896915efc6b5bb969909c4436cf1dc9e322f1fe",
+          "source": "Upright1_Sus_C4_vl3_rr1.wav",
+          "measuredHz": 513.732,
+          "fromHz": 524.427
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-studio-upright-79.flac",
+          "id": "7a072657986c060f0775f2e060c170f10c0c6a054456e0118fb314fe283af052",
+          "source": "Upright1_Sus_G4_vl3_rr1.wav",
+          "measuredHz": 769.776,
+          "fromHz": 785.234
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-studio-upright-84.flac",
+          "id": "f7091868cd7bbba3f9e547ab117bd5510c5f224fe19e626954c9edc3dcef118f",
+          "source": "Upright1_Sus_C5_vl3_rr1.wav",
+          "measuredHz": 1027.479,
+          "fromHz": 1044.791
+        }
+      ]
+    },
+    {
+      "name": "Parlour Upright",
+      "desc": "real old upright piano, homely and a little honky",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-parlour-upright-48.flac",
+          "id": "ed17ef2dc66fb9ea4358ccb4edde03777931f4cd36961bd4b2a4f6fbe34e03e0",
+          "source": "UR1_C3_mf_RR1.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.699
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/keys-parlour-upright-55.flac",
+          "id": "d0f68e31fe04683bdf9d36a46571e13c180ebf9953d83cdbf716d3ac3f262d28",
+          "source": "UR1_G3_mf_RR1.wav",
+          "measuredHz": 192.432,
+          "fromHz": 195.595
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-parlour-upright-60.flac",
+          "id": "3533421acd41449ebdf29c89174325e907651af09d68e2335bf73b570270847d",
+          "source": "UR1_C4_mf_RR1.wav",
+          "measuredHz": 256.872,
+          "fromHz": 261.115
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-parlour-upright-67.flac",
+          "id": "a3571082e2b254f4d3b877c43976804c298f76aa552b2dc09b5ca0981656c807",
+          "source": "UR1_G4_mf_RR1.wav",
+          "measuredHz": 384.889,
+          "fromHz": 392.29
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-parlour-upright-72.flac",
+          "id": "dea7c0ff4cdbbc0473efd4713bf7205f4a613c8b7ad0ad67a7de9861450162ee",
+          "source": "UR1_C5_mf_RR1.wav",
+          "measuredHz": 513.733,
+          "fromHz": 524.846
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-parlour-upright-79.flac",
+          "id": "4f90295c35f5b702dacb8a2d0ad6f576dacb772576ccdedc37cdb258d7c2af5f",
+          "source": "UR1_G5_mf_RR1.wav",
+          "measuredHz": 770.584,
+          "fromHz": 785.228
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-parlour-upright-84.flac",
+          "id": "2978d72fd6110de2a4be9b022ac02204153d6efafbdee9f0928888e6cda8767b",
+          "source": "UR1_C6_mf_RR1.wav",
+          "measuredHz": 1027.506,
+          "fromHz": 1049.86
+        }
+      ]
+    },
+    {
+      "name": "FM Grand",
+      "desc": "real 80s digital FM piano, glassy and bright",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-fm-grand-48.flac",
+          "id": "bae1530a59ff41caef2b363a8fb66309a8cd719640a2adc94fe719243b53dc0c",
+          "source": "Piano 1_C2_vl2.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.772
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-fm-grand-52.flac",
+          "id": "b0ed7a00646c7a24ce3895bc22a181d80b460f372fc4a90f8f0764d4951715fd",
+          "source": "Piano 1_E2_vl2.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.801
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-fm-grand-56.flac",
+          "id": "a1a89febed9c8aac2185d719dd7a67c046227876ea20dbe2dd0592d80ec1b0ce",
+          "source": "Piano 1_G#2_vl2.wav",
+          "measuredHz": 203.878,
+          "fromHz": 207.578
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-fm-grand-60.flac",
+          "id": "fb3f9eb03e06acddac9f24fcee0debb2da4e4bd381201e7461e60e7efc9b4d98",
+          "source": "Piano 1_C3_vl2.wav",
+          "measuredHz": 256.869,
+          "fromHz": 261.555
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-fm-grand-64.flac",
+          "id": "6774813aaac0828781dc48030ec820dd85401d999a65a887bdb3c01c7dc01867",
+          "source": "Piano 1_E3_vl2.wav",
+          "measuredHz": 323.632,
+          "fromHz": 329.612
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-fm-grand-68.flac",
+          "id": "7aa5350b6ec9ffb613da7eb4a5d3d08b44c77c52d0703a4ba738fab6987cd8bc",
+          "source": "Piano 1_G#3_vl2.wav",
+          "measuredHz": 407.756,
+          "fromHz": 415.165
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-fm-grand-72.flac",
+          "id": "394ec1e9d6474895c9dfbf723640781067e18b6af69534c1df1997a45d33af1d",
+          "source": "Piano 1_C4_vl2.wav",
+          "measuredHz": 513.736,
+          "fromHz": 523.119
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-fm-grand-76.flac",
+          "id": "60fd8131220357830db25e8b71eea2b9321563ee365b59c52a4f08d41792fc98",
+          "source": "Piano 1_E4_vl2.wav",
+          "measuredHz": 647.262,
+          "fromHz": 659.236
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-fm-grand-80.flac",
+          "id": "fcb1831ef748563923b3f38beb8570d4cd57d4d530dfdd69eab6fc4d9d7730c5",
+          "source": "Piano 1_G#4_vl2.wav",
+          "measuredHz": 815.505,
+          "fromHz": 830.342
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-fm-grand-84.flac",
+          "id": "0400519d4397979d672e72f7f8148fdcded17393446e111e28e5996595efd701",
+          "source": "Piano 1_C5_vl2.wav",
+          "measuredHz": 1027.485,
+          "fromHz": 1046.251
+        }
+      ]
+    },
+    {
+      "name": "Flemish Harpsichord",
+      "desc": "real Flemish harpsichord, deep and rich",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-48.flac",
+          "id": "1ce26e889099bb5382da5b76761794d84b119f24999dfdd6b10ac48550506d31",
+          "source": "HarpsiRH_Low_Far_C2_rr1.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.775
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-50.flac",
+          "id": "10ba355b41c39db3283bd53eb015cebd89c31e86d7490637f279578a9801f43b",
+          "source": "HarpsiRH_Low_Far_D2_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.762
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-52.flac",
+          "id": "c948bdd7532516f907095247f7cd5debdd8944e9b1fd7ad4fe4e80940a65246c",
+          "source": "HarpsiRH_Low_Far_E2_rr1.wav",
+          "measuredHz": 161.817,
+          "fromHz": 164.704
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-54.flac",
+          "id": "e37d9ac32bae83d9827201a6e4a430ad6ef6335b2149af4a558066ae929f0dab",
+          "source": "HarpsiRH_Low_Far_F#2_rr1.wav",
+          "measuredHz": 181.633,
+          "fromHz": 184.843
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-56.flac",
+          "id": "16d7700c2be83ce66f06ec6a5c0061468466ab7a0c6d7d4d87f2672f442a70da",
+          "source": "HarpsiRH_Low_Far_G#2_rr1.wav",
+          "measuredHz": 203.875,
+          "fromHz": 207.475
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-58.flac",
+          "id": "6ef51b0fd165c2487cb87f495f778408a56e02de7dc9b49d7b97e11c2a8020b6",
+          "source": "HarpsiRH_Low_Far_A#2_rr1.wav",
+          "measuredHz": 228.847,
+          "fromHz": 232.811
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-60.flac",
+          "id": "76309586351db48be1fa9587b2a58c2e9eb118bc7a1d10897a0f1584ccf1c62a",
+          "source": "HarpsiRH_Low_Far_C3_rr1.wav",
+          "measuredHz": 256.87,
+          "fromHz": 261.447
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-62.flac",
+          "id": "e514f0dcb309979288c7e2d0227f684b3fed0e55c44d1e709300524bf4630fc3",
+          "source": "HarpsiRH_Low_Far_D3_rr1.wav",
+          "measuredHz": 288.326,
+          "fromHz": 293.45
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-64.flac",
+          "id": "b9324ac807588f56e004728544d15d411a44d3fd708a37ffa6291d7a2c1614bd",
+          "source": "HarpsiRH_Low_Far_E3_rr1.wav",
+          "measuredHz": 323.635,
+          "fromHz": 329.386
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-66.flac",
+          "id": "b5426995533f2377652660adfa0a39f61e44570e99d70db2decdd9e17cb2de04",
+          "source": "HarpsiRH_Low_Far_F#3_rr1.wav",
+          "measuredHz": 363.271,
+          "fromHz": 369.552
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-68.flac",
+          "id": "dc3b5f33afc94e29acd41ed754c25a53a5739d664c4afc6fa653e579bd9c835b",
+          "source": "HarpsiRH_Low_Far_G#3_rr1.wav",
+          "measuredHz": 407.757,
+          "fromHz": 414.85
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-70.flac",
+          "id": "aa650a76c9272ccd14ec6e5e32371cc1f7d1c775ef56ce8ab0da3ce3c6967dd5",
+          "source": "HarpsiRH_Low_Far_A#3_rr1.wav",
+          "measuredHz": 457.689,
+          "fromHz": 465.693
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-72.flac",
+          "id": "33d0cfc936e32660e1ade12ae29c6f0e0e9c1ce19665c2d757b13f38e0fbb9c2",
+          "source": "HarpsiRH_Low_Far_C4_rr1.wav",
+          "measuredHz": 513.738,
+          "fromHz": 522.915
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-74.flac",
+          "id": "2c306a344a3b7910c830b41000b8a35205b8ba56d6788e4834059c0c08ff379b",
+          "source": "HarpsiRH_Low_Far_D4_rr1.wav",
+          "measuredHz": 576.649,
+          "fromHz": 587.033
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-76.flac",
+          "id": "6287bdc1d04107d9c45b8534d50c132b85fc8c679dca43f207d37b9f36857c08",
+          "source": "HarpsiRH_Low_Far_E4_rr1.wav",
+          "measuredHz": 647.275,
+          "fromHz": 658.611
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-78.flac",
+          "id": "f7ef2e3182e283b27bd8dd97d2878d27bf32f8ad993238eb0c255d36153034b7",
+          "source": "HarpsiRH_Low_Far_F#4_rr1.wav",
+          "measuredHz": 726.53,
+          "fromHz": 739.73
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-80.flac",
+          "id": "37938b5ab3df923efd9db217f392c6338e981fa3529265ff1d3c06e50ede65f0",
+          "source": "HarpsiRH_Low_Far_G#4_rr1.wav",
+          "measuredHz": 815.502,
+          "fromHz": 830.451
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-82.flac",
+          "id": "c34b9cb6d61353d9b8d20ec444282be0f3da82d05c3284bf68f84ff019f0c3be",
+          "source": "HarpsiRH_Low_Far_A#4_rr1.wav",
+          "measuredHz": 915.376,
+          "fromHz": 932.201
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-flemish-harpsichord-84.flac",
+          "id": "93ccaf33b75fa17ce56e0c5fcfa7f88fdcdc8052e7e17f01e97a9b3e68e9bb1a",
+          "source": "HarpsiRH_Low_Far_C5_rr1.wav",
+          "measuredHz": 513.488,
+          "fromHz": 1045.538
+        }
+      ]
+    },
+    {
+      "name": "French Harpsichord",
+      "desc": "real French harpsichord, sweet and round",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-48.flac",
+          "id": "972f3cc2817a08800d4289393c0028cefe9418d977cbb04f164963084205226c",
+          "source": "Harpsi2_Normal_C2_rr1_Main.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.624
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-50.flac",
+          "id": "c1f03ee3743262c2d499ba0fb934ba3348f7f00af104aed1ab48db36c19c2a0a",
+          "source": "Harpsi2_Normal_D2_rr1_Main.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.658
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-52.flac",
+          "id": "de6e7943fcd4a347c1ea1a8450759b8602eafef42aeefabdff21b9db1ce98a6f",
+          "source": "Harpsi2_Normal_E2_rr1_Main.wav",
+          "measuredHz": 161.818,
+          "fromHz": 164.571
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-54.flac",
+          "id": "c7e0f5259fc799cd07dff7e8170bd73eb7db4d848a422856bcf71a82b57f58ec",
+          "source": "Harpsi2_Normal_F#2_rr1_Main.wav",
+          "measuredHz": 181.633,
+          "fromHz": 184.775
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-56.flac",
+          "id": "2e273a1da5c93817560b295f212f49a57e8ffce3dd1267caea36e6a20d5bcabd",
+          "source": "Harpsi2_Normal_G#2_rr1_Main.wav",
+          "measuredHz": 203.878,
+          "fromHz": 207.322
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-58.flac",
+          "id": "49395f6785ff71c2d372edf344c8b0ec51e5e8ea9ec7f76e59d56afa57c29a18",
+          "source": "Harpsi2_Normal_A#2_rr1_Main.wav",
+          "measuredHz": 228.843,
+          "fromHz": 232.748
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-60.flac",
+          "id": "4dbbf8e4ba5b4bd37ef4db998fb383c080fe2b9333233a567ee56464f22e482b",
+          "source": "Harpsi2_Normal_C3_rr1_Main.wav",
+          "measuredHz": 256.873,
+          "fromHz": 261.23
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-62.flac",
+          "id": "86feca01302a20b5145b33b6e9770d4564e4b32f7165a59ec1a5317e4064ab07",
+          "source": "Harpsi2_Normal_D3_rr1_Main.wav",
+          "measuredHz": 288.325,
+          "fromHz": 293.25
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-64.flac",
+          "id": "5d2315a43b050fcf6945348b669765459a33885dbaa72ff868f3329ea72c9c09",
+          "source": "Harpsi2_Normal_E3_rr1_Main.wav",
+          "measuredHz": 323.635,
+          "fromHz": 329.248
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-66.flac",
+          "id": "79e8c6dc2019f8ceb3179535d384b4d9e6a45e4ec7d0441406e397eb46bf71ab",
+          "source": "Harpsi2_Normal_F#3_rr1_Main.wav",
+          "measuredHz": 363.271,
+          "fromHz": 369.708
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-68.flac",
+          "id": "96c371a983bd623a8042d3aff37fbf5bc5ba1f3fd8af9eb597df0c719ea20763",
+          "source": "Harpsi2_Normal_G#3_rr1_Main.wav",
+          "measuredHz": 407.762,
+          "fromHz": 414.955
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-70.flac",
+          "id": "6491ea08a7e4a1bac2ea9ccc6469acf44b06b6cad87b760f6c20638019257761",
+          "source": "Harpsi2_Normal_A#3_rr1_Main.wav",
+          "measuredHz": 457.694,
+          "fromHz": 465.556
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-72.flac",
+          "id": "d83784e6786e1b52f342d42431372bff780da052e44f9072d69a89f2d3db6e42",
+          "source": "Harpsi2_Normal_C4_rr1_Main.wav",
+          "measuredHz": 513.746,
+          "fromHz": 522.521
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-74.flac",
+          "id": "f3824e432790bdd463308704eb8ff01954574d0fbfef18f4fc5ecc428ad15f81",
+          "source": "Harpsi2_Normal_D4_rr1_Main.wav",
+          "measuredHz": 576.66,
+          "fromHz": 586.604
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-76.flac",
+          "id": "a33c05e1aacc5d216b1ccec691b8e2260280ad0cbf768df785b8393684a5865a",
+          "source": "Harpsi2_Normal_E4_rr1_Main.wav",
+          "measuredHz": 647.271,
+          "fromHz": 657.618
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-78.flac",
+          "id": "36f64c915f90eda38befe042533a9249fbd41b94c5ccc0278496403ce842e71d",
+          "source": "Harpsi2_Normal_F#4_rr1_Main.wav",
+          "measuredHz": 726.541,
+          "fromHz": 738.699
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-80.flac",
+          "id": "c3abe2dc9054393669bd04a7f544df72e0abc137c5b5cc901911a6767fa426ce",
+          "source": "Harpsi2_Normal_G#4_rr1_Main.wav",
+          "measuredHz": 815.514,
+          "fromHz": 829.279
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-82.flac",
+          "id": "7a3593ade58c68c5e7876bb2a5a4e898138e2929328d00ca43b38c5545343a3f",
+          "source": "Harpsi2_Normal_A#4_rr1_Main.wav",
+          "measuredHz": 915.377,
+          "fromHz": 930.304
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-french-harpsichord-84.flac",
+          "id": "289dcef4ca7ea1fde803bfd190077d6adcb9c51aeadd1e1c877808fab847a368",
+          "source": "Harpsi2_Normal_C5_rr1_Main.wav",
+          "measuredHz": 1027.509,
+          "fromHz": 1046.01
+        }
+      ]
+    },
+    {
+      "name": "Italian Harpsichord",
+      "desc": "real Italian harpsichord, crisp and snappy",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 49,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-49.flac",
+          "id": "d8be3d090219b16673b2875d62257b7c87ee3e5f492a370ea32b303a8ed7c03a",
+          "source": "Harpsichord_stop1_C#2_1.wav",
+          "measuredHz": 136.072,
+          "fromHz": 138.521
+        },
+        {
+          "note": 51,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-51.flac",
+          "id": "5385830c045305967a50472d922bbf4fc160405611829a760fae405da1e5e676",
+          "source": "Harpsichord_stop1_D#2_1.wav",
+          "measuredHz": 152.738,
+          "fromHz": 155.4
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-54.flac",
+          "id": "893ce82dbd0ce1dd97b76d51e33f57673d819a730e0298d4c182af06c6484784",
+          "source": "Harpsichord_stop1_F#2_1.wav",
+          "measuredHz": 181.633,
+          "fromHz": 184.869
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-56.flac",
+          "id": "898894da0fec5ab4af9e1e132b42080d70fddae5922c59aec1e49f73412c56ad",
+          "source": "Harpsichord_stop1_G#2_1.wav",
+          "measuredHz": 203.88,
+          "fromHz": 207.449
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-58.flac",
+          "id": "965b9b24c62db318a65db01c7bb7ec787f6b03c26e733c7ca6923b31dbf24949",
+          "source": "Harpsichord_stop1_A#2_1.wav",
+          "measuredHz": 228.848,
+          "fromHz": 232.907
+        },
+        {
+          "note": 61,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-61.flac",
+          "id": "f06ae8154b7a436d5529d0e5867049868177ec619c2119fda61b58f9fdcd40ec",
+          "source": "Harpsichord_stop1_C#3_1.wav",
+          "measuredHz": 272.144,
+          "fromHz": 276.967
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-63.flac",
+          "id": "5efd9d60f6c15854c1ded129ccb1d8cd73de0a31adac81226c80bd864b2ce936",
+          "source": "Harpsichord_stop1_D#3_1.wav",
+          "measuredHz": 305.47,
+          "fromHz": 310.613
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-66.flac",
+          "id": "fedacc6b592b730cabf801b032281c43ba43e8d221d1f31e5d13f9d46d216ca5",
+          "source": "Harpsichord_stop1_F#3_1.wav",
+          "measuredHz": 363.274,
+          "fromHz": 369.76
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-68.flac",
+          "id": "e71c77656292cfe0b6b173382a210570fdd5302e01c06c453ca18e3af580a153",
+          "source": "Harpsichord_stop1_G#3_1.wav",
+          "measuredHz": 407.753,
+          "fromHz": 414.828
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-70.flac",
+          "id": "ee9714f2da5494cfbddcfb4eb878e018bc4434a52186e1af9e698b3a8334880f",
+          "source": "Harpsichord_stop1_A#3_1.wav",
+          "measuredHz": 457.696,
+          "fromHz": 465.547
+        },
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-73.flac",
+          "id": "3c58705029ef4f840f40f0d9011d6df241bb5a9a391b8697b972e04426a4d9a3",
+          "source": "Harpsichord_stop1_C#4_1.wav",
+          "measuredHz": 544.285,
+          "fromHz": 553.404
+        },
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-75.flac",
+          "id": "8e36aa215cda40548e9bee84abdb5912b5ec2b5d81d36505a1784995be6b9eb6",
+          "source": "Harpsichord_stop1_D#4_1.wav",
+          "measuredHz": 610.934,
+          "fromHz": 621.334
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-78.flac",
+          "id": "f01808c9ee7ac442a07a0299f5301a20fe47c2aeddfe5742e9e4d5a0bdb306ad",
+          "source": "Harpsichord_stop1_F#4_1.wav",
+          "measuredHz": 726.541,
+          "fromHz": 739.23
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-80.flac",
+          "id": "7170eb71aef38928d41873051a09141047929653c9ceb6ebea0e9ef98ac249a1",
+          "source": "Harpsichord_stop1_G#4_1.wav",
+          "measuredHz": 815.513,
+          "fromHz": 829.052
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-italian-harpsichord-82.flac",
+          "id": "a26ffad7946d6fe650253d2fc6fb96ecdc4efce7575519474daf38c32903caa5",
+          "source": "Harpsichord_stop1_A#4_1.wav",
+          "measuredHz": 915.397,
+          "fromHz": 932.351
+        }
+      ]
+    },
+    {
+      "name": "Pipe Organ",
+      "desc": "real church pipe organ, open principal stop",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-pipe-organ-54.flac",
+          "id": "6765a2600c999b278baac0f2a6ed297286634de32488b50b74be055eb85d4bb9",
+          "source": "Rode_Man3Open_F#3.wav",
+          "measuredHz": 181.636,
+          "fromHz": 185.081,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-pipe-organ-60.flac",
+          "id": "9f7e07f225141ab64b6400991f988bfe484e66189f029cff441f2902b2b2e4ab",
+          "source": "Rode_Man3Open_C4.wav",
+          "measuredHz": 256.87,
+          "fromHz": 261.33,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/keys-pipe-organ-63.flac",
+          "id": "7b37172d712f323d704ad1277e36e5820891799e7d1905b792e23e6fef62671d",
+          "source": "Rode_Man3Open_D#4.wav",
+          "measuredHz": 305.472,
+          "fromHz": 310.963,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-pipe-organ-66.flac",
+          "id": "e48ef509048ef0605a82e4a6219b393ee2b91b5bfba39ff26a57dd11b3ec473e",
+          "source": "Rode_Man3Open_F#4.wav",
+          "measuredHz": 363.27,
+          "fromHz": 369.895,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-pipe-organ-69.flac",
+          "id": "898fa02ea26baa1e729286fdcf05cfd97d96147d43d08ed2eb55b2f20feddd89",
+          "source": "Rode_Man3Open_A4.wav",
+          "measuredHz": 431.997,
+          "fromHz": 440.13,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-pipe-organ-72.flac",
+          "id": "bbc33be2565b8a68c0d2ae86ab9225a98010134987f2adb6e3d6f7855d61dd43",
+          "source": "Rode_Man3Open_C5.wav",
+          "measuredHz": 513.74,
+          "fromHz": 522.629,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/keys-pipe-organ-75.flac",
+          "id": "f71776f8c496ab6e9b2601102b06216c23a116b6005a976c71cd884793d3c84e",
+          "source": "Rode_Man3Open_D#5.wav",
+          "measuredHz": 610.937,
+          "fromHz": 621.607,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-pipe-organ-78.flac",
+          "id": "bd84633c33198b05405caccf77d3c4d046cbcfd398c3e52edfc3916680847502",
+          "source": "Rode_Man3Open_F#5.wav",
+          "measuredHz": 726.532,
+          "fromHz": 739.783,
+          "loopStart": 3.413401,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-pipe-organ-81.flac",
+          "id": "c66a5584a0192652a1eda16e4006ed953ed015d8b603f76f0b59235a15854ff1",
+          "source": "Rode_Man3Open_A5.wav",
+          "measuredHz": 864.006,
+          "fromHz": 878.468,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-pipe-organ-84.flac",
+          "id": "5ad6c3f226bd7fc8dbbb0cc99f3fa44432d6a6b8d3804b486eca90cde0fe0b46",
+          "source": "Rode_Man3Open_C6.wav",
+          "measuredHz": 1027.479,
+          "fromHz": 1043.665,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Soft Pipe Organ",
+      "desc": "real church pipe organ, quiet flute stop",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-48.flac",
+          "id": "0172a62000079c3947265b099d1693d52be12dc4b9598f0e44a5c851d5a6e53f",
+          "source": "NT5_Man3Quiet_C2_rr1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.765,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-54.flac",
+          "id": "e536b1a66d13b76914b7cf06466583635234818676e2cf8f3d248bbc3255bc3c",
+          "source": "NT5_Man3Quiet_F#2_rr1.wav",
+          "measuredHz": 181.632,
+          "fromHz": 185.508,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-57.flac",
+          "id": "2c048612a521dee1d77750d070aa0d512a581a6d64fb2fe923660fa524520787",
+          "source": "NT5_Man3Quiet_A2_rr1.wav",
+          "measuredHz": 216.0,
+          "fromHz": 220.481,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-63.flac",
+          "id": "b5ec4fb95b8879462237408cc99771addece10c7bd229d1f05bfafa44d060684",
+          "source": "NT5_Man3Quiet_D#3_rr1.wav",
+          "measuredHz": 305.471,
+          "fromHz": 311.159,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-66.flac",
+          "id": "5cb4abb6a5b2bade9f038c345bd01fac31b2b9204cb5985c963107e203b5371a",
+          "source": "NT5_Man3Quiet_F#3_rr1.wav",
+          "measuredHz": 363.269,
+          "fromHz": 370.032,
+          "loopStart": 3.257868,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-69.flac",
+          "id": "031b38b8e5981bd8657e346dcd09b64e00557342a85702f4733f2775ed334be9",
+          "source": "NT5_Man3Quiet_A3_rr1.wav",
+          "measuredHz": 431.994,
+          "fromHz": 439.168,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-72.flac",
+          "id": "51d5ef6a00006c90dd21901c14af0dfba46c47bb987666cab56f58a05404b484",
+          "source": "NT5_Man3Quiet_C4_rr1.wav",
+          "measuredHz": 513.731,
+          "fromHz": 522.186,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-75.flac",
+          "id": "89ee4542778b5c41a1b8fefd7fb77a1b71491bc90f04e5fd8f91e252c4afa818",
+          "source": "NT5_Man3Quiet_D#4_rr1.wav",
+          "measuredHz": 610.945,
+          "fromHz": 621.153,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-78.flac",
+          "id": "ffd709ce87f867a543778ab21162e509b6aceff33ab29e054cc088235edee248",
+          "source": "NT5_Man3Quiet_F#4_rr1.wav",
+          "measuredHz": 726.541,
+          "fromHz": 739.706,
+          "loopStart": 3.413401,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-81.flac",
+          "id": "15a9f5a0d4b7ca7d6d804eba5fb15aca5349b624710912facce0621cb94ee05b",
+          "source": "NT5_Man3Quiet_A4_rr1.wav",
+          "measuredHz": 863.995,
+          "fromHz": 880.017,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-soft-pipe-organ-84.flac",
+          "id": "d235291acb40eefe922e9d006b10ffeaa02247eabdaea996b82245fe8360bcff",
+          "source": "NT5_Man3Quiet_C5_rr1.wav",
+          "measuredHz": 1027.463,
+          "fromHz": 1044.469,
+          "loopStart": 3.364172,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Folk Harp",
+      "desc": "real lever harp, plucked",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/keys-folk-harp-40.flac",
+          "id": "1ca525e610cd8fb240df018faee19f94994beafa646d7ded4e16a4c7c7bebf2b",
+          "source": "EWHarp_Normal_E1_v3_RR1.wav",
+          "measuredHz": 80.917,
+          "fromHz": 82.591
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/keys-folk-harp-42.flac",
+          "id": "8f78597b7a8b132a347d71b0502eebf203fd33b9ae4a35794d9f316517b5d004",
+          "source": "EWHarp_Normal_F#1_v3_RR1.wav",
+          "measuredHz": 90.822,
+          "fromHz": 92.86
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/keys-folk-harp-44.flac",
+          "id": "d414e3cd337b7cfb9c5fd44a771570dc8b8257733422622fb4ea632bd51e6191",
+          "source": "EWHarp_Normal_G#1_v3_RR1.wav",
+          "measuredHz": 101.945,
+          "fromHz": 104.389
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/keys-folk-harp-46.flac",
+          "id": "07d25da80fedfe29324f1d3b7a7c4c36d7ec366e10b2c1df0a68774fd078f8a6",
+          "source": "EWHarp_Normal_A#1_v3_RR1.wav",
+          "measuredHz": 114.424,
+          "fromHz": 116.546
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-folk-harp-48.flac",
+          "id": "8cca16c8b92f70151fdde799b940e93d749df798aaa982e92a8d6ccea02c569e",
+          "source": "EWHarp_Normal_C2_v3_RR1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.452
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-folk-harp-52.flac",
+          "id": "ba6834310cbc1d66ed05fbd2f9963cdd5b4b6ae5f013890a3917878ea0ed45a5",
+          "source": "EWHarp_Normal_E2_v3_RR1.wav",
+          "measuredHz": 161.82,
+          "fromHz": 164.98
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-folk-harp-54.flac",
+          "id": "4458bef2e796dce0976ce698e6a307feab9cca15097d04b48261c2d5ea914303",
+          "source": "EWHarp_Normal_F#2_v3_RR1.wav",
+          "measuredHz": 181.633,
+          "fromHz": 185.014
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-folk-harp-56.flac",
+          "id": "881430db25df09f5c07f551439a04412392ea27ce17e5ce46aaf91eddf85ded9",
+          "source": "EWHarp_Normal_G#2_v3_RR1.wav",
+          "measuredHz": 203.877,
+          "fromHz": 207.478
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-folk-harp-58.flac",
+          "id": "ea1345e815ce410ae44ed6ac886b1ccc63601047b1a61d35f2b3a7e99bedc242",
+          "source": "EWHarp_Normal_A#2_v3_RR1.wav",
+          "measuredHz": 228.849,
+          "fromHz": 233.096
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-folk-harp-60.flac",
+          "id": "445a95d6b75a26a40dddbffaca52e4fe9c10c4fb103e041c395c9626b38b6213",
+          "source": "EWHarp_Normal_C3_v3_RR1.wav",
+          "measuredHz": 256.869,
+          "fromHz": 261.225
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-folk-harp-62.flac",
+          "id": "fdf8c41becdbdeaf7993fcdc0b830590f9c90b245cbc5345fdafe7a3a635334a",
+          "source": "EWHarp_Normal_D3_v3_RR1.wav",
+          "measuredHz": 288.33,
+          "fromHz": 293.619
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-folk-harp-64.flac",
+          "id": "dfccd6fe594c799478cb9a00cf6ee636112d91a5ef671447239be9ffd12d9b5d",
+          "source": "EWHarp_Normal_E3_v3_RR1.wav",
+          "measuredHz": 323.643,
+          "fromHz": 329.732
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-folk-harp-66.flac",
+          "id": "3b6b40a512a1a2a2812e973f9db594a589c88d3c3a174275d1c0015f76c5ed94",
+          "source": "EWHarp_Normal_F#3_v3_RR1.wav",
+          "measuredHz": 363.264,
+          "fromHz": 368.601
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-folk-harp-68.flac",
+          "id": "0114965de75cfb8df63c3cf48e94b4814e537b5e87475fd3843c019cf60c3012",
+          "source": "EWHarp_Normal_G#3_v3_RR1.wav",
+          "measuredHz": 407.768,
+          "fromHz": 415.347
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-folk-harp-70.flac",
+          "id": "98ee81c2b75a0986e2cc4a0258906f6ef556f66bb79462d27bca8d0e452bdeed",
+          "source": "EWHarp_Normal_A#3_v3_RR1.wav",
+          "measuredHz": 457.701,
+          "fromHz": 467.055
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-folk-harp-72.flac",
+          "id": "f386d33483ef50582687960381377dfb0d4c7c79a669331efefb78fe06ac6b27",
+          "source": "EWHarp_Normal_C4_v3_RR1.wav",
+          "measuredHz": 513.742,
+          "fromHz": 522.486
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-folk-harp-74.flac",
+          "id": "536edb0c60a59bca902c87ca9e156f6d01e7082125948f030fc0dd8e787c98e0",
+          "source": "EWHarp_Normal_D4_v3_RR1.wav",
+          "measuredHz": 576.238,
+          "fromHz": 588.217
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-folk-harp-76.flac",
+          "id": "6f6676b0939ce139eabcc4e7988edf63988ab2ea8ab16a02425dce5e92d8b388",
+          "source": "EWHarp_Normal_E4_v3_RR1.wav",
+          "measuredHz": 647.255,
+          "fromHz": 657.562
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-folk-harp-78.flac",
+          "id": "dfafdd1c49cd3ca5fad2a89bfa8e7ce2d27a8b3aff6059baaa3e3b795a683580",
+          "source": "EWHarp_Normal_F#4_v3_RR1.wav",
+          "measuredHz": 726.544,
+          "fromHz": 741.467
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-folk-harp-80.flac",
+          "id": "15c662c3fae88e6438c641b5cd9d098c079e035c49ab3260e28504c8b770707c",
+          "source": "EWHarp_Normal_G#4_v3_RR1.wav",
+          "measuredHz": 815.536,
+          "fromHz": 831.77
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-folk-harp-82.flac",
+          "id": "9eeb71b23e75918fe0810b049f318a7ca8d74acd8901bc87d64258702d3f5147",
+          "source": "EWHarp_Normal_A#4_v3_RR1.wav",
+          "measuredHz": 915.378,
+          "fromHz": 932.411
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-folk-harp-84.flac",
+          "id": "25e873af99175839dbe43ddb3b5c85c63ef0b848acb1ca27b791d5c5f3662f48",
+          "source": "EWHarp_Normal_C5_v3_RR1.wav",
+          "measuredHz": 1027.495,
+          "fromHz": 1046.147
+        }
+      ]
+    },
+    {
+      "name": "Strumstick",
+      "desc": "real strumstick (a small folk dulcimer-guitar), fingerpicked",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-strumstick-64.flac",
+          "id": "0ebe2dc1373ef08a42f729a920bcd88924b4b99e7a050d9d1b0e2d8befc1d081",
+          "source": "Strumstick_Finger_Str3_Main_E3_vl3_rr1.wav",
+          "measuredHz": 323.635,
+          "fromHz": 329.389
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-strumstick-66.flac",
+          "id": "63a11cc433a2f100726260ca067241c503a6c37a4d9063a50d485766c759b3af",
+          "source": "Strumstick_Finger_Str3_Main_F#3_vl3_rr1.wav",
+          "measuredHz": 363.271,
+          "fromHz": 369.416
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-strumstick-69.flac",
+          "id": "4813c19bac4874fcd67c3b7135501842ed1b023988365a4c849253dba6b93ab7",
+          "source": "Strumstick_Finger_Str3_Main_A3_vl3_rr1.wav",
+          "measuredHz": 432.055,
+          "fromHz": 439.431
+        },
+        {
+          "note": 71,
+          "file": "/samples/recorded-keys/keys-strumstick-71.flac",
+          "id": "9dda00bb3af5329eefe53c0bbb8ccd0e0b85d10a7a3af898b06776e2d8715c58",
+          "source": "Strumstick_Finger_Str3_Main_B3_vl3_rr1.wav",
+          "measuredHz": 484.911,
+          "fromHz": 493.702
+        },
+        {
+          "note": 73,
+          "file": "/samples/recorded-keys/keys-strumstick-73.flac",
+          "id": "df590321f14270209cd346d05af16ab1af5bde62d6d01dccf6d9a2b331f43e2d",
+          "source": "Strumstick_Finger_Str3_Main_C#4_vl3_rr1.wav",
+          "measuredHz": 544.296,
+          "fromHz": 554.892
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-strumstick-76.flac",
+          "id": "4fd1d98009a6e0113502e870a9ebeaa32a5cf435846bb684f89719ca53ba8dc9",
+          "source": "Strumstick_Finger_Str3_Main_E4_vl3_rr1.wav",
+          "measuredHz": 647.283,
+          "fromHz": 659.133
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-strumstick-78.flac",
+          "id": "f62e40827f7bbc14b3424516f0e866e1550d40f0bb3bb11bf09bddbb5550da0e",
+          "source": "Strumstick_Finger_Str3_Main_F#4_vl3_rr1.wav",
+          "measuredHz": 726.551,
+          "fromHz": 739.932
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-strumstick-81.flac",
+          "id": "3b8c3b4261165fc6612760ca2e7e03e61ad1309447e82e9336a40a2367d6a726",
+          "source": "Strumstick_Finger_Str3_Main_A4_vl3_rr1.wav",
+          "measuredHz": 864.031,
+          "fromHz": 878.402
+        }
+      ]
+    },
+    {
+      "name": "Violin Pizzicato",
+      "desc": "real solo violin, plucked",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-55.flac",
+          "id": "7fbb4ed353d7ffdf8f3339d37549d03a91aedb5f3994ea4c6b2ce2e632802070",
+          "source": "LLVln_Pizz_G3_f_RR1.wav",
+          "measuredHz": 192.43,
+          "fromHz": 194.64
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-57.flac",
+          "id": "4e85415c42b07e9d93d27ad8fa005f12c94f660fafc560c0990c5f507d5d15f7",
+          "source": "LLVln_Pizz_A3_f_RR1.wav",
+          "measuredHz": 215.995,
+          "fromHz": 219.613
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-60.flac",
+          "id": "591ba438179e8bfb73b474b49bab3ad327e9f46f217cd8bd14d794f058bb536f",
+          "source": "LLVln_Pizz_C4_f_RR1.wav",
+          "measuredHz": 256.87,
+          "fromHz": 258.736
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-64.flac",
+          "id": "da72e60ecaf052837cdc71eb632b7cb970dd094904806a7c26d9aec02878254a",
+          "source": "LLVln_Pizz_E4_f_RR1.wav",
+          "measuredHz": 323.629,
+          "fromHz": 326.98
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-67.flac",
+          "id": "b932a9f4391b81be7200982b793eaf48991fef7b5a9e8e1ae1ab287dad6370e1",
+          "source": "LLVln_Pizz_G4_f_RR1.wav",
+          "measuredHz": 384.847,
+          "fromHz": 389.163
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-69.flac",
+          "id": "37bc461f19382f91024ae7dcd21c4952d1aaf989dd1622d5edaaf5f2ec7c943a",
+          "source": "LLVln_Pizz_A4_f_RR1.wav",
+          "measuredHz": 431.995,
+          "fromHz": 439.358
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-72.flac",
+          "id": "612a5a8a4879c5869ebd021e275665aedbe1591dbb6556616ef25a23d8d51362",
+          "source": "LLVln_Pizz_C5_f_RR1.wav",
+          "measuredHz": 513.918,
+          "fromHz": 522.294
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-76.flac",
+          "id": "0b7d1a368ce77efea9b85a99e9fc4db4c5c20a2f940ea80417c72a808adc39c0",
+          "source": "LLVln_Pizz_E5_f_RR1.wav",
+          "measuredHz": 647.262,
+          "fromHz": 661.392
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-79.flac",
+          "id": "cfee38334fabe112ab93aa9231affc628c97b4704917832af003666815055fb6",
+          "source": "LLVln_Pizz_G5_f_RR1.wav",
+          "measuredHz": 769.566,
+          "fromHz": 785.387
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-81.flac",
+          "id": "47a001518bd34dc2b7db7f33c6bd1289b6636fcf0e07c83e74db65b2e8dc8c92",
+          "source": "LLVln_Pizz_A5_f_RR1.wav",
+          "measuredHz": 863.767,
+          "fromHz": 877.835
+        },
+        {
+          "note": 88,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-88.flac",
+          "id": "905aef2134a1318d908798c2a6a0ba37f1789f9ec0206abb1e12bb993e6c781e",
+          "source": "LLVln_Pizz_E6_f_RR1.wav",
+          "measuredHz": 1294.559,
+          "fromHz": 1318.554
+        },
+        {
+          "note": 93,
+          "file": "/samples/recorded-keys/keys-violin-pizzicato-93.flac",
+          "id": "12eff5b19d7ee31b171f83e515cf00ca91a880a8e9307d8a8e206f188f25b52e",
+          "source": "LLVln_Pizz_A6_f_RR1.wav",
+          "measuredHz": 1727.9,
+          "fromHz": 1753.073
+        }
+      ]
+    },
+    {
+      "name": "Concert Marimba",
+      "desc": "real marimba, medium mallets",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-concert-marimba-48.flac",
+          "id": "0a5df86357c656237ef8e2f3f544d58710c9224c00d1858344d1061b9fa706b7",
+          "source": "Marimba_hit_Outrigger_C2_med_01.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.994
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/keys-concert-marimba-55.flac",
+          "id": "b497d22b728372338e14fda9dfc9a7bb830ed67531446591d427fdf0e8817e42",
+          "source": "Marimba_hit_Outrigger_G2_med_01.wav",
+          "measuredHz": 192.435,
+          "fromHz": 195.981
+        },
+        {
+          "note": 59,
+          "file": "/samples/recorded-keys/keys-concert-marimba-59.flac",
+          "id": "3cd469d42b1df586429ddac9f69e1b325c616120838b8628ebaec544eb284662",
+          "source": "Marimba_hit_Outrigger_B2_med_01.wav",
+          "measuredHz": 242.449,
+          "fromHz": 247.335
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/keys-concert-marimba-65.flac",
+          "id": "cc78fcd64f5c05afc94220b905024e6a2c158cd80bec669bd194d077c40dc81d",
+          "source": "Marimba_hit_Outrigger_F3_med_01.wav",
+          "measuredHz": 342.876,
+          "fromHz": 349.195
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-concert-marimba-72.flac",
+          "id": "3d2fc8c7223654fe8f031d55a6ba67f1be76c83e0ee2e4500f8b8b7cf9df53d5",
+          "source": "Marimba_hit_Outrigger_C4_med_01.wav",
+          "measuredHz": 513.737,
+          "fromHz": 524.622
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-concert-marimba-79.flac",
+          "id": "07379386f2639d3ae0fe138394d211e61f780511b4dddfeb05b6f48ebf2c0489",
+          "source": "Marimba_hit_Outrigger_G4_med_01.wav",
+          "measuredHz": 769.731,
+          "fromHz": 782.941
+        },
+        {
+          "note": 83,
+          "file": "/samples/recorded-keys/keys-concert-marimba-83.flac",
+          "id": "be8f41df21d21f31ce3a79bd33d82907c1a931c74abd4628d2567925dc39e840",
+          "source": "Marimba_hit_Outrigger_B4_med_01.wav",
+          "measuredHz": 969.813,
+          "fromHz": 987.822
+        },
+        {
+          "note": 89,
+          "file": "/samples/recorded-keys/keys-concert-marimba-89.flac",
+          "id": "6d9a5e2f0e13cf3c5e542344d85285fe202e4ec87d51a5d88eea912a881ad226",
+          "source": "Marimba_hit_Outrigger_F5_med_01.wav",
+          "measuredHz": 1371.51,
+          "fromHz": 1395.143
+        }
+      ]
+    },
+    {
+      "name": "Soft Vibes",
+      "desc": "real vibraphone, soft mallets: mellow and warm",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/keys-soft-vibes-53.flac",
+          "id": "3e22b74be3d5f8c0b1d6c4fcfaccd748efc6d3bbb5c546ef67e58996894c6f2f",
+          "source": "Vibes_soft_F2_v2_rr1_Main.wav",
+          "measuredHz": 171.439,
+          "fromHz": 174.844
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/keys-soft-vibes-57.flac",
+          "id": "93cb6b7e456cc6378d3f5db4b17a7e37b8b2f8f5121653f84b48ed8f9fd863cb",
+          "source": "Vibes_soft_A2_v2_rr1_Main.wav",
+          "measuredHz": 215.998,
+          "fromHz": 220.0
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-soft-vibes-60.flac",
+          "id": "648f643076eb18ecfaf9106b4567a541787c46507ec642ae314335e7056a5020",
+          "source": "Vibes_soft_C3_v2_rr1_Main.wav",
+          "measuredHz": 256.872,
+          "fromHz": 261.563
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-soft-vibes-64.flac",
+          "id": "11377881539ebec693e1ec1df7249ad809d87a4692f746cf2992079225dd7fb6",
+          "source": "Vibes_soft_E3_v2_rr1_Main.wav",
+          "measuredHz": 323.633,
+          "fromHz": 329.613
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-soft-vibes-67.flac",
+          "id": "6542ae3e447f4c7470608be0e75c9b5fcc925ab640a342c5fe61c729ad558d58",
+          "source": "Vibes_soft_G3_v2_rr1_Main.wav",
+          "measuredHz": 384.867,
+          "fromHz": 391.959
+        },
+        {
+          "note": 71,
+          "file": "/samples/recorded-keys/keys-soft-vibes-71.flac",
+          "id": "d519e18ff27088500e1f18558c92c18c00fe26eed6a7aa0dc0a2b078cb6a9c25",
+          "source": "Vibes_soft_B3_v2_rr1_Main.wav",
+          "measuredHz": 484.903,
+          "fromHz": 493.862
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-soft-vibes-74.flac",
+          "id": "72c9d3779e29f31f97957b033f361e87120623bddeff1c43fd1f334be0e38152",
+          "source": "Vibes_soft_D4_v2_rr1_Main.wav",
+          "measuredHz": 576.648,
+          "fromHz": 587.316
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/keys-soft-vibes-77.flac",
+          "id": "10a1313d75924b5e6649e869d5ff8964e2ec1e6df67385dc8f4a098303c70179",
+          "source": "Vibes_soft_F4_v2_rr1_Main.wav",
+          "measuredHz": 685.75,
+          "fromHz": 698.468
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-soft-vibes-81.flac",
+          "id": "8b9e8d0f2b98255d31736315b92c30c9d0e6626e16ba1faec7d2116da795709d",
+          "source": "Vibes_soft_A4_v2_rr1_Main.wav",
+          "measuredHz": 864.002,
+          "fromHz": 880.005
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-soft-vibes-84.flac",
+          "id": "d03e83e65143aa78df1df50d6cdc45d035e1f517b13c1d92d927f12f82adaf1e",
+          "source": "Vibes_soft_C5_v2_rr1_Main.wav",
+          "measuredHz": 1027.485,
+          "fromHz": 1046.518
+        }
+      ]
+    },
+    {
+      "name": "Soft Xylophone",
+      "desc": "real xylophone, soft mallets: woody and gentle",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-67.flac",
+          "id": "0fd9e4c1c9eb69b7b1d14bf49a2b71e4e116c2749a0a79d1be9e25c18c15d064",
+          "source": "Xylo_Soft_G3_pp_01_far.wav",
+          "measuredHz": 384.869,
+          "fromHz": 395.018
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-72.flac",
+          "id": "36e122c7a2044046c7cf01d5c34db16b2642433e80eebf3357fa7afc5a10910b",
+          "source": "Xylo_Soft_C4_pp_01_far.wav",
+          "measuredHz": 513.738,
+          "fromHz": 527.004
+        },
+        {
+          "note": 79,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-79.flac",
+          "id": "fb179eed36b6088d97be9c83222e427433b79f74efa5ed25e5117478216508c1",
+          "source": "Xylo_Soft_G4_pp_01_far.wav",
+          "measuredHz": 769.731,
+          "fromHz": 790.269
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-84.flac",
+          "id": "bc7135c59d5c8369a5eab68d7e9466906da895c78d3cd33253f61f3622526d4d",
+          "source": "Xylo_Soft_C5_pp_01_far.wav",
+          "measuredHz": 1027.48,
+          "fromHz": 1055.789
+        },
+        {
+          "note": 91,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-91.flac",
+          "id": "5196df41ab275a74ad1a25344d4bf834426146c5382f155a956350e70a5134bc",
+          "source": "Xylo_Soft_G5_pp_01_far.wav",
+          "measuredHz": 1539.53,
+          "fromHz": 1582.637
+        },
+        {
+          "note": 96,
+          "file": "/samples/recorded-keys/keys-soft-xylophone-96.flac",
+          "id": "8b030961153fe13a8192dca0bbfb9d80fc8b424e69ee55d4fac62a3cb525ca5e",
+          "source": "Xylo_Soft_C6_pp_01_far.wav",
+          "measuredHz": 2054.955,
+          "fromHz": 2113.275
+        }
+      ]
+    },
+    {
+      "name": "Bold Grand",
+      "desc": "real concert grand, played hard: big and ringing",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/keys-bold-grand-48.flac",
+          "id": "3925e7351928e31a489a2799b6ef50edb5b85c9fef1936d03a98a27b8f898d9b",
+          "source": "JHPiano_NoSus_Close_C3_vl4_rr1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.621
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/keys-bold-grand-50.flac",
+          "id": "c2889d5d786fd9dcc26bd1e0d9826e2cb483a2dcf9a03035728f1b45ac477788",
+          "source": "JHPiano_NoSus_Close_D3_vl4_rr1.wav",
+          "measuredHz": 144.165,
+          "fromHz": 146.726
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/keys-bold-grand-52.flac",
+          "id": "243ac9f841439c0e665792b573d7c25af1842cc09351ad4b51cef85e87484467",
+          "source": "JHPiano_NoSus_Close_E3_vl4_rr1.wav",
+          "measuredHz": 161.82,
+          "fromHz": 164.561
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-bold-grand-54.flac",
+          "id": "a1d210a135bed4bd0801eb9447b68957f2204d6596664694fd572e574ef87758",
+          "source": "JHPiano_NoSus_Close_F#3_vl4_rr1.wav",
+          "measuredHz": 181.633,
+          "fromHz": 184.685
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-bold-grand-56.flac",
+          "id": "19e98e504ace714eaa78ddf62bd6231d50444f912e1f1f71982387ad6dd1254a",
+          "source": "JHPiano_NoSus_Close_G#3_vl4_rr1.wav",
+          "measuredHz": 203.876,
+          "fromHz": 207.436
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-bold-grand-58.flac",
+          "id": "be0046f5ab33f4c7e6daf9a5cd4734eb24ad773a863eee66ccad5f9feb4d85cb",
+          "source": "JHPiano_NoSus_Close_A#3_vl4_rr1.wav",
+          "measuredHz": 228.845,
+          "fromHz": 232.878
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-bold-grand-60.flac",
+          "id": "3a6ecae3ee961d61314b62a3a5686cb9634c2665138c157341fe428fbf9fcb12",
+          "source": "JHPiano_NoSus_Close_C4_vl4_rr1.wav",
+          "measuredHz": 256.869,
+          "fromHz": 261.848
+        },
+        {
+          "note": 62,
+          "file": "/samples/recorded-keys/keys-bold-grand-62.flac",
+          "id": "82b01215d0008281057695a0e7f65f0d3a3a2e822b3ff218f1c126fdd8047dce",
+          "source": "JHPiano_NoSus_Close_D4_vl4_rr1.wav",
+          "measuredHz": 288.327,
+          "fromHz": 293.858
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-bold-grand-64.flac",
+          "id": "a0f0ff040cf157ec6ea8f15cf649045deb64b6394c2077be831e46d68a479b54",
+          "source": "JHPiano_NoSus_Close_E4_vl4_rr1.wav",
+          "measuredHz": 323.639,
+          "fromHz": 329.68
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-bold-grand-66.flac",
+          "id": "f921c37dc0daaf38830aeff9f746231d3ec67dc9ac48e07ba5a09549a1edb43d",
+          "source": "JHPiano_NoSus_Close_F#4_vl4_rr1.wav",
+          "measuredHz": 363.272,
+          "fromHz": 370.226
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-bold-grand-68.flac",
+          "id": "2ace444c1ce731d56589ec6a0009cbf0811e70ed371ccdee404bace20cbbfe57",
+          "source": "JHPiano_NoSus_Close_G#4_vl4_rr1.wav",
+          "measuredHz": 407.748,
+          "fromHz": 415.6
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-bold-grand-70.flac",
+          "id": "a1f3684a2e10f4f0bda698cda7b00e9023d7c00ce8573a33b8882b7765b631bb",
+          "source": "JHPiano_NoSus_Close_A#4_vl4_rr1.wav",
+          "measuredHz": 457.662,
+          "fromHz": 467.141
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-bold-grand-72.flac",
+          "id": "f00830f925d61c5e04209592b3d77c6f0a9bbc0effb720dd8f9ab44666053a91",
+          "source": "JHPiano_NoSus_Close_C5_vl4_rr1.wav",
+          "measuredHz": 513.738,
+          "fromHz": 523.374
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-bold-grand-74.flac",
+          "id": "85c7c17841bfd428d47aa1dd3d37048dfec68b3f210cd3480dbbaced7b867234",
+          "source": "JHPiano_NoSus_Close_D5_vl4_rr1.wav",
+          "measuredHz": 576.634,
+          "fromHz": 587.57
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-bold-grand-76.flac",
+          "id": "9ff99ef9b078e3a8ff6914988c1f8e011f947bac58d32f99447a3e40b0cf8d19",
+          "source": "JHPiano_NoSus_Close_E5_vl4_rr1.wav",
+          "measuredHz": 647.239,
+          "fromHz": 658.971
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-bold-grand-78.flac",
+          "id": "4d6e4b77ab2f9e5e60246ef0a017ec10216e41733e7ff9725408d57b7bfb5281",
+          "source": "JHPiano_NoSus_Close_F#5_vl4_rr1.wav",
+          "measuredHz": 726.532,
+          "fromHz": 741.55
+        },
+        {
+          "note": 80,
+          "file": "/samples/recorded-keys/keys-bold-grand-80.flac",
+          "id": "cef791ba830e76b7ca796490c0a4fbf7019c452bb937181779fda3ef640be92b",
+          "source": "JHPiano_NoSus_Close_G#5_vl4_rr1.wav",
+          "measuredHz": 815.52,
+          "fromHz": 829.449
+        },
+        {
+          "note": 82,
+          "file": "/samples/recorded-keys/keys-bold-grand-82.flac",
+          "id": "2d092460df52d5d68598813357c1c41d6a22bf5c0d0254fa779de7b36ca26f3f",
+          "source": "JHPiano_NoSus_Close_A#5_vl4_rr1.wav",
+          "measuredHz": 915.366,
+          "fromHz": 935.974
+        },
+        {
+          "note": 84,
+          "file": "/samples/recorded-keys/keys-bold-grand-84.flac",
+          "id": "acd6b892e92c6951780a54aa505b6679e21b450abcabb724471f19f463dd5674",
+          "source": "JHPiano_NoSus_Close_C6_vl4_rr1.wav",
+          "measuredHz": 1027.479,
+          "fromHz": 1048.57
+        }
+      ]
+    },
+    {
+      "name": "Low Mbira",
+      "desc": "real Zimbabwean mbira, deep and buzzy",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/keys-low-mbira-55.flac",
+          "id": "30782d10581c2d56465c811f5efa16dd6df89b8bb6fed8c18cd06c3ee263a4f1",
+          "source": "Mbira5_Normal_MainSpirit_G2_k13_vl2_rr1.wav",
+          "measuredHz": 192.451,
+          "fromHz": 194.959
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-low-mbira-58.flac",
+          "id": "544b8cf29cdb499219e04c6b3455fc87601ea14ba4a7b2adc77f9c53627f1888",
+          "source": "Mbira5_Normal_MainSpirit_A#2_k15_vl2_rr1.wav",
+          "measuredHz": 228.841,
+          "fromHz": 232.919
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-low-mbira-60.flac",
+          "id": "630d4540b5cc237837a98abba7ba162ae212fd992f53c4bf66634092c9065a4a",
+          "source": "Mbira5_Normal_MainSpirit_C3_k9_vl2_rr1.wav",
+          "measuredHz": 256.867,
+          "fromHz": 260.909
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/keys-low-mbira-63.flac",
+          "id": "9d451d98a58a978082769d2473c926364988090df57a1e4e7fcaabf46a5baafb",
+          "source": "Mbira5_Normal_MainSpirit_D#3_k7_vl2_rr1.wav",
+          "measuredHz": 305.466,
+          "fromHz": 308.235
+        },
+        {
+          "note": 65,
+          "file": "/samples/recorded-keys/keys-low-mbira-65.flac",
+          "id": "0822a79de18052d4e7aa70e7d0e2d171b0b1717a9cf6526d871b793049f5620b",
+          "source": "Mbira5_Normal_MainSpirit_F3_k5_vl2_rr1.wav",
+          "measuredHz": 342.879,
+          "fromHz": 346.733
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-low-mbira-67.flac",
+          "id": "3303af0a82552cb426b80ffb69b13cdd7790916614eec764b6b08c7355da7fa8",
+          "source": "Mbira5_Normal_MainSpirit_G3_k16_vl2_rr1.wav",
+          "measuredHz": 384.862,
+          "fromHz": 391.906
+        },
+        {
+          "note": 70,
+          "file": "/samples/recorded-keys/keys-low-mbira-70.flac",
+          "id": "5ebab1f86002c8866234942e100a877e23fadfde1d19ef68011432c361f8ab51",
+          "source": "Mbira5_Normal_MainSpirit_A#3_k18_vl2_rr1.wav",
+          "measuredHz": 457.686,
+          "fromHz": 458.602
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-low-mbira-72.flac",
+          "id": "3f502043fcf25287045d7bda59c5fed4f1a737a74021b60177e6adba96e79a1b",
+          "source": "Mbira5_Normal_MainSpirit_C4_k19_vl2_rr1.wav",
+          "measuredHz": 513.738,
+          "fromHz": 516.561
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-low-mbira-74.flac",
+          "id": "84ea1d0c0f8ba67ac03c94cb00b81eb8f490f5e1d56acc273c254d9eb6b8357d",
+          "source": "Mbira5_Normal_MainSpirit_D4_k20_vl2_rr1.wav",
+          "measuredHz": 576.655,
+          "fromHz": 585.216
+        },
+        {
+          "note": 77,
+          "file": "/samples/recorded-keys/keys-low-mbira-77.flac",
+          "id": "69aede52da8f22df9f71b0b85e271f1425b10a14c2fd8a12b2fe8951f5e315bc",
+          "source": "Mbira5_Normal_MainSpirit_F4_k22_vl2_rr1.wav",
+          "measuredHz": 685.747,
+          "fromHz": 705.736
+        }
+      ]
+    },
+    {
+      "name": "Nyamaropa Mbira",
+      "desc": "real Zimbabwean mbira dzaVadzimu, warm and ringing",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 51,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-51.flac",
+          "id": "6043e03ad31dae594eee5bead9ad00704778bfb16f1a3f1529c7121d3d8e549d",
+          "source": "MBira4_pluck_Main_D#2_12_50_100_rr2.wav",
+          "measuredHz": 152.735,
+          "fromHz": 153.75
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-54.flac",
+          "id": "ed505485fe0bf63f68e09f976b6c81a98c45ffcf28d1f205de725f123ae9381f",
+          "source": "MBira4_pluck_Main_F#2_8_50_100_rr2.wav",
+          "measuredHz": 181.629,
+          "fromHz": 186.277
+        },
+        {
+          "note": 56,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-56.flac",
+          "id": "0def72b4959f023e776ba53714d14d72f244b24ebf5a8722a71eb9d20974f971",
+          "source": "MBira4_pluck_Main_G#2_6_50_100_rr1.wav",
+          "measuredHz": 203.873,
+          "fromHz": 206.824
+        },
+        {
+          "note": 58,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-58.flac",
+          "id": "9271e5c2c3ebbef856ecb0b7cc0d9f1229e40dc45b625dafecc513864062eeca",
+          "source": "MBira4_pluck_Main_A2_4_50_100_rr2.wav",
+          "measuredHz": 228.846,
+          "fromHz": 222.497
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-60.flac",
+          "id": "d1acea61e43708fa4cbcea8b7f6673833a4286a5b6b549f9fbd89ac9ad4831f9",
+          "source": "MBira4_pluck_Main_B2_13_50_100_rr3.wav",
+          "measuredHz": 256.872,
+          "fromHz": 251.297
+        },
+        {
+          "note": 63,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-63.flac",
+          "id": "f63cb8aedafcf8e04e3add21d9050da7cb8ae7d0651adc8de5c0f688539920c9",
+          "source": "MBira4_pluck_Main_D#3_15_50_100_rr1.wav",
+          "measuredHz": 305.468,
+          "fromHz": 312.593
+        },
+        {
+          "note": 66,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-66.flac",
+          "id": "9ff62032f564aa30b817961b7aa21011cb82f35f0fd93ebcf48bd7d57be14944",
+          "source": "MBira4_pluck_Main_F#3_11_50_100_rr2.wav",
+          "measuredHz": 363.262,
+          "fromHz": 373.172
+        },
+        {
+          "note": 68,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-68.flac",
+          "id": "b868ee64a4bf7892b8da7e0d750c3b8502f90db3b10e6b68c806faedd85202b0",
+          "source": "MBira4_pluck_Main_G#3_7_50_100_rr2.wav",
+          "measuredHz": 407.75,
+          "fromHz": 418.213
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-72.flac",
+          "id": "8f32b8ffd35215c2235790a333c2f20f641ad72870bbe7dfce1d7fbbe35e5cd4",
+          "source": "MBira4_pluck_Main_B3_16_50_100_rr2.wav",
+          "measuredHz": 513.746,
+          "fromHz": 500.151
+        },
+        {
+          "note": 75,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-75.flac",
+          "id": "cfec47eb377f2eeef4ba6c084d188b62ad676a4d5fb7dfcdde0a72753d3826fc",
+          "source": "MBira4_pluck_Main_D#4_18_50_100_rr5.wav",
+          "measuredHz": 610.937,
+          "fromHz": 625.029
+        },
+        {
+          "note": 78,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-78.flac",
+          "id": "f51164adddc2aed522e184f785f000d0d71cafacf5be2a426ce69a3614054105",
+          "source": "MBira4_pluck_Main_F#4_20_50_100_rr3.wav",
+          "measuredHz": 726.525,
+          "fromHz": 742.006
+        },
+        {
+          "note": 81,
+          "file": "/samples/recorded-keys/keys-nyamaropa-mbira-81.flac",
+          "id": "6d7c742c43109d403ab8e5a7da46022382e7c63140f2fdf2f3a1a13ae479e8c5",
+          "source": "MBira4_pluck_Main_G#4_21_50_100_rr3.wav",
+          "measuredHz": 864.0,
+          "fromHz": 856.964
+        }
+      ]
+    },
+    {
+      "name": "Nyunga Nyunga",
+      "desc": "real Mozambican nyunga nyunga thumb piano, bright",
+      "source": "Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-54.flac",
+          "id": "50eba354994f53cf144a8c2bf8427ae2de97fcfe98e47b7a015c77bca81270e4",
+          "source": "Mbira2_Normal_MainSpirit_F2_k11_vl3_rr2.wav",
+          "measuredHz": 181.64,
+          "fromHz": 177.439
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-57.flac",
+          "id": "2fe4332775df00b011688fb1e6bdf9f17f7cbe5da83d7dd67376bfcc19fd5223",
+          "source": "Mbira2_Normal_MainSpirit_A2_k9_vl3_rr2.wav",
+          "measuredHz": 216.001,
+          "fromHz": 218.822
+        },
+        {
+          "note": 64,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-64.flac",
+          "id": "9fcfbf2401cbedffe2e7eaff240090b27cf10d03ae8b45e4d1e1fe0223b788fb",
+          "source": "Mbira2_Normal_MainSpirit_E3_k19_vl3_rr2.wav",
+          "measuredHz": 323.626,
+          "fromHz": 329.39
+        },
+        {
+          "note": 67,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-67.flac",
+          "id": "ebf04764f7f75c6296cbd0fe38a8e6833988c7c754a1072d30fbf8e3fe9e1994",
+          "source": "Mbira2_Normal_MainSpirit_G3_k3_vl3_rr2.wav",
+          "measuredHz": 384.863,
+          "fromHz": 393.543
+        },
+        {
+          "note": 69,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-69.flac",
+          "id": "494cfb996dc0ce98d7f1375de6805ade3d448316cf706f4ab3b80da51ed80912",
+          "source": "Mbira2_Normal_MainSpirit_A3_k1_vl3_rr2.wav",
+          "measuredHz": 431.995,
+          "fromHz": 433.895
+        },
+        {
+          "note": 72,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-72.flac",
+          "id": "1c7af09b3b66bc08bfd83911cdf1b7755b470e35372583d94462a7d08ba66407",
+          "source": "Mbira2_Normal_MainSpirit_C4_k14_vl3_rr2.wav",
+          "measuredHz": 513.737,
+          "fromHz": 522.611
+        },
+        {
+          "note": 74,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-74.flac",
+          "id": "5efc8cfb24b25e43882772899c42a22e380ffc06badde9b5e20cc471da7c2a83",
+          "source": "Mbira2_Normal_MainSpirit_D4_k16_vl3_rr2.wav",
+          "measuredHz": 576.661,
+          "fromHz": 590.595
+        },
+        {
+          "note": 76,
+          "file": "/samples/recorded-keys/keys-nyunga-nyunga-76.flac",
+          "id": "270a23a5d3b26d5442beb73d7b89ea6623d2db34ac2eaa08f41061e359d9459e",
+          "source": "Mbira2_Normal_MainSpirit_E4_k18_vl3_rr2.wav",
+          "measuredHz": 647.265,
+          "fromHz": 656.211
+        }
+      ]
     }
   ],
   "synthpad": [
