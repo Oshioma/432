@@ -1140,3 +1140,13 @@ Status: done.
   - **Ambient Bells:** Frozen Lake, Starfield, Aurora Bell, Bell Drone, Deep Sea Bell, Sunrise Bell, Prism Bell, Lullaby Bell, Meditation Bell, Cloud Chime.
 - None of them bends in pitch, so every note stays on the 432 grid.
 - Checks: tests/synthSoundNames.test.ts and stage 30 (all 105 modelled bells render: audible, finite, none too loud).
+
+## Stage 45 — 20 more drum patterns (112 in all)
+
+Status: done.
+
+- Three new genres, for 112 patterns in 16 genres:
+  - **Rock & Pop (7):** Rock Beat, Pop Four, Half-time Rock, Motorik, Punk, Shuffle Rock, Ballad.
+  - **Trap & Drill (7):** Trap, Trap Rolls, UK Drill, NY Drill, Rage, Plugg, Phonk.
+  - **World Grooves (6):** Amapiano, Gqom, Soca, Kuduro, Bhangra, Zouk.
+- Checks: tests/patternLibrary.test.ts (unique grooves, at least 6 per genre) and stage 31 (all 112 load and play; ◀ from the first wraps to Zouk).

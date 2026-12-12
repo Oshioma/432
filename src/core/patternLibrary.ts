@@ -225,6 +225,49 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.......XX......', snare: '....X..g....X.g.', hat: 'x.x.x.x.x.x.x.x.' }),
   pat('Trip Hop & Lo-fi', 'Rainy Window', 'barely-there groove: brushed rim, tom heartbeat, almost no hats', 72, 0.3, {
     kick: 'X.........X.....', snare: '....g.......x...', tom: '.......g.......g', shaker: 'g.g.g.g.g.g.g.g.' }),
+  // ---- Rock & Pop
+  pat('Rock & Pop', 'Rock Beat', 'the basic rock beat: kick on 1 and 3, snare on 2 and 4, straight eighths', 110, 0, {
+    kick: 'X.......X.X.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.' }),
+  pat('Rock & Pop', 'Pop Four', 'modern pop: four on the floor with a clap on the backbeat', 120, 0, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', clap: '....X.......X...', hat: '..x...x...x...x.' }),
+  pat('Rock & Pop', 'Half-time Rock', 'big, slow half-time feel: snare on 3 only', 75, 0, {
+    kick: 'X.....X.........', snare: '........X.......', hat: 'X.x.X.x.X.x.X.x.', open: '..............x.' }),
+  pat('Rock & Pop', 'Motorik', 'steady krautrock pulse that never stops', 130, 0, {
+    kick: 'X...X...X.X.X...', snare: '....X.......X...', hat: 'xxxxxxxxxxxxxxxx' }),
+  pat('Rock & Pop', 'Punk', 'fast, flat-out: kick and snare trading every eighth', 170, 0, {
+    kick: 'X...X...X...X...', snare: '..X...X...X...X.', hat: 'X.X.X.X.X.X.X.X.' }),
+  pat('Rock & Pop', 'Shuffle Rock', 'blues-rock shuffle with a swung ride hat', 100, 0.6, {
+    kick: 'X.....X.X.......', snare: '....X.......X...', hat: 'X.xxX.xxX.xxX.xx' }),
+  pat('Rock & Pop', 'Ballad', 'slow pop ballad: soft kick, cross-stick backbeat, a tom fill', 68, 0.1, {
+    kick: 'X.......X..X....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', tom: '............xxXX' }),
+  // ---- Trap & Drill
+  pat('Trap & Drill', 'Trap', '808 trap: half-time snare, rolling hat triplets, booming sub', 140, 0, {
+    kick: 'X......X..X.....', snare: '........X.......', hat: 'x.x.x.xxx.x.xxxx', sub: 'X......X..X.....' }),
+  pat('Trap & Drill', 'Trap Rolls', 'hats that stutter into fast rolls', 145, 0, {
+    kick: 'X.....X...X.....', snare: '........X.......', hat: 'x.x.xxxxx.x.XxXx', open: '...........x....', sub: 'X.....X...X...X.' }),
+  pat('Trap & Drill', 'UK Drill', 'sliding 808s, a snare on 3 and the late off-beat snare', 142, 0, {
+    kick: 'X.........X.....', snare: '........X...X..g', hat: 'x..x..x.x..x..x.', sub: 'X..X......X..X..' }),
+  pat('Trap & Drill', 'NY Drill', 'bouncier drill with a clap and a busier kick', 144, 0, {
+    kick: 'X..X......XX....', clap: '........X......x', hat: 'x.xxx.x.x.xxx.x.', sub: 'X..X......XX....' }),
+  pat('Trap & Drill', 'Rage', 'distorted modern trap: kick and sub hammering', 150, 0, {
+    kick: 'X.X...X.X.X...X.', clap: '........X.......', hat: 'xxxxxxxxxxxxxxxx', sub: 'X.X...X.X.X...X.' }),
+  pat('Trap & Drill', 'Plugg', 'soft, airy trap with sparse hats and a gentle sub', 150, 0, {
+    kick: 'X.......X.......', snare: '........X.......', hat: 'x...x...x.x.x...', sub: 'X.......X..X....' }),
+  pat('Trap & Drill', 'Phonk', 'Memphis-style cowbell-era trap: open hat swing', 135, 0.2, {
+    kick: 'X..X......X.....', snare: '....X.......X...', open: '..x...x...x...x.', hat: 'x.x.x.x.x.x.x.x.', sub: 'X..X......X.....' }),
+  // ---- World Grooves
+  pat('World Grooves', 'Amapiano', 'South African log-drum house: shaker drive, laid-back kick', 112, 0.15, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', shaker: 'xgxgxgxgxgxgxgxg', sub: '...X..X....X.X..' }),
+  pat('World Grooves', 'Gqom', 'dark Durban broken house: kicks that skip the four', 124, 0, {
+    kick: 'X..X..X...X..X..', clap: '....X.......X...', tom: '..x.....x.....x.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('World Grooves', 'Soca', 'Trinidad carnival drive: pushing kick and a fast shaker', 158, 0, {
+    kick: 'X...X...X...X...', snare: '...X..X....X..X.', shaker: 'XxxxXxxxXxxxXxxx', open: '..x...x...x...x.' }),
+  pat('World Grooves', 'Kuduro', 'Angolan high-energy party beat', 132, 0, {
+    kick: 'X..X..X.X..X..X.', snare: '....X.......X...', hat: 'xxXxxxXxxxXxxxXx', tom: '......x.......x.' }),
+  pat('World Grooves', 'Bhangra', 'Punjabi dhol groove: the chaal bounce on the tom', 96, 0.4, {
+    kick: 'X.....X.X.....X.', snare: '....X.......X...', tom: 'X..X..X.X..X..X.', shaker: 'x.x.x.x.x.x.x.x.' }),
+  pat('World Grooves', 'Zouk', 'French Caribbean love groove: soft kick, rim on the off-beats', 92, 0.1, {
+    kick: 'X...X...X...X...', snare: '..x...xx..x...xx', shaker: 'gxgxgxgxgxgxgxgx' }),
 ];
 
 export const BUILTIN_GENRES = [...new Set(BUILTIN_PATTERNS.map((p) => p.genre))];

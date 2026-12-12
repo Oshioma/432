@@ -14,8 +14,8 @@ stages[31] = async (browser) => {
   const menu = await page.$$eval('[data-testid=pattern-load] optgroup', (gs) => gs.map((g) => [g.label, [...g.querySelectorAll('option')].map((o) => o.textContent)]));
   const reggae = (menu.find(([g]) => g === 'Reggae') || [, []])[1];
   const total = menu.reduce((a, [, o]) => a + o.length, 0);
-  ok('The Patterns menu lists 92 built-in grooves in 13 genres; Reggae has One Drop, Steppers, Rockers, Rub-a-Dub, Lion Heartbeat, Dancehall, Ska, Lovers Rock and Digital Riddim; Dub has 8',
-    total === 92 && menu.length === 13 && (menu.find(([g]) => g === 'Dub') || [, []])[1].length === 8 && ['One Drop', 'Steppers', 'Rockers', 'Rub-a-Dub', 'Lion Heartbeat', 'Dancehall', 'Ska', 'Lovers Rock', 'Digital Riddim'].every((n) => reggae.some((o) => o.startsWith(n + ' ·'))) && !(await page.$eval('[data-testid=pattern-load]', (s) => s.disabled)),
+  ok('The Patterns menu lists 112 built-in grooves in 16 genres; Reggae has One Drop, Steppers, Rockers, Rub-a-Dub, Lion Heartbeat, Dancehall, Ska, Lovers Rock and Digital Riddim; Dub has 8',
+    total === 112 && menu.length === 16 && (menu.find(([g]) => g === 'Dub') || [, []])[1].length === 8 && ['One Drop', 'Steppers', 'Rockers', 'Rub-a-Dub', 'Lion Heartbeat', 'Dancehall', 'Ska', 'Lovers Rock', 'Digital Riddim'].every((n) => reggae.some((o) => o.startsWith(n + ' ·'))) && !(await page.$eval('[data-testid=pattern-load]', (s) => s.disabled)),
     JSON.stringify(menu.map(([g, o]) => `${g} ${o.length}`)));
 
   // load One Drop into a new clip: kick and snare (rim) only on beat 3, swing kept
@@ -71,7 +71,7 @@ stages[31] = async (browser) => {
   nav.phMoved = (await H(page, () => window.__432.ui.get().playhead)) !== ph0;
   nav.clips = await H(page, () => window.__432.getProject().clips.length);
   ok('◀ ▶ step through the patterns (One Drop → Steppers), so do → ← once one is picked; ◀ from the first wraps to the last; Esc hands the arrows back to the playhead',
-    nav.next === 'Steppers' && nav.right === 'Rockers' && nav.left === 'Steppers' && nav.prev === 'One Drop' && nav.wrap === 'Rainy Window' && nav.hint && nav.afterEsc === 'Rainy Window' && nav.phMoved && nav.clips === 1,
+    nav.next === 'Steppers' && nav.right === 'Rockers' && nav.left === 'Steppers' && nav.prev === 'One Drop' && nav.wrap === 'Zouk' && nav.hint && nav.afterEsc === 'Zouk' && nav.phMoved && nav.clips === 1,
     JSON.stringify(nav));
 
   // the Kit menu gets the same ◀ ▶ and arrow keys
@@ -96,6 +96,6 @@ stages[31] = async (browser) => {
   const ids = await page.$$eval('[data-testid=pattern-load] optgroup option', (o) => o.map((x) => x.value));
   for (const id of ids) await page.selectOption('[data-testid=pattern-load]', id);
   await page.keyboard.press('Space'); await page.waitForTimeout(800); await page.keyboard.press('Space');
-  ok('All 92 load into the clip and play', ids.length === 92, `${ids.length}`);
+  ok('All 112 load into the clip and play', ids.length === 112, `${ids.length}`);
   ok('No page errors during Stage 31', errors.length === 0, errors.slice(0, 3).join(' | '));
 };
