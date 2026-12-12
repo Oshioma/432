@@ -311,6 +311,49 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X...X...X...X...', clap: '....X.......X...', sub: '..X...X...X...X.', hat: '..x...x...x...x.' }),
   pat('Metal & Hard', 'Breakdown', 'heavy half-time breakdown with crash-like open hats', 90, 0, {
     kick: 'X..X..X...X.....', snare: '........X.......', open: 'X.......X.......', tom: '..............XX' }),
+  // ---- Country & Folk
+  pat('Country & Folk', 'Train Beat', 'brushed sixteenths chugging like a locomotive, accents on the off-beats', 160, 0, {
+    kick: 'X.......X.......', snare: 'xxXxxxXxxxXxxxXx' }),
+  pat('Country & Folk', 'Country Two-Step', 'boom-chick: kick on one and three, snare on two and four', 110, 0, {
+    kick: 'X.......X.......', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.' }),
+  pat('Country & Folk', 'Country Shuffle', 'honky-tonk shuffle with a lazy ride', 120, 0.65, {
+    kick: 'X.......X.......', snare: '....X.......X...', hat: 'X..xX..xX..xX..x' }),
+  pat('Country & Folk', 'Bluegrass Chop', 'fast off-beat chop with a busy shaker', 130, 0, {
+    kick: 'X.......X.......', snare: '..X...X...X...X.', shaker: 'xxxxxxxxxxxxxxxx' }),
+  pat('Country & Folk', 'Folk Stomp', 'foot stomps and hand claps around a campfire', 100, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', tom: '..x...x...x...x.' }),
+  pat('Country & Folk', 'Polka', 'oom-pah: bass on the beat, snare on every off-beat', 120, 0, {
+    kick: 'X...X...X...X...', snare: '..X...X...X...X.' }),
+  pat('Country & Folk', 'Cajun Two-Step', 'Louisiana dance-hall groove with a triangle-like hat', 125, 0, {
+    kick: 'X.......X.......', snare: '....X..x....X..x', hat: 'xXxXxXxXxXxXxXxX' }),
+  // ---- Pop & Indie
+  pat('Pop & Indie', 'Indie Disco', 'four on the floor with driving sixteenth hats', 122, 0, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', hat: 'xxxxxxxxxxxxxxxx', open: '..X...X...X...X.' }),
+  pat('Pop & Indie', 'Dance-Punk', 'nervy four-on-the-floor with off-beat opens and a shaker', 128, 0, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', open: '.X.X.X.X.X.X.X.X', shaker: '..x...x...x...x.' }),
+  pat('Pop & Indie', 'Synth-Pop', 'eighties drum machine: syncopated kick and a tom fill', 118, 0, {
+    kick: 'X.....X.X.......', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tom: '..............XX' }),
+  pat('Pop & Indie', 'Hi-NRG', 'high-energy club pop with an octave-bounce bass', 135, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', open: '..X...X...X...X.', sub: '..X...X...X...X.' }),
+  pat('Pop & Indie', 'Surf Beat', 'rolling floor-tom sixteenths under a backbeat', 160, 0, {
+    kick: 'X.......X.......', snare: '....X.......X...', tom: 'xxXxxxXxxxXxxxXx' }),
+  pat('Pop & Indie', 'Bedroom Pop', 'soft, lazy and a little swung', 88, 0.55, {
+    kick: 'X......X..X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', shaker: '..x...x...x...x.' }),
+  pat('Pop & Indie', 'Stadium Stomp', 'stomp-stomp-clap for a crowd of thousands', 82, 0, {
+    kick: 'X.X.....X.X.....', clap: '....X.......X...', tom: '....X.......X...' }),
+  // ---- Blues & Gospel
+  pat('Blues & Gospel', 'Slow Blues', '12/8 slow blues: deep triplet feel', 60, 0.66, {
+    kick: 'X.....X.X.....X.', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Blues & Gospel', 'Chicago Shuffle', 'swinging bar-band shuffle, kick pushing every beat', 120, 0.66, {
+    kick: 'X.x.X.x.X.x.X.x.', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx' }),
+  pat('Blues & Gospel', 'Texas Shuffle', 'driving shuffle with ghosted snare between the backbeats', 135, 0.66, {
+    kick: 'X...X...X...X...', snare: '..g.X.g...g.X.g.', hat: 'X.x.X.x.X.x.X.x.' }),
+  pat('Blues & Gospel', 'Boogie Woogie', 'piano-bar boogie: swung off-beat snare', 150, 0.62, {
+    kick: 'X...X...X...X...', snare: '..x...x...x...x.', hat: 'X.x.X.x.X.x.X.x.' }),
+  pat('Blues & Gospel', 'Gospel Chops', 'busy church chops: ghost notes everywhere', 100, 0, {
+    kick: 'X..X..X...X..X..', snare: '..g.X.gg.g..X.gX', hat: 'xxxxxxxxxxxxxxxx' }),
+  pat('Blues & Gospel', 'Praise Break', 'fast, ecstatic church groove for the shout', 150, 0, {
+    kick: 'X.XX..X.X.XX..X.', snare: '....X..X....X.XX', open: 'X...............', hat: 'x.x.x.x.x.x.x.x.' }),
 ];
 
 export const BUILTIN_GENRES = [...new Set(BUILTIN_PATTERNS.map((p) => p.genre))];

@@ -1247,3 +1247,16 @@ Status: done.
   - Unit tests: 18 categories, unique names, at least 3 partials per modelled bell.
   - Stage 30: 18 categories and 172 bells; all 145 modelled bells render audibly, finite and not too loud.
 
+## Stage 52 — 20 more drum patterns
+
+Status: done.
+
+- **Three new genres**, for 152 built-in patterns in 22 genres.
+  - **Country & Folk (7):** Train Beat, Country Two-Step, Country Shuffle, Bluegrass Chop, Folk Stomp, Polka, Cajun Two-Step.
+  - **Pop & Indie (7):** Indie Disco, Dance-Punk, Synth-Pop, Hi-NRG, Surf Beat, Bedroom Pop, Stadium Stomp.
+  - **Blues & Gospel (6):** Slow Blues, Chicago Shuffle, Texas Shuffle, Boogie Woogie, Gospel Chops, Praise Break.
+- Shuffles and blues use the pattern swing (0.55–0.66) for their triplet feel.
+- **Checks:**
+  - Unit tests: 152 unique patterns, 22 genres.
+  - Stage 31: all 152 load and play; ◀ from the first pattern wraps to Praise Break.
+
