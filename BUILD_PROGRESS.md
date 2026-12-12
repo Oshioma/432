@@ -1217,3 +1217,19 @@ Status: done.
   - Unit tests: unique names, at least 4 zones and gaps of 7 semitones or less in every recorded sound.
   - Stage 16: all 36 recorded keys play their 432 notes within ±10 ¢, in the right octave, in the export.
 
+## Stage 50 — 20 more recorded pads
+
+Status: done.
+
+- **Pad › Recorded: 20 more real sustained instruments**, for 33 in total. All are CC0, retuned to A4 = 432, multisampled and looped seamlessly so held chords never fade.
+  - **Strings:** Solo Violin.
+  - **Woodwinds:** Flute Vibrato, Breathy Flute, Singing Oboe, Tenor Sax, Saxello and Singing Saxello.
+  - **Brass:** Trumpet Vibrato, Muted Trumpet, Harmon Trumpet, Muted Horn, Trombone Vibrato and Crooner Trombone.
+  - **Recorders:** Alto, Soprano and Bass Recorder.
+  - **Free reeds and others:** Chromatic Harmonica, Blues Harmonica, Small Ocarina and Warm Chamber Organ.
+- **Sources:** VSCO 2 CE (strings and brass, flute, oboe) and VCSL (saxophones, recorders, harmonicas, ocarina, organ).
+- **Left out:** the violin, viola and cello section tremolos. The trembling bow blurs the pitch too much to tune.
+- **Checks:**
+  - Unit tests: unique names, at least 4 zones and gaps of 7 semitones or less in every recorded sound.
+  - Stage 16: all 33 recorded pads play their 432 notes within ±10 ¢ in the right octave, and keep sounding past the end of the recordings.
+

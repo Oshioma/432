@@ -746,6 +746,242 @@
             55,
             90
           ]
+        },
+        {
+          "name": "Solo Violin",
+          "desc": "real solo violin, bowed with warm vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Violin/Arco Vib",
+          "pattern": "LLVln_ArcoVib_{n}_p.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            55,
+            96
+          ]
+        },
+        {
+          "name": "Warm Chamber Organ",
+          "desc": "real chamber organ, soft 8-foot flute stop",
+          "dir": "Renaissance Organ",
+          "pattern": "RenOrgan_8foot_Room_{n}_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Blues Harmonica",
+          "desc": "real diatonic harmonica, held with hand vibrato",
+          "dir": "Sustains/HandVib",
+          "pattern": "Hohner-Special20-F_HandVib_{n}.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            53,
+            96
+          ]
+        },
+        {
+          "name": "Singing Saxello",
+          "desc": "real saxello, held with warm vibrato",
+          "dir": "Saxello/Vibrato",
+          "pattern": "BrettSaxello_SusVB_MainSpirit_{n}_vl2_rr1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            50,
+            88
+          ]
+        },
+        {
+          "name": "Flute Vibrato",
+          "desc": "real flute, held with gentle vibrato",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Flute/susvib",
+          "pattern": "LDFlute_susvib_{n}_v1_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            60,
+            96
+          ]
+        },
+        {
+          "name": "Breathy Flute",
+          "desc": "real flute, breathy and expressive",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Flute/expvib",
+          "pattern": "LDFlute_expvib_{n}_v1_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            60,
+            96
+          ]
+        },
+        {
+          "name": "Singing Oboe",
+          "desc": "real oboe, sung out with vibrato",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Oboe/Vib",
+          "pattern": "Oboe_Vib_{n}_v3_Main.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            58,
+            91
+          ]
+        },
+        {
+          "name": "Trumpet Vibrato",
+          "desc": "real trumpet, held with vibrato",
+          "lib": "vsco2",
+          "dir": "Brass/Trumpet/susvib",
+          "pattern": "Sum_SHTrumpet_susvib_{n}_v2_rr1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            52,
+            84
+          ]
+        },
+        {
+          "name": "Muted Trumpet",
+          "desc": "real trumpet with a straight mute: thin and focused",
+          "lib": "vsco2",
+          "dir": "Brass/Trumpet/straightM-sus",
+          "pattern": "Sum_SHTrumpet_straightM-sus_{n}_v3_rr1.wav",
+          "loop": true,
+          "range": [
+            52,
+            84
+          ]
+        },
+        {
+          "name": "Harmon Trumpet",
+          "desc": "real trumpet with a harmon mute: buzzy late-night jazz",
+          "lib": "vsco2",
+          "dir": "Brass/Trumpet/harmonM-sus",
+          "pattern": "Sum_SHTrumpet_harmonM-sus_{n}_v3_rr1.wav",
+          "loop": true,
+          "range": [
+            52,
+            84
+          ]
+        },
+        {
+          "name": "Muted Horn",
+          "desc": "real French horn, muted: soft and distant",
+          "lib": "vsco2",
+          "dir": "Brass/F Horn/mute",
+          "pattern": "MOHorn_mute_{n}_v1_1.wav",
+          "loop": true,
+          "range": [
+            41,
+            72
+          ]
+        },
+        {
+          "name": "Trombone Vibrato",
+          "desc": "real tenor trombone, held with vibrato",
+          "lib": "vsco2",
+          "dir": "Brass/Tenor Trombone/vib",
+          "pattern": "tenortbn_vib_{n}_v1_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            38,
+            72
+          ]
+        },
+        {
+          "name": "Crooner Trombone",
+          "desc": "real vintage trombone, slow lush vibrato",
+          "lib": "vsco2",
+          "dir": "Brass/OldTrombone/Vibrato",
+          "pattern": "Trombone_Vibrato_{n}_v1_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            38,
+            72
+          ]
+        },
+        {
+          "name": "Tenor Sax",
+          "desc": "real tenor saxophone, smooth held notes",
+          "dir": "Tenor Saxophone/Non-Vibrato",
+          "pattern": "BrettTenor_NV_Main_{n}_vl2_rr1.wav",
+          "loop": true,
+          "range": [
+            44,
+            80
+          ]
+        },
+        {
+          "name": "Saxello",
+          "desc": "real saxello (a curved soprano sax), sweet and reedy",
+          "dir": "Saxello/Non-Vibrato",
+          "pattern": "BrettSaxello_SusNV_MainSpirit_{n}_vl3_rr1.wav",
+          "loop": true,
+          "range": [
+            50,
+            88
+          ]
+        },
+        {
+          "name": "Alto Recorder",
+          "desc": "real baroque alto recorder, pure and woody",
+          "dir": "Baroque Alto Recorder/Sustain",
+          "pattern": "AltRecorder_Sus_{n}_rr1_Main.wav",
+          "loop": true,
+          "range": [
+            60,
+            96
+          ]
+        },
+        {
+          "name": "Soprano Recorder",
+          "desc": "real baroque soprano recorder, bright and airy",
+          "dir": "Baroque Soprano Recorder/Sustain",
+          "pattern": "SopRecorder_Sus_{n}_rr1_Main.wav",
+          "loop": true,
+          "range": [
+            67,
+            100
+          ]
+        },
+        {
+          "name": "Bass Recorder",
+          "desc": "real baroque bass recorder, soft and hooty, with vibrato",
+          "dir": "Baroque Bass Recorder/SusVib",
+          "pattern": "BassRecorder_SusVib_{n}_rr1_Main.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            41,
+            77
+          ]
+        },
+        {
+          "name": "Chromatic Harmonica",
+          "desc": "real chromatic harmonica, smooth and round",
+          "dir": "Sustains/Normal",
+          "pattern": "Hohner-Super64_Normal _{n}.wav",
+          "loop": true,
+          "range": [
+            48,
+            96
+          ]
+        },
+        {
+          "name": "Small Ocarina",
+          "desc": "real small ocarina, high and pure",
+          "dir": "Ocarina, Small/Sustain",
+          "pattern": "ocarina_{n}_sustain0.wav",
+          "loop": true,
+          "range": [
+            60,
+            100
+          ]
         }
       ]
     },
