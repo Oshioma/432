@@ -1,5 +1,5 @@
 // Stage 28 (post-release; BUILD_PROGRESS Stage 31): saving an untitled song asks for its name; clicking the song name
-// opens “My songs”, every song newest first (folders and Recent are stage 29), one click to open, with search (kept across a refresh). Signed-in
+// opens the song menu; “My Tunes” shows every song newest first (folders and Recent are stage 29), one click to open, with search (kept across a refresh). Signed-in
 // auto backup of every song and sound needs an account and is covered by the cloud scripts, not here.
 const { devices } = require('playwright');
 const { stages, open, ok } = require('../stages.cjs');
@@ -35,27 +35,31 @@ stages[28] = async (browser) => {
   // ---- the songs folder
   await page.click('[data-testid=project-menu]');
   await page.waitForSelector('[data-testid=songs-panel]');
+  const menuOrder = await page.$$eval('.sm-list .sm-item', (b) => b.map((x) => x.dataset.testid));
+  await page.hover('[data-testid=menu-mytunes]');
   await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 3);
   const rows = await page.$$eval('[data-testid^="song-"]', (r) => r.map((x) => x.dataset.testid.slice(5)));
   const current = await page.$eval('[data-testid^="song-"].on', (r) => r.dataset.testid.slice(5));
   await page.click('[data-testid="song-Beat Tape"]');
   await page.waitForFunction(() => window.__432.getProject().name === 'Beat Tape');
-  ok('Clicking the song name shows every song (newest first, the open one marked); one click opens an old song',
-    rows.length >= 3 && rows.includes('Beat Tape') && /^Untitled/.test(current) && rows[0] === current && !(await page.isVisible('[data-testid=songs-panel]')), JSON.stringify({ rows, current }));
+  ok('Clicking the song name opens the menu: My Tunes, Demo songs, then New / Save / Save As / Rename and the rest; hovering My Tunes shows every song to the right (newest first, the open one marked); one click opens an old song',
+    menuOrder.slice(0, 6).join() === 'menu-mytunes,menu-demos,songs-new,save-now,save-as,songs-rename' && rows.length >= 3 && rows.includes('Beat Tape') && /^Untitled/.test(current) && rows[0] === current && !(await page.isVisible('[data-testid=songs-panel]')), JSON.stringify({ menuOrder, rows, current }));
 
   // search, kept across a refresh
-  await page.click('[data-testid=project-menu]');
+  await page.click('[data-testid=project-menu]'); await page.click('[data-testid=menu-mytunes]');
   await page.waitForFunction(() => document.querySelectorAll('.songs-row').length >= 3);
   await page.fill('[data-testid=songs-search]', 'beat');
   await page.waitForFunction(() => document.querySelectorAll('.songs-row').length === 1);
   const found = await page.$$eval('.songs-row', (r) => r.map((x) => x.dataset.testid));
   await page.reload(); await page.waitForFunction(() => window.__432?.getProject()?.tracks.length);
-  await page.click('[data-testid=project-menu]');
+  await page.click('[data-testid=project-menu]'); await page.click('[data-testid=menu-mytunes]');
   const kept = await page.inputValue('[data-testid=songs-search]');
   await page.fill('[data-testid=songs-search]', '');
   await page.keyboard.press('Escape');
+  const subClosed = !(await page.isVisible('[data-testid=songs-flyout]')) && (await page.isVisible('[data-testid=songs-panel]'));
+  await page.keyboard.press('Escape');
   const closed = !(await page.isVisible('[data-testid=songs-panel]'));
-  ok('Find a song by name; the search survives a refresh; Esc closes the folder', found.join() === 'song-Beat Tape' && kept === 'beat' && closed, JSON.stringify({ found, kept, closed }));
+  ok('Find a song by name; the search survives a refresh; Esc closes My Tunes, then the menu', found.join() === 'song-Beat Tape' && kept === 'beat' && subClosed && closed, JSON.stringify({ found, kept, subClosed, closed }));
   ok('No page errors during Stage 28', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 
@@ -63,7 +67,12 @@ stages[28] = async (browser) => {
   const P = await open(browser, devices['iPhone 13']);
   await P.page.tap('[data-testid=project-menu]');
   await P.page.waitForSelector('[data-testid=songs-panel]');
+  await P.page.tap('[data-testid=menu-mytunes]');
+  await P.page.waitForSelector('[data-testid=songs-flyout] .songs-row');
+  const menuHidden = !(await P.page.isVisible('[data-testid=menu-demos]'));
+  await P.page.tap('[data-testid=songs-flyout] .sm-back');
+  const back = await P.page.isVisible('[data-testid=menu-demos]');
   const box = await P.page.$eval('[data-testid=songs-panel]', (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom, w: innerWidth, h: innerHeight }; });
-  ok('On a phone the songs folder fits the screen', box.l >= 0 && box.r <= box.w && box.b <= box.h && P.errors.length === 0, JSON.stringify(box));
+  ok('On a phone the menu fits the screen; tapping My Tunes opens the songs in its place, with a Back button', menuHidden && back && box.l >= 0 && box.r <= box.w && box.b <= box.h && P.errors.length === 0, JSON.stringify({ box, menuHidden, back }));
   await P.ctx.close();
 };

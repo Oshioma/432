@@ -274,7 +274,7 @@ stages[5] = async (browser) => {
 
   // ---------------- demos
   for (const name of ['Spice Route', 'Chop Shop', 'Late Night', 'Golden Hour']) {
-    await page.click('[data-testid=project-menu]');
+    await page.click('[data-testid=project-menu]'); await page.hover('[data-testid=menu-demos]');
     await page.click(`[data-testid="demo-${name}"]`);
     await page.waitForFunction((n) => window.__432.getProject().name.includes(n), name, { timeout: 20000 });
     const r = await H(page, async () => {

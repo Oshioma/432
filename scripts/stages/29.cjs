@@ -1,5 +1,5 @@
-// Stage 29 (post-release; BUILD_PROGRESS Stage 32): “My songs” is a tree — Recent (the last songs opened), then
-// My songs ▸ your folders ▸ songs, with unfiled songs underneath. Move a song with ⋯ or by dragging it onto a folder;
+// Stage 29 (post-release; BUILD_PROGRESS Stage 32): “My Tunes” is a tree — Recent (the last songs opened), then
+// All tunes ▸ your folders ▸ songs, with unfiled songs underneath. Move a song with ⋯ or by dragging it onto a folder;
 // Save As keeps the copy in the same folder; deleting a folder keeps its songs; search flattens the tree; which
 // groups are open is remembered across a refresh. (Folders sync to the account like kits; that needs an account.)
 const { devices } = require('playwright');
@@ -14,6 +14,7 @@ stages[29] = async (browser) => {
   const panel = async () => {
     if (!(await page.isVisible('[data-testid=songs-panel]'))) await page.click('[data-testid=project-menu]');
     await page.waitForSelector('[data-testid=songs-panel]');
+    if (!(await page.isVisible('[data-testid=songs-flyout]'))) await page.click('[data-testid=menu-mytunes]');
     await page.waitForFunction(() => document.querySelectorAll('[data-testid^="song-"]').length >= 1);
   };
   const ids = (sel) => page.$$eval(sel, (r) => r.map((x) => x.dataset.testid));
@@ -30,7 +31,7 @@ stages[29] = async (browser) => {
   await page.waitForFunction(() => document.querySelectorAll('[data-testid^="recent-"]').length >= 3);
   const recent = await ids('[data-testid^="recent-"]');
   const groups = await ids('.songs-toggle');
-  ok('“Recent” lists the songs opened last, newest first, above “My songs”',
+  ok('“Recent” lists the songs opened last, newest first, above “All tunes”',
     recent[0] === 'recent-Beta' && recent[1] === 'recent-Alpha' && recent.includes(`recent-${demo}`) && groups[0] === 'group-recent' && groups[1] === 'group-mine', JSON.stringify({ recent, groups }));
 
   // make a folder, file a song with ⋯
@@ -78,12 +79,12 @@ stages[29] = async (browser) => {
   await page.fill('[data-testid=songs-search]', '');
   ok('Search finds songs inside closed folders and shows the folder', /in Drafts/.test(where), where);
 
-  // delete the folder: its songs go back to My songs, none deleted
+  // delete the folder: its songs go back to All tunes, none deleted
   await page.click('[data-testid="foldermenu-Drafts"]');
   await page.click('[data-testid=folder-delete]');
   await page.waitForSelector('[data-testid="folder-Drafts"]', { state: 'detached' });
   const loose = await ids('[data-testid^="song-"]');
-  ok('Deleting a folder keeps its songs (they go back to My songs)',
+  ok('Deleting a folder keeps its songs (they go back to All tunes)',
     ['song-Alpha', 'song-Alpha 2', 'song-Beta', `song-${demo}`].every((x) => loose.includes(x)), JSON.stringify(loose));
 
   // open from Recent
@@ -96,7 +97,7 @@ stages[29] = async (browser) => {
 
   // phone: ⋯ menu is reachable and the panel still fits
   const P = await open(browser, devices['iPhone 13']);
-  await P.page.tap('[data-testid=project-menu]');
+  await P.page.tap('[data-testid=project-menu]'); await P.page.tap('[data-testid=menu-mytunes]');
   await P.page.waitForSelector('[data-testid^="songmenu-"]');
   await P.page.tap('[data-testid^="songmenu-"]');
   await P.page.waitForSelector('[data-testid=songs-move-menu]');

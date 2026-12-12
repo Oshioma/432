@@ -545,12 +545,29 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 
 /* ---------- My songs (click the song name) ---------- */
 .songs {
-  position: fixed; z-index: 70; width: min(420px, calc(100vw - 16px)); max-height: calc(100dvh - 80px); display: flex; flex-direction: column; gap: 8px;
+  position: fixed; z-index: 70; width: 250px; max-height: calc(100dvh - 80px); display: flex; flex-direction: column;
+  background: var(--bg3); border: 1px solid var(--line2); border-radius: 10px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.55);
+}
+.sm-list { display: flex; flex-direction: column; gap: 1px; overflow: auto; }
+.sm-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; padding: 7px 10px; border-radius: 6px; }
+.sm-item:hover, .sm-item.on { background: var(--bg4); }
+.sm-item.on { color: var(--gold2); }
+.sm-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-icon { width: 16px; text-align: center; color: var(--gold2); }
+.sm-arrow { color: var(--dim); margin-left: 4px; }
+.sm-item.has-sub .sm-label { font-weight: 600; }
+.sm-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.songs-fly {
+  position: absolute; top: -1px; left: calc(100% - 2px); width: 400px; max-height: calc(100dvh - 80px); display: flex; flex-direction: column; gap: 8px;
   background: var(--bg3); border: 1px solid var(--line2); border-radius: 10px; padding: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.55);
 }
+.songs-fly.left { left: auto; right: calc(100% - 2px); }
+.songs-fly.demos { width: 340px; }
+.songs-fly.demos .songs-name .faint { white-space: normal; line-height: 1.3; }
+.songs-fly > input { background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; }
+.sm-back { display: none; padding: 2px 10px; font-size: 18px; }
 .songs-head { display: flex; align-items: center; gap: 8px; }
 .songs-head b { font-size: 15px; }
-.songs > input { background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; }
 .songs-list { overflow: auto; min-height: 60px; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; }
 .songs-row { display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 1px solid transparent; padding: 7px 8px; border-radius: 8px; }
 .songs-row:hover { background: var(--bg4); }
@@ -562,12 +579,6 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .songs-state.failed, .songs-state.conflict { color: var(--warn); }
 .songs-state.cloud-only { color: var(--blue); }
 .songs-empty { padding: 14px; text-align: center; }
-.songs-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.songs-actions button { display: inline-flex; gap: 8px; align-items: center; }
-.songs-demos { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
-.songs-demos .faint { margin-right: 4px; }
-.songs-foot { display: flex; flex-direction: column; }
-.songs-foot button { text-align: left; }
 .songs-section { display: flex; flex-direction: column; gap: 2px; }
 .songs-section + .songs-section { margin-top: 6px; }
 .songs-group { display: flex; align-items: center; gap: 4px; border-radius: 8px; border: 1px dashed transparent; }
@@ -591,6 +602,11 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .songs-menu .faint { padding: 0 8px 2px; }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .songs { left: 8px !important; right: 8px; width: auto; max-height: calc(100dvh - 120px); }
+  /* phone: the fly-out opens in place of the menu, with a Back button */
+  .songs.has-sub .sm-list { display: none; }
+  .songs-fly, .songs-fly.demos { position: static; width: auto; max-height: none; min-height: 0; flex: 1; border: 0; box-shadow: none; padding: 4px; }
+  .sm-back { display: inline-block; }
+  .sm-item { padding: 11px 10px; }
   .songs-more { width: 40px; height: 40px; opacity: 1; }
   .songs-sub { padding-left: 8px; margin-left: 6px; }
 }

@@ -11,12 +11,19 @@ import { DEMOS } from '../audio/demos';
 import type { Project } from '../core/types';
 
 /**
- * “My songs”: what opens when you click the song name. A tree, so a long list stays tidy:
+ * The song menu: what opens when you click the song name. A classic menu with fly-outs:
+ *   ♫ My Tunes     ▸   hover (or click / tap) and your songs open to the right
+ *   ★ Demo songs   ▸   the demo songs, the same way
+ *   ─────────────
+ *   New empty project · Save · Save As… · Rename…
+ *   ─────────────
+ *   Manage songs & backups · Download backup · Restore · Help · Sign in
+ * The My Tunes fly-out is a tree, so a long list stays tidy:
  *   ▾ Recent      the last few songs opened on this device
- *   ▾ My songs    your folders (each opens and closes), then the songs that aren't in a folder
+ *   ▾ All tunes   your folders (each opens and closes), then the songs that aren't in a folder
  * Every song on this device (and, signed in, the ones in your cloud backup that aren't here yet), one click to open.
  * Folders are library items, so they sync to your account like kits and patterns. Which groups are open is remembered
- * on this device. Searching flattens the tree. Plus New / Save / Save As / Rename, the demos, backups and help.
+ * on this device. Searching flattens the tree. On a phone the fly-out opens in place of the menu, with a Back button.
  */
 interface Row { id: string; name: string; updated: number; detail: string; state: BackupState | 'cloud-only'; local: boolean }
 
@@ -47,6 +54,19 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(readOpen);
   const [menu, setMenu] = useState<string | null>(null);
   const [dropOn, setDropOn] = useState<string | null>(null);
+  const [sub, setSub] = useState<'tunes' | 'demos' | null>(null);
+  const hoverT = useRef<number>();
+  useEffect(() => () => window.clearTimeout(hoverT.current), []);
+  // hover intent: a fly-out opens at once, but switching or closing waits a moment, so a slightly diagonal move
+  // from “My Tunes” over to its songs doesn't flick to the next item
+  const hoverTo = (next: 'tunes' | 'demos' | null) => {
+    if (!window.matchMedia('(hover: hover)').matches) return; // touch: tap opens, nothing on hover
+    window.clearTimeout(hoverT.current);
+    if (sub === null && next) { setSub(next); return; }
+    if (next === sub) return;
+    hoverT.current = window.setTimeout(() => setSub(next), next ? 140 : 320);
+  };
+  const keepSub = () => window.clearTimeout(hoverT.current);
   const [q, setQ] = useDraft('songs-search');
   const ref = useRef<HTMLDivElement>(null);
 
@@ -60,12 +80,12 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();
-      if (menu) setMenu(null); else onClose();
+      if (menu) setMenu(null); else if (sub) setSub(null); else onClose();
     };
     const t = setTimeout(() => window.addEventListener('mousedown', out));
     window.addEventListener('keydown', esc, true);
     return () => { clearTimeout(t); window.removeEventListener('mousedown', out); window.removeEventListener('keydown', esc, true); };
-  }, [onClose, menu]);
+  }, [onClose, menu, sub]);
   if (!project) return null;
 
   const localIds = new Set(local.map((p) => p.id));
@@ -131,10 +151,10 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   };
   const removeFolder = (fid: string, name: string, n: number) => {
     setMenu(null);
-    if (window.confirm(`Delete the folder “${name}”?${n ? ` Its ${n} song${n > 1 ? 's' : ''} stay${n > 1 ? '' : 's'} in My songs — no song is deleted.` : ''}`)) void deleteItem(fid);
+    if (window.confirm(`Delete the folder “${name}”?${n ? ` Its ${n} song${n > 1 ? 's' : ''} stay${n > 1 ? '' : 's'} in My Tunes — no song is deleted.` : ''}`)) void deleteItem(fid);
   };
 
-  // desktop: drag a song onto a folder (or onto “My songs” to take it out of its folder)
+  // desktop: drag a song onto a folder (or onto “All tunes” to take it out of its folder)
   const dropProps = (target: string, folderId: string | null) => ({
     onDragOver: (e: React.DragEvent) => { if (e.dataTransfer.types.includes(DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropOn(target); } },
     onDragLeave: () => setDropOn((d) => (d === target ? null : d)),
@@ -161,7 +181,7 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
         {menu === mkey && (
           <div className="songs-menu" data-testid="songs-move-menu">
             <span className="faint small">Move “{r.name}” to</span>
-            <button className={!fold ? 'on' : ''} onClick={() => void moveTo(r.id, null)} data-testid="move-none">♫ My songs (no folder){!fold ? ' ✓' : ''}</button>
+            <button className={!fold ? 'on' : ''} onClick={() => void moveTo(r.id, null)} data-testid="move-none">♫ My Tunes (no folder){!fold ? ' ✓' : ''}</button>
             {folders.map((f) => (
               <button key={f.id} className={fold?.id === f.id ? 'on' : ''} onClick={() => void moveTo(r.id, f.id)} data-testid={`move-${f.name}`}>
                 📁 {f.name}{fold?.id === f.id ? ' ✓' : ''}
@@ -183,84 +203,118 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
     </div>
   );
 
-  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - 428));
+  const MENU_W = 250, FLY_W = 400;
+  const left = Math.max(8, Math.min(anchor.left, window.innerWidth - MENU_W - 8));
+  const flyLeft = left + MENU_W + FLY_W + 8 > window.innerWidth; // no room on the right: open to the left
+
+  const item = (label: React.ReactNode, onClick: () => void, testid: string, extra?: React.ReactNode, title?: string) => (
+    <button className="sm-item" onClick={onClick} onMouseEnter={() => hoverTo(null)} data-testid={testid} title={title}>
+      <span className="sm-label">{label}</span>{extra && <span className="faint small">{extra}</span>}
+    </button>
+  );
+  const subItem = (key: 'tunes' | 'demos', icon: string, label: string, count: number, testid: string) => (
+    <button className={`sm-item has-sub ${sub === key ? 'on' : ''}`} aria-haspopup="true" aria-expanded={sub === key} data-testid={testid}
+      onMouseEnter={() => hoverTo(key)} onClick={() => { keepSub(); setSub(sub === key && !window.matchMedia('(hover: hover)').matches ? null : key); }}>
+      <span className="sm-icon">{icon}</span><span className="sm-label">{label}</span><span className="faint small">{count}</span><span className="sm-arrow">▸</span>
+    </button>
+  );
 
   return (
-    <div ref={ref} className="songs" style={{ left, top: anchor.bottom + 4 }} data-testid="songs-panel" role="dialog" aria-label="My songs">
-      <div className="songs-head">
-        <b>Songs</b><span className="faint small">{rows.length}</span>
-        <span className="grow" />
-        <button className="primary" onClick={run(() => void C.newProject('empty'))} data-testid="songs-new">+ New empty project</button>
+    <div ref={ref} className={`songs ${sub ? 'has-sub' : ''}`} style={{ left, top: anchor.bottom + 4 }} data-testid="songs-panel" role="menu" aria-label="Song menu">
+      <div className="sm-list">
+        {subItem('tunes', '♫', 'My Tunes', rows.length, 'menu-mytunes')}
+        {subItem('demos', '★', 'Demo songs', Object.keys(DEMOS).length, 'menu-demos')}
+        <div className="sm-sep" />
+        {item('+ New empty project', run(() => void C.newProject('empty')), 'songs-new')}
+        {item('Save', run(() => void C.saveNowWithFeedback()), 'save-now', 'Ctrl+S')}
+        {item('Save As…', run(saveAs), 'save-as', 'Ctrl+⇧+S')}
+        {item('Rename…', run(rename), 'songs-rename')}
+        <div className="sm-sep" />
+        {item('Manage songs & backups…', run(() => ui.set({ dialog: 'projects' })), 'songs-manage')}
+        {item('Download project backup (.zip)', run(() => void C.downloadBackup()), 'songs-download')}
+        {item('Restore backup…', run(() => ui.set({ dialog: 'projects' })), 'songs-restore')}
+        {item('Keyboard shortcuts & help', run(() => ui.set({ dialog: 'help' })), 'songs-help')}
+        {!user && item('Sign in to back up every song', run(() => ui.set({ dialog: 'account' })), 'songs-signin', undefined, 'Sign in to back up every song, sound and folder')}
       </div>
-      <input type="search" placeholder="Find a song" value={q} onChange={(e) => setQ(e.target.value)} data-testid="songs-search" aria-label="Find a song" />
-      <div className="songs-list">
-        {term ? (
-          <>
-            {found.map((r) => song(r, 'found'))}
-            {!found.length && <div className="faint small songs-empty">No song called “{q}”</div>}
-          </>
-        ) : (
-          <>
-            {recentRows.length > 0 && (
-              <div className="songs-section">
-                {groupHead('recent', <b>Recent</b>, recentRows.length)}
-                {isOpen('recent') && <div className="songs-sub">{recentRows.map((r) => song(r, 'recent'))}</div>}
-              </div>
-            )}
-            <div className="songs-section">
-              {groupHead('mine', <b>My songs</b>, rows.length,
-                <button className="ghost small" onClick={() => void newFolder()} data-testid="songs-new-folder" title="Make a folder to sort your songs into">+ Folder</button>,
-                dropProps('mine', null))}
-              {isOpen('mine') && (
-                <div className="songs-sub">
-                  {folders.map((f) => {
-                    const list = inFolder(f.id), fkey = `folder:${f.id}`;
-                    const hasOpen = list.some((r) => r.id === project.id);
-                    return (
-                      <div key={f.id} className="songs-folder">
-                        {groupHead(f.id, <span className="songs-fname">📁 {f.name}{hasOpen && !isOpen(f.id) ? <span className="songs-dot" title="The song that's open now is in here" /> : null}</span>, list.length,
-                          <button className={`ghost songs-more ${menu === fkey ? 'on' : ''}`} title="Rename or delete this folder" aria-label={`Folder “${f.name}” options`}
-                            onClick={() => setMenu(menu === fkey ? null : fkey)} data-testid={`foldermenu-${f.name}`}>⋯</button>,
-                          dropProps(f.id, f.id), `folder-${f.name}`)}
-                        {menu === fkey && (
-                          <div className="songs-menu">
-                            <button onClick={() => renameFolder(f.id, f.name)} data-testid="folder-rename">Rename folder…</button>
-                            <button onClick={() => removeFolder(f.id, f.name, list.length)} data-testid="folder-delete">Delete folder (keeps its songs)</button>
+
+      {sub === 'tunes' && (
+        <div className={`songs-fly ${flyLeft ? 'left' : ''}`} onMouseEnter={keepSub} data-testid="songs-flyout" role="group" aria-label="My Tunes">
+          <div className="songs-head">
+            <button className="ghost sm-back" onClick={() => setSub(null)} aria-label="Back to the menu">‹</button>
+            <b>My Tunes</b><span className="faint small">{rows.length}</span>
+            <span className="grow" />
+            <button className="ghost small" onClick={() => void newFolder()} data-testid="songs-new-folder" title="Make a folder to sort your songs into">+ Folder</button>
+          </div>
+          <input type="search" placeholder="Find a song" value={q} onChange={(e) => setQ(e.target.value)} data-testid="songs-search" aria-label="Find a song" />
+          <div className="songs-list">
+            {term ? (
+              <>
+                {found.map((r) => song(r, 'found'))}
+                {!found.length && <div className="faint small songs-empty">No song called “{q}”</div>}
+              </>
+            ) : (
+              <>
+                {recentRows.length > 0 && (
+                  <div className="songs-section">
+                    {groupHead('recent', <b>Recent</b>, recentRows.length)}
+                    {isOpen('recent') && <div className="songs-sub">{recentRows.map((r) => song(r, 'recent'))}</div>}
+                  </div>
+                )}
+                <div className="songs-section">
+                  {groupHead('mine', <b>All tunes</b>, rows.length, undefined, dropProps('mine', null))}
+                  {isOpen('mine') && (
+                    <div className="songs-sub">
+                      {folders.map((f) => {
+                        const list = inFolder(f.id), fkey = `folder:${f.id}`;
+                        const hasOpen = list.some((r) => r.id === project.id);
+                        return (
+                          <div key={f.id} className="songs-folder">
+                            {groupHead(f.id, <span className="songs-fname">📁 {f.name}{hasOpen && !isOpen(f.id) ? <span className="songs-dot" title="The song that's open now is in here" /> : null}</span>, list.length,
+                              <button className={`ghost songs-more ${menu === fkey ? 'on' : ''}`} title="Rename or delete this folder" aria-label={`Folder “${f.name}” options`}
+                                onClick={() => setMenu(menu === fkey ? null : fkey)} data-testid={`foldermenu-${f.name}`}>⋯</button>,
+                              dropProps(f.id, f.id), `folder-${f.name}`)}
+                            {menu === fkey && (
+                              <div className="songs-menu">
+                                <button onClick={() => renameFolder(f.id, f.name)} data-testid="folder-rename">Rename folder…</button>
+                                <button onClick={() => removeFolder(f.id, f.name, list.length)} data-testid="folder-delete">Delete folder (keeps its songs)</button>
+                              </div>
+                            )}
+                            {isOpen(f.id) && (
+                              <div className="songs-sub">
+                                {list.map((r) => song(r, 'tree'))}
+                                {!list.length && <div className="faint small songs-empty">Empty — use ⋯ on a song to file it here</div>}
+                              </div>
+                            )}
                           </div>
-                        )}
-                        {isOpen(f.id) && (
-                          <div className="songs-sub">
-                            {list.map((r) => song(r, 'tree'))}
-                            {!list.length && <div className="faint small songs-empty">Empty — use ⋯ on a song to file it here</div>}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {unfiled.map((r) => song(r, 'tree'))}
-                  {!rows.length && <div className="faint small songs-empty">No songs yet</div>}
+                        );
+                      })}
+                      {unfiled.map((r) => song(r, 'tree'))}
+                      {!rows.length && <div className="faint small songs-empty">No songs yet</div>}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="songs-actions">
-        <button onClick={run(() => void C.saveNowWithFeedback())} data-testid="save-now">Save<span className="faint small">Ctrl+S</span></button>
-        <button onClick={run(saveAs)} data-testid="save-as">Save As…<span className="faint small">Ctrl+⇧+S</span></button>
-        <button onClick={run(rename)} data-testid="songs-rename">Rename…</button>
-      </div>
-      <div className="songs-demos">
-        <span className="faint small">Demos</span>
-        {Object.entries(DEMOS).map(([k, d]) => <button key={k} className="ghost small" title={d.blurb} data-testid={`demo-${k}`} onClick={run(() => void C.newProject('demo', undefined, k))}>{k}</button>)}
-      </div>
-      <div className="songs-foot">
-        <button className="ghost" onClick={run(() => ui.set({ dialog: 'projects' }))} data-testid="songs-manage">Manage songs & backups…</button>
-        <button className="ghost" onClick={run(() => void C.downloadBackup())}>Download project backup (.zip)</button>
-        <button className="ghost" onClick={run(() => ui.set({ dialog: 'projects' }))}>Restore backup…</button>
-        <button className="ghost" onClick={run(() => ui.set({ dialog: 'help' }))}>Keyboard shortcuts & help</button>
-        {!user && <button className="ghost" onClick={run(() => ui.set({ dialog: 'account' }))}>Sign in to back up every song, sound and folder</button>}
-      </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {sub === 'demos' && (
+        <div className={`songs-fly demos ${flyLeft ? 'left' : ''}`} onMouseEnter={keepSub} data-testid="demos-flyout" role="group" aria-label="Demo songs">
+          <div className="songs-head">
+            <button className="ghost sm-back" onClick={() => setSub(null)} aria-label="Back to the menu">‹</button>
+            <b>Demo songs</b><span className="faint small">opens as a new song</span>
+          </div>
+          <div className="songs-list">
+            {Object.entries(DEMOS).map(([k, d]) => (
+              <button key={k} className="songs-row" title={d.blurb} data-testid={`demo-${k}`} onClick={run(() => void C.newProject('demo', undefined, k))}>
+                <span className="songs-icon">★</span>
+                <span className="songs-name"><b>{k}</b><span className="faint small">{d.blurb}</span></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

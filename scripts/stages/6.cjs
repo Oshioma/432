@@ -38,7 +38,7 @@ stages[6] = async (browser) => {
   page.on('dialog', (d) => d.accept());
 
   // =============== exports from a realistic demo (Late Night: kit + bass + keys, comp, reverb/delay sends)
-  await page.click('[data-testid=project-menu]'); await page.click('[data-testid="demo-Late Night"]');
+  await page.click('[data-testid=project-menu]'); await page.hover('[data-testid=menu-demos]'); await page.click('[data-testid="demo-Late Night"]');
   await page.waitForFunction(() => window.__432.getProject().name.includes('Late Night'));
   // keep the master below the limiter so stems can be compared with the mix
   await H(page, () => window.__432.C.setMaster((m) => { m.volume = 0.3; }));
@@ -173,7 +173,7 @@ stages[6] = async (browser) => {
   ok('WAV respects mixer EQ and compressor', acc.eq > 1.4 && acc.comp[1] < acc.comp[0] * 0.8, `low shelf +12 dB @216 Hz ×${f2(acc.eq)} · comp gain ${f2(acc.comp)} (more reduction when louder)`);
 
   // =============== playback ↔ export consistency (tap the live output, compare the envelope with the export)
-  await page.click('[data-testid=project-menu]'); await page.click('[data-testid="demo-Late Night"]');
+  await page.click('[data-testid=project-menu]'); await page.hover('[data-testid=menu-demos]'); await page.click('[data-testid="demo-Late Night"]');
   await page.waitForFunction(() => window.__432.getProject().name.includes('Late Night') && window.__432.getProject().clips.length > 0);
   const cons = await H(page, async () => {
     const H = window.__432, e = H.engine, ctx = e.ctx, p = H.getProject();
@@ -261,7 +261,7 @@ stages[6] = async (browser) => {
   await H(page, async () => { await window.__432.C.importFiles([new File(['MThd garbage'], 'bad.mid', { type: 'audio/midi' })]); });
   ok('Corrupt MIDI explained', /not a valid Standard MIDI File/.test(await toastText()));
   // incomplete backup: a real backup with one audio file removed from the zip
-  await page.click('[data-testid=project-menu]'); await page.click('[data-testid="demo-Golden Hour"]');
+  await page.click('[data-testid=project-menu]'); await page.hover('[data-testid=menu-demos]'); await page.click('[data-testid="demo-Golden Hour"]');
   await page.waitForFunction(() => window.__432.getProject().name.includes('Golden Hour'));
   const [bdl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('[data-testid=project-menu]'); await page.click('text=Download project backup (.zip)'); })()]);
   const bfile = path.join(outDir, 'full-backup.zip'); await bdl.saveAs(bfile);

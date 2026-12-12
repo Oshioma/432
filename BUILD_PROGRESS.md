@@ -1104,3 +1104,16 @@ Status: done.
 - Checks:
   - tests/effectPresets.test.ts, tests/patternLibrary.test.ts, tests/synthSoundNames.test.ts.
   - Stages 30 (102 bells; all 75 modelled ones render cleanly), 31 (92 patterns load and play), 38 (presets).
+
+## Stage 42 — The song menu: My Tunes ▸ and Demo songs ▸ fly-outs
+
+Status: done.
+
+- Clicking the song name opens a classic menu:
+  - **My Tunes ▸** at the top. Hovering it opens your songs to the right: search, Recent, then All tunes with your folders, the same tree as before.
+  - **Demo songs ▸** below it. Hovering it opens the demo songs to the right, each with its description.
+  - Then New empty project, Save, Save As…, Rename…, and below those Manage songs & backups, Download backup, Restore, Help and Sign in.
+- Hover intent: a fly-out opens at once, but switching to another item waits a moment. A slightly diagonal move from My Tunes over to its songs doesn't flick to Demo songs.
+- Clicking (or tapping) My Tunes or Demo songs opens the fly-out too. Esc closes the fly-out first, then the menu.
+- Without room on the right, the fly-out opens to the left. On a phone it opens in place of the menu, with a ‹ Back button.
+- Checks: scripts/stages/28.cjs (menu order, hover, Esc, phone Back) and 29.cjs (folders inside My Tunes).
