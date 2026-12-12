@@ -1307,3 +1307,21 @@ No new dependencies, no database migration, no project-format change (old projec
 - **Checks:** Stage 40 (`scripts/stages/40.cjs`) runs 11 workflows by clicks and keys and measures actions and time
   against targets, plus the tone knobs in a render. Stages 2, 3, 5, 6, 8, 28, 30, 32–34, 37, 38 updated for the
   Add-track menu and the new wording.
+
+## Stage 55 — Save as template, and favourite sounds
+
+Status: done.
+
+- **Save as template** (song menu, under Rename): keeps the open song exactly as it is — tracks, sounds, effects, mix,
+  tempo, sections, drum and MIDI parts, and audio — under *Start from* as a ◆ template of your own. Picking it opens
+  a new song (a full copy with its own identity, named after the template); the template never changes. Same name
+  asks before replacing; ✎ renames and ✕ deletes (on hover). Templates are library items (kind `template`), so they
+  work signed out and, signed in, back up to the account with every audio file they use, like kits.
+- **Favourite sounds:** a ☆ on every instrument sound (Keys, Bass, Pads, Synth, Bells, Custom) and every drum sound
+  (per drum: kicks, snares…). Starred sounds get a **★ Favourites** tab, first in the row, with a count. Favourites
+  are library items (kind `favourite`) with an id derived from the sound, so starring on two devices makes one
+  favourite; unstarring leaves a tombstone so it un-stars everywhere.
+- **Database:** migration `20261212150000_library_templates_favourites.sql` allows the two kinds, up to 1024 audio
+  files per item, and 4 MB for a template (other items keep the 128 KB cap). Owner-only RLS unchanged.
+- **Checks:** Stage 41 — template save / list / new song (copy, plays) / reload / rename / replace / delete;
+  favourites on an instrument and a drum, the tab, picking from it, reload, unstar and tombstone.

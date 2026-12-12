@@ -1,8 +1,8 @@
 import { createStore } from '../lib/createStore';
-import { idb } from './db';
+import { idb, referencedAssets } from './db';
 import { supabase } from '../cloud/supabase';
 import { downloadAssets, syncStore, uploadAsset } from '../cloud/sync';
-import type { DrumPad, KitInfo } from '../core/types';
+import type { DrumPad, KitInfo, Project } from '../core/types';
 import { setUserKitSource } from '../core/kitEdits';
 import type { FxValues } from '../core/effectPresets';
 
@@ -24,8 +24,13 @@ export interface SavedPattern { rows: PatternRow[]; swing?: number }
 export interface SongFolder { songs: string[] }
 /** A preset of the Effects tab's eight knobs. */
 export type SavedFxPreset = FxValues;
-export type LibKind = 'kit' | 'pattern' | 'folder' | 'fxpreset';
-export interface LibItem<T = SavedKit | SavedPattern | SongFolder | SavedFxPreset> { id: string; kind: LibKind; name: string; data: T | null; stamp: number }
+/** “My templates”: a whole song kept as a starting point — tracks, sounds, effects, mix, parts and audio. */
+export interface SavedTemplate { project: Project }
+/** A favourite sound: which library it is in and its key there (built-in or custom:<id>). */
+export interface SavedFavourite { family: string; key: string }
+export type LibKind = 'kit' | 'pattern' | 'folder' | 'fxpreset' | 'template' | 'favourite';
+type LibData = SavedKit | SavedPattern | SongFolder | SavedFxPreset | SavedTemplate | SavedFavourite;
+export interface LibItem<T = LibData> { id: string; kind: LibKind; name: string; data: T | null; stamp: number }
 
 const KEY = 'library:v1';
 interface Saved { owner: string | null; items: LibItem[] }
@@ -43,6 +48,9 @@ const persist = () => idb.kvSet(KEY, { owner, items: library.get().items } as Sa
 export const kits = (items = library.get().items) => items.filter((x): x is LibItem<SavedKit> & { data: SavedKit } => x.kind === 'kit' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const patterns = (items = library.get().items) => items.filter((x): x is LibItem<SavedPattern> & { data: SavedPattern } => x.kind === 'pattern' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const fxPresets = (items = library.get().items) => items.filter((x): x is LibItem<SavedFxPreset> & { data: SavedFxPreset } => x.kind === 'fxpreset' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
+export const myTemplates = (items = library.get().items) => items.filter((x): x is LibItem<SavedTemplate> & { data: SavedTemplate } => x.kind === 'template' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
+export const favourites = (items = library.get().items) => items.filter((x): x is LibItem<SavedFavourite> & { data: SavedFavourite } => x.kind === 'favourite' && !!x.data);
+export const isFavourite = (family: string, key: string, items = library.get().items) => favourites(items).some((f) => f.data.family === family && f.data.key === key);
 export const folders = (items = library.get().items) => items.filter((x): x is LibItem<SongFolder> & { data: SongFolder } => x.kind === 'folder' && !!x.data).sort((a, b) => a.name.localeCompare(b.name));
 export const libItem = (id: string) => library.get().items.find((x) => x.id === id && x.data);
 
@@ -72,7 +80,10 @@ async function forget() {
   await persist();
 }
 
-const assetsOf = (it: LibItem) => it.kind === 'kit' && it.data ? [...new Set((it.data as SavedKit).pads.map((p) => p.assetId).filter((x): x is string => !!x))] : [];
+const assetsOf = (it: LibItem): string[] => !it.data ? []
+  : it.kind === 'kit' ? [...new Set((it.data as SavedKit).pads.map((p) => p.assetId).filter((x): x is string => !!x))]
+  : it.kind === 'template' ? referencedAssets((it.data as SavedTemplate).project)
+  : [];
 
 async function push(u: string, it: LibItem) {
   const assets = assetsOf(it);
@@ -98,7 +109,7 @@ export function syncLibrary(force = false): Promise<void> {
       owner = u;
       const { data, error } = await supabase!.from('library_items').select('id,kind,name,data,asset_ids,updated_at');
       if (error) throw new Error(error.message);
-      const rows = (data ?? []) as { id: string; kind: LibKind; name: string; data: SavedKit | SavedPattern | SongFolder | SavedFxPreset | null; asset_ids: string[]; updated_at: string }[];
+      const rows = (data ?? []) as { id: string; kind: LibKind; name: string; data: LibData | null; asset_ids: string[]; updated_at: string }[];
       const local = new Map(library.get().items.map((x) => [x.id, x]));
       const merged = new Map(local);
       for (const r of rows) {
@@ -114,7 +125,7 @@ export function syncLibrary(force = false): Promise<void> {
       }
       library.set({ items: [...merged.values()], error: null });
     } catch (e) {
-      library.set({ error: `Your kits, patterns and song folders didn't sync: ${(e as Error).message}` });
+      library.set({ error: `Your kits, patterns, templates and song folders didn't sync: ${(e as Error).message}` });
     } finally {
       await persist();
       library.set({ syncing: false });
@@ -148,6 +159,22 @@ export async function savePattern(name: string, pattern: SavedPattern, id?: stri
 }
 export async function saveFxPreset(name: string, values: SavedFxPreset, id?: string) {
   return change({ id: id ?? crypto.randomUUID(), kind: 'fxpreset', name: clean(name, 'My preset'), data: { ...values }, stamp: 0 }) as Promise<LibItem<SavedFxPreset>>;
+}
+export async function saveTemplate(name: string, project: Project, id?: string) {
+  return change({ id: id ?? crypto.randomUUID(), kind: 'template', name: clean(name, 'My template'), data: { project: structuredClone(project) }, stamp: 0 }) as Promise<LibItem<SavedTemplate>>;
+}
+/** The same sound always has the same id, so starring it on two devices makes one favourite, not two. */
+async function favouriteId(family: string, key: string) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(`favourite:${family}:${key}`)))].slice(0, 16);
+  h[6] = (h[6] & 0x0f) | 0x50; h[8] = (h[8] & 0x3f) | 0x80; // a v5-style UUID
+  const x = h.map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
+}
+/** Star or unstar a sound. Unstarring leaves a tombstone so it un-stars on your other devices too. */
+export async function toggleFavourite(family: string, key: string, name: string) {
+  const id = await favouriteId(family, key);
+  const on = isFavourite(family, key);
+  return change({ id, kind: 'favourite', name: clean(name, 'Sound'), data: on ? null : { family, key }, stamp: 0 });
 }
 export async function saveFolder(name: string, songs: string[] = [], id?: string) {
   return change({ id: id ?? crypto.randomUUID(), kind: 'folder', name: clean(name, 'New folder'), data: { songs: [...new Set(songs)] }, stamp: 0 }) as Promise<LibItem<SongFolder>>;

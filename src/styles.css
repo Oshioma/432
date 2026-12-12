@@ -687,3 +687,16 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .songs .sm-head { padding: 6px 12px 2px; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; }
 .fxrow.fxtone { border-top: 1px solid var(--line, #2a2f3a); padding-top: 6px; margin-top: 2px; }
 .sm-label .sm-icon { display: inline-block; margin-right: 8px; }
+.sm-mytpl { display: flex; align-items: center; }
+.sm-mytpl .sm-item { flex: 1; min-width: 0; }
+.sm-mytpl .sm-tool { opacity: 0; padding: 4px 6px; }
+.sm-mytpl:hover .sm-tool, .sm-mytpl .sm-tool:focus-visible { opacity: .8; }
+@media (hover: none) { .sm-mytpl .sm-tool { opacity: .8; } }
+/* favourite sounds */
+.soundpad .sfav { position: absolute; top: 3px; right: 5px; font-size: 14px; line-height: 1.2; color: var(--faint); padding: 0 3px; border-radius: 4px; opacity: 0; transition: opacity .1s; }
+.soundpad:hover .sfav, .soundpad .sfav.on, .soundpad:focus-visible .sfav { opacity: 1; }
+.soundpad .sfav:hover { color: var(--gold2); background: #2a210d; }
+.soundpad .sfav.on { color: var(--gold2); }
+.soundpad .sfav ~ .sremove { right: 24px; }
+@media (hover: none) { .soundpad .sfav { opacity: .7; } }
+.soundpad:hover .snote, .soundpad:has(.sfav.on) .snote { visibility: hidden; }

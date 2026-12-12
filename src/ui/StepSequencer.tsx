@@ -12,6 +12,8 @@ import type { DrumClip, DrumPad, Track } from '../core/types';
 import { FilePick, Knob, ResetButton, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
+import { favourites, toggleFavourite } from '../store/library';
+const FAV_CATEGORY = '★ Favourites';
 import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
 import { sliceBounds } from '../core/slicer';
@@ -41,6 +43,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   }, [previewing]);
   const adjustPref = useStore(ui, (u) => u.drumAdjust);
   const fxOpen = useStore(ui, (u) => u.drumFx);
+  const libItems = useStore(library, (x) => x.items);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const family = familyOf(pad);
@@ -53,7 +56,11 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const allSounds = [...(lib?.sounds ?? []), ...customList.filter((x): x is PadSound => !!x)];
   const soundName = (key: string | null) => (key ? allSounds.find((x) => x.key === key)?.name ?? (key.startsWith('custom:') ? `your saved ${family}` : key) : 'custom');
   // a category chosen on another pad may not exist in this instrument's library (switching Kick → Snare): fall back
-  const validCat = (c: string | null) => c && (c === CUSTOM_CATEGORY || lib?.categories.some((x) => x.name === c)) ? c : null;
+  const favFamily = `drum:${family}`;
+  const favKeys = favourites(libItems).filter((f) => f.data.family === favFamily).map((f) => f.data.key);
+  const favs = favKeys.map((k) => allSounds.find((x) => x.key === k)).filter((x): x is PadSound => !!x).sort((a, b) => a.name.localeCompare(b.name));
+  const star = (snd: PadSound) => ({ starred: favKeys.includes(snd.key), onStar: () => void toggleFavourite(favFamily, snd.key, snd.name) });
+  const validCat = (c: string | null) => c && (c === CUSTOM_CATEGORY || (c === FAV_CATEGORY && favs.length > 0) || lib?.categories.some((x) => x.name === c)) ? c : null;
   const cat = validCat(chosenCat) ?? categoryOf(kept, family ?? 'kick');
   const preview = async (snd: PadSound) => {
     setPreviewing(snd.key);
@@ -154,18 +161,20 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
       {hasLibrary && (
         <div className="col soundpanel" data-testid="pad-sounds">
         <div className="row soundcats" role="tablist">
-          {[...lib!.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+          {[...(favs.length ? [FAV_CATEGORY] : []), ...lib!.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
             <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
-              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept, family!) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+              className={`chip ${cat === c ? 'on' : ''} ${categoryOf(kept, family!) === c ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}{c === FAV_CATEGORY ? ` ${favs.length}` : ''}</button>
           ))}
         </div>
         <div className="soundpads">
-          {cat !== CUSTOM_CATEGORY
+          {cat === FAV_CATEGORY
+            ? favs.map((snd) => <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} {...star(snd)} />)
+            : cat !== CUSTOM_CATEGORY
             ? lib!.categories.find((c) => c.name === cat)!.sounds.map((snd) => (
-                <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} />
+                <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} {...star(snd)} />
               ))
             : customList.map((snd, i) => snd
-              ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep}
+              ? <SoundPadButton key={snd.key} snd={snd} kept={kept === snd.key} previewing={previewing === snd.key} onPreview={preview} onKeep={keep} {...star(snd)}
                   onRemove={() => void removeSlot(i)} />
               : i !== customList.indexOf(null) ? null // one “Save here”: the first free slot
               : <button key={`empty-${i}`} className="soundpad empty" data-testid={`custom-save-${i}`}
@@ -261,8 +270,9 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   );
 }
 
-function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: {
+function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove, starred, onStar }: {
   snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => unknown; onKeep: (s: PadSound) => unknown; onRemove?: () => void;
+  starred?: boolean; onStar?: () => void;
 }) {
   // claps and hats are noise: no note to show (they need no tuning to be at 432)
   const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : snd.file ? '' : 'sample') : canPitch(snd.voice) ? noteName(snd.rootNote) : '';
@@ -271,6 +281,9 @@ function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove }: 
       className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''}`}
       onClick={() => onPreview(snd)} onDoubleClick={() => onKeep(snd)}>
       {kept && <span className="keptmark">✓ in use</span>}
+      {onStar && <span className={`sfav ${starred ? 'on' : ''}`} role="button" aria-pressed={!!starred} data-testid={`fav-${snd.name}`}
+        title={starred ? 'Remove from your favourites' : 'Add to your favourites (★ Favourites tab)'}
+        onClick={(e) => { e.stopPropagation(); onStar(); }} onDoubleClick={(e) => e.stopPropagation()}>{starred ? '★' : '☆'}</span>}
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
       <span className="sname">{snd.name}</span>

@@ -110,7 +110,7 @@ production build, every Playwright stage suite (1–3, 5–40), and Stage 40’s
 - Create / Arrange / Mix were not built as separate modes (see §2); the Mixer remains a tab (⇧M).
 - Editor pinning was not built: only one editor is ever open. Revisit if a second simultaneous editor is added.
 - The shortcut list is hand-maintained (`SHORTCUTS` in `Dialogs.tsx`); a new key binding must be added there too.
-- Templates are built in code; there is no “save this song as my template” yet.
+- ~~No “save as my template”~~ — added in Stage 55 (with favourite sounds).
 - Tone knobs write the same EQ / compressor the Mixer shows, so a careful Mixer compressor setting is replaced if
   Punch is turned (the Mixer stays the place for detailed settings).
 - The workflow measurements are scripted, not observed with people; real first-time users will be slower and may
@@ -119,7 +119,7 @@ production build, every Playwright stage suite (1–3, 5–40), and Stage 40’s
 ## 9. Recommendations
 
 1. Run a short moderated test with 3–5 first-time musicians on the Stage 40 workflows and compare.
-2. “Save as template” in the song menu (a song stored with a template flag; no format change needed).
+2. ~~“Save as template”~~ — done in Stage 55.
 3. Generate the shortcut reference from the key handler’s table so the two cannot drift.
 4. Virtualise the track list and cache waveform peaks offscreen once songs grow past ~40 tracks.
 5. A first-run hint pointing at *Start from* in the song menu for brand-new users.

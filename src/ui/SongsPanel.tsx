@@ -4,7 +4,7 @@ import { useDraft } from '../lib/draft';
 import { projectStore, commit } from '../store/projectStore';
 import { idb } from '../store/db';
 import { ui } from '../store/ui';
-import { library, folders as foldersOf, saveFolder, moveSong, renameItem, deleteItem } from '../store/library';
+import { library, myTemplates, folders as foldersOf, saveFolder, moveSong, renameItem, deleteItem } from '../store/library';
 import { syncStore, refreshCloudList, STATE_LABEL, type BackupState } from '../cloud/sync';
 import * as C from '../app/controller';
 import { DEMOS } from '../audio/demos';
@@ -55,6 +55,7 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   const project = useStore(projectStore, (s) => s.project);
   const { user, cloudList, status } = useStore(syncStore, (s) => ({ user: s.user, cloudList: s.cloudList, status: s.status }));
   const libItems = useStore(library, (s) => s.items);
+  const mine = myTemplates(libItems);
   const [local, setLocal] = useState<Project[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(readOpen);
@@ -132,6 +133,20 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   const saveAs = () => {
     const n = window.prompt('Save a copy of this song as…', C.isUntitled(project.name) ? '' : `${project.name} copy`);
     if (n?.trim()) void C.saveProjectAs(n);
+  };
+  const saveTpl = () => {
+    const n = window.prompt('Save this song as a template called…', C.isUntitled(project.name) ? '' : project.name)?.trim();
+    if (!n) return;
+    const same = myTemplates().find((x) => x.name.toLowerCase() === n.slice(0, 40).toLowerCase());
+    if (same && !window.confirm(`Replace your template “${same.name}” with this song?`)) return;
+    void C.saveAsTemplate(n, same?.id);
+  };
+  const renameTpl = (id: string, old: string) => {
+    const n = window.prompt('Rename this template', old)?.trim();
+    if (n) void renameItem(id, n);
+  };
+  const deleteTpl = (id: string, name: string) => {
+    if (window.confirm(`Delete your template “${name}”? Songs you started from it are not affected.`)) void deleteItem(id);
   };
   const rename = () => {
     const n = window.prompt('Rename this song', C.isUntitled(project.name) ? '' : project.name);
@@ -236,9 +251,19 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
         {item('Save', run(() => void C.saveNowWithFeedback()), 'save-now', 'Ctrl+S')}
         {item('Save As…', run(saveAs), 'save-as', 'Ctrl+⇧+S')}
         {item('Rename…', run(rename), 'songs-rename')}
+        {item('Save as template…', run(saveTpl), 'save-template', undefined, 'Keep this song, exactly as it is, as a starting point for new songs')}
         <div className="sm-sep" />
         <div className="sm-head faint small">Start from</div>
         {TEMPLATES.map((t) => item(<><span className="sm-icon">{t.icon}</span>{t.name}</>, run(() => void C.newProject('template', undefined, t.key)), `template-${t.key}`, undefined, t.blurb))}
+        {mine.map((t) => (
+          <div key={t.id} className="sm-mytpl" onMouseEnter={() => hoverTo(null)}>
+            <button className="sm-item" onClick={run(() => void C.newFromMyTemplate(t.id))} data-testid={`mytemplate-${t.name}`} title="Your template: opens as a new song (the template stays as it is)">
+              <span className="sm-label"><span className="sm-icon">◆</span>{t.name}</span><span className="faint small">mine</span>
+            </button>
+            <button className="ghost sm-tool" title="Rename" aria-label={`Rename template “${t.name}”`} data-testid={`mytemplate-rename-${t.name}`} onClick={() => renameTpl(t.id, t.name)}>✎</button>
+            <button className="ghost sm-tool" title="Delete" aria-label={`Delete template “${t.name}”`} data-testid={`mytemplate-delete-${t.name}`} onClick={() => deleteTpl(t.id, t.name)}>✕</button>
+          </div>
+        ))}
         {item(<><span className="sm-icon">⇪</span>Import existing music…</>, () => importRef.current?.click(), 'template-import', undefined, 'Open audio or MIDI files as a new song')}
         <input ref={importRef} type="file" hidden multiple accept="audio/*,.mid,.midi,.wav,.mp3,.flac,.ogg,.m4a,.aif,.aiff" data-testid="template-import-file"
           onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ''; if (!files.length) return; onClose(); void (async () => { await C.newProject('empty', files[0].name.replace(/\.[^.]+$/, '')); await C.importFiles(files); })(); }} />

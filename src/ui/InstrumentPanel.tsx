@@ -5,6 +5,7 @@ import * as C from '../app/controller';
 import { useStore } from '../lib/createStore';
 import { syncStore } from '../cloud/sync';
 import { CUSTOM_CATEGORY } from '../core/padSounds';
+const FAV_CATEGORY = '★ Favourites';
 import { SYNTH_FAMILIES, SYNTH_LIBRARIES, synthCategoryOf, synthFamilyOf, withSynthSound, type SynthFamily, type SynthSound } from '../core/synthSounds';
 import { dropSoundEdits, editKey, freshSound, isSoundEdited, soundParams, stashSoundEdits } from '../core/synthEdits';
 import { freeSlot, clearCustomSound, customSounds, loadCustomSounds, saveCustomSynth } from '../store/customSounds';
@@ -18,6 +19,7 @@ import { FilePick, Knob, StatusChip, fmtCents } from './common';
 import { TrackFxPanel } from './PadFxPanel';
 import { activeFx } from '../core/padFx';
 import { ui } from '../store/ui';
+import { library, favourites, toggleFavourite } from '../store/library';
 
 function SynthPanel({ t }: { t: Track }) {
   const s = t.synth!;
@@ -94,6 +96,7 @@ function SynthSounds({ t }: { t: Track }) {
   const [previewing, setPreviewing] = useState<string | null>(null);
   const [chosenCat, setChosenCat] = useState<string | null>(null);
   const customState = useStore(customSounds, (x) => x);
+  const libItems = useStore(library, (x) => x.items);
   const signedIn = useStore(syncStore, (x) => !!x.user);
   const timer = useRef<number | null>(null);
   useEffect(() => { void loadCustomSounds(); }, []);
@@ -108,8 +111,11 @@ function SynthSounds({ t }: { t: Track }) {
   const custom: (SynthSound | null)[] = customState[family].map((x) => x.sound?.synth ? { key: `custom:${x.sound.id}`, name: x.sound.name, desc: `your saved ${lib.label.toLowerCase()}`, params: x.sound.synth } : null);
   const all = [...lib.sounds, ...custom.filter((x): x is SynthSound => !!x)];
   const kept = all.some((x) => x.key === s.preset) ? s.preset : null;
+  const favKeys = favourites(libItems).filter((f) => f.data.family === family).map((f) => f.data.key);
+  const favs = favKeys.map((k) => all.find((x) => x.key === k)).filter((x): x is SynthSound => !!x).sort((a, b) => a.name.localeCompare(b.name));
+  const starred = (k: string) => favKeys.includes(k);
   const nameOf = (k: string | null) => (k ? all.find((x) => x.key === k)?.name ?? k : s.preset);
-  const valid = (c: string | null) => c && (c === CUSTOM_CATEGORY || lib.categories.some((x) => x.name === c)) ? c : null;
+  const valid = (c: string | null) => c && (c === CUSTOM_CATEGORY || (c === FAV_CATEGORY && favs.length > 0) || lib.categories.some((x) => x.name === c)) ? c : null;
   const cat = valid(chosenCat) ?? synthCategoryOf(kept, family);
   const audition = (params: SynthParams) => {
     const e = getEngine();
@@ -251,6 +257,9 @@ function SynthSounds({ t }: { t: Track }) {
       onClick={() => void preview(snd)} onDoubleClick={() => void keep(snd)}>
       {kept === snd.key && <span className="keptmark">✓ in use</span>}
       {hasEdits(snd.key) && <span className="editmark" data-testid={`edited-${snd.name}`} title="You've changed this sound on this track: picking it brings your settings back">edited</span>}
+      <span className={`sfav ${starred(snd.key) ? 'on' : ''}`} role="button" aria-pressed={starred(snd.key)} data-testid={`fav-${snd.name}`}
+        title={starred(snd.key) ? 'Remove from your favourites' : 'Add to your favourites (★ Favourites tab)'}
+        onClick={(e) => { e.stopPropagation(); void toggleFavourite(family, snd.key, snd.name); }} onDoubleClick={(e) => e.stopPropagation()}>{starred(snd.key) ? '★' : '☆'}</span>
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
       <span className="sname">{snd.name}</span>
@@ -267,13 +276,15 @@ function SynthSounds({ t }: { t: Track }) {
         <button className="ghost patnav" data-testid="sound-prev" title="Previous sound — switches to it and plays it (← once you're browsing)" onClick={() => stepSound(-1)}>◀</button>
         <button className="ghost patnav" data-testid="sound-next" title="Next sound — switches to it and plays it (→ once you're browsing)" onClick={() => stepSound(1)}>▶</button>
         {browsing && <span className="small faint" data-testid="sound-browse-hint">← → to browse · Esc to stop</span>}
-        {[...lib.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
+        {[...(favs.length ? [FAV_CATEGORY] : []), ...lib.categories.map((c) => c.name), CUSTOM_CATEGORY].map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} data-testid={`${family}cat-${c}`}
-            className={`chip ${cat === c ? 'on' : ''} ${synthCategoryOf(kept, family) === c && kept ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}</button>
+            className={`chip ${cat === c ? 'on' : ''} ${synthCategoryOf(kept, family) === c && kept ? 'hasKept' : ''}`} onClick={() => setChosenCat(c)}>{c}{c === FAV_CATEGORY ? ` ${favs.length}` : ''}</button>
         ))}
       </div>
       <div className="soundpads">
-        {cat !== CUSTOM_CATEGORY
+        {cat === FAV_CATEGORY
+          ? favs.map((snd) => btn(snd))
+          : cat !== CUSTOM_CATEGORY
           ? lib.categories.find((c) => c.name === cat)!.sounds.map((snd) => btn(snd))
           : custom.map((snd, i) => snd ? btn(snd, () => void removeSlot(i))
             : i !== custom.indexOf(null) ? null // one “Save here”: the first free slot

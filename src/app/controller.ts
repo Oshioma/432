@@ -1,6 +1,6 @@
 import { FX_DEFS } from '../core/padFx';
 import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
-import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
+import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, saveTemplate, myTemplates, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -22,6 +22,7 @@ import {
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
+import { migrateProject } from '../core/migrate';
 import type { AudioClip, Clip, AutomationLane, AutomationParam, AutomationPoint, DrumClip, DrumPad, MidiNote, Project, Section, Slicer, Track, TrackFx, TrackKind } from '../core/types';
 import { defaultFx } from '../core/migrate';
 import { AUTOMATION_PARAMS } from '../core/automation';
@@ -154,6 +155,38 @@ export async function saveProjectAs(name: string) {
   await refreshStatus(copy.id);
   void backupProject(copy.id);
   toast(`Saved as “${clean}” — you're now working on the copy. “${src.name}” is unchanged.`, 'ok', 5000);
+}
+
+/**
+ * Save as template: keep the open song, exactly as it is (tracks, sounds, effects, mix, sections, parts and audio),
+ * under “My templates”. Signed in, it backs up to the account with its audio like a kit does.
+ * A template of the same name is replaced (the caller asks first). The song itself is not changed.
+ */
+export async function saveAsTemplate(name: string, replaceId?: string) {
+  const clean = name.trim().slice(0, 40);
+  if (!clean) return;
+  await saveNow();
+  const src = getProject();
+  const it = await saveTemplate(clean, { ...structuredClone(src), name: clean }, replaceId);
+  toast(`Saved template “${clean}” — it's under Start from in the song menu`, 'ok', 5000);
+  return it;
+}
+
+/** A new song from one of “My templates”: a full copy with a new identity; the template stays as it was. */
+export async function newFromMyTemplate(id: string, name?: string) {
+  const it = myTemplates().find((x) => x.id === id);
+  if (!it) { toast('That template is no longer in your library', 'error'); return; }
+  await saveNow();
+  const now = Date.now();
+  const p: Project = { ...migrateProject(structuredClone(it.data.project)), id: uuid(), name: (name || it.name).slice(0, 120), createdAt: now, updatedAt: now };
+  await idb.putProject(p);
+  const m = await idb.getSync(p.id);
+  m.localRev = 1;
+  await idb.putSync(m);
+  await markNewProjectForCloud(p.id);
+  await openProjectObject(p);
+  ui.set({ playhead: 0, editorCollapsed: false, focus: false });
+  void backupProject(p.id);
 }
 
 export async function openProject(id: string) {
@@ -949,7 +982,7 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 
 function exposeTestHooks() {
   (window as any).__432 = {
-    engine: engine(), getProject, commit, verifyReference, renderProject, ui, beatsToSec, projectEndBeat,
+    engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
     recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds,
   };
