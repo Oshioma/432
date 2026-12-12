@@ -1150,3 +1150,16 @@ Status: done.
   - **Trap & Drill (7):** Trap, Trap Rolls, UK Drill, NY Drill, Rage, Plugg, Phonk.
   - **World Grooves (6):** Amapiano, Gqom, Soca, Kuduro, Bhangra, Zouk.
 - Checks: tests/patternLibrary.test.ts (unique grooves, at least 6 per genre) and stage 31 (all 112 load and play; ◀ from the first wraps to Zouk).
+
+## Stage 46 — 20 more drum patterns (132) and 20 more bells (152)
+
+Status: done.
+
+- **Patterns:** three new genres, for 132 patterns in 19 genres.
+  - **UK Bass & Club (7):** Grime, Bassline, UK Funky, Jersey Club, Baltimore Club, Speed Garage, Breakstep.
+  - **Soul & Disco (7):** Motown, Philly Soul, Nu-Disco, Italo, Boogie, Northern Soul, Gospel Shuffle.
+  - **Metal & Hard (6):** Metal Gallop, Double Kick, Blast Beat, Industrial, Hardstyle, Breakdown.
+- **Bells:** two new modelled categories, ten each, for 152 bells and gongs in 16 categories (125 modelled).
+  - **Steel & Glass:** Pan Bell, Handpan, Tongue Drum, Glass Bottle, Wine Glass Ping, Brass Bowl, Saw Blade, Pipe Chime, Oil Drum, Spoon on Glass.
+  - **Fantasy Bells:** Fairy Bell, Wizard Chime, Crystal Cave, Moon Bell, Dragon Gong, Elven Chime, Snowfall Bells, Clockwork Fairy, Haunted Bell, Portal Chime.
+- Checks: unit tests (unique grooves and names), stage 30 (all 125 modelled bells render cleanly) and stage 31 (all 132 patterns load and play).

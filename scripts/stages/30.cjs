@@ -1,4 +1,4 @@
-// Stage 30 (post-release; BUILD_PROGRESS Stage 33): the Bells instrument — “+ Bells” adds a track that browses 132
+// Stage 30 (post-release; BUILD_PROGRESS Stage 33): the Bells instrument — “+ Bells” adds a track that browses 152
 // bells and gongs in 8 categories (Recorded Bells, Ancient Bells, Temples & Towers, World Bells, Recorded Gongs,
 // World Gongs, Struck Metal, Dream Bells). Modelled bells ring at their real partial ratios on the 432 grid, the
 // opera gong bends, the rubbed bowl blooms, big bells keep ringing; recorded gongs and chimes load and play on 432.
@@ -21,8 +21,8 @@ stages[30] = async (browser) => {
     counts[c] = await page.$$eval('.soundpads .soundpad:not(.empty)', (b) => b.length);
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  ok('“+ Bells” adds a Bells track on the tower bell; it browses 14 categories (3 with gongs) — 132 bells and gongs',
-    tr.name === 'Bells' && tr.role === 'bells' && tr.preset === 'Carillon' && tr.fam === 'bells' && Object.keys(counts).length === 14 && total === 132
+  ok('“+ Bells” adds a Bells track on the tower bell; it browses 16 categories (3 with gongs) — 152 bells and gongs',
+    tr.name === 'Bells' && tr.role === 'bells' && tr.preset === 'Carillon' && tr.fam === 'bells' && Object.keys(counts).length === 16 && total === 152
       && Object.keys(counts).filter((c) => /Gong/.test(c)).length === 3 && Object.values(counts).every((n) => n === 9 || n === 10), JSON.stringify({ tr, counts }));
 
   // render the Bells track's own sound (one note) in the app's export
@@ -102,7 +102,7 @@ stages[30] = async (browser) => {
     return out;
   });
   const off = all.filter((x) => x.bad || x.pk < 0.01 || x.pk > 1.5);
-  ok('All 105 modelled bells and gongs render: audible, finite, none runaway loud', all.length === 105 && off.length === 0, JSON.stringify(off.length ? off : all.map((x) => x.pk.toFixed(2)).join(' ')));
+  ok('All 125 modelled bells and gongs render: audible, finite, none runaway loud', all.length === 125 && off.length === 0, JSON.stringify(off.length ? off : all.map((x) => x.pk.toFixed(2)).join(' ')));
 
   // kept after a refresh
   await page.reload(); await page.waitForFunction(() => window.__432?.getProject()?.tracks.length);

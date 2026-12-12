@@ -508,6 +508,30 @@ const BELL_SYNTH: [string, SynthSound[]][] = [
     Bl('Meditation Bell', 'one slow strike to begin a meditation', [[0.5, 0.3, 14, 0.2], [1, 1, 14, 0.35], [2.7, 0.45, 10, 0.6], [5.1, 0.2, 6], [8, 0.08, 4]], { strike: 0.06, strikeTone: 2, release: 10, gain: 0.9 }),
     Bl('Cloud Chime', 'airy wind-chime cluster drifting in and out', [[1, 0.8, 6, 0.7], [1.26, 0.6, 5.5, 1], [1.5, 0.6, 5, 1.3], [2.52, 0.35, 4], [3, 0.25, 3.5]], { strike: 0.1, strikeTone: 7, release: 6 }),
   ]],
+  ['Steel & Glass', [
+    Bl('Pan Bell', 'Trinidad steel-drum tone: each note tuned with its octave and twelfth', [[1, 1, 1.6], [2, 0.6, 1.2], [3, 0.3, 0.8], [4.02, 0.12, 0.5]], { strike: 0.15, strikeTone: 3, release: 1.5 }),
+    Bl('Handpan', 'steel shell played with the fingers: warm, round, slowly shimmering', [[1, 1, 4, 0.8], [2, 0.5, 3, 1.1], [3, 0.3, 2, 1.4], [4.5, 0.1, 1.2]], { strike: 0.08, strikeTone: 2.5, release: 4 }),
+    Bl('Tongue Drum', 'cut steel tongues on a hollow drum: soft and woody-metal', [[1, 1, 2], [2.4, 0.25, 1], [4.1, 0.1, 0.6]], { strike: 0.12, strikeTone: 3, release: 2 }),
+    Bl('Glass Bottle', 'an empty bottle tapped with a spoon', [[1, 1, 1.2], [2.6, 0.4, 0.6], [4.9, 0.2, 0.35]], { strike: 0.35, strikeTone: 8, release: 1 }),
+    Bl('Wine Glass Ping', 'a crystal glass flicked with a fingernail', [[1, 1, 4], [2.32, 0.3, 2], [4.4, 0.12, 1]], { strike: 0.15, strikeTone: 9, release: 4 }),
+    Bl('Brass Bowl', 'a hammered brass bowl struck on the rim', [[1, 1, 6, 1.3], [2.62, 0.5, 4, 2], [4.9, 0.3, 3], [7.6, 0.12, 2]], { strike: 0.2, strikeTone: 5, release: 6 }),
+    Bl('Saw Blade', 'a circular saw blade hung up and struck: wild and clangy', [[1, 0.8, 3, 2], [1.43, 0.6, 2.8], [2.07, 0.6, 2.5, 3], [2.9, 0.45, 2], [3.84, 0.35, 1.6], [5.1, 0.2, 1.2]], { strike: 0.45, strikeTone: 5, bright: 0.8, release: 3 }),
+    Bl('Pipe Chime', 'a length of copper pipe struck with a wrench', [[1, 1, 3], [2.76, 0.5, 1.8], [5.4, 0.3, 1.1], [8.93, 0.12, 0.6]], { strike: 0.4, strikeTone: 6, release: 3 }),
+    Bl('Oil Drum', 'the end of an empty oil drum knocked with a fist', [[1, 1, 1.4], [1.59, 0.5, 1], [2.14, 0.35, 0.8], [2.65, 0.2, 0.6]], { strike: 0.5, strikeTone: 1.5, release: 1.2 }),
+    Bl('Spoon on Glass', 'a teaspoon on a water glass, ringing for a toast', [[1, 1, 2.5, 1], [2.3, 0.35, 1.4], [4.1, 0.15, 0.8]], { strike: 0.3, strikeTone: 10, release: 2.5 }),
+  ]],
+  ['Fantasy Bells', [
+    Bl('Fairy Bell', 'tiny, high and sparkling', [[1, 1, 1.6, 2.5], [2.76, 0.45, 1, 3.5], [5.4, 0.25, 0.6], [8.93, 0.1, 0.4]], { strike: 0.15, strikeTone: 10, release: 1.8 }),
+    Bl('Wizard Chime', 'a magic chime with a shimmer that lingers', [[1, 1, 5, 1.4], [1.5, 0.4, 4, 2], [2.76, 0.4, 3.5, 2.6], [4.24, 0.2, 2.5]], { strike: 0.1, strikeTone: 6, release: 5 }),
+    Bl('Crystal Cave', 'drips of glass echoing in a cave', [[1, 1, 3], [2.76, 0.5, 2], [5.4, 0.35, 1.5], [8.93, 0.2, 1], [13.3, 0.08, 0.6]], { strike: 0.2, strikeTone: 9, release: 3 }),
+    Bl('Moon Bell', 'pale, hollow and far away', [[1, 1, 7, 0.4], [1.73, 0.35, 6, 0.6], [2.62, 0.25, 5], [3.81, 0.1, 3]], { strike: 0.04, strikeTone: 3, release: 7 }),
+    Bl('Dragon Gong', 'a huge ancient gong that roars after the hit', [[0.5, 0.5, 14, 0.2], [1, 1, 12, 0.6], [1.47, 0.5, 10, 0.9, 0.3], [2.1, 0.45, 9, 0, 0.6], [2.9, 0.35, 8, 1.4, 0.9], [4, 0.25, 6, 0, 1.2]], { strike: 0.3, strikeTone: 1.5, bright: 0.6, release: 9, gain: 0.85 }),
+    Bl('Elven Chime', 'silvery and pure, with a gentle bloom', [[1, 1, 5, 0.6, 0.15], [2, 0.4, 4, 0.9, 0.25], [3.01, 0.25, 3, 0, 0.35], [4.5, 0.1, 2]], { strike: 0.05, strikeTone: 7, release: 5 }),
+    Bl('Snowfall Bells', 'a shaken snow globe of tiny bells', [[1, 0.7, 1.2, 6], [1.12, 0.6, 1.1, 8], [1.26, 0.55, 1, 10], [2.52, 0.4, 0.8], [3.4, 0.25, 0.6]], { strike: 0.4, strikeTone: 10, release: 1.5 }),
+    Bl('Clockwork Fairy', 'a wind-up toy bell: bright, tinny and quick', [[1, 1, 0.7], [3.9, 0.4, 0.4], [8.1, 0.15, 0.25]], { strike: 0.35, strikeTone: 10, release: 0.7 }),
+    Bl('Haunted Bell', 'a cracked old bell beating slowly in the dark', [[0.5, 0.5, 9, 0.6], [1, 0.8, 8, 1.1], [1.19, 0.6, 7, 1.7], [2.03, 1, 6, 0.9], [2.66, 0.3, 4], [3.1, 0.2, 3]], { strike: 0.2, strikeTone: 2.5, release: 8 }),
+    Bl('Portal Chime', 'a shimmering gateway opening: slow beats and a rising halo', [[1, 1, 8, 0.5, 0.3], [1.5, 0.4, 7, 0.9, 0.6], [2.01, 0.4, 6, 1.4, 0.9], [3.02, 0.25, 5, 2, 1.2], [4.5, 0.1, 4, 0, 1.5]], { release: 8 }),
+  ]],
 ];
 
 const build = (defs: [string, SynthSound[]][]): Cat[] => defs.map(([name, sounds]) => ({ name, sounds }));
@@ -583,6 +607,7 @@ const BELLS: [string, SynthSound[]][] = [
   recordedBells('Recorded Gongs'), modelled('World Gongs'), recordedBells('Struck Metal'), modelled('Dream Bells'),
   modelled('Hand & Orchestral'), modelled('Chimes & Gongs'), modelled('Synth Bells'),
   modelled('Folk & Ritual'), modelled('Clocks & Signals'), modelled('Ambient Bells'),
+  modelled('Steel & Glass'), modelled('Fantasy Bells'),
 ];
 
 export const SYNTH_LIBRARIES: Record<SynthFamily, { label: string; categories: Cat[]; sounds: SynthSound[]; audition: number[] }> = {

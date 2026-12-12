@@ -268,6 +268,49 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.....X.X.....X.', snare: '....X.......X...', tom: 'X..X..X.X..X..X.', shaker: 'x.x.x.x.x.x.x.x.' }),
   pat('World Grooves', 'Zouk', 'French Caribbean love groove: soft kick, rim on the off-beats', 92, 0.1, {
     kick: 'X...X...X...X...', snare: '..x...xx..x...xx', shaker: 'gxgxgxgxgxgxgxgx' }),
+  // ---- UK Bass & Club
+  pat('UK Bass & Club', 'Grime', '140 BPM London grime: sparse, square and cold', 140, 0, {
+    kick: 'X.........X.....', snare: '........X.......', hat: 'x...x...x.x.x...', sub: 'X.....X...X.....' }),
+  pat('UK Bass & Club', 'Bassline', 'Sheffield bassline house: four to the floor, shuffled hats', 136, 0.3, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: '..x...x...xx..x.', sub: 'X..X..X.X..X..X.' }),
+  pat('UK Bass & Club', 'UK Funky', 'percussive London house with a tom-led rhythm', 130, 0.1, {
+    kick: 'X.....X...X.....', clap: '....X.......X...', tom: '..x..x....x..x.x', shaker: 'xgxgxgxgxgxgxgxg' }),
+  pat('UK Bass & Club', 'Jersey Club', 'bouncing triplet kicks and chopped claps', 140, 0, {
+    kick: 'X...X...X.X.X.X.', clap: '....X.......X.X.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('UK Bass & Club', 'Baltimore Club', 'break-driven club beat: kicks in fives, hard claps', 130, 0, {
+    kick: 'X..X..X...X..X..', clap: '....X..X....X...', hat: 'X.X.X.X.X.X.X.X.' }),
+  pat('UK Bass & Club', 'Speed Garage', 'late-90s garage: swung hats, a big off-beat open hat', 132, 0.25, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', open: '..X...X...X...X.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('UK Bass & Club', 'Breakstep', 'half-time bass beat with ghosted snares', 140, 0, {
+    kick: 'X......X..X.....', snare: '........X..g....', hat: 'xxXxxxXxxxXxxxXx', sub: 'X......X..X.....' }),
+  // ---- Soul & Disco
+  pat('Soul & Disco', 'Motown', '60s soul: snare on every beat, tambourine on top', 120, 0, {
+    kick: 'X..X..X.X..X..X.', snare: 'X...X...X...X...', shaker: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Soul & Disco', 'Philly Soul', 'lush 70s soul: open hat lifting every off-beat', 110, 0.05, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', open: '..x...x...x...x.', hat: 'xx.xxx.xxx.xxx.x' }),
+  pat('Soul & Disco', 'Nu-Disco', 'modern disco: four on the floor, shaker and clap', 118, 0.05, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'xxXxxxXxxxXxxxXx', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Soul & Disco', 'Italo', '80s Italian disco drum machine: tom fills and claps', 122, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: '..X...X...X...X.', tom: '.............XXx' }),
+  pat('Soul & Disco', 'Boogie', 'early-80s boogie funk: syncopated kick, clap on 2 and 4', 112, 0.15, {
+    kick: 'X......X..X.....', clap: '....X.......X...', hat: 'x.xxx.xxx.xxx.xx', sub: 'X......X..X..X..' }),
+  pat('Soul & Disco', 'Northern Soul', 'fast stomping soul: backbeat on every beat', 128, 0, {
+    kick: 'X.X.X.X.X.X.X.X.', snare: 'X...X...X...X...', shaker: 'x.x.x.x.x.x.x.x.' }),
+  pat('Soul & Disco', 'Gospel Shuffle', 'church shuffle: triplet swing and a big backbeat', 90, 0.65, {
+    kick: 'X..X..X.X..X....', snare: '....X..g....X..g', hat: 'X.xXX.xXX.xXX.xX' }),
+  // ---- Metal & Hard
+  pat('Metal & Hard', 'Metal Gallop', 'galloping double kick under a straight snare', 150, 0, {
+    kick: 'X.XXX.XXX.XXX.XX', snare: '....X.......X...', open: 'X...X...X...X...' }),
+  pat('Metal & Hard', 'Double Kick', 'continuous sixteenth double kick', 170, 0, {
+    kick: 'XXXXXXXXXXXXXXXX', snare: '....X.......X...', hat: 'X.X.X.X.X.X.X.X.' }),
+  pat('Metal & Hard', 'Blast Beat', 'extreme metal: kick and snare alternating flat out', 180, 0, {
+    kick: 'X.X.X.X.X.X.X.X.', snare: '.X.X.X.X.X.X.X.X', open: 'X.X.X.X.X.X.X.X.' }),
+  pat('Metal & Hard', 'Industrial', 'mechanical and heavy: clangs on the off-beats', 125, 0, {
+    kick: 'X...X...X...X...', snare: '....X.......X...', clap: '..x...x...x...x.', tom: 'X.......X.....x.' }),
+  pat('Metal & Hard', 'Hardstyle', 'distorted kick on every beat, reverse bass in between', 150, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', sub: '..X...X...X...X.', hat: '..x...x...x...x.' }),
+  pat('Metal & Hard', 'Breakdown', 'heavy half-time breakdown with crash-like open hats', 90, 0, {
+    kick: 'X..X..X...X.....', snare: '........X.......', open: 'X.......X.......', tom: '..............XX' }),
 ];
 
 export const BUILTIN_GENRES = [...new Set(BUILTIN_PATTERNS.map((p) => p.genre))];
