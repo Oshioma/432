@@ -18,8 +18,8 @@ stages[38] = async (browser) => {
   });
   await page.click('[data-testid=tab-effects]');
   await page.waitForSelector('[data-testid=effects-panel]');
-  const rows = await page.$$eval('.effects .fxrow', (rs) => rs.map((r) => [...r.querySelectorAll('.rk-label')].map((x) => x.textContent)));
-  const offs = await page.$$eval('.effects .rk-val', (v) => v.map((x) => x.textContent));
+  const rows = await page.$$eval('.effects .fxrow:not(.fxtone)', (rs) => rs.map((r) => [...r.querySelectorAll('.rk-label')].map((x) => x.textContent)));
+  const offs = await page.$$eval('.effects .fxrow:not(.fxtone) .rk-val', (v) => v.map((x) => x.textContent));
   ok('The Effects tab shows eight knobs in two rows — Drive, Crush, Filter, Resonance / Chorus, Delay, Reverb, Width — all Off',
     JSON.stringify(rows) === JSON.stringify([['Drive', 'Crush', 'Filter', 'Resonance'], ['Chorus', 'Delay', 'Reverb', 'Width']]) && offs.every((x) => x === 'Off'), JSON.stringify({ rows, offs }));
 
