@@ -1163,3 +1163,14 @@ Status: done.
   - **Steel & Glass:** Pan Bell, Handpan, Tongue Drum, Glass Bottle, Wine Glass Ping, Brass Bowl, Saw Blade, Pipe Chime, Oil Drum, Spoon on Glass.
   - **Fantasy Bells:** Fairy Bell, Wizard Chime, Crystal Cave, Moon Bell, Dragon Gong, Elven Chime, Snowfall Bells, Clockwork Fairy, Haunted Bell, Portal Chime.
 - Checks: unit tests (unique grooves and names), stage 30 (all 125 modelled bells render cleanly) and stage 31 (all 132 patterns load and play).
+
+## Stage 47 — 20 more synth sounds
+
+Status: done.
+
+- A new category in each Synth track library, placed before Retro:
+  - **Bass · Modern Bass (7):** Neuro Reese, Hoover Bass, Wobble Bass, Bubble Bass, Talking Bass, Supersaw Bass, Drawbar Bass.
+  - **Keys · Synthwave (7):** Neon Arp, Outrun Lead, Poly Brass, Sunset Keys, Chrome Pluck, Tape Poly, Midnight Lead.
+  - **Pad · Cinematic (6):** Trailer Rise, Epic Strings Pad, Tension Drone, Hope Pad, Frozen Pad, Underworld.
+- Every sound plays on the 432 grid. Levels are matched to the existing sounds in each library.
+- Checks: tests/synthSoundNames.test.ts (names unique across every library) and stage 14 (categories and counts; every sound keeps and renders).
