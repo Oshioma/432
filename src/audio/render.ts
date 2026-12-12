@@ -73,9 +73,9 @@ export async function prepareReverse(p: Project, buffers: Map<string, AudioBuffe
 }
 
 /** A track's dry voice for one note (null if its sample isn't loaded). */
-export function trackNoteVoice(t: Track, buffers: Map<string, AudioBuffer>) {
+export function trackNoteVoice(t: Track, buffers: Map<string, AudioBuffer>, bpm = 120) {
   return (ctx: BaseAudioContext, dest: AudioNode, pitch: number, velocity: number, when: number, set: VoiceSet | null = null): Voice | null => {
-    if (t.kind === 'synth' && t.synth) return synthVoice(ctx, dest, t.synth, pitch, velocity, when, set, buffers);
+    if (t.kind === 'synth' && t.synth) return synthVoice(ctx, dest, t.synth, pitch, velocity, when, set, buffers, bpm);
     if (t.kind === 'sampler' && t.sampler?.assetId) {
       const b = buffers.get(t.sampler.assetId);
       return b ? samplerVoice(ctx, dest, t.sampler, b, pitch, velocity, when, set) : null;
@@ -100,7 +100,7 @@ export async function prepareNoteReverses(p: Project, buffers: Map<string, Audio
         const key = noteReverseKey(t, n.pitch, len, n.velocity / 127, sr);
         if (seen.has(key) || seen.size >= 96) continue;
         seen.add(key);
-        jobs.push(renderNoteReverse(key, len, sec, sr, n.pitch, n.velocity / 127, trackNoteVoice(t, buffers)));
+        jobs.push(renderNoteReverse(key, len, sec, sr, n.pitch, n.velocity / 127, trackNoteVoice(t, buffers, p.bpm)));
       }
     }
   }
@@ -118,7 +118,7 @@ export function scheduleEvent(
 ) {
   if (ev.kind === 'note') {
     const dur = beatsToSec(ev.lengthBeats, p.bpm), rel = trackRelease(track);
-    const voice = trackNoteVoice(track, buffers);
+    const voice = trackNoteVoice(track, buffers, p.bpm);
     soundFxVoice(ctx, ch.input, track.soundFx, t, dur + rel, p.bpm, voices,
       (into, set) => voice(ctx, into, ev.pitch, ev.velocity, t, set),
       (rev) => {

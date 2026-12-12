@@ -101,6 +101,193 @@
             34,
             62
           ]
+        },
+        {
+          "name": "Soft Electric Bass",
+          "desc": "real electric bass, played softly with the fingers",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/reg",
+          "pattern": "darkblack_{n}_p_rr1.wav"
+        },
+        {
+          "name": "Round Electric Bass",
+          "desc": "real electric bass, fingered at medium strength: round and full",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/reg",
+          "pattern": "darkblack_{n}_mf_rr1.wav"
+        },
+        {
+          "name": "Staccato Electric Bass",
+          "desc": "real electric bass, short clipped notes",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/stac",
+          "pattern": "darkblack_{n}_stac_rr1.wav"
+        },
+        {
+          "name": "Bridge Pluck Bass",
+          "desc": "real electric bass, plucked by the bridge: bright and twangy",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/btb",
+          "pattern": "darkblack_{n}_btb_rr1.wav"
+        },
+        {
+          "name": "Bright Electric Bass",
+          "desc": "a second real electric bass, round and bright",
+          "lib": "karoryfer",
+          "dir": "Samples/babyblue/reg",
+          "pattern": "babyblue_{n}_f_rr1.wav"
+        },
+        {
+          "name": "Punchy Electric Bass",
+          "desc": "the second bass played hard: more bite",
+          "lib": "karoryfer",
+          "dir": "Samples/babyblue/reg",
+          "pattern": "babyblue_{n}_ff_rr1.wav"
+        },
+        {
+          "name": "Bowed Double Bass",
+          "desc": "real double bass, bowed and held (no vibrato)",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Contrabass/SusNV",
+          "pattern": "BKCtbss_SusNV_{n}_v3_rr1.wav",
+          "loop": true
+        },
+        {
+          "name": "Double Bass Vibrato",
+          "desc": "real double bass, bowed with vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Contrabass/SusVib",
+          "pattern": "BKCtbss_SusVib_{n}_v3_rr1.wav",
+          "loop": true,
+          "vibrato": true
+        },
+        {
+          "name": "Double Bass Short",
+          "desc": "real double bass, short bowed spiccato notes",
+          "lib": "vsco2",
+          "dir": "Strings/Solo Contrabass/Spic",
+          "pattern": "BKCtbss_Spic_{n}_v3_rr1.wav"
+        },
+        {
+          "name": "Low Trombone",
+          "desc": "real tenor trombone, long low held notes",
+          "lib": "vsco2",
+          "dir": "Brass/Tenor Trombone/sus",
+          "pattern": "tenortbn_sus_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            28,
+            58
+          ]
+        },
+        {
+          "name": "Cello Pizzicato",
+          "desc": "real cello section, plucked",
+          "lib": "vsco2",
+          "dir": "Strings/Cello Section/pizzT",
+          "pattern": "pizzT_{n}_v2_RR1.wav",
+          "range": [
+            36,
+            60
+          ]
+        },
+        {
+          "name": "Cello Short",
+          "desc": "real cello section, short bowed notes",
+          "lib": "vsco2",
+          "dir": "Strings/Cello Section/spic",
+          "pattern": "spic_{n}_v2_RR1.wav",
+          "range": [
+            36,
+            60
+          ]
+        },
+        {
+          "name": "Low Cellos",
+          "desc": "real cello section, bowed and held with vibrato",
+          "lib": "vsco2",
+          "dir": "Strings/Cello Section/susvib",
+          "pattern": "susvib_{n}_v3_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            36,
+            60
+          ]
+        },
+        {
+          "name": "Tuba",
+          "desc": "real tuba, held notes",
+          "lib": "vsco2",
+          "dir": "Brass/Tuba/sus",
+          "pattern": "Tuba3_sus_{n}_v1_rr1_Mid.wav",
+          "loop": true,
+          "range": [
+            28,
+            60
+          ]
+        },
+        {
+          "name": "Firm Electric Bass",
+          "desc": "real electric bass, dug in hard with the fingers",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/reg",
+          "pattern": "darkblack_{n}_f_rr1.wav"
+        },
+        {
+          "name": "Vintage Trombone Low",
+          "desc": "real old trombone, low held notes",
+          "lib": "vsco2",
+          "dir": "Brass/OldTrombone/Sustain",
+          "pattern": "Trombone_Sustain_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            34,
+            58
+          ]
+        },
+        {
+          "name": "Warm Electric Bass",
+          "desc": "real electric bass, fingered gently: warm and mellow",
+          "lib": "karoryfer",
+          "dir": "Samples/darkblack/reg",
+          "pattern": "darkblack_{n}_mp_rr1.wav"
+        },
+        {
+          "name": "Bassoon Staccato",
+          "desc": "real bassoon, short notes",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Bassoon/stac",
+          "pattern": "PSBassoon_{n}_v2_rr1.wav",
+          "range": [
+            34,
+            62
+          ]
+        },
+        {
+          "name": "Bassoon Vibrato",
+          "desc": "real bassoon, held with vibrato",
+          "lib": "vsco2",
+          "dir": "Woodwinds/Bassoon/vib",
+          "pattern": "PSBassoon_{n}_v2_1.wav",
+          "loop": true,
+          "vibrato": true,
+          "range": [
+            34,
+            62
+          ]
+        },
+        {
+          "name": "Low French Horn",
+          "desc": "real French horn, low held notes",
+          "lib": "vsco2",
+          "dir": "Brass/F Horn/sus",
+          "pattern": "MOHorn_sus_{n}_v2_1.wav",
+          "loop": true,
+          "range": [
+            34,
+            58
+          ]
         }
       ]
     },

@@ -129,7 +129,7 @@ export function zoneFor(zones: SampleZone[], note: number): SampleZone | undefin
 
 export function synthVoice(
   ctx: BaseAudioContext, dest: AudioNode, p: SynthParams, note: number, velocity: number, when: number,
-  set: VoiceSet | null, buffers?: Map<string, AudioBuffer>,
+  set: VoiceSet | null, buffers?: Map<string, AudioBuffer>, bpm = 120,
 ): Voice {
   const freq = midiToFreq(note, PROJECT_A4);
   const zone = p.sample ? zoneFor(p.sample.zones, note) : undefined;
@@ -139,8 +139,29 @@ export function synthVoice(
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = p.resonance;
-  filter.connect(amp).connect(dest);
   const sources: AudioScheduledSourceNode[] = [];
+  // LFO (restarts with the note): filter → detune of the filter, pitch → detune of every source, volume → a tremolo gain
+  const lfo = p.lfo && p.lfo.depth > 0 ? p.lfo : null;
+  let lfoOut: GainNode | null = null;
+  const pitchTargets: AudioParam[] = [];
+  if (lfo) {
+    const o = ctx.createOscillator();
+    o.type = lfo.wave;
+    o.frequency.value = Math.max(0.01, Math.min(40, lfo.sync ? (lfo.sync * bpm) / 60 : lfo.rate));
+    lfoOut = ctx.createGain();
+    o.connect(lfoOut);
+    o.start(when);
+    sources.push(o);
+  }
+  if (lfo?.target === 'volume' && lfoOut) {
+    const trem = ctx.createGain();
+    trem.gain.value = 1 - lfo.depth / 2; // swings between 1 and 1 − depth
+    lfoOut.gain.value = lfo.depth / 2;
+    lfoOut.connect(trem.gain);
+    filter.connect(trem).connect(amp).connect(dest);
+  } else filter.connect(amp).connect(dest);
+  if (lfo?.target === 'filter' && lfoOut) { lfoOut.gain.value = lfo.depth * 3600; lfoOut.connect(filter.detune); }
+  if (lfo?.target === 'pitch' && lfoOut) lfoOut.gain.value = lfo.depth * 100;
   let sampleEnd = Infinity;
   if (p.sample) {
     // recorded instrument: the zone's sample, shifted from its note to this one (both on the 432 grid)
@@ -152,6 +173,7 @@ export function synthVoice(
       else sampleEnd = when + recorded.duration / src.playbackRate.value;
       const g = ctx.createGain();
       g.gain.value = 0.2 + 0.8 * velocity;
+      pitchTargets.push(src.detune);
       src.connect(g).connect(filter);
       src.start(when);
       sources.push(src);
@@ -177,6 +199,7 @@ export function synthVoice(
     o.type = type;
     o.frequency.value = f;
     o.detune.value = detune;
+    pitchTargets.push(o.detune);
     if (fmDepth) { const k = ctx.createGain(); k.gain.value = f; fmDepth.connect(k).connect(o.frequency); }
     const g = ctx.createGain();
     g.gain.value = level;
@@ -190,6 +213,7 @@ export function synthVoice(
     if (p.wave2 !== 'none') add(p.wave2, freq * Math.pow(2, p.octave2), p.detune2, p.mix2);
     if (p.sub > 0) add('sine', freq / 2, 0, p.sub);
   }
+  if (lfo?.target === 'pitch' && lfoOut) for (const d of pitchTargets) lfoOut.connect(d);
   const peak = p.sample ? p.gain : p.gain * (0.25 + 0.75 * velocity);
   const a = Math.max(0.002, p.attack), d = Math.max(0.01, p.decay);
   adsr(amp.gain, when, a, d, p.sustain, peak);

@@ -647,3 +647,4 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .rk-label { font-size: 12px; font-weight: 600; }
 .rk-val { font-size: 11px; color: var(--faint); }
 .rknob.on .rk-val { color: var(--accent, #e8b04a); }
+.lfobox.on h4 { color: var(--gold2); }

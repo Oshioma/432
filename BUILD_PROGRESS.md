@@ -1174,3 +1174,28 @@ Status: done.
   - **Pad · Cinematic (6):** Trailer Rise, Epic Strings Pad, Tension Drone, Hope Pad, Frozen Pad, Underworld.
 - Every sound plays on the 432 grid. Levels are matched to the existing sounds in each library.
 - Checks: tests/synthSoundNames.test.ts (names unique across every library) and stage 14 (categories and counts; every sound keeps and renders).
+- Later: Modern Bass was removed in Stage 48. It is replaced by the LFO box and 20 more recorded basses.
+
+## Stage 48 — LFO, and 20 more recorded basses
+
+Status: done.
+
+- **LFO** in the synth panel, for every Bass, Keys and Pad sound (built-in, recorded or custom).
+  - **Moves:** Off, Filter (wobble), Pitch (vibrato) or Volume (tremolo).
+  - **Wave:** sine, triangle, square or saw.
+  - **Speed:** in time with the song (1 bar down to 1/32, with triplets), or Free with a Rate knob in Hz.
+  - **Depth** knob.
+  - The LFO is saved with the sound, so Custom slots keep it. Playback and export (`renderProject`) both follow the song's tempo.
+  - Switching it to Filter starts at 1/8 with depth 0.75, which gives a classic wobble bass.
+  - Tape Poly (Keys › Synthwave) uses a gentle pitch LFO.
+- **Modern Bass removed**, at the user's request. The Bass library is back to 90 built-in sounds.
+- **Bass › Recorded: 20 more real instruments**, for 32 in total. All are CC0, retuned to A4 = 432 and multisampled.
+  - Electric bass, from Karoryfer Black and Blue Basses: Soft, Round, Warm, Firm, Staccato, Bright and Punchy Electric Bass, and Bridge Pluck Bass.
+  - Strings, from VSCO 2 CE: Bowed Double Bass, Double Bass Vibrato, Double Bass Short, Cello Pizzicato, Cello Short and Low Cellos.
+  - Brass and winds, from VSCO 2 CE: Tuba, Low Trombone, Vintage Trombone Low, Low French Horn, Bassoon Staccato and Bassoon Vibrato.
+  - Sustaining instruments loop seamlessly.
+- **Checks:**
+  - Unit tests: at least 4 zones and gaps of 7 semitones or less in every recorded sound.
+  - Stage 16: all 32 recorded basses play their 432 notes within ±10 ¢ in the export.
+  - Stage 14: the Bass categories and counts.
+  - Stage 39 (new): Filter on the LFO box makes the bass wobble every eighth note, at 0.25 s at 120 BPM and 0.5 s at 60 BPM. A volume LFO pulses at its free rate. The box switches on, off and between speeds.

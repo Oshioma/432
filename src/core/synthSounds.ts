@@ -112,15 +112,6 @@ const BASS: [string, SynthSound[]][] = [
     B('Disco Octave', 'octave disco bass', { wave2: 'sawtooth', octave2: 1, mix2: 0.4, cutoff: 900, filterEnv: 1400 }),
     B('Nu Groove', 'rounded groove bass', { wave: 'sine', wave2: 'square', mix2: 0.35, sub: 0.3, cutoff: 700, filterEnv: 800, resonance: 2 }),
   ]],
-  ['Modern Bass', [
-    B('Neuro Reese', 'two saws detuned apart: the moving drum-and-bass bass', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 28, mix2: 0.5, sub: 0.4, cutoff: 700, resonance: 3, filterEnv: 500, sustain: 1 }),
-    B('Hoover Bass', 'the rave hoover: thick, detuned and hollow', { wave: 'sawtooth', wave2: 'square', detune2: 35, octave2: -1, mix2: 0.6, sub: 0.3, cutoff: 1400, resonance: 2, filterEnv: 800, sustain: 1 }),
-    B('Wobble Bass', 'resonant dubstep-style bass with a vocal edge', { wave: 'sawtooth', wave2: 'square', detune2: 10, mix2: 0.5, sub: 0.6, cutoff: 450, resonance: 12, filterEnv: 1600, decay: 0.35, sustain: 0.6, gain: 0.48 }),
-    B('Bubble Bass', 'round, plucky and bouncing', { wave: 'square', wave2: 'sine', mix2: 0.5, sub: 0.5, cutoff: 300, resonance: 9, filterEnv: 2200, decay: 0.15, sustain: 0.2 }),
-    B('Talking Bass', 'vowel-like resonant bass for funk lines', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 6, mix2: 0.4, cutoff: 600, resonance: 10, filterEnv: 1200, decay: 0.45, sustain: 0.5, gain: 0.5 }),
-    B('Supersaw Bass', 'wide stacked saws an octave down: big-room drops', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 22, octave2: 1, mix2: 0.45, sub: 0.5, cutoff: 1800, resonance: 1, filterEnv: 1200, sustain: 0.9 }),
-    B('Drawbar Bass', 'drawbar-style organ pedal bass', { wave: 'sine', wave2: 'sine', octave2: 1, mix2: 0.45, sub: 0.6, attack: 0.004, decay: 0.1, sustain: 1, release: 0.05, cutoff: 3000, resonance: 0.5, filterEnv: 0 }),
-  ]],
   ['Retro', [
     B('Chip Bass', '8-bit console bass', { wave: 'square', wave2: 'none', sub: 0, cutoff: 8000, resonance: 0.5, filterEnv: 0, sustain: 0.8 }),
     B('Triangle Chip', 'console triangle bass', { wave: 'triangle', wave2: 'none', sub: 0, cutoff: 8000, filterEnv: 0, sustain: 1, release: 0.03 }),
@@ -237,7 +228,7 @@ const KEYS: [string, SynthSound[]][] = [
     K('Poly Brass', 'classic analog brass stab', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 9, mix2: 0.5, attack: 0.04, decay: 0.4, sustain: 0.7, release: 0.25, cutoff: 900, resonance: 1.5, filterEnv: 2600 }),
     K('Sunset Keys', 'warm chorused poly keys', { wave: 'sawtooth', wave2: 'triangle', detune2: 12, mix2: 0.5, decay: 0.8, sustain: 0.5, release: 0.6, cutoff: 1600, resonance: 1, filterEnv: 1200 }),
     K('Chrome Pluck', 'glassy digital pluck', { wave: 'square', wave2: 'sine', octave2: 2, mix2: 0.3, decay: 0.25, sustain: 0, release: 0.3, cutoff: 5000, filterEnv: 2000, fm: { ratio: 2, index: 1.2, sustainIndex: 0.1, decay: 0.3 } }),
-    K('Tape Poly', 'slightly wobbly, softened poly synth', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 18, mix2: 0.45, attack: 0.01, decay: 0.6, sustain: 0.6, release: 0.5, cutoff: 1300, resonance: 0.8, filterEnv: 600 }),
+    K('Tape Poly', 'slightly wobbly, softened poly synth (gentle tape vibrato)', { wave: 'sawtooth', wave2: 'sawtooth', detune2: 18, mix2: 0.45, attack: 0.01, decay: 0.6, sustain: 0.6, release: 0.5, cutoff: 1300, resonance: 0.8, filterEnv: 600, lfo: { target: 'pitch', wave: 'sine', rate: 4.5, depth: 0.12 } }),
     K('Midnight Lead', 'mellow square lead with a long glide-like release', { wave: 'square', wave2: 'triangle', detune2: 5, octave2: 1, mix2: 0.25, attack: 0.03, sustain: 0.85, release: 0.5, cutoff: 2200, resonance: 2, filterEnv: 600 }),
   ]],
   ['Retro', [

@@ -18,6 +18,10 @@ export interface SynthParams {
   resonance: number;
   filterEnv: number; // Hz added at attack peak
   gain: number;
+  /** optional LFO: a slow oscillator that moves the filter (wobble), the pitch (vibrato) or the volume (tremolo).
+   * It restarts with every note. `sync` (cycles per beat, e.g. 2 = eighth notes) follows the song's tempo; without it
+   * `rate` is in Hz. `depth` 0..1: filter ±3 octaves, pitch ±1 semitone, volume down to silence at the bottom. */
+  lfo?: SynthLfo;
   /** optional FM (electric-piano style): a sine modulator at ratio × note frequency, index decaying to sustainIndex */
   fm?: { ratio: number; index: number; sustainIndex: number; decay: number };
   /** which sound library the track browses (Bass, Keys, Pad or Bells); set when a sound is chosen from one */
@@ -37,6 +41,10 @@ export interface SynthParams {
  * `strike`: how much of the hit itself (filtered noise) you hear; `bright`: how much harder playing lifts the highs;
  * `bend`: the whole bell glides by this many cents over `time` (Chinese opera gongs rise or fall after the hit).
  */
+export interface SynthLfo { target: 'filter' | 'pitch' | 'volume'; wave: OscillatorType; rate: number; sync?: number; depth: number }
+/** LFO speeds that follow the tempo: cycles per beat */
+export const LFO_SYNCS: [label: string, perBeat: number][] = [['1 bar', 0.25], ['1/2', 0.5], ['1/4', 1], ['1/4 T', 1.5], ['1/8', 2], ['1/8 T', 3], ['1/16', 4], ['1/16 T', 6], ['1/32', 8]];
+
 export interface BellModes {
   partials: [ratio: number, level: number, ring: number, beat?: number, bloom?: number][];
   strike?: number;

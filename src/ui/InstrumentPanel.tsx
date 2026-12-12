@@ -13,7 +13,7 @@ import { getEngine } from '../audio/engine';
 import { ensureSynthAudio } from '../audio/recordedLoader';
 import { noteName, CENTS_440_TO_432 } from '../core/tuning';
 import { trackStatus } from '../core/tuningStatus';
-import type { PitchEstimate, SamplerParams, SynthParams, Track } from '../core/types';
+import { LFO_SYNCS, type PitchEstimate, type SamplerParams, type SynthLfo, type SynthParams, type Track } from '../core/types';
 import { FilePick, Knob, StatusChip, fmtCents } from './common';
 import { TrackFxPanel } from './PadFxPanel';
 import { activeFx } from '../core/padFx';
@@ -44,6 +44,7 @@ function SynthPanel({ t }: { t: Track }) {
         <Knob label="Reso" min={0.0001} max={15} step={0.1} value={s.resonance} onChange={(v) => upd((p) => { p.resonance = v; }, 'res')} />
         <Knob label="Env amt" min={0} max={8000} step={10} value={s.filterEnv} fmt={(v) => `${Math.round(v)} Hz`} onChange={(v) => upd((p) => { p.filterEnv = v; }, 'fenv')} />
       </div>
+      <LfoBox s={s} upd={upd} />
       <div className="box">
         <h4>Amp envelope</h4>
         <Knob label="Attack" min={0.001} max={3} step={0.001} value={s.attack} fmt={(v) => `${v.toFixed(3)} s`} onChange={(v) => upd((p) => { p.attack = v; }, 'a')} />
@@ -54,6 +55,34 @@ function SynthPanel({ t }: { t: Track }) {
       </div>
       <SynthSounds t={t} />
     </>
+  );
+}
+
+/** LFO: a slow oscillator that moves the filter (wobble), the pitch (vibrato) or the volume (tremolo), in time with
+ * the song (1/8, 1/4 T…) or at a free speed in Hz. Off unless a target is chosen. */
+const LFO_DEFAULT: SynthLfo = { target: 'filter', wave: 'sine', rate: 4, sync: 2, depth: 0.75 };
+function LfoBox({ s, upd }: { s: SynthParams; upd: (fn: (p: SynthParams) => void, key: string) => void }) {
+  const l = s.lfo;
+  const on = !!l && l.depth > 0;
+  const set = (fn: (x: SynthLfo) => void, key: string) => upd((p) => { const x = { ...LFO_DEFAULT, ...p.lfo }; fn(x); p.lfo = x; }, key);
+  const speed = l?.sync ? `s${l.sync}` : 'free';
+  return (
+    <div className={`box lfobox ${on ? 'on' : ''}`} data-testid="lfo-box">
+      <h4>LFO</h4>
+      <label className="row small">Moves <select data-testid="lfo-target" value={on ? l!.target : 'off'}
+        onChange={(e) => { const v = e.target.value; if (v === 'off') upd((p) => { if (p.lfo) p.lfo = { ...p.lfo, depth: 0 }; }, 'lfo-t'); else set((x) => { x.target = v as SynthLfo['target']; if (!x.depth) x.depth = 0.5; }, 'lfo-t'); }}>
+        <option value="off">Off</option><option value="filter">Filter (wobble)</option><option value="pitch">Pitch (vibrato)</option><option value="volume">Volume (tremolo)</option>
+      </select></label>
+      {on && <>
+        <label className="row small">Wave <select data-testid="lfo-wave" value={l!.wave} onChange={(e) => set((x) => { x.wave = e.target.value as OscillatorType; }, 'lfo-w')}>
+          {(['sine', 'triangle', 'square', 'sawtooth'] as OscillatorType[]).map((w) => <option key={w}>{w}</option>)}</select></label>
+        <label className="row small">Speed <select data-testid="lfo-sync" value={speed}
+          onChange={(e) => { const v = e.target.value; set((x) => { x.sync = v === 'free' ? undefined : parseFloat(v.slice(1)); }, 'lfo-s'); }}>
+          {LFO_SYNCS.map(([lab, n]) => <option key={lab} value={`s${n}`}>{lab} (in time)</option>)}<option value="free">Free (Hz)</option></select></label>
+        {!l!.sync && <Knob label="Rate" min={0.1} max={20} step={0.1} value={l!.rate} fmt={(v) => `${v.toFixed(1)} Hz`} onChange={(v) => set((x) => { x.rate = v; }, 'lfo-r')} testid="lfo-rate" />}
+        <Knob label="Depth" min={0} max={1} value={l!.depth} fmt={(v) => `${Math.round(v * 100)}%`} onChange={(v) => set((x) => { x.depth = v; }, 'lfo-d')} testid="lfo-depth" />
+      </>}
+    </div>
   );
 }
 

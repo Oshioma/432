@@ -1138,6 +1138,1914 @@ export const RECORDED_KEYS: Record<string, RecordedInstrument[]> = {
           "loopEnd": 3.88
         }
       ]
+    },
+    {
+      "name": "Soft Electric Bass",
+      "desc": "real electric bass, played softly with the fingers",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-28.flac",
+          "id": "75d34400f67232fc093cdf6988c94b018eea1a225ba682aae98921c085f669a3",
+          "source": "darkblack_e2_p_rr1.wav",
+          "measuredHz": 40.454,
+          "fromHz": 41.216
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-30.flac",
+          "id": "90e125c5899651e1286b0b6dcdb940a1d6ed8bda2d04854d694b047da5857faa",
+          "source": "darkblack_gb2_p_rr1.wav",
+          "measuredHz": 45.408,
+          "fromHz": 46.216
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-32.flac",
+          "id": "862e11e87be960aa4caa0a40c9a366c44f16afa509da93c195aa69007efd986c",
+          "source": "darkblack_ab2_p_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 51.757
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-34.flac",
+          "id": "c4cc0280c9e3499c29a83bb7d1867ba274f9d13123d2981b63a8ea013de5fc3b",
+          "source": "darkblack_bb2_p_rr1.wav",
+          "measuredHz": 57.211,
+          "fromHz": 58.319
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-36.flac",
+          "id": "1a4886f0593f7541fdcc83f4e4564ec22b5a51cb32bb51bdbd840c71f6847ca9",
+          "source": "darkblack_c3_p_rr1.wav",
+          "measuredHz": 64.217,
+          "fromHz": 65.357
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-38.flac",
+          "id": "630330f8c403a0805ab7113f922e135d908f1cc9058211774b38a888d1eaab7e",
+          "source": "darkblack_d3_p_rr1.wav",
+          "measuredHz": 72.08,
+          "fromHz": 73.259
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-40.flac",
+          "id": "42aa84357fd1e9d43957ad37187695024bf4a818ca679f53ba57aabdc88ada45",
+          "source": "darkblack_e3_p_rr1.wav",
+          "measuredHz": 80.908,
+          "fromHz": 82.281
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-42.flac",
+          "id": "d4c8b0c0e86ced5a5bda32c0c584bea3682d215271e35ba8b98af109a3b6dca2",
+          "source": "darkblack_gb3_p_rr1.wav",
+          "measuredHz": 90.818,
+          "fromHz": 92.134
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-44.flac",
+          "id": "9d95ebedf4405dc7f89750485ba804f3e2155e4ef82aebd17b42f7256ceea8a3",
+          "source": "darkblack_ab3_p_rr1.wav",
+          "measuredHz": 101.938,
+          "fromHz": 103.709
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-46.flac",
+          "id": "88ee7e83bab2c0b5fd4340df88564b9afd3140ce044720effd98fd31592a7809",
+          "source": "darkblack_bb3_p_rr1.wav",
+          "measuredHz": 114.422,
+          "fromHz": 116.329
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-48.flac",
+          "id": "8f69257830ffb0012d9ea207b4a2947970ddd2449e3e6c0e02af4c2125b747a8",
+          "source": "darkblack_c4_p_rr1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.527
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-50.flac",
+          "id": "2e673f374c421404f5abe4d7cbaa0b9412e22af39abdd2d0130073106ad538d2",
+          "source": "darkblack_d4_p_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.277
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-52.flac",
+          "id": "2b57ae7b9e18a331a4ea828ac740d27bced7c2d9f5ed1091d25374900cf023f0",
+          "source": "darkblack_e4_p_rr1.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.149
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-soft-electric-bass-54.flac",
+          "id": "974d7820e5bc202f6f0cfef2d3ab72a477efade8aabde30ec932134d5eedad6d",
+          "source": "darkblack_gb4_p_rr1.wav",
+          "measuredHz": 181.634,
+          "fromHz": 183.868
+        }
+      ]
+    },
+    {
+      "name": "Round Electric Bass",
+      "desc": "real electric bass, fingered at medium strength: round and full",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-28.flac",
+          "id": "118b48c0efb4a356fa1230209c080e304417366e1fde458c173f81bda9895bda",
+          "source": "darkblack_e2_mf_rr1.wav",
+          "measuredHz": 40.455,
+          "fromHz": 41.244
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-30.flac",
+          "id": "068e4fb42147b0ba6b103b8cf8c4015487a82f993dbc682fe46194d62f326df2",
+          "source": "darkblack_gb2_mf_rr1.wav",
+          "measuredHz": 45.409,
+          "fromHz": 46.361
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-32.flac",
+          "id": "afd86d77f4f10cf7653717c16ed8ba7754b7be52bd57f1b517a35c18cfb9c6aa",
+          "source": "darkblack_ab2_mf_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 51.841
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-34.flac",
+          "id": "a29731d0e1c95525fd4f4ebe0dba27f3878e1fcdeb6af5861320dd95172cb55c",
+          "source": "darkblack_bb2_mf_rr1.wav",
+          "measuredHz": 57.212,
+          "fromHz": 58.356
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-36.flac",
+          "id": "bfdfb76e949561aee6aac03e5342eaabb78f3f9902414a51239716839bd0e1e0",
+          "source": "darkblack_c3_mf_rr1.wav",
+          "measuredHz": 64.218,
+          "fromHz": 65.351
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-38.flac",
+          "id": "57f5b5b854abb84c22a06c902ccecbfd611e9e40c5fc3606428ad48b47f1d97f",
+          "source": "darkblack_d3_mf_rr1.wav",
+          "measuredHz": 72.082,
+          "fromHz": 73.295
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-40.flac",
+          "id": "14cc2156b879717d6482791fd8e8312546b800728d8f50278ccacc21835c27ba",
+          "source": "darkblack_e3_mf_rr1.wav",
+          "measuredHz": 80.909,
+          "fromHz": 82.429
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-42.flac",
+          "id": "1bbcfc734bcb0b40c708789c2d2baf1124488b4ded5e8335f17458a20384101e",
+          "source": "darkblack_gb3_mf_rr1.wav",
+          "measuredHz": 90.817,
+          "fromHz": 92.204
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-44.flac",
+          "id": "7ee378d9e172651b9f22a7cfde8a8715aad0fbbb21aa51a6874dae0fbe567a90",
+          "source": "darkblack_ab3_mf_rr1.wav",
+          "measuredHz": 101.94,
+          "fromHz": 103.945
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-46.flac",
+          "id": "88777d5b3d82042c435e976a3b1d6038dcc7df94845026925769fc21f15233e3",
+          "source": "darkblack_bb3_mf_rr1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.495
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-48.flac",
+          "id": "ecf2aa9060034b6a175e5dbda6be4f0bcee46816c2b191b2b86d861719d2f20b",
+          "source": "darkblack_c4_mf_rr1.wav",
+          "measuredHz": 128.435,
+          "fromHz": 130.494
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-50.flac",
+          "id": "b079d2d95c863064a4fba53d36946babb7ad5e38fcaa89c96e5d4c9d3ce65697",
+          "source": "darkblack_d4_mf_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.269
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-52.flac",
+          "id": "fa08ae4cfbff1b3630dfa24517d99954f01a48f6b97a75c56733f034e2887985",
+          "source": "darkblack_e4_mf_rr1.wav",
+          "measuredHz": 161.817,
+          "fromHz": 164.075
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-round-electric-bass-54.flac",
+          "id": "e885470eb6d5666927c289ffa9049fc524d12b9a807c1a712126137b10ca486a",
+          "source": "darkblack_gb4_mf_rr1.wav",
+          "measuredHz": 181.636,
+          "fromHz": 184.038
+        }
+      ]
+    },
+    {
+      "name": "Staccato Electric Bass",
+      "desc": "real electric bass, short clipped notes",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-28.flac",
+          "id": "45e9a673e43e382b45499cc37b68b1f2827a85cf2e12ee85853840cf1093b238",
+          "source": "darkblack_e2_stac_rr1.wav",
+          "measuredHz": 40.44,
+          "fromHz": 41.328
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-30.flac",
+          "id": "4dcf626dc905131c074f7020c6c58b09c788bd0c1d2e443d5444cebeeb13dcac",
+          "source": "darkblack_gb2_stac_rr1.wav",
+          "measuredHz": 45.502,
+          "fromHz": 45.664
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-32.flac",
+          "id": "8a711cb6e762423b60e08f2ec6d88d9732023d530412613a655eed467bdfaf2d",
+          "source": "darkblack_ab2_stac_rr1.wav",
+          "measuredHz": 50.975,
+          "fromHz": 51.48
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-34.flac",
+          "id": "55f2ab14612666ef3ebf5cc0a73bae8dbd75542f348f7e08e268be71d010679c",
+          "source": "darkblack_bb2_stac_rr1.wav",
+          "measuredHz": 172.445,
+          "fromHz": 58.818
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-36.flac",
+          "id": "f9c7dbfbb6a3cc1bc72b6eaa171ff385b0f61405c1a30a44fdc127f54a894638",
+          "source": "darkblack_c3_stac_rr1.wav",
+          "measuredHz": 64.199,
+          "fromHz": 65.645
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-38.flac",
+          "id": "a8efb3e654d9a851d62037c79174d4c632dbfd64f3b4109bbedfa007b3c43024",
+          "source": "darkblack_d3_stac_rr1.wav",
+          "measuredHz": 72.109,
+          "fromHz": 72.491
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-40.flac",
+          "id": "dc22af859a0235ba2d80e4bbd06244cbfc72393244c465f3311d789f5c36abe2",
+          "source": "darkblack_e3_stac_rr1.wav",
+          "measuredHz": 80.93,
+          "fromHz": 81.78
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-42.flac",
+          "id": "032702553c1b03c7c93a634fd10168677245d1a83f207f06bd4958b716933393",
+          "source": "darkblack_gb3_stac_rr1.wav",
+          "measuredHz": 90.803,
+          "fromHz": 92.024
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-44.flac",
+          "id": "fd43a19f14d409a141ad97b645f3d5bd84529c272d209e61ccf3870243700cd9",
+          "source": "darkblack_ab3_stac_rr1.wav",
+          "measuredHz": 101.883,
+          "fromHz": 103.606
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-46.flac",
+          "id": "6dbba0a222abb9f4d60ed8ba31cdd9c16395bd703ab00d8118409be5f4d75d0a",
+          "source": "darkblack_bb3_stac_rr1.wav",
+          "measuredHz": 114.45,
+          "fromHz": 115.56
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-48.flac",
+          "id": "3f2b607d3778f9acbc097a6b1e4fcd69d4db2ad26542cfeb583ec4f64bdb01f4",
+          "source": "darkblack_c4_stac_rr1.wav",
+          "measuredHz": 128.421,
+          "fromHz": 129.292
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-50.flac",
+          "id": "a8846d0f3207cbd99bb9598d0d743d4b465542a3d5181e675b2482decd320115",
+          "source": "darkblack_d4_stac_rr1.wav",
+          "measuredHz": 144.187,
+          "fromHz": 145.837
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-52.flac",
+          "id": "c68d8ed457c54c475557d67dc48c642efe8a9533795d3fa8171d456094ed5ad4",
+          "source": "darkblack_e4_stac_rr1.wav",
+          "measuredHz": 160.685,
+          "fromHz": 162.898
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-staccato-electric-bass-54.flac",
+          "id": "9b614b593e2851d2f8bd5d17999a01d0d4eaf2fcc4e2442723bf28848ced8327",
+          "source": "darkblack_gb4_stac_rr1.wav",
+          "measuredHz": 181.701,
+          "fromHz": 183.043
+        }
+      ]
+    },
+    {
+      "name": "Bridge Pluck Bass",
+      "desc": "real electric bass, plucked by the bridge: bright and twangy",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-28.flac",
+          "id": "ce95574242ef74127a6d037db740478dbb67c4c0ee345c7ed4b66786a0eb2e5b",
+          "source": "darkblack_e2_btb_rr1.wav",
+          "measuredHz": 40.454,
+          "fromHz": 41.153
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-30.flac",
+          "id": "8d5bbac9101881cea490437d66ba4819716ac8de0157ef8108c26de440b81a96",
+          "source": "darkblack_gb2_btb_rr1.wav",
+          "measuredHz": 45.409,
+          "fromHz": 46.249
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-32.flac",
+          "id": "ce8b4747730658b10ca852810eb83e241dcbd0dfc58bd7548913dbfbfacfbc9b",
+          "source": "darkblack_ab2_btb_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 51.848
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-34.flac",
+          "id": "f2945d00012526b730b56579b464bab1d3698c053d3a4a6bbfbbe43b662c147e",
+          "source": "darkblack_bb2_btb_rr1.wav",
+          "measuredHz": 57.211,
+          "fromHz": 58.197
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-36.flac",
+          "id": "893dbe56ed923de1c2bdb547cad633f248bb1b640cd62481f51dd8aed5c429e4",
+          "source": "darkblack_c3_btb_rr1.wav",
+          "measuredHz": 64.217,
+          "fromHz": 65.245
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-38.flac",
+          "id": "eddcff4549311680fddfea34195f7b27825d89b2fcf1a776601da83a3c66b5f3",
+          "source": "darkblack_d3_btb_rr1.wav",
+          "measuredHz": 72.081,
+          "fromHz": 73.276
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-40.flac",
+          "id": "a30f08769b9eae077717545fb7301037065caff51d69a39da264dc69d234d31e",
+          "source": "darkblack_e3_btb_rr1.wav",
+          "measuredHz": 40.418,
+          "fromHz": 82.123
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-42.flac",
+          "id": "e597564fe22586da52270048a46a2f1001f3136b3873abbb7d5c8a9eb802467b",
+          "source": "darkblack_gb3_btb_rr1.wav",
+          "measuredHz": 90.816,
+          "fromHz": 92.213
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-44.flac",
+          "id": "1f1c630092aff567876b885aec3bab98841d005290ff263a0784460975d0c4f0",
+          "source": "darkblack_ab3_btb_rr1.wav",
+          "measuredHz": 101.939,
+          "fromHz": 103.518
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-46.flac",
+          "id": "a567e22a9c1f049bea67f79875382ce7cef4e64afaeb35b6a4e2cb03f59443ac",
+          "source": "darkblack_bb3_btb_rr1.wav",
+          "measuredHz": 114.422,
+          "fromHz": 116.237
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-48.flac",
+          "id": "d70b748bdb1c3e13f548d5bb49a28c67b18940dd80196077f0f3d1eb21721e50",
+          "source": "darkblack_c4_btb_rr1.wav",
+          "measuredHz": 128.433,
+          "fromHz": 130.547
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-50.flac",
+          "id": "60225689e84bea1f47f207244becb2edd86e6a6cf1007299e8fd7d8be12cff2a",
+          "source": "darkblack_d4_btb_rr1.wav",
+          "measuredHz": 72.002,
+          "fromHz": 146.005
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-52.flac",
+          "id": "9431c7e781c94881e8593d0c9634029ee45ccbbcf95fb4e4c3215bf04efdd13a",
+          "source": "darkblack_e4_btb_rr1.wav",
+          "measuredHz": 80.755,
+          "fromHz": 163.706
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-bridge-pluck-bass-54.flac",
+          "id": "726c95a9657a30f95d7afaafe2922feec0608e4179ca3b57ff8337e4f6e7cd77",
+          "source": "darkblack_gb4_btb_rr1.wav",
+          "measuredHz": 90.721,
+          "fromHz": 183.517
+        }
+      ]
+    },
+    {
+      "name": "Bright Electric Bass",
+      "desc": "a second real electric bass, round and bright",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-28.flac",
+          "id": "08292fab2a646b6b4d103be1325329face39bfe48bc1460e3dc00b8867508ff3",
+          "source": "babyblue_e2_f_rr1.wav",
+          "measuredHz": 40.455,
+          "fromHz": 41.339
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-30.flac",
+          "id": "5d5166af5606398f3d07c6abebc0d6103273037db293f0c1b3dea7efe8e581da",
+          "source": "babyblue_gb2_f_rr1.wav",
+          "measuredHz": 45.409,
+          "fromHz": 46.439
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-32.flac",
+          "id": "88df8acf3f9b5787216eb24adb12077f8a23000e9d1c348b7bf4b7b0d9ee920d",
+          "source": "babyblue_ab2_f_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 51.974
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-34.flac",
+          "id": "9a500b6420883d846a6773491f7eccb0f7dd0f9eaa12a9f58002bb0c4f42b749",
+          "source": "babyblue_bb2_f_rr1.wav",
+          "measuredHz": 57.212,
+          "fromHz": 58.243
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-36.flac",
+          "id": "8cef03b6b4e9ca4cd8f4681187dca5bf56a9aec4ff3f099c2a805504a2045ed3",
+          "source": "babyblue_c3_f_rr1.wav",
+          "measuredHz": 64.217,
+          "fromHz": 65.25
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-38.flac",
+          "id": "20b9be4c8d8d5299f772c9f068f1c22468ec24c5a4be1e59aeecda3c7dfcc29c",
+          "source": "babyblue_d3_f_rr1.wav",
+          "measuredHz": 72.081,
+          "fromHz": 73.36
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-40.flac",
+          "id": "02ec43a381039a5b1547aea3317dc64b310ea270f1745ecd7ccc427b333c9f4c",
+          "source": "babyblue_e3_f_rr1.wav",
+          "measuredHz": 80.908,
+          "fromHz": 82.09
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-42.flac",
+          "id": "d90049961598441bb7e4779d36cda19acca1afc2203c6a81ad457e7c49a63539",
+          "source": "babyblue_gb3_f_rr1.wav",
+          "measuredHz": 90.817,
+          "fromHz": 92.542
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-44.flac",
+          "id": "6f4d9bcfa54bb50b5782101b54ed49ea70d2a8e862a3a5bcdb4d3984d2e5c264",
+          "source": "babyblue_ab3_f_rr1.wav",
+          "measuredHz": 101.937,
+          "fromHz": 103.668
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-46.flac",
+          "id": "6b10a8d649e86a762daa4bbb05f570f0f4ac11c608f2416a3f1ffc85458e2608",
+          "source": "babyblue_bb3_f_rr1.wav",
+          "measuredHz": 114.421,
+          "fromHz": 116.018
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-48.flac",
+          "id": "bce910bceb3a18e62e0f44303be67fade183da672a91e19e786fdf6d387394f4",
+          "source": "babyblue_c4_f_rr1.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.481
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-50.flac",
+          "id": "1b4e5e757aaebb5cac4d046b3dbcf68846b154d44e7e160a4e0f380b342f26f7",
+          "source": "babyblue_d4_f_rr1.wav",
+          "measuredHz": 144.163,
+          "fromHz": 145.954
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-52.flac",
+          "id": "8c2969347b1d1fd6b0e851e6bcf6f6a8b57776a66a6fd39b06f6b952dd49813d",
+          "source": "babyblue_e4_f_rr1.wav",
+          "measuredHz": 161.817,
+          "fromHz": 163.324
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-bright-electric-bass-54.flac",
+          "id": "c2fbca9464fc6b593ec1514ede03db1d23a4f329c836b67d4eabd17644356698",
+          "source": "babyblue_gb4_f_rr1.wav",
+          "measuredHz": 181.635,
+          "fromHz": 183.093
+        }
+      ]
+    },
+    {
+      "name": "Punchy Electric Bass",
+      "desc": "the second bass played hard: more bite",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-28.flac",
+          "id": "4dbe7688147afc463753a42c888c0abf9eb4b72a17f0060115b56dad5eacf375",
+          "source": "babyblue_e2_ff_rr1.wav",
+          "measuredHz": 40.455,
+          "fromHz": 41.313
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-30.flac",
+          "id": "65b09bd9303c7a5753019b2805cbc202a3791cc8481dfc94c03fe00b8796dc93",
+          "source": "babyblue_gb2_ff_rr1.wav",
+          "measuredHz": 45.408,
+          "fromHz": 46.492
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-32.flac",
+          "id": "40509ca3487c4a74103a3bfd4a601472ebe6c2e6267dbb5873037da025fbf1fd",
+          "source": "babyblue_ab2_ff_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 52.034
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-34.flac",
+          "id": "bace7f7e0a7e46ec55166396168cb771a8736642b0616567955dba39e4bfee16",
+          "source": "babyblue_bb2_ff_rr1.wav",
+          "measuredHz": 57.211,
+          "fromHz": 58.339
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-36.flac",
+          "id": "1372308a9dcd5053ff2c4d92272404c723f8488668a7588391c4e11c9085988d",
+          "source": "babyblue_c3_ff_rr1.wav",
+          "measuredHz": 64.218,
+          "fromHz": 65.22
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-38.flac",
+          "id": "874aaaa397ab60dbeca270cb95f6d819b27550bbea445672064eaed9fd6b1095",
+          "source": "babyblue_d3_ff_rr1.wav",
+          "measuredHz": 72.081,
+          "fromHz": 73.331
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-40.flac",
+          "id": "77f7c07b26186443cd282c9923a793c891f42b9709c0f2f9fd4517d6f695c48a",
+          "source": "babyblue_e3_ff_rr1.wav",
+          "measuredHz": 80.91,
+          "fromHz": 82.267
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-42.flac",
+          "id": "4ef0227fbf23b8fe449f0f82d5e66bc2e707dd7a7725c27f680d4b09095d1242",
+          "source": "babyblue_gb3_ff_rr1.wav",
+          "measuredHz": 90.819,
+          "fromHz": 92.619
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-44.flac",
+          "id": "bd49108cb10b2ad50a634c13bff0d568b0d3268a752655656b8a8e951b18cf18",
+          "source": "babyblue_ab3_ff_rr1.wav",
+          "measuredHz": 101.94,
+          "fromHz": 103.608
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-46.flac",
+          "id": "7fd0c0bd9552f2558a8963b5ce46d5ced7e9ff802a1626a6ad1d5fa0c99302cb",
+          "source": "babyblue_bb3_ff_rr1.wav",
+          "measuredHz": 114.424,
+          "fromHz": 116.299
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-48.flac",
+          "id": "c925a1ccc0c3d50ea8ef942318568225cec2e817af26b40e969348cbf6505b1f",
+          "source": "babyblue_c4_ff_rr1.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.466
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-50.flac",
+          "id": "5e118550fcf3d806730cefb4c9568a29858860ee95a8525b799fd6f9f485f751",
+          "source": "babyblue_d4_ff_rr1.wav",
+          "measuredHz": 144.163,
+          "fromHz": 145.98
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-52.flac",
+          "id": "f39517a005a9a58eb2dd922aae38ae5aafeae8481a947a43a34947f2ec51a0b9",
+          "source": "babyblue_e4_ff_rr1.wav",
+          "measuredHz": 161.817,
+          "fromHz": 163.724
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-punchy-electric-bass-54.flac",
+          "id": "b8cecbb02e18f5bc03e8edbaab42d8300221fcb31481af155b9dacf6e86396f9",
+          "source": "babyblue_gb4_ff_rr1.wav",
+          "measuredHz": 181.634,
+          "fromHz": 182.725
+        }
+      ]
+    },
+    {
+      "name": "Bowed Double Bass",
+      "desc": "real double bass, bowed and held (no vibrato)",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-28.flac",
+          "id": "29aea6f99c39510a655b1d7f59079aa8be78c72512014a95efa9f20d2dc471fb",
+          "source": "BKCtbss_SusNV_E0_v3_rr1.wav",
+          "measuredHz": 40.454,
+          "fromHz": 41.196,
+          "loopStart": 2.841791,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-30.flac",
+          "id": "bf3710bbd0d298f248388345dc52ecbd9f730e3389aef5b86af3d3e9baa25d31",
+          "source": "BKCtbss_SusNV_F#0_v3_rr1.wav",
+          "measuredHz": 45.41,
+          "fromHz": 46.282,
+          "loopStart": 2.933039,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-34.flac",
+          "id": "17abfd237b7e07f3bac4b05ef88dee8d55b070c908b1b3712d240a96c23a04d7",
+          "source": "BKCtbss_SusNV_A#0_v3_rr1.wav",
+          "measuredHz": 57.212,
+          "fromHz": 58.284,
+          "loopStart": 2.84873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-36.flac",
+          "id": "bdfaa2faa8866a72160e9a2284e8f306b0ef8738a2638fa365c4cfc7ae8b4bbf",
+          "source": "BKCtbss_SusNV_C1_v3_rr1.wav",
+          "measuredHz": 64.218,
+          "fromHz": 65.389,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-38.flac",
+          "id": "8e491e6a967ea1a73525fddade2ea7d8c778c523bc4ce1faed272c9efba91b15",
+          "source": "BKCtbss_SusNV_D1_v3_rr1.wav",
+          "measuredHz": 72.082,
+          "fromHz": 73.395,
+          "loopStart": 2.936621,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-40.flac",
+          "id": "8837f3596a5687c358a5ca9776421df681d97105b459a54be520c6a476b0fcb1",
+          "source": "BKCtbss_SusNV_E1_v3_rr1.wav",
+          "measuredHz": 80.908,
+          "fromHz": 82.368,
+          "loopStart": 3.051905,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-42.flac",
+          "id": "950ebbbb046a8d8db00349ad299c0952b569952a632aff1017d294f2c86bf383",
+          "source": "BKCtbss_SusNV_F#1_v3_rr1.wav",
+          "measuredHz": 90.816,
+          "fromHz": 92.446,
+          "loopStart": 2.933039,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-44.flac",
+          "id": "ebd3826f18eac40608a0e55a3a6dee975f967ccf28d8458713cdaf98caa2602d",
+          "source": "BKCtbss_SusNV_G#1_v3_rr1.wav",
+          "measuredHz": 101.936,
+          "fromHz": 103.772,
+          "loopStart": 3.320839,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 49,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-49.flac",
+          "id": "fafe8b4449066e8e77347fd0f665d965043b8ec7e58fd386472228a01e077313",
+          "source": "BKCtbss_SusNV_C#2_v3_rr1.wav",
+          "measuredHz": 136.075,
+          "fromHz": 138.529,
+          "loopStart": 3.100998,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-bowed-double-bass-52.flac",
+          "id": "e304c9ef17eb33af1daf470caaf72dc4a5205c0ab7f052ff656ce034a74066cd",
+          "source": "BKCtbss_SusNV_E2_v3_rr1.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.831,
+          "loopStart": 2.946848,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Double Bass Vibrato",
+      "desc": "real double bass, bowed with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-30.flac",
+          "id": "257bc53328dab9effbc6c246b523a3a95fdc7fed43ded96691f060aeeb5c064a",
+          "source": "BKCtbss_SusVib_F#0_v3_rr1.wav",
+          "measuredHz": 45.409,
+          "fromHz": 46.24,
+          "loopStart": 2.933039,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-34.flac",
+          "id": "fe688bd257f56d5412bf62bb3f5cb1e9bcc3decf8b0ef979ff702bddeae1bcfb",
+          "source": "BKCtbss_SusVib_A#0_v3_rr1.wav",
+          "measuredHz": 57.21,
+          "fromHz": 58.235,
+          "loopStart": 2.84873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-36.flac",
+          "id": "d40bf5b27f5e3573e7e950b66ab2d1d15ca0b31511bd5af877b58ba42c6e3df6",
+          "source": "BKCtbss_SusVib_C1_v3_rr1.wav",
+          "measuredHz": 64.216,
+          "fromHz": 65.44,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-38.flac",
+          "id": "b9c7f494d3c6f4b35ecba5c526d7bd1c58a34e60a80ca88ba28f7b5d03a5035c",
+          "source": "BKCtbss_SusVib_D1_v3_rr1.wav",
+          "measuredHz": 72.081,
+          "fromHz": 73.37,
+          "loopStart": 2.936621,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-40.flac",
+          "id": "5e6fe82c234d56e0426ec807afb80c3e94a21e0dad7c005ae063bbc721fae3b8",
+          "source": "BKCtbss_SusVib_E1_v3_rr1.wav",
+          "measuredHz": 80.907,
+          "fromHz": 82.409,
+          "loopStart": 3.051905,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-42.flac",
+          "id": "ca4e5ea1279b53978416295a9685c2e37bff12d2cfe74a542c9d24ce49f4cb92",
+          "source": "BKCtbss_SusVib_F#1_v3_rr1.wav",
+          "measuredHz": 90.813,
+          "fromHz": 92.51,
+          "loopStart": 2.933039,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-44.flac",
+          "id": "9c69736924ca2fc5d419a8c7bce9c9ab958252653d05233fa1b51566b7915989",
+          "source": "BKCtbss_SusVib_G#1_v3_rr1.wav",
+          "measuredHz": 101.934,
+          "fromHz": 103.869,
+          "loopStart": 3.320839,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 49,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-49.flac",
+          "id": "28308c68bbde50bbbc7c78c1f766a2ceea27d295ba5a6882cfc70507a12a98fd",
+          "source": "BKCtbss_SusVib_C#2_v3_rr1.wav",
+          "measuredHz": 136.069,
+          "fromHz": 138.511,
+          "loopStart": 3.100998,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-double-bass-vibrato-52.flac",
+          "id": "b7acb5361c9fcf0a96fdab77898dd57348dc4c2e1a9cda0a95002ce13b99f02a",
+          "source": "BKCtbss_SusVib_E2_v3_rr1.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.763,
+          "loopStart": 2.946848,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Double Bass Short",
+      "desc": "real double bass, short bowed spiccato notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-double-bass-short-28.flac",
+          "id": "31dcbdfb9293310f19a90109f3a10498a304a47e6432e507a4ddaaec00b14912",
+          "source": "BKCtbss_Spic_E0_v3_rr1.wav",
+          "measuredHz": 40.455,
+          "fromHz": 41.087
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-double-bass-short-30.flac",
+          "id": "ac359c07274fe3ebaea5ecdffa02782fff44d0ad07cd5e6afc2588cb1ab8ddab",
+          "source": "BKCtbss_Spic_F#0_v3_rr1.wav",
+          "measuredHz": 45.407,
+          "fromHz": 46.019
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-double-bass-short-34.flac",
+          "id": "a18f004a3117bb19eea2672ab2d4596c2fde5285a66e60fa6d436ca3f40bd291",
+          "source": "BKCtbss_Spic_A#0_v3_rr1.wav",
+          "measuredHz": 57.205,
+          "fromHz": 58.637
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-double-bass-short-38.flac",
+          "id": "d1d4635d1776f40752e326ce771337ac18908759ff471bbd8a09b6b9a377fd9a",
+          "source": "BKCtbss_Spic_D1_v3_rr1.wav",
+          "measuredHz": 72.076,
+          "fromHz": 73.095
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-double-bass-short-40.flac",
+          "id": "37dce232fe71359eff14af3c50cf1bd127a72a324512bcaee8e800d22c6cee4e",
+          "source": "BKCtbss_Spic_E1_v3_rr1.wav",
+          "measuredHz": 80.905,
+          "fromHz": 82.477
+        }
+      ]
+    },
+    {
+      "name": "Low Trombone",
+      "desc": "real tenor trombone, long low held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-34.flac",
+          "id": "6855a7b1f117b99f26a4ae02aa3548d93146819680686f4af5db4e90a5122868",
+          "source": "tenortbn_sus_A#0_v2_1.wav",
+          "measuredHz": 57.21,
+          "fromHz": 58.26,
+          "loopStart": 2.84873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 37,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-37.flac",
+          "id": "cd1692f3c226f7fd9f8fab54a8d4ed3cce71e1a3728aeecb2c12a14adeea361b",
+          "source": "tenortbn_sus_C#1_v2_1.wav",
+          "measuredHz": 68.036,
+          "fromHz": 69.297,
+          "loopStart": 3.100998,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 39,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-39.flac",
+          "id": "8c05ac24c4eccd3855dde38a9ad0b2fadb07cfbe1211c249cda6c4b803591679",
+          "source": "tenortbn_sus_D#1_v2_1.wav",
+          "measuredHz": 76.367,
+          "fromHz": 77.78,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-41.flac",
+          "id": "de39f99d011a381c27bd24ce2a37fc0060b2b75508003c30091f0f374ec386ff",
+          "source": "tenortbn_sus_F1_v2_1.wav",
+          "measuredHz": 85.72,
+          "fromHz": 87.297,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-46.flac",
+          "id": "1866b19020a3eb991e77f1f582ecbc0eb44e2ca1b861e017951d6ce3d12f9821",
+          "source": "tenortbn_sus_A#1_v2_1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.534,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-50.flac",
+          "id": "75c7c133976437e5007f9f48076a9af525f13845b81b27bac76d9ce4b53f504c",
+          "source": "tenortbn_sus_D2_v2_1.wav",
+          "measuredHz": 144.165,
+          "fromHz": 146.818,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-low-trombone-53.flac",
+          "id": "18247e7b9ff76a9ffbdbc3f6ce4b09ce8574ec69adfaa23683bf24222ba2887f",
+          "source": "tenortbn_sus_F2_v2_1.wav",
+          "measuredHz": 171.438,
+          "fromHz": 174.598,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Cello Pizzicato",
+      "desc": "real cello section, plucked",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-36.flac",
+          "id": "579c63c50c777e44129697b3c08909695c747fe0d3a3bae8cc7bcac3a30a6abe",
+          "source": "pizzT_C1_v2_RR1.wav",
+          "measuredHz": 64.216,
+          "fromHz": 65.254
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-40.flac",
+          "id": "60ad5277ba20e8ffd52291d4e6cd105e133ab765fba91f1cdbfe3d19f813ccf5",
+          "source": "pizzT_E1_v2_RR1.wav",
+          "measuredHz": 80.911,
+          "fromHz": 82.201
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-43.flac",
+          "id": "fecacd3174698166c3f1f3ba05d17fcabee5e8ca153110a8ed2f7361a0523bff",
+          "source": "pizzT_G1_v2_RR1.wav",
+          "measuredHz": 96.218,
+          "fromHz": 98.034
+        },
+        {
+          "note": 47,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-47.flac",
+          "id": "9e923047e4c602f218bb749109df3281828efba68d52e33aa3001490b50fb416",
+          "source": "pizzT_B1_v2_RR1.wav",
+          "measuredHz": 121.092,
+          "fromHz": 123.564
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-50.flac",
+          "id": "6ec072baac2e236fe03957c858867d00d5b1aee13f935a016b4dee0ac7a22290",
+          "source": "pizzT_D2_v2_RR1.wav",
+          "measuredHz": 144.16,
+          "fromHz": 146.826
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-53.flac",
+          "id": "43237864d9e8e074c0808c578303b4fc2509e58f096cea4cdea642c233c244c9",
+          "source": "pizzT_F2_v2_RR1.wav",
+          "measuredHz": 171.442,
+          "fromHz": 174.938
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-cello-pizzicato-57.flac",
+          "id": "5ef3ff72745e6a67949cd69c1af5612f709446440756767537b1c4a679727ed2",
+          "source": "pizzT_A2_v2_RR1.wav",
+          "measuredHz": 216.017,
+          "fromHz": 219.491
+        }
+      ]
+    },
+    {
+      "name": "Cello Short",
+      "desc": "real cello section, short bowed notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-cello-short-36.flac",
+          "id": "730ab7d693e38f21aa9fb2f1eb2b786e149c01aa5404bff296e8dda8c992fd82",
+          "source": "spic_C1_v2_RR1.wav",
+          "measuredHz": 64.218,
+          "fromHz": 65.351
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-cello-short-40.flac",
+          "id": "ba451b51db93f5ff8e28713a86760dfd34f857b21805dfbc56967b301f553d3e",
+          "source": "spic_E1_v2_RR1.wav",
+          "measuredHz": 80.872,
+          "fromHz": 82.46
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-cello-short-43.flac",
+          "id": "051b0675da57ff8d6289455405b5a139ffde83615f769fff0461a3becada97c3",
+          "source": "spic_G1_v2_RR1.wav",
+          "measuredHz": 96.216,
+          "fromHz": 97.8
+        },
+        {
+          "note": 47,
+          "file": "/samples/recorded-keys/synthbass-cello-short-47.flac",
+          "id": "c526274dd01d8fb879b8f8e2328469ff37655bc3b940dc180f76d0cf9d4dce07",
+          "source": "spic_B1_v2_RR1.wav",
+          "measuredHz": 121.239,
+          "fromHz": 123.79
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-cello-short-50.flac",
+          "id": "c01e193c04da764fb2183786a267cd0734f46c5d5329c35d68028ed718d97897",
+          "source": "spic_D2_v2_RR1.wav",
+          "measuredHz": 144.163,
+          "fromHz": 146.378
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-cello-short-53.flac",
+          "id": "0baec3eebad4f9973a82fe1693ff45c6a0817ab3de419b292d88edb34a0663ae",
+          "source": "spic_F2_v2_RR1.wav",
+          "measuredHz": 171.518,
+          "fromHz": 174.502
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-cello-short-57.flac",
+          "id": "9b4bd429b8e425c690f1933463e261250baeaac3218ddb81fd1529b6fe6647fc",
+          "source": "spic_A2_v2_RR1.wav",
+          "measuredHz": 216.002,
+          "fromHz": 220.197
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthbass-cello-short-60.flac",
+          "id": "da412ff94b0629356fa13f975f054c84087d2f8610e2c21e328bf05ea69d8c90",
+          "source": "spic_C3_v2_RR1.wav",
+          "measuredHz": 256.873,
+          "fromHz": 261.023
+        }
+      ]
+    },
+    {
+      "name": "Low Cellos",
+      "desc": "real cello section, bowed and held with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-36.flac",
+          "id": "58edff861ecc7ce6b87c6ac3437e841637a89e5a2cdc9768cebf2c1fb08fdec6",
+          "source": "susvib_C1_v3_1.wav",
+          "measuredHz": 64.216,
+          "fromHz": 65.43,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-40.flac",
+          "id": "2d29b6520e3f99a68087a64de24464b8dc6aa6195322891dc35c50e5904c9ca1",
+          "source": "susvib_E1_v3_1.wav",
+          "measuredHz": 80.911,
+          "fromHz": 82.133,
+          "loopStart": 3.051905,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-43.flac",
+          "id": "ce72073bb2c12fb22b167f33a7990cb35494ae7ee41d33a2809cf6ef7cbeba28",
+          "source": "susvib_G1_v3_1.wav",
+          "measuredHz": 96.217,
+          "fromHz": 97.941,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 47,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-47.flac",
+          "id": "0e1c818e3a988d5336fa2a43ddef3493d8decb9ff38d585ad1d57e3d88292740",
+          "source": "susvib_B1_v3_1.wav",
+          "measuredHz": 121.223,
+          "fromHz": 123.704,
+          "loopStart": 3.269569,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-50.flac",
+          "id": "ced564f79397205e7eb2ab6ba636a84d45517fe2bb74ae1357f61d5332cfc82f",
+          "source": "susvib_D2_v3_1.wav",
+          "measuredHz": 144.169,
+          "fromHz": 146.9,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-53.flac",
+          "id": "e973cef38119ce6b3029a15a2d32cdd669faef4ba3fa71cacb5014353ada1f1d",
+          "source": "susvib_F2_v3_1.wav",
+          "measuredHz": 171.435,
+          "fromHz": 174.566,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-57.flac",
+          "id": "acf344d779d58495d9b6e1a3b97135a526e6eb442f72ca3a04e7e8c94ab1017b",
+          "source": "susvib_A2_v3_1.wav",
+          "measuredHz": 216.024,
+          "fromHz": 219.915,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthbass-low-cellos-60.flac",
+          "id": "8c269f642cbfcd3cc5d568bc033560da5928719bbfb23c2e7aec15855997e967",
+          "source": "susvib_C3_v3_1.wav",
+          "measuredHz": 256.868,
+          "fromHz": 261.979,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Tuba",
+      "desc": "real tuba, held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 29,
+          "file": "/samples/recorded-keys/synthbass-tuba-29.flac",
+          "id": "0f67c2c6f53c36b280ee7b65d5920e8e86cddfac433095566adda3fb5720fb24",
+          "source": "Tuba3_sus_F0_v1_rr1_Mid.wav",
+          "measuredHz": 42.85,
+          "fromHz": 43.246,
+          "loopStart": 3.151088,
+          "loopEnd": 3.874376
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-tuba-34.flac",
+          "id": "559d201099f7945fd8f56733dfaebdcac90161a176045366d6921c10c5ea0f2c",
+          "source": "Tuba3_sus_A#0_v1_rr1_Mid.wav",
+          "measuredHz": 57.212,
+          "fromHz": 58.099,
+          "loopStart": 2.84873,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 39,
+          "file": "/samples/recorded-keys/synthbass-tuba-39.flac",
+          "id": "281c3661c17b9ecb6a8c2915847b1c3506921433ef624c01a6ae7f08e3758123",
+          "source": "Tuba3_sus_D#1_v1_rr1_Mid.wav",
+          "measuredHz": 76.371,
+          "fromHz": 77.763,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthbass-tuba-41.flac",
+          "id": "69bc5b112f666406714c06540148dbe31391f99932ab01512da8cf8f408e963e",
+          "source": "Tuba3_sus_F1_v1_rr1_Mid.wav",
+          "measuredHz": 85.713,
+          "fromHz": 87.092,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-tuba-46.flac",
+          "id": "2e7a7338854a22bc275ff2e41555f17afdbdfcf34dcd256e918f7d8ad718a44d",
+          "source": "Tuba3_sus_A#1_v1_rr1_Mid.wav",
+          "measuredHz": 57.225,
+          "fromHz": 116.526,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-tuba-50.flac",
+          "id": "83305b680e0a7741f2934b8e8968cf5e642036ea1756fbb94b0c2e29c21c2fd1",
+          "source": "Tuba3_sus_D2_v1_rr1_Mid.wav",
+          "measuredHz": 144.15,
+          "fromHz": 146.734,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-tuba-53.flac",
+          "id": "b4793741ef3fb762d6b6300fbd504807623c8f66aae4956de32214aabc38f381",
+          "source": "Tuba3_sus_F2_v1_rr1_Mid.wav",
+          "measuredHz": 171.441,
+          "fromHz": 174.639,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Firm Electric Bass",
+      "desc": "real electric bass, dug in hard with the fingers",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-28.flac",
+          "id": "db5eada7f805aab3e6a8b873f5f88b0158a75973b40ebbb33ad9eab280e34ef5",
+          "source": "darkblack_e2_f_rr1.wav",
+          "measuredHz": 40.457,
+          "fromHz": 41.297
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-30.flac",
+          "id": "71f400586956b2f420ef1534ee203f8859dcce42ab50f3793ab6bf078dcfb379",
+          "source": "darkblack_gb2_f_rr1.wav",
+          "measuredHz": 45.409,
+          "fromHz": 46.482
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-32.flac",
+          "id": "87d0ba24f0992982988faa387f3b819145633dfce668270c66f718d1937d6112",
+          "source": "darkblack_ab2_f_rr1.wav",
+          "measuredHz": 50.974,
+          "fromHz": 51.914
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-34.flac",
+          "id": "aab554631f1f6d524b74209b113f7e190d58403c6771f2716222983dbe37a777",
+          "source": "darkblack_bb2_f_rr1.wav",
+          "measuredHz": 57.213,
+          "fromHz": 58.453
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-36.flac",
+          "id": "7a57a81f0353a60c6ebe4203486b5fa0ba239468f79e000a89d58e001aed74db",
+          "source": "darkblack_c3_f_rr1.wav",
+          "measuredHz": 64.219,
+          "fromHz": 65.358
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-38.flac",
+          "id": "4ced1d557d789532e7832e8543622b1c57b49d68d3d748cd08eeb023dd49b69c",
+          "source": "darkblack_d3_f_rr1.wav",
+          "measuredHz": 72.083,
+          "fromHz": 73.391
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-40.flac",
+          "id": "0118f46af8352c360361caa4d150af8dab7199ab12410ef43da1c280366eb6cb",
+          "source": "darkblack_e3_f_rr1.wav",
+          "measuredHz": 80.909,
+          "fromHz": 82.397
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-42.flac",
+          "id": "1da49624d090058afecbaf7f3e1970d73d306c341c89bda7e44bb543a99bbce6",
+          "source": "darkblack_gb3_f_rr1.wav",
+          "measuredHz": 90.818,
+          "fromHz": 92.243
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-44.flac",
+          "id": "bfde5b41bfe607586b3094eb2b098f2bceae8a88786ea02ced0dd3b57921398e",
+          "source": "darkblack_ab3_f_rr1.wav",
+          "measuredHz": 101.939,
+          "fromHz": 103.841
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-46.flac",
+          "id": "d26a93400d0b051db4248f6deb6850cf4f6fe00ad051050c8a29a958667fdc43",
+          "source": "darkblack_bb3_f_rr1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.814
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-48.flac",
+          "id": "f40b240f1e37419c71b83a019ebd464521310879195037b24c6576a2f1675678",
+          "source": "darkblack_c4_f_rr1.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.594
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-50.flac",
+          "id": "a6bb4a4ef4f42f05588b037ead6fd4f0cd7dd9cc3ade1b0863d08b3f2751a2da",
+          "source": "darkblack_d4_f_rr1.wav",
+          "measuredHz": 144.164,
+          "fromHz": 146.382
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-52.flac",
+          "id": "7228c5b96ff90b1cdfc4e615487ffc6f74b395a574782fcb077143930e9c5410",
+          "source": "darkblack_e4_f_rr1.wav",
+          "measuredHz": 161.819,
+          "fromHz": 164.054
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-firm-electric-bass-54.flac",
+          "id": "09d3cb0fc5fa2543c0a80fd158474ec3b9c1a89bf63e5f2ef59770b7d7a16b16",
+          "source": "darkblack_gb4_f_rr1.wav",
+          "measuredHz": 181.636,
+          "fromHz": 184.026
+        }
+      ]
+    },
+    {
+      "name": "Vintage Trombone Low",
+      "desc": "real old trombone, low held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-41.flac",
+          "id": "5189612d69731dd1f31ec971edb80ecf4d84edf26c73106b6db1b5b4a1668e0c",
+          "source": "Trombone_Sustain_F1_v2_1.wav",
+          "measuredHz": 85.72,
+          "fromHz": 87.327,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-43.flac",
+          "id": "7d16d09ccceadec21dc0279cd66ecc0c5f69e61636e20c9be30e975b567d4c91",
+          "source": "Trombone_Sustain_G1_v2_1.wav",
+          "measuredHz": 96.218,
+          "fromHz": 98.032,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 45,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-45.flac",
+          "id": "0924f32e7b3c32540aea7d2089bee8ce0f722d7751cdb14e2c5936c180c6b086",
+          "source": "Trombone_Sustain_A1_v2_1.wav",
+          "measuredHz": 108.001,
+          "fromHz": 109.999,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-48.flac",
+          "id": "c2e8d3eb1d583b1f13af22583f5953da13bc29ff45339ff124a52ece992a6cc2",
+          "source": "Trombone_Sustain_C2_v2_1.wav",
+          "measuredHz": 128.437,
+          "fromHz": 130.824,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-50.flac",
+          "id": "a5a43a3857fdc56b5552cb3a0940a3a3178b9d2e3dea8515818bf398de9264f4",
+          "source": "Trombone_Sustain_D2_v2_1.wav",
+          "measuredHz": 144.165,
+          "fromHz": 146.848,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-53.flac",
+          "id": "b9002c7cdc468fb2110edb6902ab4730bd917e3dfc16d2490fdcdbe78afbf22e",
+          "source": "Trombone_Sustain_F2_v2_1.wav",
+          "measuredHz": 171.441,
+          "fromHz": 174.652,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-55.flac",
+          "id": "7755ae4ac63d105934cca7b2fd5ff436ee4b0bf5f79ee8afa4f7ceed4f11cea6",
+          "source": "Trombone_Sustain_G2_v2_1.wav",
+          "measuredHz": 192.432,
+          "fromHz": 196.011,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-vintage-trombone-low-57.flac",
+          "id": "4e11e5c0e397fd7875aa3065d9576dd8d289c5855078cad93d8becdb42c4e1df",
+          "source": "Trombone_Sustain_A2_v2_1.wav",
+          "measuredHz": 215.999,
+          "fromHz": 219.99,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Warm Electric Bass",
+      "desc": "real electric bass, fingered gently: warm and mellow",
+      "source": "Karoryfer Samples, “Black and Blue Basses”, https://github.com/sfzinstruments/karoryfer.black-and-blue-basses — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 28,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-28.flac",
+          "id": "bf62e2a479215999dda55a3acfa8cd905198c3e34030f46632df512dea0eb9c3",
+          "source": "darkblack_e2_mp_rr1.wav",
+          "measuredHz": 40.454,
+          "fromHz": 41.217
+        },
+        {
+          "note": 30,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-30.flac",
+          "id": "8a9149b0961008ec428d3361d3a68815b7fe465674c23e824e33aa811868be93",
+          "source": "darkblack_gb2_mp_rr1.wav",
+          "measuredHz": 45.408,
+          "fromHz": 46.238
+        },
+        {
+          "note": 32,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-32.flac",
+          "id": "f986980f19338021bfaca4f120dd74129461dc5b29f559ceebdbd70b58bf8ad1",
+          "source": "darkblack_ab2_mp_rr1.wav",
+          "measuredHz": 50.969,
+          "fromHz": 51.832
+        },
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-34.flac",
+          "id": "8a201b26e0874ae4def69399d5b66e8c8f429a3119f5cd5e5488c487738365ca",
+          "source": "darkblack_bb2_mp_rr1.wav",
+          "measuredHz": 57.211,
+          "fromHz": 58.29
+        },
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-36.flac",
+          "id": "fbc40966180f50ce51d9e332bba618bf102446990ca59795622867637ea649cd",
+          "source": "darkblack_c3_mp_rr1.wav",
+          "measuredHz": 64.217,
+          "fromHz": 65.368
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-38.flac",
+          "id": "f07ac3683a5cd54994b5580b5cd806a16e16129212f5769ae0829acd6b0de7e7",
+          "source": "darkblack_d3_mp_rr1.wav",
+          "measuredHz": 72.081,
+          "fromHz": 73.26
+        },
+        {
+          "note": 40,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-40.flac",
+          "id": "e8f285334315eff8ee21fdfa836208277166716d6026c1d863947bd1f866a80c",
+          "source": "darkblack_e3_mp_rr1.wav",
+          "measuredHz": 80.909,
+          "fromHz": 82.309
+        },
+        {
+          "note": 42,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-42.flac",
+          "id": "239b2b92fa4b043d3400ede3d333e7a861c00435c6bd4aa7654367d86946ae38",
+          "source": "darkblack_gb3_mp_rr1.wav",
+          "measuredHz": 90.818,
+          "fromHz": 92.136
+        },
+        {
+          "note": 44,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-44.flac",
+          "id": "61d467e24ac78cedc2f7a5c5d6518295ac8d268ba61332a14d89c40e430602fb",
+          "source": "darkblack_ab3_mp_rr1.wav",
+          "measuredHz": 101.939,
+          "fromHz": 103.727
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-46.flac",
+          "id": "ce7b4508f43477154f009c04caa9f375823ad68526dc6dfc78f17e1ade956abf",
+          "source": "darkblack_bb3_mp_rr1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.354
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-48.flac",
+          "id": "7c1aa23384b0501f2cb1df94dd3dffc322edac277739b05c1132de652f21dc8d",
+          "source": "darkblack_c4_mp_rr1.wav",
+          "measuredHz": 128.434,
+          "fromHz": 130.491
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-50.flac",
+          "id": "adfc8eb9375b6703e03d081229aaf048643ec0748b99de094cabb5148d5a8d97",
+          "source": "darkblack_d4_mp_rr1.wav",
+          "measuredHz": 144.163,
+          "fromHz": 146.272
+        },
+        {
+          "note": 52,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-52.flac",
+          "id": "4e3a858009bf52c1563d8c1ca69ef6db28533fa9370afafe5052335b522ee6fd",
+          "source": "darkblack_e4_mp_rr1.wav",
+          "measuredHz": 161.818,
+          "fromHz": 164.061
+        },
+        {
+          "note": 54,
+          "file": "/samples/recorded-keys/synthbass-warm-electric-bass-54.flac",
+          "id": "7d230725d163eaf9dcbca5e5f98937d6cfffd3ba88ddad78e86a9a51a24bf38e",
+          "source": "darkblack_gb4_mp_rr1.wav",
+          "measuredHz": 181.633,
+          "fromHz": 183.968
+        }
+      ]
+    },
+    {
+      "name": "Bassoon Staccato",
+      "desc": "real bassoon, short notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": false,
+      "zones": [
+        {
+          "note": 34,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-34.flac",
+          "id": "9a06471184c8160a3ecbdc82f38f0112d53884e0e2f96a03b65fe7cd72a3c6e4",
+          "source": "PSBassoon_A#0_v2_rr1.wav",
+          "measuredHz": 57.21,
+          "fromHz": 58.551
+        },
+        {
+          "note": 38,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-38.flac",
+          "id": "69d70855aa5c16655950c7ad60aa0c2fd7d309052339d367e5e580f1d378d150",
+          "source": "PSBassoon_D1_v2_rr1.wav",
+          "measuredHz": 72.082,
+          "fromHz": 73.379
+        },
+        {
+          "note": 41,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-41.flac",
+          "id": "c00c6e6a7a42dd0e1d20b9552938b890e739a34d96dc45cda85d0d99e3a0fd22",
+          "source": "PSBassoon_F1_v2_rr1.wav",
+          "measuredHz": 85.716,
+          "fromHz": 87.361
+        },
+        {
+          "note": 45,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-45.flac",
+          "id": "8db5932944548ea9d546c1444ad785f7ffb612853fcf0bbb185fba6fb36a4e16",
+          "source": "PSBassoon_A1_v2_rr1.wav",
+          "measuredHz": 108.002,
+          "fromHz": 109.811
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-48.flac",
+          "id": "dba9c0d2f07508ec614aefb1343f4d60612cc54d8b292226a6c82cc25879000a",
+          "source": "PSBassoon_C2_v2_rr1.wav",
+          "measuredHz": 128.436,
+          "fromHz": 130.751
+        },
+        {
+          "note": 51,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-51.flac",
+          "id": "02e52f3c954ee4fa7607b4856549810e098a70e6f65327485b2fdf56af2058d7",
+          "source": "PSBassoon_D#2_v2_rr1.wav",
+          "measuredHz": 152.735,
+          "fromHz": 155.721
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-55.flac",
+          "id": "3af71aeb3ee891cac2f22dce7672e98bf08da1e164bbfcc02b83961915423e64",
+          "source": "PSBassoon_G2_v2_rr1.wav",
+          "measuredHz": 192.434,
+          "fromHz": 196.012
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-57.flac",
+          "id": "08b6ff7944314ac8b3902eb2e36f56438da03f528e1576cf11fbf206e59f0fac",
+          "source": "PSBassoon_A2_v2_rr1.wav",
+          "measuredHz": 216.025,
+          "fromHz": 219.975
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthbass-bassoon-staccato-60.flac",
+          "id": "1228508e4e5a9ec386491413a2a7d4f86b5697858437011203ac5c85415e02f0",
+          "source": "PSBassoon_C3_v2_rr1.wav",
+          "measuredHz": 256.852,
+          "fromHz": 261.484
+        }
+      ]
+    },
+    {
+      "name": "Bassoon Vibrato",
+      "desc": "real bassoon, held with vibrato",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-43.flac",
+          "id": "acb45cce8352d2a257bcbca4188704df14e8f55bc19318548575f9c700485b21",
+          "source": "PSBassoon_G1_v2_1.wav",
+          "measuredHz": 96.217,
+          "fromHz": 98.001,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 45,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-45.flac",
+          "id": "136a93739a558bd57189484857e868ca90fdf02f1d0fba7b7abbac86dcbe4e6b",
+          "source": "PSBassoon_A1_v2_1.wav",
+          "measuredHz": 108.001,
+          "fromHz": 109.978,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 48,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-48.flac",
+          "id": "147c6203ce593e939ed8a2e9c8037326e11480172401b1e9b0e3f6e5bd82f784",
+          "source": "PSBassoon_C2_v2_1.wav",
+          "measuredHz": 128.433,
+          "fromHz": 130.772,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 55,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-55.flac",
+          "id": "3b280a8f9b472b914c79becd980db258addc64f6fdb12552da06a3680add40a1",
+          "source": "PSBassoon_G2_v2_1.wav",
+          "measuredHz": 192.434,
+          "fromHz": 195.968,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-57.flac",
+          "id": "a8bdbc04fffb0f65f86a6acc3b85e773cb1748072b1f1c1b8406933327784f21",
+          "source": "PSBassoon_A2_v2_1.wav",
+          "measuredHz": 216.0,
+          "fromHz": 220.035,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 60,
+          "file": "/samples/recorded-keys/synthbass-bassoon-vibrato-60.flac",
+          "id": "e5fa44b37515de1aea1e4c21ee3d474412ae01663e5a885bd42dcda637f4a154",
+          "source": "PSBassoon_C3_v2_1.wav",
+          "measuredHz": 256.867,
+          "fromHz": 261.644,
+          "loopStart": 2.848345,
+          "loopEnd": 3.88
+        }
+      ]
+    },
+    {
+      "name": "Low French Horn",
+      "desc": "real French horn, low held notes",
+      "source": "Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE), https://github.com/sgossner/VSCO-2-CE — CC0 1.0 Universal (public domain dedication)",
+      "loop": true,
+      "zones": [
+        {
+          "note": 36,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-36.flac",
+          "id": "945cfb6ad10fdf12465f1547a84242d7ab47044f09a84c051aba09dcbb0fc80a",
+          "source": "MOHorn_sus_C1_v2_1.wav",
+          "measuredHz": 64.217,
+          "fromHz": 65.381,
+          "loopStart": 3.007959,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 39,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-39.flac",
+          "id": "eb5f771ca5444da2abab31c599305b724baf92f25670eea055cee8c5f1805e50",
+          "source": "MOHorn_sus_D#1_v2_1.wav",
+          "measuredHz": 76.367,
+          "fromHz": 77.68,
+          "loopStart": 3.212177,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 43,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-43.flac",
+          "id": "eeb95bc50ee4b6e5a4830444c95d8efa7ad634b9f4cb45c363e039e8764075d2",
+          "source": "MOHorn_sus_G1_v2_1.wav",
+          "measuredHz": 96.224,
+          "fromHz": 98.318,
+          "loopStart": 3.235624,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 46,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-46.flac",
+          "id": "6edce0a8406909bb9e572b40b28e927131dcbed9d6aa63fad4d3183a127ff1d1",
+          "source": "MOHorn_sus_A#1_v2_1.wav",
+          "measuredHz": 114.423,
+          "fromHz": 116.607,
+          "loopStart": 3.311927,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 50,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-50.flac",
+          "id": "f670aae7b5e5cc94f284eea1cc9b0fa9edd19081595ce0035bc7f4924beed50e",
+          "source": "MOHorn_sus_D2_v2_1.wav",
+          "measuredHz": 144.151,
+          "fromHz": 146.387,
+          "loopStart": 3.08229,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 53,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-53.flac",
+          "id": "73e7318af62dd5a3b2f2ace01b4577e5061e6887f7e019f1c40f6fd44fa007b8",
+          "source": "MOHorn_sus_F2_v2_1.wav",
+          "measuredHz": 171.43,
+          "fromHz": 174.113,
+          "loopStart": 3.156712,
+          "loopEnd": 3.88
+        },
+        {
+          "note": 57,
+          "file": "/samples/recorded-keys/synthbass-low-french-horn-57.flac",
+          "id": "5d349f652beaf0f8aaa5e7ffea005cdad55c5472169067f03b3e7250d9539ce4",
+          "source": "MOHorn_sus_A2_v2_1.wav",
+          "measuredHz": 215.999,
+          "fromHz": 219.987,
+          "loopStart": 3.407778,
+          "loopEnd": 3.88
+        }
+      ]
     }
   ],
   "keys": [

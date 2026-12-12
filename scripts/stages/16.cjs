@@ -8,7 +8,7 @@ const { stages, open, ok } = require('../stages.cjs');
 const H = (page, fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const LIBS = [{ fam: 'synthbass', track: 'Bass', label: 'Bass', count: 12 }, { fam: 'keys', track: 'Keys', label: 'Keys', count: 16 }, { fam: 'synthpad', track: 'Keys', label: 'Pad', count: 13 }];
+const LIBS = [{ fam: 'synthbass', track: 'Bass', label: 'Bass', count: 32 }, { fam: 'keys', track: 'Keys', label: 'Keys', count: 16 }, { fam: 'synthpad', track: 'Keys', label: 'Pad', count: 13 }];
 
 stages[16] = async (browser) => {
   const { page, errors } = await open(browser);

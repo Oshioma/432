@@ -281,7 +281,7 @@ export class AudioEngine {
       const zone = t.kind === 'synth' && t.synth!.sample && zoneFor(t.synth!.sample.zones, note);
       const need = zone ? zone.assetId : t.kind === 'sampler' ? t.sampler!.assetId : null;
       if (need && !this.buffers.has(need)) await this.prepare();
-      const voice = trackNoteVoice(t, this.buffers);
+      const voice = trackNoteVoice(t, this.buffers, this.project.bpm);
       // Reverse on a held key: its first `length` seconds backwards (rendered now if this note is new)
       const rev = splitAtReverse(activeFx(t.soundFx))[1];
       const sr = this.ctx.sampleRate, len = rev ? noteReverseLen(rev, 60, 0) : 0, rkey = rev ? noteReverseKey(t, note, len, velocity, sr) : '';
