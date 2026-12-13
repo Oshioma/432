@@ -7,7 +7,7 @@ import { projectStore, commit } from '../store/projectStore';
 import { ui, toasts, toggleFollow, toggleEditor, toggleFocus } from '../store/ui';
 import { syncStore } from '../cloud/sync';
 import * as C from '../app/controller';
-import { TopBar } from './TopBar';
+import { TopBar, FolderIcon } from './TopBar';
 import { Arrangement } from './Arrangement';
 import { BottomEditor } from './BottomEditor';
 import { LibraryPage } from './LibraryPage';
@@ -104,11 +104,11 @@ function useShortcuts() {
 function PhoneTabs() {
   const s = useStore(ui, (x) => ({ lib: x.libraryOpen, view: x.mobileView, tab: x.editorTab }));
   const on = s.lib ? 'library' : s.view === 'song' ? 'song' : s.tab === 'mixer' ? 'mixer' : 'edit';
-  const tabs: [string, string, string, () => void][] = [
+  const tabs: [string, React.ReactNode, string, () => void][] = [
     ['song', '▤', 'Song', () => ui.set({ libraryOpen: false, mobileView: 'song' })],
     ['edit', '✎', 'Edit', () => ui.set({ libraryOpen: false, mobileView: 'edit', ...(s.tab === 'mixer' ? { editorTab: 'clip' as const } : {}) })],
     ['mixer', '☰', 'Mixer', () => ui.set({ libraryOpen: false, mobileView: 'edit', editorTab: 'mixer' })],
-    ['library', '▦', 'Library', () => ui.set({ libraryOpen: true })],
+    ['library', <FolderIcon />, 'Library', () => ui.set({ libraryOpen: true })],
   ];
   return (
     <nav className="phonetabs" data-testid="phone-tabs">

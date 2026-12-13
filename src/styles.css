@@ -730,14 +730,23 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .speaker { position: relative; display: inline-flex; align-items: center; }
 .speaker > button { font-size: 15px; padding: 2px 6px; }
 .speaker.muted > button { color: #ff8a80; }
-.speaker .speaker-pop { display: none; position: absolute; top: 100%; right: 0; z-index: 60; margin-top: 4px; padding: 8px 10px; gap: 8px; align-items: center;
+.speaker-pop { position: fixed; z-index: 1000; display: grid; grid-template-columns: auto 130px auto; gap: 6px 8px; align-items: center; padding: 8px 10px;
   background: var(--bg3); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.4); white-space: nowrap; }
-.speaker .speaker-pop input[type=range] { width: 130px; }
-.speaker:hover .speaker-pop, .speaker:focus-within .speaker-pop, .speaker.open .speaker-pop { display: inline-flex; }
-.speaker .speaker-pop::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 6px; } /* hover bridge */
+.speaker-pop input[type=range] { width: 130px; }
+.speaker-pop .speaker-note { grid-column: 1 / -1; white-space: normal; max-width: 260px; }
+.speaker-pop button.on { color: #ff8a80; }
+.topbar .bp-quiet { display: none; }
+.foldericon { display: block; }
+.topbar [data-testid=library-open] { display: inline-flex; align-items: center; gap: 4px; }
 /* the take being recorded: grows with the playhead, notes appear as they're played */
 .clip.livetake { background: rgba(214, 64, 64, 0.55); border: 1px solid #ff6b6b; pointer-events: none; z-index: 5; }
 .clip.livetake .label { color: #fff; }
 .topbar [data-testid=export] { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; }
 .dlicon.busy { animation: dlpulse 0.9s ease-in-out infinite; }
 @keyframes dlpulse { 50% { opacity: 0.35; transform: translateY(2px); } }
+/* Library → Projects */
+.projects-panel { display: flex; flex-direction: column; gap: 14px; max-width: 1100px; }
+.projects-panel table { width: 100%; border-collapse: collapse; }
+.projects-panel th { text-align: left; font-weight: 600; color: var(--dim, #9aa); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.projects-panel td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.projects-panel tbody tr:hover { background: var(--bg2); }

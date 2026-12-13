@@ -3,7 +3,7 @@ import { useStore } from '../lib/createStore';
 import { useDraft } from '../lib/draft';
 import { projectStore, commit } from '../store/projectStore';
 import { idb } from '../store/db';
-import { ui } from '../store/ui';
+import { ui, openProjects } from '../store/ui';
 import { library, myTemplates, folders as foldersOf, saveFolder, moveSong, renameItem, deleteItem } from '../store/library';
 import { syncStore, refreshCloudList, STATE_LABEL, keepSongsOffline, keepState, songsKept, type BackupState } from '../cloud/sync';
 import * as C from '../app/controller';
@@ -278,9 +278,9 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
         <input ref={importRef} type="file" hidden multiple accept="audio/*,.mid,.midi,.wav,.mp3,.flac,.ogg,.m4a,.aif,.aiff" data-testid="template-import-file"
           onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ''; if (!files.length) return; onClose(); void (async () => { await C.newProject('empty', files[0].name.replace(/\.[^.]+$/, '')); await C.importFiles(files); })(); }} />
         <div className="sm-sep" />
-        {item('Manage songs & backups…', run(() => ui.set({ dialog: 'projects' })), 'songs-manage')}
+        {item('Manage songs & backups…', run(openProjects), 'songs-manage')}
         {item('Download project backup (.zip)', run(() => void C.downloadBackup()), 'songs-download')}
-        {item('Restore backup…', run(() => ui.set({ dialog: 'projects' })), 'songs-restore')}
+        {item('Restore backup…', run(openProjects), 'songs-restore')}
         {item('Work offline & download sounds…', run(() => ui.set({ dialog: 'offline' })), 'songs-offline', undefined, 'Keep the studio and its recorded sounds on this device, to use with no connection')}
         {item('Keyboard shortcuts & help', run(() => ui.set({ dialog: 'help' })), 'songs-help')}
         {!user && item('Sign in to back up every song', run(() => ui.set({ dialog: 'account' })), 'songs-signin', undefined, 'Sign in to back up every song, sound and folder')}

@@ -9,12 +9,14 @@ import { SYNTH_FAMILIES, SYNTH_LIBRARIES } from '../core/synthSounds';
 import { noteName } from '../core/tuning';
 import * as C from '../app/controller';
 import * as L from '../app/libraryActions';
+import { ProjectsPanel } from './Dialogs';
+import { idb } from '../store/db';
 
 /**
- * The Library page: everything you've saved, for any project — My kits, My patterns and your sounds (the Custom
+ * The Library page: your projects, and everything you've saved for any project — My kits, My patterns and your sounds (the Custom
  * sounds of every drum and of Bass / Keys / Pad). Opened from the top bar; Esc or “Back to project” closes it.
  */
-type Section = 'all' | 'kits' | 'patterns' | 'sounds';
+type Section = 'all' | 'projects' | 'kits' | 'patterns' | 'sounds';
 type Sort = 'recent' | 'name';
 const FAMILIES: CustomFamily[] = [...SYNTH_FAMILIES, ...SOUND_FAMILIES];
 const familyLabel = (f: CustomFamily) => ((SYNTH_FAMILIES as string[]).includes(f) ? SYNTH_LIBRARIES[f as (typeof SYNTH_FAMILIES)[number]].label : LIBRARIES[f as keyof typeof LIBRARIES].label);
@@ -47,6 +49,11 @@ export function LibraryPage() {
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   useEffect(() => { void loadLibrary(); void loadCustomSounds(); }, []);
   useEffect(() => { localStorage.setItem(DRAFT, JSON.stringify(view)); }, [view]);
+  // another part of the app can ask for a section (e.g. “Manage songs & backups…” opens Projects)
+  const want = useStore(ui, (s) => s.librarySection);
+  useEffect(() => { if (want) { setView((v) => ({ ...v, section: want })); ui.set({ librarySection: null }); } }, [want]);
+  const [projectCount, setProjectCount] = useState(0);
+  useEffect(() => { void idb.listProjects().then((ps) => setProjectCount(ps.length)); }, [view.section]);
   useEffect(() => () => L.stopPreview(), []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,7 +91,7 @@ export function LibraryPage() {
   const rename = (it: LibItem) => { const n = window.prompt('Rename', it.name); if (n?.trim()) void C.renameLibraryItem(it.id, n); };
   const remove = (it: LibItem, what: string) => { if (window.confirm(`Delete the ${what} “${it.name}”? Projects using it keep their copy.`)) void C.deleteLibraryItem(it.id); };
   const syncText = !user ? 'On this device · sign in to sync' : lib.syncing || cs.syncing ? 'Syncing…' : lib.error || cs.error ? 'Will sync later' : 'Synced to your account';
-  const nav: [Section, string, number][] = [['all', 'Everything', allKits.length + allPatterns.length + allSounds.length], ['kits', 'Kits', allKits.length], ['patterns', 'Drum patterns', allPatterns.length], ['sounds', 'Sounds', allSounds.length]];
+  const nav: [Section, string, number][] = [['projects', 'Projects', projectCount], ['all', 'Everything', allKits.length + allPatterns.length + allSounds.length], ['kits', 'Kits', allKits.length], ['patterns', 'Drum patterns', allPatterns.length], ['sounds', 'Sounds', allSounds.length]];
   const empty = !kitList.length && !patList.length && !soundList.length;
 
   return (
@@ -100,9 +107,15 @@ export function LibraryPage() {
           ))}
         </nav>
         <div className={`pill lib-sync ${user && !lib.error && !cs.error ? 'backed-up' : ''}`} data-testid="library-sync"><span className="d" />{syncText}</div>
-        <p className="faint lib-hint">Save kits and patterns from the Drums page, sounds from any sound list (Save sound as… / Custom). They're here for every project.</p>
+        <p className="faint lib-hint">Projects are your songs (open, new, backups). Save kits and patterns from the Drums page, sounds from any sound list (Save sound as… / Custom). They're here for every project.</p>
       </aside>
       <main className="lib-main">
+        {view.section === 'projects' ? (
+          <section data-testid="library-projects">
+            <h3>Projects</h3>
+            <ProjectsPanel onDone={() => ui.set({ libraryOpen: false })} />
+          </section>
+        ) : <>
         <div className="lib-tools">
           <input type="search" placeholder="Search your library" value={view.q} onChange={(e) => set({ q: e.target.value })} data-testid="library-search" aria-label="Search your library" />
           <select value={view.sort} onChange={(e) => set({ sort: e.target.value as Sort })} data-testid="library-sort" aria-label="Sort">
@@ -200,6 +213,7 @@ export function LibraryPage() {
             </div>
           </section>
         )}
+        </>}
       </main>
     </div>
   );

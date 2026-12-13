@@ -1,8 +1,9 @@
+import ReactDOM from 'react-dom';
 import { tuningIssues, songTuning } from '../core/tuningCheck';
 import React from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit, undo, redo } from '../store/projectStore';
-import { ui, toast } from '../store/ui';
+import { ui, toast, openProjects } from '../store/ui';
 import { syncStore, STATE_LABEL, retry } from '../cloud/sync';
 import { isPreviewDeploy } from '../cloud/supabase';
 import * as C from '../app/controller';
@@ -46,13 +47,14 @@ export function BackupPill() {
   const problem = (state === 'failed' || state === 'conflict') && st?.error ? `Details: ${st.error}` : '';
   return (
     <span
-      className={`pill tb-ph ${state}${offline ? ' offline' : ''}`}
+      // only shown when it needs you (backup failed, conflict, offline); otherwise the status is in Library → Projects
+      className={`pill tb-ph ${state}${offline ? ' offline' : ''}${state === 'failed' || state === 'conflict' || offline ? '' : ' bp-quiet'}`}
       data-testid="backup-status" data-state={key}
       title={[label, STATE_HELP[key], hint, problem].filter(Boolean).join(' — ')}
       onClick={() => {
         if (state === 'failed' && id) void retry(id);
         else if (state === 'conflict') ui.set({ dialog: 'conflict' });
-        else ui.set({ dialog: user ? 'projects' : 'account' });
+        else if (user) openProjects(); else ui.set({ dialog: 'account' });
       }}
     >
       <span className="d" /><span className="tb-label"><span className="tb-wide">{label}</span><span className="tb-narrow">{SHORT_LABEL[key]}</span></span>
@@ -113,7 +115,7 @@ export function TopBar() {
       <SpeakerControl />
       <BackupPill />
       <button className={`tb-ph ${s.libraryOpen ? 'on' : ''}`} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
-        title="Library: your saved kits, drum patterns and sounds, for any project">▦<span className="tb-label"> Library</span></button>
+        title="Library: your projects, saved kits, drum patterns and sounds" aria-label="Library"><FolderIcon /><span className="tb-label"> Library</span></button>
       <button className="ghost tb-t1" onClick={() => ui.set({ dialog: 'help' })} data-testid="help-open" title="Shortcuts & help (?)" aria-label="Shortcuts and help">?</button>
       <button className="ghost tb-ph" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className={`badge432 tb-ph ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
@@ -140,33 +142,57 @@ function DownloadIcon({ spinning }: { spinning: boolean }) {
   );
 }
 
+/** Folder (Library). */
+export function FolderIcon() {
+  return (
+    <svg className="foldericon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" />
+    </svg>
+  );
+}
+
 /**
  * Listening volume and mute: how loud the app plays on this device. Not the song's master fader (Mixer), so the mix
  * and exports never change. Click to mute (🔇 while muted); hover — or tap, on a touch screen — for the slider.
+ * The slider floats over the page (the top bar clips anything that hangs below it).
  */
 function SpeakerControl() {
   const { vol, muted } = useStore(ui, (x) => ({ vol: x.listenVolume, muted: x.listenMuted }));
-  const [open, setOpen] = React.useState(false);
+  const [pos, setPos] = React.useState<{ top: number; right: number } | null>(null);
   const ref = React.useRef<HTMLSpanElement>(null);
+  const pop = React.useRef<HTMLSpanElement>(null);
+  const timer = React.useRef<number>(0);
+  const touch = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+  const show = () => {
+    window.clearTimeout(timer.current);
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setPos({ top: r.bottom + 4, right: Math.max(4, window.innerWidth - r.right) });
+  };
+  const hideSoon = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setPos(null), 250); };
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
   React.useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    if (!pos) return;
+    const away = (e: PointerEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !pop.current?.contains(t)) setPos(null); };
     window.addEventListener('pointerdown', away, true);
     return () => window.removeEventListener('pointerdown', away, true);
-  }, [open]);
+  }, [!!pos]);
   const icon = muted || vol === 0 ? '🔇' : vol < 0.34 ? '🔈' : vol < 0.67 ? '🔉' : '🔊';
-  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
   return (
-    <span ref={ref} className={`speaker tb-ph ${open ? 'open' : ''} ${muted ? 'muted' : ''}`} data-testid="speaker">
+    <span ref={ref} className={`speaker tb-ph ${pos ? 'open' : ''} ${muted ? 'muted' : ''}`} data-testid="speaker"
+      onMouseEnter={touch ? undefined : show} onMouseLeave={touch ? undefined : hideSoon}>
       <button className={`ghost ${muted ? 'on' : ''}`} data-testid="listen-mute" aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'}
-        title={`${muted ? 'Muted — click to hear it again' : 'Click to mute'} · listening volume ${Math.round(vol * 100)}% (only how loud it plays here: the mix and exports don't change; the song's master is in the Mixer)`}
-        onClick={() => { if (touch && !open) setOpen(true); else C.setListening({ muted: !muted }); }}>{icon}</button>
-      <span className="speaker-pop" role="group" aria-label="Listening volume">
-        {touch && <button className="ghost" onClick={() => C.setListening({ muted: !muted })}>{muted ? 'Unmute' : 'Mute'}</button>}
-        <input type="range" min={0} max={1} step={0.01} value={muted ? 0 : vol} data-testid="listen-volume" aria-label="Listening volume"
-          onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
-        <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
-      </span>
+        onClick={() => { if (touch && !pos) show(); else C.setListening({ muted: !muted }); }}>{icon}</button>
+      {pos && ReactDOM.createPortal(
+        <span ref={pop} className="speaker-pop" role="group" aria-label="Listening volume" style={{ top: pos.top, right: pos.right }}
+          onMouseEnter={touch ? undefined : show} onMouseLeave={touch ? undefined : hideSoon}>
+          <button className={`ghost ${muted ? 'on' : ''}`} onClick={() => C.setListening({ muted: !muted })} data-testid="listen-pop-mute">{muted ? '🔇 Unmute' : 'Mute'}</button>
+          <input type="range" min={0} max={1} step={0.01} value={muted ? 0 : vol} data-testid="listen-volume" aria-label="Listening volume"
+            onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
+          <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
+          <span className="faint small speaker-note">Only how loud it plays here — the mix and exports don't change.</span>
+        </span>,
+        document.body,
+      )}
     </span>
   );
 }
@@ -224,7 +250,7 @@ function MoreMenu() {
           <button onClick={() => ui.set({ dialog: 'help' })}>Keyboard shortcuts…<span className="menu-state">?</span></button>
           <hr />
           <button onClick={() => ui.set({ dialog: 'tuning' })} data-testid="more-tuning">{song.state === 'ok' ? '✓ Whole song at A4 = 432 Hz' : song.state === 'check' ? `A4 = 432 Hz · ${song.issues.length} to check` : 'A4 = 432 Hz tuning'}</button>
-          <button onClick={() => ui.set({ dialog: user ? 'projects' : 'account' })}>{STATE_LABEL[state]}</button>
+          <button onClick={openProjects} data-testid="more-projects">Projects · {STATE_LABEL[state]}</button>
           <button onClick={() => ui.set({ dialog: 'account' })} data-testid="more-account">{user ? `Account · ${user.email.split('@')[0]}` : 'Sign in'}</button>
         </Menu>
       )}

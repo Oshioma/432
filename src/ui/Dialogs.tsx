@@ -2,7 +2,7 @@ import { getEngine } from '../audio/engine';
 import React, { useEffect, useState } from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore, commit } from '../store/projectStore';
-import { ui, toast } from '../store/ui';
+import { ui, toast, openProjects } from '../store/ui';
 import { idb, type SyncMeta } from '../store/db';
 import { projectStatusSummary } from '../core/tuningStatus';
 import { TuningCheck } from './ExportDialog';
@@ -137,14 +137,15 @@ export function AccountDialog() {
               <button className="primary" onClick={async () => { await enableBackup(locals.map((p) => p.id)); setLocals([]); toast('Backing up your projects…', 'ok'); }} data-testid="backup-all">Back up all {locals.length}</button>
             </div>
           ) : <span className="small dim">Every song on this device backs up automatically, and so do your sounds, kits and patterns.</span>}
-          <button onClick={() => ui.set({ dialog: 'projects' })}>Open projects…</button>
+          <button onClick={openProjects}>Open projects…</button>
         </>
       )}
     </Dialog>
   );
 }
 
-export function ProjectsDialog() {
+/** Your projects: new, open, delete, restore, cloud backups. Shown in the Library (Projects section). */
+export function ProjectsPanel({ onDone }: { onDone: () => void }) {
   const current = useStore(projectStore, (s) => s.project?.id);
   const { user, cloudList, status } = useStore(syncStore, (s) => ({ user: s.user, cloudList: s.cloudList, status: s.status }));
   const [list, setList] = useState<(Project & { meta: SyncMeta })[]>([]);
@@ -154,11 +155,11 @@ export function ProjectsDialog() {
     setList((await Promise.all(ps.map(async (p) => ({ ...p, meta: await idb.getSync(p.id) })))).sort((a, b) => b.updatedAt - a.updatedAt));
   };
   useEffect(() => { void reload(); if (user) void refreshCloudList().catch((e) => toast(e.message, 'error')); }, [user]);
-  const close = () => ui.set({ dialog: null });
+  const close = onDone;
   const localIds = new Set(list.map((p) => p.id));
   const cloudOnly = cloudList.filter((c) => !localIds.has(c.id));
   return (
-    <Dialog title="Projects" onClose={close} wide>
+    <div className="projects-panel" data-testid="projects-panel">
       <form className="row" onSubmit={(e) => { e.preventDefault(); void C.newProject('empty', name.trim() || undefined); clearName(); close(); }}>
         <input type="text" placeholder="New song name" value={name} onChange={(e) => setName(e.target.value)} style={{ flex: 1 }} />
         <button className="primary" type="submit">New empty project</button>
@@ -181,13 +182,13 @@ export function ProjectsDialog() {
                   {st === 'other-account' && <div className="faint">belongs to another account</div>}
                   {p.meta.cloudOwner && user && p.meta.cloudOwner === user.id && <RevisionHistory id={p.id} />}
                 </td>
-                <td className="row" style={{ justifyContent: 'flex-end' }}>
+                <td><div className="row" style={{ justifyContent: 'flex-end' }}>
                   <button onClick={() => { void C.openProject(p.id); close(); }} disabled={p.id === current}>Open</button>
                   <button className="danger" onClick={async () => {
                     if (!window.confirm(`Delete “${p.name}” from this device?${p.meta.cloudOwner ? ' Its cloud backup is kept.' : ' It has no cloud backup.'}`)) return;
                     await C.deleteLocalProject(p.id); void reload();
                   }}>Delete</button>
-                </td>
+                </div></td>
               </tr>
             );
           })}
@@ -202,18 +203,23 @@ export function ProjectsDialog() {
               <tr key={c.id}>
                 <td><b>{c.name}</b><div className="small faint">revision {c.revision}</div></td>
                 <td className="small dim">{new Date(c.updated_at).toLocaleString()}</td>
-                <td className="row" style={{ justifyContent: 'flex-end' }}>
+                <td><div className="row" style={{ justifyContent: 'flex-end' }}>
                   <button className="primary" onClick={() => { void C.openCloudProject(c.id); close(); }} data-testid={`cloud-open-${c.name}`}>Open on this device</button>
                   <button className="danger" onClick={async () => { if (window.confirm(`Delete the cloud backup of “${c.name}”? It is purged after 30 days.`)) { await deleteCloudCopy(c.id); void refreshCloudList(); } }}>Delete</button>
-                </td>
+                </div></td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
       {!user && <span className="small dim">Sign in to back up and see projects from your other devices. <a href="#" onClick={(e) => { e.preventDefault(); ui.set({ dialog: 'account' }); }}>Sign in</a></span>}
-    </Dialog>
+    </div>
   );
+}
+
+export function ProjectsDialog() {
+  const close = () => ui.set({ dialog: null });
+  return <Dialog title="Projects" onClose={close} wide><ProjectsPanel onDone={close} /></Dialog>;
 }
 
 export function ConflictDialog() {

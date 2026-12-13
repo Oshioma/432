@@ -44,6 +44,8 @@ export interface UIState {
   fxTab: 'all' | 'shape' | 'grit' | 'pitch' | 'movement' | 'space';
   /** the Library page (your kits, patterns and sounds) is open in place of the arrangement */
   libraryOpen: boolean;
+  /** asks the Library to show this section when it opens (then cleared) */
+  librarySection: null | 'all' | 'projects' | 'kits' | 'patterns' | 'sounds';
   /** phones: which full-screen view is showing (the Library is libraryOpen; the Mixer is the editor on its Mixer tab) */
   mobileView: 'song' | 'edit';
   /** the timeline during playback: turns a page when the playhead reaches the edge, scrolls smoothly under it, or stays put */
@@ -79,7 +81,7 @@ export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
   exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', midiOctave: savedMidiOctave(), listenVolume: savedListen(), listenMuted: false, midiLast: '', countIn: null, showAutomation: {},
-  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, mobileView: 'song',
+  drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, librarySection: null, mobileView: 'song',
   follow: savedFollow(), editorCollapsed: layout.editorCollapsed === true, focus: false,
 });
 // remember the layout whenever it changes (cheap: two fields, only written when they differ)
@@ -110,3 +112,6 @@ export function toast(text: string, kind: Toast['kind'] = 'info', ms = 5000) {
   toasts.set((s) => ({ list: [...s.list, { id, kind, text }] }));
   setTimeout(() => toasts.set((s) => ({ list: s.list.filter((t) => t.id !== id) })), ms);
 }
+
+/** Your projects live in the Library (Projects section). */
+export function openProjects() { ui.set({ libraryOpen: true, librarySection: 'projects', dialog: null }); }

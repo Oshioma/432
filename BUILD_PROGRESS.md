@@ -1510,3 +1510,19 @@ Status: done. No database change.
   of the power with the master and an export unchanged; the volume survives a reload, mute doesn't; the pill and tab
   bar keep one height across messages at 1280 and 1024 px; the export button is an icon with the hover text.
   Stage 27 (phone/tablet layout) still passes.
+
+## Stage 67 — Projects in the Library, folder icon, the volume slider really shows
+
+Status: done. No database change.
+
+- **Projects live in the Library:** a new Projects section (first in the list) has everything the Projects window had —
+  new empty / demo project, restore a backup, open or delete songs on this device, cloud backups and revision history.
+  “Manage songs & backups…” and “Restore backup…” in the song menu, and Projects in the ⋯ menu, open it there.
+- **Backup dot removed from the top bar** while all is well (the status is in Library → Projects). It still appears
+  when it needs you: a backup failed, a conflict between devices, or offline with a backup.
+- **Library button is a folder** (top bar and the phone tab bar).
+- **Bug fixed — the volume slider never appeared on hover**, only a tooltip: the top bar clipped anything hanging
+  below it. The slider (with Mute and a one-line note) now floats over the page; no tooltip on the speaker.
+- **Checks:** Stage 48 — the slider is on screen and under the pointer when hovering, with no native tooltip; the
+  Library has the folder icon and the Projects section with the open song; the backup dot is hidden while all is well;
+  “Manage songs & backups…” opens Library → Projects.

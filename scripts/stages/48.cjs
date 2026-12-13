@@ -26,7 +26,12 @@ stages[48] = async (browser) => {
 
   // hover shows the slider; half volume is quieter here only
   await page.hover('[data-testid=speaker]');
-  const popVisible = await page.isVisible('[data-testid=listen-volume]');
+  // really on screen (not clipped by the top bar): the slider is what's under the pointer at its centre; no native tooltip
+  await page.waitForSelector('[data-testid=listen-volume]', { timeout: 2000 }).catch(() => {});
+  const popVisible = await page.isVisible('[data-testid=listen-volume]') && await page.$eval('[data-testid=listen-volume]', (el) => {
+    const r = el.getBoundingClientRect(); const top = document.querySelector('.topbar').getBoundingClientRect();
+    return r.height > 0 && r.top >= top.bottom - 2 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+  }) && !(await page.getAttribute('[data-testid=listen-mute]', 'title'));
   await page.locator('[data-testid=listen-volume]').fill('0.5');
   const gh = await gain(), pct = (await page.textContent('[data-testid=listen-pct]')).trim(), iconH = (await page.textContent('[data-testid=listen-mute]')).trim();
   const masterAfter = await H(page, () => window.__432.getProject().master.volume);
@@ -67,6 +72,21 @@ stages[48] = async (browser) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const ex = await page.$eval('[data-testid=export]', (b) => ({ text: b.textContent.trim(), svg: !!b.querySelector('svg'), title: b.title, label: b.getAttribute('aria-label'), w: b.getBoundingClientRect().width }));
   ok('Export WAV is a download icon (no words on the button); hovering says “Export WAV”', ex.text === '' && ex.svg && /^Export WAV/.test(ex.title) && ex.label === 'Export WAV' && ex.w < 50, JSON.stringify(ex));
+
+  // Library: a folder icon; Projects live in it; the backup dot only shows when something needs you
+  const lib = await page.$eval('[data-testid=library-open]', (b) => ({ svg: !!b.querySelector('svg.foldericon'), box: b.textContent.includes('▦') }));
+  const pillShown = await page.isVisible('[data-testid=backup-status]');
+  await page.click('[data-testid=library-open]');
+  await page.click('[data-testid=library-nav-projects]');
+  await page.waitForSelector('[data-testid=projects-panel]');
+  const proj = await page.$eval('[data-testid=library-projects]', (e) => ({ rows: e.querySelectorAll('tbody tr').length, demo: !!e.querySelector('[data-testid=new-demo]'), open: e.textContent.includes('· open') }));
+  await page.click('[data-testid=library-close]');
+  // the song menu's “Manage songs & backups…” opens the same place
+  await page.click('[data-testid=project-menu]'); await page.click('[data-testid=songs-manage]');
+  const viaMenu = await page.isVisible('[data-testid=library-projects]') && !(await page.isVisible('.dialog'));
+  await page.click('[data-testid=library-close]');
+  ok('Library has a folder icon and a Projects section (open, new, restore, backups); the backup dot is gone from the top bar while all is well; “Manage songs & backups…” opens it',
+    lib.svg && !lib.box && !pillShown && proj.rows >= 1 && proj.demo && proj.open && viaMenu, JSON.stringify({ lib, pillShown, proj, viaMenu }));
 
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
