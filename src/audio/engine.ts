@@ -41,6 +41,8 @@ export class AudioEngine {
   ctx: AudioContext;
   master: GainNode;
   analyser: AnalyserNode;
+  /** listening volume / mute (top-bar speaker): after the meters, never in exports or the song */
+  listen: GainNode;
   graph: MixGraph;
   mixer: Mixer;
   /** sticky clip indicator: set when the master (before the limiter) goes over 0 dBFS; cleared by the user */
@@ -77,10 +79,19 @@ export class AudioEngine {
     void ensurePadFxWorklet(this.ctx);
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 4096;
-    this.analyser.connect(this.ctx.destination);
+    this.listen = this.ctx.createGain();
+    this.analyser.connect(this.listen).connect(this.ctx.destination);
     this.graph = createMixGraph(this.ctx, this.analyser, null, true);
     this.master = this.graph.master;
     this.mixer = this.graph.channels;
+  }
+
+  /** Listening level (0…1) and mute: how loud the app plays here; the mix, meters and exports are unchanged. */
+  setListening(volume: number, muted: boolean) {
+    const v = muted ? 0 : Math.max(0, Math.min(1, volume)) ** 2; // squared: the slider feels even to the ear
+    const t = this.ctx.currentTime;
+    this.listen.gain.cancelScheduledValues(t);
+    this.listen.gain.setTargetAtTime(v, t, 0.015);
   }
 
   /** Peak levels for the meters: every channel (post-fader) and the master before the limiter. */

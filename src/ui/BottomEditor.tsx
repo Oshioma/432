@@ -73,7 +73,7 @@ function MidiStatus() {
   if (!connected) return null;
   return (
     <span className="pill small row midipill" data-testid="midi-status" title={`${m}${last ? ` · last: ${last}` : ''}`}>
-      🎹 {m.slice(6)}
+      <span className="midiname">🎹 {m.slice(6)}</span>
       <span className="row midioct" title="MIDI octave: shifts every note from your keyboard on melodic tracks (drum pads stay on their keys). Use this if the keyboard's own octave buttons don't change the pitch.">
         <button className="ghost" data-testid="midi-oct-down" disabled={oct <= -4} onClick={() => C.setMidiOctave(oct - 1)}>−</button>
         <span className="mono" data-testid="midi-oct">Oct {oct > 0 ? `+${oct}` : oct}</span>

@@ -1495,3 +1495,18 @@ Status: done. No database change.
   the start of the take.
 - **Checks:** Stage 47 — R with nothing armed arms and records; three MIDI notes show 1, 2, 3 as played and are drawn;
   the take widens; R stops and the clip has the same notes; drum hits show too. Stages 3 and 6 (recording) still pass.
+
+## Stage 66 — Speaker in the top bar, Export WAV icon, MIDI pill on one line
+
+Status: done. No database change.
+
+- **Speaker (🔊):** click to mute what you hear, hover (tap on a touch screen) for a volume slider. It's a listening
+  level only — the song's master, the meters and every export are unchanged. The volume is remembered on this device;
+  mute isn't (a reload always comes back with sound). On phones it's in the ⋯ menu (Sound / Volume).
+- **Export WAV** is now a download icon; hovering says “Export WAV”. The ▾ beside it still has stems, MIDI and formats.
+- **MIDI pill stays on one line:** long keyboard names and messages are cut with “…” instead of pushing the editor
+  tabs onto two lines.
+- **Checks:** Stage 48 — mute sends nothing to the speakers while the meters still move; 50% on the slider is a quarter
+  of the power with the master and an export unchanged; the volume survives a reload, mute doesn't; the pill and tab
+  bar keep one height across messages at 1280 and 1024 px; the export button is an icon with the hover text.
+  Stage 27 (phone/tablet layout) still passes.

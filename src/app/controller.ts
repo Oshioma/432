@@ -76,6 +76,7 @@ export async function boot() {
     if (any) await openProjectObject(any);
     else await newProject('demo');
   }
+  engine().setListening(ui.get().listenVolume, ui.get().listenMuted);
   void connectMidi(handleMidi, (s) => {
     ui.set({ midiStatus: !s.supported ? 'MIDI: not supported in this browser' : s.enabled ? (s.inputs.length ? `MIDI: ${s.inputs.join(', ')}` : 'MIDI: no controller connected') : `MIDI: unavailable${s.error ? ' (' + s.error + ')' : ''}` });
     if (s.lost) toast(`MIDI controller “${s.lost}” disconnected — its held notes were released`, 'error', 6000);
@@ -606,6 +607,17 @@ export function handleMidi(m: MidiMsg) {
   } else if (m.type === 'other') ui.set({ midiLast: m.text });
   else { midiShifted.clear(); releaseHeld('midi'); }
 }
+/** Top-bar speaker: listening volume (kept on this device) and mute (this visit only). Never touches the mix. */
+export function setListening(patch: { volume?: number; muted?: boolean }) {
+  const s = ui.get();
+  const volume = patch.volume != null ? Math.max(0, Math.min(1, patch.volume)) : s.listenVolume;
+  // dragging the volume up unmutes, as on any speaker control
+  const muted = patch.muted ?? (patch.volume != null && patch.volume > 0 ? false : s.listenMuted);
+  ui.set({ listenVolume: volume, listenMuted: muted });
+  try { localStorage.setItem('432.listenVolume', String(volume)); } catch { /* private mode */ }
+  engine().setListening(volume, muted);
+}
+
 /** MIDI octave −/+: shift notes from the MIDI keyboard (kept on this device). */
 export function setMidiOctave(n: number) {
   const v = Math.max(-4, Math.min(4, Math.round(n)));
@@ -1174,7 +1186,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

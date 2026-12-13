@@ -24,6 +24,9 @@ export interface UIState {
   midiStatus: string;
   /** shifts every note from a MIDI keyboard by this many octaves (−4…4) on melodic tracks */
   midiOctave: number;
+  /** listening volume 0…1 (remembered on this device) and mute (this visit only): the top-bar speaker */
+  listenVolume: number;
+  listenMuted: boolean;
   /** the last message the MIDI keyboard sent, in words (for checking what a button does) */
   midiLast: string;
   /** beats left in a recording count-in (null when not counting in) */
@@ -51,6 +54,7 @@ export interface UIState {
   focus: boolean;
 }
 export type FollowMode = 'page' | 'smooth' | 'off';
+const savedListen = (): number => { try { const v = parseFloat(localStorage.getItem('432.listenVolume') ?? '1'); return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch { return 1; } };
 const savedMidiOctave = (): number => { try { const v = parseInt(localStorage.getItem('432.midiOctave') ?? '0'); return Number.isFinite(v) ? Math.max(-4, Math.min(4, v)) : 0; } catch { return 0; } };
 const savedFollow = (): FollowMode => { try { const v = localStorage.getItem('432.follow'); return v === 'smooth' || v === 'off' ? v : 'page'; } catch { return 'page'; } };
 /** Set how the timeline follows playback (remembered on this device); Shift+F flips between off and the last way it followed. */
@@ -74,7 +78,7 @@ const layout = savedLayout();
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
-  exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', midiOctave: savedMidiOctave(), midiLast: '', countIn: null, showAutomation: {},
+  exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', midiOctave: savedMidiOctave(), listenVolume: savedListen(), listenMuted: false, midiLast: '', countIn: null, showAutomation: {},
   drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, mobileView: 'song',
   follow: savedFollow(), editorCollapsed: layout.editorCollapsed === true, focus: false,
 });

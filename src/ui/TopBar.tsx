@@ -106,10 +106,11 @@ export function TopBar() {
       <div className="sep tb-t1" />
       <button className="ghost tb-t1" disabled={!canUndo} onClick={undo} title="Undo (Ctrl/Cmd+Z)">↶</button>
       <button className="ghost tb-t1" disabled={!canRedo} onClick={redo} title="Redo (Ctrl/Cmd+Shift+Z)">↷</button>
-      <button className="primary tb-ph" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} title="Export the finished song as a WAV file (the export dialog has stems, MIDI and formats: Ctrl/⌘ ⇧ E)" data-testid="export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
+      <button className="primary tb-ph" disabled={s.exporting} onClick={() => { const pr = projectStore.get().project; if (pr && tuningIssues(pr).length) ui.set({ dialog: 'export' }); else void C.exportSong(); }} title={s.exporting ? 'Rendering the WAV…' : 'Export WAV — the finished song as a WAV file (stems, MIDI and formats: the ▾ next to it, or Ctrl/⌘ ⇧ E)'} aria-label="Export WAV" data-testid="export"><DownloadIcon spinning={s.exporting} /></button>
       <button className="tb-t1" disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })} data-testid="export-more" title="More export options: stems, MIDI, format (Ctrl/⌘ ⇧ E)" aria-label="More export options"><span className="tb-wide">Export…</span><span className="tb-narrow">▾</span></button>
       <div className="grow" />
       {isPreviewDeploy && <span className="pill" title="Preview deployments never connect to production accounts or data" data-testid="preview-badge">Preview · cloud off</span>}
+      <SpeakerControl />
       <BackupPill />
       <button className={`tb-ph ${s.libraryOpen ? 'on' : ''}`} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
         title="Library: your saved kits, drum patterns and sounds, for any project">▦<span className="tb-label"> Library</span></button>
@@ -130,6 +131,46 @@ export function TopBar() {
   );
 }
 
+/** Download arrow (Export WAV); pulses while the song renders. */
+function DownloadIcon({ spinning }: { spinning: boolean }) {
+  return (
+    <svg className={`dlicon ${spinning ? 'busy' : ''}`} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+    </svg>
+  );
+}
+
+/**
+ * Listening volume and mute: how loud the app plays on this device. Not the song's master fader (Mixer), so the mix
+ * and exports never change. Click to mute (🔇 while muted); hover — or tap, on a touch screen — for the slider.
+ */
+function SpeakerControl() {
+  const { vol, muted } = useStore(ui, (x) => ({ vol: x.listenVolume, muted: x.listenMuted }));
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    window.addEventListener('pointerdown', away, true);
+    return () => window.removeEventListener('pointerdown', away, true);
+  }, [open]);
+  const icon = muted || vol === 0 ? '🔇' : vol < 0.34 ? '🔈' : vol < 0.67 ? '🔉' : '🔊';
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  return (
+    <span ref={ref} className={`speaker tb-ph ${open ? 'open' : ''} ${muted ? 'muted' : ''}`} data-testid="speaker">
+      <button className={`ghost ${muted ? 'on' : ''}`} data-testid="listen-mute" aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'}
+        title={`${muted ? 'Muted — click to hear it again' : 'Click to mute'} · listening volume ${Math.round(vol * 100)}% (only how loud it plays here: the mix and exports don't change; the song's master is in the Mixer)`}
+        onClick={() => { if (touch && !open) setOpen(true); else C.setListening({ muted: !muted }); }}>{icon}</button>
+      <span className="speaker-pop" role="group" aria-label="Listening volume">
+        {touch && <button className="ghost" onClick={() => C.setListening({ muted: !muted })}>{muted ? 'Unmute' : 'Mute'}</button>}
+        <input type="range" min={0} max={1} step={0.01} value={muted ? 0 : vol} data-testid="listen-volume" aria-label="Listening volume"
+          onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
+        <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
+      </span>
+    </span>
+  );
+}
+
 /**
  * The ⋯ menu: on tablets and phones the top bar hides its less-used buttons; everything it hides is here.
  * (Shown below 1280 px wide; on phones it also holds export, backup, account and the 432 check.)
@@ -146,6 +187,7 @@ function MoreMenu() {
   if (!project) return null;
   const song = songTuning(project);
   const state = st?.state ?? 'local';
+  const listen = useStore(ui, (x) => ({ vol: x.listenVolume, muted: x.listenMuted }));
   const exportNow = () => { if (tuningIssues(project).length) ui.set({ dialog: 'export' }); else void C.exportSong(); };
   return (
     <>
@@ -161,6 +203,13 @@ function MoreMenu() {
             </label>
           </div>
           <button onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="more-loop"><LoopIcon /> Loop<span className="menu-state">{project.loop.enabled ? 'on' : 'off'}</span></button>
+          <button onClick={() => C.setListening({ muted: !listen.muted })} data-testid="more-mute">{listen.muted ? '🔇' : '🔊'} Sound<span className="menu-state">{listen.muted ? 'muted' : `${Math.round(listen.vol * 100)}%`}</span></button>
+          <div className="menu-row" onClick={(e) => e.stopPropagation()}>
+            <label className="row small dim">Volume
+              <input type="range" min={0} max={1} step={0.01} value={listen.muted ? 0 : listen.vol} data-testid="more-volume" style={{ width: 120 }}
+                onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
+            </label>
+          </div>
           <button onClick={() => C.setMetronome(!s.metronome)}>♩ Metronome<span className="menu-state">{s.metronome ? 'on' : 'off'}</span></button>
           <button className="tb-desk-only" onClick={() => ui.set({ typing: !s.typing })}>⌨ Computer keyboard<span className="menu-state">{s.typing ? `C${s.octave}` : 'off'}</span></button>
           <hr />
