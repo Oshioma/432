@@ -1350,3 +1350,20 @@ Status: done. No database change, no project-format change, no new dependency.
   back online they are not; Download all (local build) — 148 MB in ~7 s with ~60 MB of JS memory.
   Automated browsers skip the service worker unless `localStorage 432.sw = on`, so the other stages are unaffected.
 - **Bug fixed on the way:** sound panels did not re-draw when the set of downloaded sounds changed.
+
+## Stage 57 — Keep these songs offline
+
+Status: done. No database change.
+
+- **⤓ Keep on this device** on every song in My Tunes that is only in your account: copies the arrangement and every
+  audio file onto this device (checked), without opening it or interrupting what you are doing.
+- **Work offline… → Songs:** how many songs are only in your account, and one button to keep them all here, with
+  progress. Signed out it says every song you make is already on this device.
+- **Kept songs stay current:** at sign-in, on start and whenever the connection comes back, any song on this device
+  that changed on another device — and has no unsaved changes here — is refreshed from your account
+  (`keepSongsCurrent` in `src/cloud/sync.ts`). The open song keeps using the existing pull + conflict flow.
+- **Bug fixed:** if the audio-processing worker could not start (e.g. its file could not load with no connection), any
+  render or conversion waited for ever. It now fails at once with a reason and starts afresh next time.
+- **Checks:** Stage 43 — with a simulated account (Supabase answered inside the test, no real account touched):
+  ⤓ copies one song without opening it; the dialog copies the rest; offline both open and their audio plays; a song
+  changed elsewhere while offline is updated when the connection returns.

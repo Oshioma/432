@@ -712,3 +712,6 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .offline-progress .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; }
 .offline-progress .bar > div { height: 100%; background: var(--gold); transition: width .2s; }
 .ok-text { color: #9ff0d4; }
+.offline-h { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.offline-songs .row { gap: 10px; align-items: center; }
+.songs-keep { padding: 2px 7px; font-size: 13px; }

@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog } from './common';
 import { ui } from '../store/ui';
 import { useStore } from '../lib/createStore';
-import { syncStore } from '../cloud/sync';
+import { syncStore, keepState, keepSongsOffline, refreshCloudList, songsKept } from '../cloud/sync';
+import { idb } from '../store/db';
 import { offlineState } from '../app/offline';
 import { downloads, groups, filesOf, bytesOf, downloadSounds, cancelDownload, refreshDownloads, mb } from '../app/soundDownload';
 
@@ -15,6 +16,18 @@ export function OfflineDialog() {
   const online = useStore(syncStore, (x) => x.online);
   const off = useStore(offlineState, (x) => x);
   useEffect(() => { void refreshDownloads(); }, []);
+  // songs: the ones only in your account (not on this device yet)
+  const { user, cloudList } = useStore(syncStore, (x) => ({ user: x.user, cloudList: x.cloudList }));
+  const k = useStore(keepState, (x) => x);
+  const [localIds, setLocalIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    const load = () => void idb.listProjects().then((ps) => setLocalIds(new Set(ps.map((p) => p.id))));
+    load();
+    if (user && online) void refreshCloudList().catch(() => {});
+    songsKept.addEventListener('change', load);
+    return () => songsKept.removeEventListener('change', load);
+  }, [user, online]);
+  const cloudOnly = localIds ? cloudList.filter((c) => !localIds.has(c.id)) : [];
   const all = groups().map((g) => g.key);
   const allFiles = filesOf(all);
   const haveAll = allFiles.filter((f) => d.have.has(f.id)).length;
@@ -29,6 +42,7 @@ export function OfflineDialog() {
           Your songs always save here first; backups to your account wait until you are online. Synth and modelled sounds need nothing.
           Recorded sounds download the first time you use them — or all at once below.
         </p>
+        <h4 className="offline-h">Sounds</h4>
         <table className="offline-table" data-testid="offline-groups">
           <tbody>
             {groups().map((g) => {
@@ -64,6 +78,27 @@ export function OfflineDialog() {
         )}
         {d.finished && !d.running && !d.error && <p className="small ok-text" data-testid="offline-finished">Done — these sounds now play with no connection.</p>}
         {d.error && <p className="small" style={{ color: '#ffb4a8' }} data-testid="offline-error">{d.error}</p>}
+        <h4 className="offline-h">Songs</h4>
+        <div className="offline-songs" data-testid="offline-songs">
+          {!user ? (
+            <p className="small">Every song you make is kept on this device. Sign in to also copy songs from your account here.</p>
+          ) : k.running ? (
+            <div className="offline-progress" data-testid="offline-songs-progress">
+              <div className="bar"><div style={{ width: `${k.total ? Math.round((k.done / k.total) * 100) : 0}%` }} /></div>
+              <span className="small">Copying song {Math.min(k.done + 1, k.total)} of {k.total}…</span>
+            </div>
+          ) : cloudOnly.length ? (
+            <div className="row">
+              <span className="small">{cloudOnly.length} song{cloudOnly.length === 1 ? ' is' : 's are'} only in your account, not on this device yet.</span>
+              <button className="primary" disabled={!online} data-testid="offline-keep-songs" onClick={() => void keepSongsOffline(cloudOnly.map((c) => c.id))}>
+                Keep {cloudOnly.length === 1 ? 'it' : `all ${cloudOnly.length}`} on this device</button>
+            </div>
+          ) : (
+            <p className="small ok-text" data-testid="offline-songs-ready">✓ All your songs are on this device — they stay up to date whenever you're online.</p>
+          )}
+          {k.error && <p className="small" style={{ color: '#ffb4a8' }} data-testid="offline-songs-error">{k.error}</p>}
+          {user && cloudOnly.length > 0 && !k.running && <p className="small faint">Or pick single songs with ⤓ in My Tunes.</p>}
+        </div>
         <p className="small faint">
           Stored in this browser on this device{off.persisted ? ', which has agreed to keep it' : ''}. Installing the studio as an app
           (your browser’s Install or Add to Home Screen) keeps it most reliably.

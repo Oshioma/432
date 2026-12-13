@@ -5,7 +5,7 @@ import { projectStore, commit } from '../store/projectStore';
 import { idb } from '../store/db';
 import { ui } from '../store/ui';
 import { library, myTemplates, folders as foldersOf, saveFolder, moveSong, renameItem, deleteItem } from '../store/library';
-import { syncStore, refreshCloudList, STATE_LABEL, type BackupState } from '../cloud/sync';
+import { syncStore, refreshCloudList, STATE_LABEL, keepSongsOffline, keepState, songsKept, type BackupState } from '../cloud/sync';
 import * as C from '../app/controller';
 import { DEMOS } from '../audio/demos';
 import { TEMPLATES } from '../core/templates';
@@ -77,6 +77,12 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
   const [q, setQ] = useDraft('songs-search');
   const ref = useRef<HTMLDivElement>(null);
 
+  const keeping = useStore(keepState, (k) => k.running);
+  useEffect(() => {
+    const h = () => void idb.listProjects().then(setLocal);
+    songsKept.addEventListener('change', h);
+    return () => songsKept.removeEventListener('change', h);
+  }, []);
   useEffect(() => {
     void idb.listProjects().then(setLocal);
     void C.recentSongs().then(setRecent);
@@ -195,6 +201,10 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
             <span className="songs-name"><b>{r.name}</b><span className="faint small">{r.id === project.id ? 'open now · ' : ''}{detail}{ago(r.updated)} · {r.detail}</span></span>
             <span className={`songs-state ${r.state}`}>{ICON[r.state]}</span>
           </button>
+          {r.state === 'cloud-only' && (
+            <button className="ghost songs-keep" disabled={keeping} title="Keep on this device: copy this song and its audio here, so it opens with no connection (it stays up to date when you're online)"
+              aria-label={`Keep “${r.name}” on this device`} onClick={() => void keepSongsOffline([r.id])} data-testid={`keep-${r.name}`}>⤓</button>
+          )}
           {where !== 'recent' && (
             <button className={`ghost songs-more ${menu === mkey ? 'on' : ''}`} title="Move to a folder" aria-label={`Move “${r.name}” to a folder`}
               onClick={() => setMenu(menu === mkey ? null : mkey)} data-testid={`songmenu-${r.name}`}>⋯</button>

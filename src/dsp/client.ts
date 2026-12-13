@@ -13,6 +13,16 @@ function w(): Worker {
       pending.delete(e.data.id);
       e.data.ok ? p.resolve(e.data) : p.reject(new Error(e.data.error));
     };
+    // the worker could not start (e.g. its file could not load with no connection): fail what is waiting, with a
+    // reason, instead of waiting for ever — and start afresh next time
+    worker.onerror = (e) => {
+      e.preventDefault?.();
+      const msg = navigator.onLine ? 'Audio processing could not start — try reloading the page' : 'Audio processing is not available offline yet — reload once while online so the studio can keep it on this device';
+      for (const p of pending.values()) p.reject(new Error(msg));
+      pending.clear();
+      worker?.terminate();
+      worker = null;
+    };
   }
   return worker;
 }

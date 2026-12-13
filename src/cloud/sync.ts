@@ -273,6 +273,56 @@ export async function openFromCloud(projectId: string): Promise<Project> {
   return project;
 }
 
+/**
+ * “Keep these songs offline”: copy songs that are only in your account onto this device (arrangement and every
+ * audio file), without opening them. Once on the device they open with no connection, and keepSongsCurrent keeps
+ * them up to date whenever you are online.
+ */
+export const keepState = createStore<{ running: boolean; done: number; total: number; failed: number; error: string | null }>({ running: false, done: 0, total: 0, failed: 0, error: null });
+export const songsKept = new EventTarget(); // fires 'change' after a song lands on (or is refreshed on) this device
+
+export async function keepSongsOffline(ids: string[]) {
+  if (keepState.get().running || !ids.length) return;
+  if (!supabase || !uidOrNull()) { keepState.set({ error: 'Sign in to copy songs from your account.' }); return; }
+  if (!navigator.onLine) { keepState.set({ error: 'You are offline — connect to copy songs from your account.' }); return; }
+  keepState.set({ running: true, done: 0, total: ids.length, failed: 0, error: null });
+  let lastError: string | null = null;
+  for (const id of ids) {
+    try { await openFromCloud(id); songsKept.dispatchEvent(new Event('change')); }
+    catch (e) { lastError = (e as Error).message; keepState.set({ failed: keepState.get().failed + 1 }); if (!navigator.onLine) break; }
+    keepState.set({ done: keepState.get().done + 1 });
+  }
+  const { failed } = keepState.get();
+  keepState.set({ running: false, error: failed ? `${failed} song${failed === 1 ? '' : 's'} didn't copy${lastError ? ` (${lastError})` : ''} — try again.` : null });
+}
+
+let keeping: Promise<number> | null = null;
+/**
+ * Bring this device's copies up to date with your account: any song here that changed on another device, and has
+ * no unsaved changes of its own here, is refreshed (the open song is left to pull, which handles conflicts).
+ * Runs at sign-in, on start and when the connection comes back.
+ */
+export function keepSongsCurrent(): Promise<number> {
+  if (keeping) return keeping;
+  keeping = (async () => {
+    const u = uidOrNull();
+    if (!supabase || !u || !navigator.onLine) return 0;
+    let n = 0;
+    try {
+      const list = await refreshCloudList();
+      const openId = projectStore.get().project?.id;
+      for (const m of await idb.allSync()) {
+        if (m.cloudOwner !== u || m.conflict || m.localRev !== m.syncedRev || m.projectId === openId) continue;
+        const c = list.find((x) => x.id === m.projectId);
+        if (!c || c.revision <= m.cloudRev) continue;
+        try { await openFromCloud(m.projectId); n++; songsKept.dispatchEvent(new Event('change')); } catch { /* next time */ }
+      }
+    } catch { /* offline or signed out meanwhile */ }
+    return n;
+  })().finally(() => { keeping = null; });
+  return keeping;
+}
+
 /** Check the cloud for a newer revision of a project; fast-forward or flag a conflict. */
 export async function pull(projectId: string): Promise<'none' | 'updated' | 'conflict'> {
   const u = uidOrNull();
@@ -377,7 +427,7 @@ export async function startSync() {
       if (u && m.cloudOwner === u) scheduleBackup(id);
     })();
   });
-  window.addEventListener('online', () => { syncStore.set({ online: true }); void refreshAll(); void retryAll(); });
+  window.addEventListener('online', () => { syncStore.set({ online: true }); void refreshAll(); void retryAll(); void keepSongsCurrent(); });
   window.addEventListener('offline', () => { syncStore.set({ online: false }); void refreshAll(); });
   window.addEventListener('focus', () => { const id = projectStore.get().project?.id; if (id) void pull(id); });
   window.setInterval(() => { const id = projectStore.get().project?.id; if (id && document.visibilityState === 'visible') void pull(id); }, 60000);
@@ -390,14 +440,14 @@ export async function startSync() {
     const prev = uidOrNull();
     setUser(session);
     if (session?.user && session.user.id !== prev) {
-      void backUpAllSongs().then(() => refreshAll()); void retryAll(); void refreshCloudList().catch(() => {});
+      void backUpAllSongs().then(() => refreshAll()); void retryAll(); void keepSongsCurrent();
       const id = projectStore.get().project?.id;
       if (id) void pull(id);
     }
     if (!session) { syncStore.set({ cloudList: [] }); void refreshAll(); }
   });
   await refreshAll();
-  if (data.session) { void backUpAllSongs().then(() => refreshAll()); void retryAll(); void refreshCloudList().catch(() => {}); }
+  if (data.session) { void backUpAllSongs().then(() => refreshAll()); void retryAll(); void keepSongsCurrent(); }
 }
 
 export async function markNewProjectForCloud(projectId: string) {
