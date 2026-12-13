@@ -806,7 +806,7 @@ export function withSound(pad: DrumPad, s: PadSound): DrumPad {
     // where the drum sits (pan) and its choke group belong to the slot, not the sound
     delete next.pan; delete next.choke;
     if (pad.pan) next.pan = pad.pan;
-    if (pad.choke) next.choke = pad.choke;
+    if (pad.choke != null) next.choke = pad.choke; // 0 = None, chosen on purpose
     return next;
   }
   const next: DrumPad = { ...pad, voice: s.voice, pitched: canPitch(s.voice), rootNote: canPitch(s.voice) ? s.rootNote : pad.rootNote, tuneCents: 0, decay: s.decay, gain: s.gain, assetId: null, sourceTuning: '432', preset: s.key, role };

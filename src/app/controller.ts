@@ -1,5 +1,5 @@
 import { FX_DEFS } from '../core/padFx';
-import { dropKitEdits, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
+import { dropKitEdits, isKitEdited, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
 import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, saveTemplate, myTemplates, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine } from '../audio/engine';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
@@ -985,7 +985,7 @@ function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, sounds: { SYNTH_LIBRARIES }, downloads, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
-    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds,
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds, DRUM_KITS, isKitEdited,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };

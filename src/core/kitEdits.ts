@@ -28,7 +28,9 @@ const comparable = (p: DrumPad) => {
   const { id: _i, mute: _m, solo: _s, ...rest } = p;
   return JSON.stringify(rest, Object.keys(rest).sort());
 };
-const sameAs = (a: DrumPad[], b: DrumPad[]) => a.length === b.length && a.every((p, i) => comparable(p) === comparable(b[i]));
+// a pad saved before choke groups existed has no `choke` at all: it isn't an edit (choosing None stores 0)
+const sameAs = (a: DrumPad[], b: DrumPad[]) => a.length === b.length && a.every((p, i) =>
+  comparable(!('choke' in p) && b[i].choke != null ? { ...p, choke: b[i].choke } : p) === comparable(b[i]));
 
 /** The kit's pads on this track differ from the kit as it comes. */
 export function isKitEdited(t: Track): boolean {

@@ -129,7 +129,7 @@ export interface DrumPad {
   fx?: PadFx[];
   /** stereo position of this drum, -1 (left) … 1 (right); absent = centre */
   pan?: number;
-  /** choke group 1–4: a hit of any other drum in the same group cuts this one off (closed hat → open hat); absent = none */
+  /** choke group 1–4: a hit of any other drum in the same group cuts this one off (closed hat → open hat); 0 = none (chosen), absent = none (saved before choke groups) */
   choke?: number;
 }
 

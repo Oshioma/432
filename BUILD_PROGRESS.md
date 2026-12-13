@@ -1376,7 +1376,9 @@ Status: done. No database change.
   the kit and kept when you pick another sound for that drum. Applied in playback, live pad taps and the export.
 - **Choke groups:** Adjust → Choke group (None, Group 1–4). A hit of any other drum in the same group cuts the ringing
   one off with a 12 ms fade — put Closed Hat and Open Hat in one group so the closed hat stops the open one. The hint
-  names the other drums in the group. Works the same in playback and export.
+  names the other drums in the group. Works the same in playback and export. **Every built-in kit with hats comes with
+  its closed and open hat in Group 1** (Hand Percussion has no hats). Songs saved before choke groups keep sounding as
+  they did and don't count as an edited kit; choosing None stores 0 so it stays None.
 - **FX badge:** a step-grid row whose drum has effects switched on shows “FX n” (hover lists them); clicking it picks
   that drum and opens its effects.
 - **Effects grouped:** the All view of the drum and instrument effects is in sections with headings — **Reverb & Echo**

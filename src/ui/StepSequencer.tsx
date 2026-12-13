@@ -251,7 +251,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
         fmt={(v) => Math.abs(v) < 0.005 ? 'C' : v < 0 ? `L${Math.round(-v * 100)}` : `R${Math.round(v * 100)}`}
         onChange={(v) => upd((p) => { if (Math.abs(v) < 0.005) delete p.pan; else p.pan = v; }, `pan-${pad.id}`)} />
       <label className="row small" title="Drums in the same choke group cut each other off — e.g. put Closed Hat and Open Hat in group 1 so the closed hat stops the open one ringing">Choke group
-        <select data-testid="pad-choke" value={pad.choke ?? 0} onChange={(e) => { const n = parseInt(e.target.value); upd((p) => { if (n) p.choke = n; else delete p.choke; }); }}>
+        <select data-testid="pad-choke" value={pad.choke ?? 0} onChange={(e) => { const n = parseInt(e.target.value); upd((p) => { p.choke = n; }); }}>
           <option value={0}>None</option>
           {[1, 2, 3, 4].map((n) => <option key={n} value={n}>Group {n}</option>)}
         </select>

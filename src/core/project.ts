@@ -64,8 +64,8 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
     pad('Kick', 'akick', true, 34, 0.38), // on the 432 grid at A#1 (58.27 Hz), 8 ¢ from its designed 58 Hz
     pad('Snare', 'asnare', false, 38, 0.2),
     pad('Rim', 'rim', false, 37, 0.05, 0.7),
-    pad('Hat', 'ahat', false, 42, 0.07, 0.6),
-    pad('Open Hat', 'ahat', false, 46, 0.45, 0.55),
+    { ...pad('Hat', 'ahat', false, 42, 0.07, 0.6), choke: 1 },
+    { ...pad('Open Hat', 'ahat', false, 46, 0.45, 0.55), choke: 1 },
     pad('Ride', 'ride', false, 51, 1.4, 0.5),
     pad('Crash', 'crash', false, 49, 2.2, 0.55),
     pad('Tom', 'tom', true, 45, 0.45),
@@ -110,8 +110,8 @@ export function defaultDrumPads(): DrumPad[] {
     p('Kick', 'kick', true, 31, 0.45), // on the 432 grid at G1 (48.11 Hz), 4 ¢ from its designed 48 Hz
     p('Snare', 'snare', true, 54, 0.22), // body tone on F#3 (181.6 Hz), nearest note to its designed 185 Hz
     p('Clap', 'clap', false, 39, 0.25),
-    p('Closed Hat', 'hat', false, 42, 0.06),
-    p('Open Hat', 'openhat', false, 46, 0.35),
+    { ...p('Closed Hat', 'hat', false, 42, 0.06), choke: 1 }, // the closed hat cuts the open one, as on a real hi-hat
+    { ...p('Open Hat', 'openhat', false, 46, 0.35), choke: 1 },
     p('Shaker', 'shaker', false, 70, 0.12),
     p('Tom', 'tom', true, 45, 0.35),
     p('808', '808', true, 33, 1.1),
