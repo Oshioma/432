@@ -1390,3 +1390,22 @@ Status: done. No database change.
   when they share a group; Pan and Choke controls set the drum and undo; the badge counts only effects that are on and
   opens them; groups and headings in order; the Reverb & Echo tab shows Echo and Reverb. Stage 21's list-order check
   updated for the grouping.
+
+## Stage 59 — Glued Mix kits (a kit that comes mixed)
+
+Status: done. No database change.
+
+- **Three new kits** in the Kit menu, each with the same mix on different sounds: **Glued Mix** (electronic),
+  **Glued Mix Studio** (real recordings) and **Glued Mix Acoustic**.
+  - Kick: **Drive** (Hot) — distortion.
+  - Snare: **Reverb** (Plate) — the only drum with reverb.
+  - Closed and open hat: **Tone** set to **High-pass** (Thin, about 480 Hz) — takes the thud and mud out of the hats.
+  - Hats also in choke group 1, as on every kit.
+- **Glue:** choosing one of these kits switches the drum track's **compressor** on as gentle bus glue (2:1, −20 dB
+  threshold, 30 ms attack so the hits keep their punch, 250 ms release, +2 dB makeup) — **only if that compressor is
+  untouched** (as a new track has it, or already set by another Glued Mix kit). A toast says what happened; if you had
+  your own compressor settings they are kept and the toast says that too. Ctrl+Z puts back kit and compressor.
+  Kits carry the glue in `KIT_GLUE` (src/core/project.ts).
+- **Checks:** Stage 45 — every kit has exactly that mix; choosing it sets the glue and isn't counted as an edited kit;
+  undo; your own compressor is kept; the recorded version loads; in the export the snare has a reverb tail, the kick's
+  peaks are flatter (driven) with no tail, and the hats' low end drops to about a quarter.

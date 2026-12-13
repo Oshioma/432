@@ -18,7 +18,7 @@ import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
-  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS, RECORDED_KIT_INFO,
+  newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS, RECORDED_KIT_INFO, KIT_GLUE, compUntouched,
 } from '../core/project';
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
@@ -1264,6 +1264,8 @@ export async function setDrumKit(trackId: string, ref: string, original = false)
     if (req !== kitRequest[trackId]) return; // a later choice (browsing with ◀ ▶ / arrows) wins
   }
   const restored = !original && !!t0.drums.kitEdits?.[ref];
+  const glue = !mine ? KIT_GLUE[ref] : undefined;
+  const glueSet = !!glue && compUntouched(t0.fx?.comp) && JSON.stringify(t0.fx?.comp) !== JSON.stringify(glue);
   commit((d) => {
     const t = d.tracks.find((x) => x.id === trackId) as Track | undefined;
     if (!t?.drums) return;
@@ -1275,7 +1277,11 @@ export async function setDrumKit(trackId: string, ref: string, original = false)
       : recorded.length ? { name: ref, ...RECORDED_KIT_INFO, ...(recorded.some((s) => s.file?.startsWith('/samples/lofi-drums/')) ? { source: 'Real recordings with a lo-fi treatment, https://github.com/sgossner/VCSL (see SOUNDS.md)' } : {}) }
       : { name: ref, provenance: 'synthesized', author: '432 Studio', source: 'Synthesized in the browser (see SOUNDS.md)' };
     fitDrumRows(d as Project, trackId, t.drums.pads.length);
+    // a mixed kit glues the whole track with its compressor — unless you've set the track's compressor yourself
+    if (glue && t.fx && compUntouched(t.fx.comp)) t.fx.comp = { ...glue };
   });
+  if (glueSet) toast(`${ref}: the drum track's compressor is now on to glue the kit (Mixer › Compressor · Ctrl+Z to undo)`, 'ok', 4500);
+  else if (glue && !compUntouched(t0.fx?.comp)) toast(`${ref}: your own compressor settings on this track are kept`, 'ok', 4000);
   if (restored) toast(`${mine?.name ?? ref}: your edits are back (Reset kit for the original)`, 'ok', 4000);
 }
 

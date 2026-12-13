@@ -1,9 +1,10 @@
 import { uid, uuid } from './ids';
 import { audioClipCentsOf, clipStretch } from './audioSpec';
-import { migrateProject, migrateTrack } from './migrate';
+import { defaultFx, migrateProject, migrateTrack } from './migrate';
+import { newFx, withPreset } from './padFx';
 import { LIBRARIES, familyOf, withSound } from './padSounds';
 import type {
-  AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackKind,
+  AudioClip, Clip, DrumClip, DrumPad, MidiClip, Project, SamplerParams, SynthParams, Track, TrackFx, TrackKind,
 } from './types';
 
 export const TRACK_COLORS = ['#e8b04a', '#5cc8a8', '#7a9cf0', '#e0718a', '#b48cf0', '#6fc3e8', '#f08a5c', '#9bd35a'];
@@ -89,7 +90,30 @@ export const DRUM_KITS: Record<string, () => DrumPad[]> = {
   'Recorded Roots Reggae': () => kitFrom({ Kick: 'Round Bass Drum', Snare: 'Real Cross Stick', Clap: 'One Clap', 'Closed Hat': 'Live Hat Soft', 'Open Hat': 'Loose Open Hat', Shaker: 'Live Tambourine', Tom: 'Quinto', '808': 'Timpani Two' }),
   // the same recordings through an old-sampler treatment (each pad's Lo-fi category)
   'Lo-fi Tape': () => kitFrom({ Kick: 'Faded Round Drum', Snare: 'Dusty Soft Snare', Clap: 'Tape Claps', 'Closed Hat': 'Dusty Pedal Hat', 'Open Hat': 'Tape Open Hat', Shaker: 'Dusty Fast Shaker', Tom: 'Faded Conga', '808': 'Warped Frame Drum' }),
+  // mixed kits: the same mix on three sets of sounds — drive on the kick, reverb on the snare only, a high-pass on the
+  // hats; choosing one also glues the track with a gentle compressor (KIT_GLUE)
+  'Glued Mix': () => glued(defaultDrumPads()),
+  'Glued Mix Studio': () => glued(DRUM_KITS['Recorded Studio']()),
+  'Glued Mix Acoustic': () => glued(DRUM_KITS.Acoustic()),
 };
+
+/** A kit with its own mix: kick through Drive, snare through Reverb (nothing else gets reverb), hats high-passed. */
+function glued(pads: DrumPad[]): DrumPad[] {
+  const add = (p: DrumPad, type: Parameters<typeof newFx>[0], preset: string) => { p.fx = [...(p.fx ?? []), withPreset(newFx(type, p.rootNote), preset)]; };
+  for (const p of pads) {
+    if (/kick/i.test(p.name)) add(p, 'drive', 'Hot');
+    else if (/snare/i.test(p.name)) add(p, 'space', 'Plate');
+    else if (/hat/i.test(p.name)) add(p, 'tone', 'Thin'); // Thin = high-pass: takes the low thud and mud out of the hats
+  }
+  return pads;
+}
+
+/** The track compressor a kit brings with it (set when the kit is chosen, only if the track's compressor is untouched):
+ *  gentle bus glue — low ratio, slow attack so each hit keeps its punch, release that breathes with the groove. */
+export const GLUE_COMP: TrackFx['comp'] = { on: true, threshold: -20, ratio: 2, attack: 0.03, release: 0.25, makeup: 2 };
+export const KIT_GLUE: Record<string, TrackFx['comp']> = { 'Glued Mix': GLUE_COMP, 'Glued Mix Studio': GLUE_COMP, 'Glued Mix Acoustic': GLUE_COMP };
+/** The track's compressor is as a new track has it (so a kit may set it without overwriting your settings). */
+export const compUntouched = (c: TrackFx['comp'] | undefined) => !c || JSON.stringify(c) === JSON.stringify(defaultFx().comp) || Object.values(KIT_GLUE).some((g) => JSON.stringify(g) === JSON.stringify(c));
 
 /** The electronic kit's pads, each set to the named sound from its own library. */
 function kitFrom(pick: Record<string, string>): DrumPad[] {
