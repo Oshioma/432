@@ -1426,3 +1426,18 @@ Status: done. No database change.
 - **Checks:** Stage 31 updated — the Genre menu (20 genres, 158 grooves), choosing a genre loads its first groove and
   lists only that genre, browsing past the last groove of Reggae lands on the first of Dub with the Genre menu
   following, and back; every groove still loads and plays. Stage 25 updated for My patterns in the Genre menu.
+
+## Stage 61 — 40 more patterns: Hip Hop and House
+
+Status: done. No database change.
+
+- **Hip Hop +20 (now 34):** fresh takes on its styles — Boom Bap Head Nod / Dusty / Breakbeat, Lo-fi Rainy Day / Tape
+  Loop, Trap Rollout / Bounce / Soul, Drill Slide / Night, West Coast Cruise, Old School Electro, G-Funk Lowrider,
+  Jazzy Hop Brushes, Phonk Drift, Golden Era Jazz Loop, Dirty South Stomp, Crunk Chant, Screwed Slow Motion,
+  Underground Grit.
+- **House +20 (now 32):** Classic House Jack / Piano Era, Deep House Late Night / Groove, UK Garage Shuffle / Skippy,
+  Disco House Strut / Filtered, Tech House Rolling / Minimal, Chicago Jack Raw, Afro House Ritual / Sunset, Acid House
+  Squelch, Soulful House Gospel, Funky House Conga, Progressive House Drive, Ghetto House Footwork, Garage House,
+  Jackin House Swing.
+- Written here (not copied from records), each with a suggested tempo and swing; 198 built-in patterns in all.
+- **Checks:** unit test (198 unique, 16-step rows); Stage 31 — Hip Hop 34, House 32, all 198 load and play.
