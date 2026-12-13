@@ -142,6 +142,20 @@ function DownloadIcon({ spinning }: { spinning: boolean }) {
   );
 }
 
+/** Speaker (listening volume): waves for the level, a cross when muted. */
+export function SpeakerIcon({ level }: { level: 'muted' | 'low' | 'mid' | 'high' }) {
+  return (
+    <svg className="speakericon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" fillOpacity=".18" />
+      {level === 'muted' ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <>
+        <path d="M15.2 9.6a3.4 3.4 0 0 1 0 4.8" />
+        {level !== 'low' && <path d="M17.6 7.3a6.6 6.6 0 0 1 0 9.4" />}
+        {level === 'high' && <path d="M20 5a9.9 9.9 0 0 1 0 14" />}
+      </>}
+    </svg>
+  );
+}
+
 /** Folder (Library). */
 export function FolderIcon() {
   return (
@@ -176,16 +190,17 @@ function SpeakerControl() {
     window.addEventListener('pointerdown', away, true);
     return () => window.removeEventListener('pointerdown', away, true);
   }, [!!pos]);
-  const icon = muted || vol === 0 ? '🔇' : vol < 0.34 ? '🔈' : vol < 0.67 ? '🔉' : '🔊';
+  const level = muted || vol === 0 ? 'muted' : vol < 0.34 ? 'low' : vol < 0.67 ? 'mid' : 'high';
   return (
     <span ref={ref} className={`speaker tb-ph ${pos ? 'open' : ''} ${muted ? 'muted' : ''}`} data-testid="speaker"
       onMouseEnter={touch ? undefined : show} onMouseLeave={touch ? undefined : hideSoon}>
       <button className={`ghost ${muted ? 'on' : ''}`} data-testid="listen-mute" aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'}
-        onClick={() => { if (touch && !pos) show(); else C.setListening({ muted: !muted }); }}>{icon}</button>
+        data-level={level}
+        onClick={() => { if (touch && !pos) show(); else C.setListening({ muted: !muted }); }}><SpeakerIcon level={level} /></button>
       {pos && ReactDOM.createPortal(
         <span ref={pop} className="speaker-pop" role="group" aria-label="Listening volume" style={{ top: pos.top, right: pos.right }}
           onMouseEnter={touch ? undefined : show} onMouseLeave={touch ? undefined : hideSoon}>
-          <button className={`ghost ${muted ? 'on' : ''}`} onClick={() => C.setListening({ muted: !muted })} data-testid="listen-pop-mute">{muted ? '🔇 Unmute' : 'Mute'}</button>
+          <button className={`ghost ${muted ? 'on' : ''}`} onClick={() => C.setListening({ muted: !muted })} data-testid="listen-pop-mute">{muted ? 'Unmute' : 'Mute'}</button>
           <input type="range" min={0} max={1} step={0.01} value={muted ? 0 : vol} data-testid="listen-volume" aria-label="Listening volume"
             onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
           <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
@@ -229,7 +244,7 @@ function MoreMenu() {
             </label>
           </div>
           <button onClick={() => commit((d) => { d.loop.enabled = !d.loop.enabled; })} data-testid="more-loop"><LoopIcon /> Loop<span className="menu-state">{project.loop.enabled ? 'on' : 'off'}</span></button>
-          <button onClick={() => C.setListening({ muted: !listen.muted })} data-testid="more-mute">{listen.muted ? '🔇' : '🔊'} Sound<span className="menu-state">{listen.muted ? 'muted' : `${Math.round(listen.vol * 100)}%`}</span></button>
+          <button onClick={() => C.setListening({ muted: !listen.muted })} data-testid="more-mute"><SpeakerIcon level={listen.muted ? 'muted' : 'high'} /> Sound<span className="menu-state">{listen.muted ? 'muted' : `${Math.round(listen.vol * 100)}%`}</span></button>
           <div className="menu-row" onClick={(e) => e.stopPropagation()}>
             <label className="row small dim">Volume
               <input type="range" min={0} max={1} step={0.01} value={listen.muted ? 0 : listen.vol} data-testid="more-volume" style={{ width: 120 }}

@@ -1521,6 +1521,8 @@ Status: done. No database change.
 - **Backup dot removed from the top bar** while all is well (the status is in Library → Projects). It still appears
   when it needs you: a backup failed, a conflict between devices, or offline with a backup.
 - **Library button is a folder** (top bar and the phone tab bar).
+- **New speaker icon:** a line-drawn speaker in the same style as the folder and download icons — 3, 2 or 1 waves
+  for the volume, a red cross when muted (was an emoji).
 - **Bug fixed — the volume slider never appeared on hover**, only a tooltip: the top bar clipped anything hanging
   below it. The slider (with Mute and a one-line note) now floats over the page; no tooltip on the speaker.
 - **Checks:** Stage 48 — the slider is on screen and under the pointer when hovering, with no native tooltip; the

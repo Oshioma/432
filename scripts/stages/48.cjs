@@ -10,18 +10,18 @@ stages[48] = async (browser) => {
   await page.mouse.click(700, 300);
   const gain = () => H(page, () => new Promise((r) => setTimeout(() => r(window.__432.engine.listen.gain.value), 150)));
   const masterBefore = await H(page, () => window.__432.getProject().master.volume);
-  const g0 = await gain(), icon0 = (await page.textContent('[data-testid=listen-mute]')).trim();
+  const g0 = await gain(), icon0 = (await page.getAttribute('[data-testid=listen-mute]', 'data-level'));
 
   // click: mute → the output is silent but the meters still read the mix
   await page.keyboard.press('Space'); await page.waitForTimeout(500);
   await page.click('[data-testid=listen-mute]');
-  const gm = await gain(), iconM = (await page.textContent('[data-testid=listen-mute]')).trim();
+  const gm = await gain(), iconM = (await page.getAttribute('[data-testid=listen-mute]', 'data-level'));
   const meter = await H(page, async () => { const e = window.__432.engine; let m = 0; for (let i = 0; i < 20; i++) { const a = new Float32Array(e.analyser.fftSize); e.analyser.getFloatTimeDomainData(a); for (const v of a) m = Math.max(m, Math.abs(v)); await new Promise((r) => setTimeout(r, 40)); } return m; });
   await page.click('[data-testid=listen-mute]');
   const gu = await gain();
   await page.keyboard.press('Space');
   ok('Click the speaker to mute: 🔇, nothing comes out, the meters still show the mix; click again and it plays at the same level',
-    g0 > 0.99 && icon0 === '🔊' && gm < 0.001 && iconM === '🔇' && meter > 0.05 && gu > 0.99,
+    g0 > 0.99 && icon0 === 'high' && !!(await page.$('[data-testid=listen-mute] svg.speakericon')) && gm < 0.001 && iconM === 'muted' && meter > 0.05 && gu > 0.99,
     `gain ${g0.toFixed(2)} → muted ${gm.toFixed(4)} → ${gu.toFixed(2)} · icons ${icon0}/${iconM} · meter while muted ${meter.toFixed(2)}`);
 
   // hover shows the slider; half volume is quieter here only
@@ -33,7 +33,7 @@ stages[48] = async (browser) => {
     return r.height > 0 && r.top >= top.bottom - 2 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
   }) && !(await page.getAttribute('[data-testid=listen-mute]', 'title'));
   await page.locator('[data-testid=listen-volume]').fill('0.5');
-  const gh = await gain(), pct = (await page.textContent('[data-testid=listen-pct]')).trim(), iconH = (await page.textContent('[data-testid=listen-mute]')).trim();
+  const gh = await gain(), pct = (await page.textContent('[data-testid=listen-pct]')).trim(), iconH = (await page.getAttribute('[data-testid=listen-mute]', 'data-level'));
   const masterAfter = await H(page, () => window.__432.getProject().master.volume);
   // export at full level whatever the listening volume
   const peakExport = await H(page, async () => { const H = window.__432; const b = await H.renderProject(H.getProject(), { from: 0, to: 4, tail: 0 }); let m = 0; for (const v of b.getChannelData(0)) m = Math.max(m, Math.abs(v)); return m; });
@@ -41,7 +41,7 @@ stages[48] = async (browser) => {
   const peakFull = await H(page, async () => { const H = window.__432; const b = await H.renderProject(H.getProject(), { from: 0, to: 4, tail: 0 }); let m = 0; for (const v of b.getChannelData(0)) m = Math.max(m, Math.abs(v)); return m; });
   await page.locator('[data-testid=listen-volume]').fill('0.5');
   ok('Hovering shows the volume slider; 50% plays quieter here (🔉) but the song’s master and the exported WAV are unchanged',
-    popVisible && Math.abs(gh - 0.25) < 0.02 && pct === '50%' && iconH === '🔉' && masterAfter === masterBefore && Math.abs(peakExport - peakFull) < 1e-6,
+    popVisible && Math.abs(gh - 0.25) < 0.02 && pct === '50%' && iconH === 'mid' && masterAfter === masterBefore && Math.abs(peakExport - peakFull) < 1e-6,
     `slider ${popVisible} · gain ${gh.toFixed(3)} · “${pct}” ${iconH} · master ${masterBefore} → ${masterAfter} · export peak ${peakExport.toFixed(3)} vs ${peakFull.toFixed(3)}`);
 
   // the level is remembered on this device; mute isn't (never open the app silently muted)
