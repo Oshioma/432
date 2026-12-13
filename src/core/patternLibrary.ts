@@ -233,6 +233,46 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X..X..X...X..X..', clap: '....X.......X...', hat: '.g.g.g.g.g.g.g.g', open: '..X.......X.....' }),
   pat('Techno', 'Melodic Techno', 'emotional and wide: soft four, shaker and an open hat on the off-beats', 122, 0, {
     kick: 'X...X...X...X...', snare: '....x.......x...', shaker: 'x.xxx.xxx.xxx.xx', open: '..X...X...X...X.' }),
+  pat('Techno', 'Driving Techno Tunnel', 'straight four, off-beat open hat, a 16th hat and a rim ghost before each bar', 132, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', open: '..X...X...X...X.', snare: '...............g' }),
+  pat('Techno', 'Driving Techno Pulse', 'pounding four with an off-beat sub pulse and ticking hats', 130, 0, {
+    kick: 'X...X...X...X...', hat: '.x.x.x.x.x.x.x.x', open: '..X...X...X...X.', sub: '..x...x...x...x.' }),
+  pat('Techno', 'Minimal Click', 'tiny rim clicks and a single clap around a dry kick', 125, 0, {
+    kick: 'X...X...X...X...', snare: '.g...g.g..g...g.', hat: '..g...g...g...g.', clap: '............x...' }),
+  pat('Techno', 'Minimal Groove', 'swung minimal: shaker, tom blips and a sparse clap', 124, 0.15, {
+    kick: 'X...X...X...X...', shaker: 'gxgxgxgxgxgxgxgx', tom: '.......x......x.', clap: '....x.......x...' }),
+  pat('Techno', 'Industrial Grind', 'heavy four with a doubled kick, metallic toms and every 16th', 138, 0, {
+    kick: 'X...X..XX...X.X.', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', tom: '.x...x...x...x..' }),
+  pat('Techno', 'Industrial Factory', 'clanking machine loop: kick, rim hits and a rumbling sub', 134, 0, {
+    kick: 'X...X...X...X...', snare: '..x..x....x..x..', hat: 'xgxgxgxgxgxgxgxg', sub: '.xx..xx..xx..xx.' }),
+  pat('Techno', 'Rolling Warehouse', 'four on the floor with a busy rolling sub and shaker', 129, 0, {
+    kick: 'X...X...X...X...', sub: '.xxx.xxx.xxx.xxx', open: '..X...X...X...X.', shaker: 'xgxgxgxgxgxgxgxg' }),
+  pat('Techno', 'Detroit Strings Era', 'soulful machine groove: clap, 16th hats and tom answers', 127, 0.1, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', tom: '..........x..x..', open: '..x...x...x...x.' }),
+  pat('Techno', 'Detroit Electro Tech', 'four on the floor with an electro snare skip and swung hats', 128, 0.15, {
+    kick: 'X...X...X...X...', snare: '....X......xX...', hat: 'x.xgx.xgx.xgx.xg', open: '..x...x...x...x.' }),
+  pat('Techno', 'Acid Techno Rave', 'fast four with a restless sub line and clap on 2 and 4', 138, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: '.x.x.x.x.x.x.x.x', sub: 'xx.x.xx.x.xx.xx.' }),
+  pat('Techno', 'Hard Techno Stomp', 'fast and hard: pounding kick, every 16th, open hats, rolling toms', 152, 0, {
+    kick: 'X...X...X...X..X', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', open: '..X...X...X...X.', tom: '..xx..xx..xx..xx' }),
+  pat('Techno', 'Hard Techno Rumble', 'pounding four over a rumbling off-beat sub and rim', 148, 0, {
+    kick: 'X...X...X...X...', sub: '.xxx.xxx.xxx.xxx', snare: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx' }),
+  pat('Techno', 'Dub Techno Fog', 'deep and hazy: soft four, rim on the off-beat, a ghostly shaker', 118, 0, {
+    kick: 'X...X...X...X...', snare: '......x.......x.', shaker: 'g.g.g.g.g.g.g.g.', hat: '..x...x...x...x.' }),
+  pat('Techno', 'Dub Techno Chord Space', 'soft four with wide space left for echoing chords', 122, 0, {
+    kick: 'X...X...X...X...', snare: '..........x.....', open: '..x...x...x...x.' }),
+  pat('Techno', 'Peak Time Anthem', 'big-room four, clap, 16th hats, open hat and a driving sub', 133, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', hat: 'xxxxxxxxxxxxxxxx', open: '..X...X...X...X.', sub: '..XX..XX..XX..XX' }),
+  pat('Techno', 'Hypnotic Loop', 'steady four under a cycling tom and rim figure', 128, 0, {
+    kick: 'X...X...X...X...', tom: '..x...x..x...x..', snare: '.....g.....g....', hat: '.g.g.g.g.g.g.g.g' }),
+  pat('Techno', 'Broken Techno Skip', 'the kick skips beats under a steady clap and hats', 131, 0, {
+    kick: 'X.X...X..X..X...', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg', open: '......X.......X.' }),
+  pat('Techno', 'Melodic Techno Drift', 'soft four, shaker figure and open hats for wide melodies', 123, 0, {
+    kick: 'X...X...X...X...', snare: '....x.......x...', shaker: 'x.x.xxx.x.x.xxx.', open: '..X...X...X...X.', tom: '..............x.' }),
+  pat('Techno', 'Raw Techno', 'gritty and dry: four, clap, rim ticks on the off-beats', 134, 0, {
+    kick: 'X...X...X...X...', clap: '....X.......X...', snare: '..g...g...g...g.', hat: 'X.x.X.x.X.x.X.x.' }),
+  pat('Techno', 'Tribal Techno', 'four on the floor under rolling toms and a busy shaker', 130, 0.1, {
+    kick: 'X...X...X...X...', tom: 'x..x.x..x..x.x..', shaker: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.' }),
   // ---- R&B
   pat('R&B', 'New Jack Swing', 'swung, punchy and busy: late-80s R&B', 108, 0.65, {
     kick: 'X..X..X...X..X..', snare: '....X.......X...', clap: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx' }),
@@ -302,6 +342,46 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.........X..X..', snare: '....X.......X..g', hat: 'xgxgxgxgxgxgxgxg', tom: '.......g......g.' }),
   pat('Drum & Bass', 'Jump Up', 'bouncy rave two-step with a bass stab', 175, 0, {
     kick: 'X.X.......X.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.', open: '......x.......x.', sub: 'X..X......X..X..' }),
+  pat('Drum & Bass', 'Two-Step Roller', 'classic two-step with a rolling shaker and an off-beat hat', 174, 0, {
+    kick: 'X.........X.....', snare: '....X.......X...', hat: '..x...x...x...x.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Drum & Bass', 'Two-Step Steppa', 'two-step with an extra kick pushing into the second snare', 172, 0, {
+    kick: 'X.........X..X..', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', open: '......x.........' }),
+  pat('Drum & Bass', 'Jungle Amen Chop', 'chopped-break feel: ghost snares everywhere, kick skips, tom flick', 166, 0, {
+    kick: 'X.........X.X...', snare: '....X..g.gX.gX.g', hat: 'XgxgXgxgXgxgXgxg', tom: '..............xx' }),
+  pat('Drum & Bass', 'Jungle Ragga', 'ragga jungle: busy break, rim-like ghosts and a dub sub', 164, 0, {
+    kick: 'X.....X...X.....', snare: '....X..g..g.X..g', hat: 'xgxgxgxgxgxgxgxg', sub: 'X.........X.....' }),
+  pat('Drum & Bass', 'Jungle Rolling Break', 'rolling break with double snares and a running hat', 168, 0, {
+    kick: 'X.........X..X..', snare: '....X...g...X.X.', hat: 'XxXxXxXxXxXxXxXx', open: '..............x.' }),
+  pat('Drum & Bass', 'Liquid Soul', 'smooth two-step, open hats on the off-beats, soft shaker and ghosts', 172, 0, {
+    kick: 'X.........X.....', snare: '....X..g....X...', open: '..x...x...x...x.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Drum & Bass', 'Liquid Rain', 'gentle and airy: two-step with a ride-like open hat', 170, 0, {
+    kick: 'X.......X.X.....', snare: '....X.......X...', open: 'X...X...X...X...', hat: '..g...g...g...g.' }),
+  pat('Drum & Bass', 'Halftime Heavy', 'half-time: snare on 3, sparse hats, a deep sub on the kick', 170, 0, {
+    kick: 'X......X..X.....', snare: '........X.......', hat: 'x...x..xx...x...', sub: 'X......X..X.....' }),
+  pat('Drum & Bass', 'Halftime Swagger', 'half-time bounce with a ghosted snare lead-in and skippy hats', 168, 0, {
+    kick: 'X.........X..X..', snare: '.......gX.......', hat: 'x..x..x.x..x..x.', sub: 'X.........X.....' }),
+  pat('Drum & Bass', 'Neurofunk Machine', 'tight technical two-step: ghost snares, metallic tom ticks', 174, 0, {
+    kick: 'X.........X..X..', snare: '....X..g....X..g', hat: 'xgxgxgxgxgxgxgxg', tom: '...g...g...g...g' }),
+  pat('Drum & Bass', 'Neurofunk Twitch', 'twitchy kick pattern with snares on 2 and 4 and a 16th hat', 176, 0, {
+    kick: 'X..X......X...X.', snare: '....X.......X...', hat: 'XgXgXgXgXgXgXgXg', sub: 'X..X......X.....' }),
+  pat('Drum & Bass', 'Jump Up Wobble', 'bouncy rave two-step with a stabbing sub', 175, 0, {
+    kick: 'X.X.......X.....', snare: '....X.......X...', hat: 'X.x.X.x.X.x.X.x.', sub: 'X.XX......X.XX..' }),
+  pat('Drum & Bass', 'Jump Up Bounce', 'kick doubles and an open hat lift every half bar', 176, 0, {
+    kick: 'X.X.......X.X...', snare: '....X.......X...', open: '......x.......x.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Drum & Bass', 'Dancefloor D&B', 'big two-step with a clap layered on the snare and 16th hats', 174, 0, {
+    kick: 'X.........X.....', snare: '....X.......X...', clap: '....X.......X...', hat: 'xxxxxxxxxxxxxxxx', open: '..x...x...x...x.' }),
+  pat('Drum & Bass', 'Minimal D&B', 'stripped two-step: kick, snare and a few rim ticks', 172, 0, {
+    kick: 'X.........X.....', snare: '....X.......X...', hat: '..g.....g.....g.' }),
+  pat('Drum & Bass', 'Techstep', 'dark, mechanical two-step with a driving hat and tom hits', 172, 0, {
+    kick: 'X.........X.X...', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', tom: '.......x.......x' }),
+  pat('Drum & Bass', 'Drumfunk', 'live-feel break: ghost snares, shuffled hats, tom fills', 170, 0.1, {
+    kick: 'X.....X...X.....', snare: '..g.X.g..g..X.gg', hat: 'x.xgx.xgx.xgx.xg', tom: '.............x.x' }),
+  pat('Drum & Bass', 'Footwork D&B', '160-style crossover: triplet-ish kicks under a two-step snare', 170, 0, {
+    kick: 'X..X..X...X..X..', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('Drum & Bass', 'Atmospheric D&B', 'spacious two-step: open hats, shaker and a soft snare', 170, 0, {
+    kick: 'X.........X.....', snare: '....x.......x...', open: '..x...x...x...x.', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Drum & Bass', 'Rollers', 'long rolling two-step: steady shaker and a sub following the kick', 174, 0, {
+    kick: 'X.........X..X..', snare: '....X.......X...', shaker: 'xgxgxgxgxgxgxgxg', sub: 'X.........X..X..' }),
   // ---- Latin: the tom row plays the hand drums (conga / timbale part), the snare row the rim or clave-like accents
   pat('Latin', 'Dembow', 'the reggaeton engine: kick on every beat, snare on the “boom-ch-boom-chick”', 95, 0, {
     kick: 'X...X...X...X...', snare: '...X..X....X..X.', hat: 'x.x.x.x.x.x.x.x.' }),

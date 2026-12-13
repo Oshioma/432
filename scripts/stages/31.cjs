@@ -29,8 +29,8 @@ stages[31] = async (browser) => {
   await page.waitForFunction(() => document.querySelector('[data-testid=pattern-load]').dataset.current === 'One Drop');
   const reggae = await page.$$eval('[data-testid=pattern-load] option', (o) => o.map((x) => x.textContent.replace(/^✓ /, '')));
   const onlyReggae = await page.$$eval('[data-testid=pattern-load] option', (o) => o.every((x) => x.value.startsWith('builtin:Reggae/')));
-  ok('A Genre menu lists 20 genres (198 built-in grooves; Hip Hop 34, House 32, Dub 8); choosing Dub loads its first groove and lists only Dub; Reggae lists One Drop, Steppers, Rockers, Rub-a-Dub, Lion Heartbeat, Dancehall, Ska, Lovers Rock, Digital Riddim',
-    total === 198 && genres.length === 20 && (genres.find(([g]) => g === 'Dub') || [])[1] === 8 && (genres.find(([g]) => g === 'Hip Hop') || [])[1] === 34 && (genres.find(([g]) => g === 'House') || [])[1] === 32 && shownGenre === genres[0][0] && before === 0 && dub.length === 8 && dub.every((v) => v.startsWith('builtin:Dub/')) && firstLoaded === dub[0].split('/')[1] && onlyReggae
+  ok('A Genre menu lists 20 genres (238 built-in grooves; Hip Hop 34, House 32, Techno 32, Drum & Bass 26, Dub 8); choosing Dub loads its first groove and lists only Dub; Reggae lists One Drop, Steppers, Rockers, Rub-a-Dub, Lion Heartbeat, Dancehall, Ska, Lovers Rock, Digital Riddim',
+    total === 238 && (genres.find(([g]) => g === 'Techno') || [])[1] === 32 && (genres.find(([g]) => g === 'Drum & Bass') || [])[1] === 26 && genres.length === 20 && (genres.find(([g]) => g === 'Dub') || [])[1] === 8 && (genres.find(([g]) => g === 'Hip Hop') || [])[1] === 34 && (genres.find(([g]) => g === 'House') || [])[1] === 32 && shownGenre === genres[0][0] && before === 0 && dub.length === 8 && dub.every((v) => v.startsWith('builtin:Dub/')) && firstLoaded === dub[0].split('/')[1] && onlyReggae
       && ['One Drop', 'Steppers', 'Rockers', 'Rub-a-Dub', 'Lion Heartbeat', 'Dancehall', 'Ska', 'Lovers Rock', 'Digital Riddim'].every((n) => reggae.some((o) => o.startsWith(n + ' ·'))) && !(await page.$eval('[data-testid=pattern-load]', (s) => s.disabled)),
     `${genres.map(([g, n]) => `${g} ${n}`).join(', ')} · Dub first: ${firstLoaded} · Reggae: ${reggae.length}`);
 
@@ -134,6 +134,6 @@ stages[31] = async (browser) => {
     for (const id of list) { await page.selectOption('[data-testid=pattern-load]', id); ids.push(id); }
   }
   await page.keyboard.press('Space'); await page.waitForTimeout(800); await page.keyboard.press('Space');
-  ok('All 198 load into the clip and play', ids.length === 198, `${ids.length}`);
+  ok('All 238 load into the clip and play', ids.length === 238, `${ids.length}`);
   ok('No page errors during Stage 31', errors.length === 0, errors.slice(0, 3).join(' | '));
 };

@@ -1441,3 +1441,16 @@ Status: done. No database change.
   Jackin House Swing.
 - Written here (not copied from records), each with a suggested tempo and swing; 198 built-in patterns in all.
 - **Checks:** unit test (198 unique, 16-step rows); Stage 31 — Hip Hop 34, House 32, all 198 load and play.
+
+## Stage 62 — 40 more patterns: Techno and Drum & Bass
+
+Status: done. No database change.
+
+- **Techno +20 (now 32):** Driving Techno Tunnel / Pulse, Minimal Click / Groove, Industrial Grind / Factory, Rolling
+  Warehouse, Detroit Strings Era / Electro Tech, Acid Techno Rave, Hard Techno Stomp / Rumble, Dub Techno Fog / Chord
+  Space, Peak Time Anthem, Hypnotic Loop, Broken Techno Skip, Melodic Techno Drift, Raw Techno, Tribal Techno.
+- **Drum & Bass +20 (now 26):** Two-Step Roller / Steppa, Jungle Amen Chop / Ragga / Rolling Break, Liquid Soul / Rain,
+  Halftime Heavy / Swagger, Neurofunk Machine / Twitch, Jump Up Wobble / Bounce, Dancefloor D&B, Minimal D&B,
+  Techstep, Drumfunk, Footwork D&B, Atmospheric D&B, Rollers.
+- Written here, each with a suggested tempo; 238 built-in patterns in all.
+- **Checks:** unit test (238 unique, 16-step rows); Stage 31 — Techno 32, Drum & Bass 26, all 238 load and play.
