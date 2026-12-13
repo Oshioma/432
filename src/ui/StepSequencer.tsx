@@ -161,7 +161,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
             title="Pitch, tune, level and decay of this drum">Adjust {adjustOpen ? '▾' : '▸'}</button>
         )}
         <button className={`ghost ${fxOpen ? 'on' : ''}`} data-testid="pad-fx" aria-expanded={fxOpen} onClick={() => ui.set({ drumFx: !fxOpen })}
-          title="Effects on this drum: tone, crush, drive, vinyl, resonator, ring, space, echo, motion, punch, pitch drop, chop">
+          title="Effects on this drum: reverb, echo, drive (distortion), crush, vinyl, tone, punch, pitch drop, chop and more">
           FX{pad.fx?.length ? ` · ${pad.fx.filter((f) => f.on !== false).length}` : ''} {fxOpen ? '▾' : '▸'}
         </button>
       </div>
