@@ -23,6 +23,7 @@ import { DRUM_KITS } from '../core/project';
 import { isKitEdited, kitRefOf } from '../core/kitEdits';
 import { library, loadLibrary, kits, patterns } from '../store/library';
 import { BUILTIN_GENRES, BUILTIN_PATTERNS } from '../core/patternLibrary';
+const MY_GENRE = 'My patterns';
 import { SlicerPanel } from './SlicerPanel';
 import { PadFxPanel } from './PadFxPanel';
 import { activeFx, FX_DEFS } from '../core/padFx';
@@ -336,6 +337,16 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
   // ◀ ▶ browse the patterns in menu order (yours, then each genre), wrapping round; after choosing one, ← → do the same
   // until you click elsewhere or press Esc
   const patOrder = [...myPatterns.map((x) => x.id), ...BUILTIN_PATTERNS.map((x) => x.id)];
+  // a Genre menu (My patterns, then each genre) chooses which patterns the Pattern menu lists; it follows the clip's
+  // pattern, so browsing past the last one of a genre moves the Genre menu on to the next
+  const genres = [...(myPatterns.length ? [MY_GENRE] : []), ...BUILTIN_GENRES];
+  const genreOf = (id: string) => (id.startsWith('builtin:') ? BUILTIN_PATTERNS.find((x) => x.id === id)?.genre ?? null : MY_GENRE);
+  const [genrePick, setGenrePick] = useState<string | null>(null);
+  const herePat = here && genreOf(here.id);
+  const genreNow = herePat ?? (genrePick && genres.includes(genrePick) ? genrePick : genres[0]);
+  const inGenre = (g: string) => (g === MY_GENRE ? myPatterns.map((x) => ({ id: x.id, label: x.name, desc: '' })) : BUILTIN_PATTERNS.filter((x) => x.genre === g).map((x) => ({ id: x.id, label: `${x.name} · ${x.bpm} BPM`, desc: x.desc })));
+  const genreList = inGenre(genreNow);
+  const herePos = here ? genreList.findIndex((x) => x.id === here.id) : -1;
   const [browsing, setBrowsing] = useState<null | 'kit' | 'pattern'>(null);
   const kitRowRef = useRef<HTMLDivElement>(null);
   // the Kit menu in order (built-in kits, then yours); ◀ ▶ and, after choosing, ← → step through it the same way
@@ -481,20 +492,20 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
             <span className="faint">Patterns</span>
             {clip && <button className="ghost" data-testid="pattern-save-as" title="Save this clip's steps (soft hits too) and swing to My patterns — usable in any project, with any kit"
               onClick={() => { const n = window.prompt('Name for this pattern', clip.name || 'My pattern'); if (n !== null) void C.savePatternAs(clip.id, n); }}>Save pattern as…</button>}
-            <select data-testid="pattern-load" value={here?.id ?? ''} data-current={here ? `${here.name}${here.edited ? ' (edited)' : ''}` : ''}
-              title={clip ? 'Load a pattern into this clip: yours, or a built-in one by genre (Undo puts the old steps back)' : 'Load a pattern (yours, or a built-in one by genre) into a new one-bar clip at the playhead'}
-              onChange={(e) => { if (e.target.value) { C.loadPattern(track.id, e.target.value, clip?.id); setBrowsing('pattern'); e.target.blur(); } }}>
-              <option value="">{clip ? 'Load into this clip…' : 'Load into a new clip…'}</option>
-              {myPatterns.length > 0 && <optgroup label="My patterns">{myPatterns.map((x) => <option key={x.id} value={x.id}>{mark(x.id, x.name)}</option>)}</optgroup>}
-              {BUILTIN_GENRES.map((g) => (
-                <optgroup key={g} label={g}>
-                  {BUILTIN_PATTERNS.filter((x) => x.genre === g).map((x) => <option key={x.id} value={x.id} title={x.desc}>{mark(x.id, `${x.name} · ${x.bpm} BPM`)}</option>)}
-                </optgroup>
-              ))}
+            <select data-testid="pattern-genre" value={genreNow} title="Genre: the Pattern menu lists its patterns; choosing one loads its first pattern (Undo puts the old steps back)"
+              onChange={(e) => { const g = e.target.value; setGenrePick(g); const first = inGenre(g)[0]; if (first) { C.loadPattern(track.id, first.id, clip?.id); setBrowsing('pattern'); } e.target.blur(); }}>
+              {genres.map((g) => <option key={g} value={g}>{g} ({inGenre(g).length})</option>)}
             </select>
-            <button className="ghost patnav" data-testid="pattern-prev" title="Previous pattern (← once you've picked one)" onClick={() => stepPattern(-1)}>◀</button>
-            <button className="ghost patnav" data-testid="pattern-next" title="Next pattern (→ once you've picked one)" onClick={() => stepPattern(1)}>▶</button>
-            {browsing === 'pattern' && <span className="faint" data-testid="pattern-browse-hint">← → to browse · Esc to stop</span>}
+            <select data-testid="pattern-load" value={herePos >= 0 ? here!.id : ''} data-current={here ? `${here.name}${here.edited ? ' (edited)' : ''}` : ''}
+              title={clip ? 'Load a pattern from this genre into this clip (Undo puts the old steps back)' : 'Load a pattern from this genre into a new one-bar clip at the playhead'}
+              onChange={(e) => { if (e.target.value) { C.loadPattern(track.id, e.target.value, clip?.id); setBrowsing('pattern'); e.target.blur(); } }}>
+              {herePos < 0 && <option value="">{clip ? 'Load into this clip…' : 'Load into a new clip…'}</option>}
+              {genreList.map((x) => <option key={x.id} value={x.id} title={x.desc}>{mark(x.id, x.label)}</option>)}
+            </select>
+            <button className="ghost patnav" data-testid="pattern-prev" title="Previous pattern — before the first of a genre, the last of the one before (← once you've picked one)" onClick={() => stepPattern(-1)}>◀</button>
+            <button className="ghost patnav" data-testid="pattern-next" title="Next pattern — after the last one of a genre, the first of the next genre (→ once you've picked one)" onClick={() => stepPattern(1)}>▶</button>
+            {herePos >= 0 && <span className="faint mono" data-testid="pattern-pos" title={`Pattern ${herePos + 1} of ${genreList.length} in ${genreNow}; after the last, ▶ goes on to the next genre`}>{herePos + 1}/{genreList.length}</span>}
+            {browsing === 'pattern' && <span className="faint" data-testid="pattern-browse-hint">← → to browse (on into the next genre) · Esc to stop</span>}
             {here?.edited && clip && <button className="ghost" data-testid="pattern-reset" title={`Put this clip back to “${here.name}” as it loaded (Undo brings your edits back)`}
               onClick={() => C.loadPattern(track.id, here.id, clip.id)}>↺ Back to {here.name}</button>}
             {myPatterns.length > 0 && (

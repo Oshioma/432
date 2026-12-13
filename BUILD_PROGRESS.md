@@ -1412,3 +1412,17 @@ Status: done. No database change.
 - **Bug fixed:** choosing a recorded kit (or any new recording) while the song was playing left those drums silent
   until stop + play — the engine only loaded audio when playback started. It now loads anything new in the background
   while playing (`missingAudio` in src/audio/render.ts) and the drums come in a moment later.
+
+## Stage 60 — Patterns by genre
+
+Status: done. No database change.
+
+- The Patterns row on the Drums page now has a **Genre** menu (My patterns, then the 20 genres, each with its count)
+  and a **Pattern** menu that lists only that genre's patterns — instead of one menu of all 158.
+- Choosing a genre loads its first pattern straight away (Undo puts the old steps back), so you can start browsing.
+- **◀ ▶ and ← → keep going across genres:** after the last pattern of a genre comes the first of the next, and the Genre
+  menu follows; before the first comes the last of the genre before; the very end wraps to the start.
+- **n/N** next to the arrows shows where you are in the genre.
+- **Checks:** Stage 31 updated — the Genre menu (20 genres, 158 grooves), choosing a genre loads its first groove and
+  lists only that genre, browsing past the last groove of Reggae lands on the first of Dub with the Genre menu
+  following, and back; every groove still loads and plays. Stage 25 updated for My patterns in the Genre menu.
