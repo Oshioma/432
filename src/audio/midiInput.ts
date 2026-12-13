@@ -1,7 +1,9 @@
 export type MidiMsg =
   | { type: 'on' | 'off'; note: number; velocity: number }
   /** release every note held from MIDI: controller unplugged, All Notes Off / All Sound Off received */
-  | { type: 'allOff'; reason: 'disconnect' | 'cc' };
+  | { type: 'allOff'; reason: 'disconnect' | 'cc' }
+  /** anything else (a knob, button, pitch bend…): shown in words so you can see what a control sends */
+  | { type: 'other'; text: string };
 export type MidiHandler = (msg: MidiMsg) => void;
 
 export interface MidiStatus { supported: boolean; enabled: boolean; inputs: string[]; error?: string; lost?: string }
@@ -28,6 +30,9 @@ export async function connectMidi(onMsg: MidiHandler, onStatus: (s: MidiStatus) 
           if (cmd === 0x90 && d.length > 2 && d[2] > 0) onMsg({ type: 'on', note: d[1], velocity: d[2] / 127 });
           else if (cmd === 0x80 || (cmd === 0x90 && d[2] === 0)) onMsg({ type: 'off', note: d[1], velocity: 0 });
           else if (cmd === 0xb0 && (d[1] === 120 || d[1] === 123)) onMsg({ type: 'allOff', reason: 'cc' });
+          else if (cmd === 0xb0) onMsg({ type: 'other', text: `Control ${d[1]} = ${d[2] ?? 0}` });
+          else if (cmd === 0xc0) onMsg({ type: 'other', text: `Program change ${d[1] + 1}` });
+          else if (cmd === 0xe0) onMsg({ type: 'other', text: 'Pitch bend' });
         };
       });
       let lost: string | undefined;

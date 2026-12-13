@@ -15,6 +15,7 @@ import { exportWav, renderProject, renderStems, type StemResult } from '../audio
 import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
 import { connectMidi, type MidiMsg } from '../audio/midiInput';
+import { noteName } from '../core/tuning';
 import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
@@ -586,10 +587,29 @@ export async function restoreBackup(f: File) {
 // ------------------------------------------------------------------ live input + MIDI recording
 const held = new Map<string, { trackId: string; note: number; playNote: number }>();
 
+// the note each held MIDI key is sounding (so a key lifted after the octave changed still stops the right note)
+const midiShifted = new Map<number, number>();
 export function handleMidi(m: MidiMsg) {
-  if (m.type === 'on') liveNoteOn(m.note, m.velocity, 'midi');
-  else if (m.type === 'off') liveNoteOff(m.note, 'midi');
-  else releaseHeld('midi');
+  if (m.type === 'on') {
+    // MIDI octave −/+ (the 🎹 pill): melodic tracks only — drum pads stay on their keys
+    const tid = liveTarget();
+    const drums = !!tid && getProject().tracks.find((x) => x.id === tid)?.kind === 'drums';
+    const note = drums ? m.note : Math.max(0, Math.min(127, m.note + 12 * ui.get().midiOctave));
+    midiShifted.set(m.note, note);
+    ui.set({ midiLast: `Note ${noteName(m.note)} (${m.note})${note !== m.note ? ` → ${noteName(note)}` : ''} · velocity ${Math.round(m.velocity * 127)}` });
+    liveNoteOn(note, m.velocity, 'midi');
+  } else if (m.type === 'off') {
+    const note = midiShifted.get(m.note) ?? m.note;
+    midiShifted.delete(m.note);
+    liveNoteOff(note, 'midi');
+  } else if (m.type === 'other') ui.set({ midiLast: m.text });
+  else { midiShifted.clear(); releaseHeld('midi'); }
+}
+/** MIDI octave −/+: shift notes from the MIDI keyboard (kept on this device). */
+export function setMidiOctave(n: number) {
+  const v = Math.max(-4, Math.min(4, Math.round(n)));
+  ui.set({ midiOctave: v });
+  try { localStorage.setItem('432.midiOctave', String(v)); } catch { /* private mode */ }
 }
 /** Release every note held from a source (stuck-note protection). Recording keeps the notes, closed now. */
 export function releaseHeld(source?: 'midi' | 'keys') {
@@ -1118,7 +1138,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

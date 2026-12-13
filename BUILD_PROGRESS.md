@@ -1467,3 +1467,17 @@ Status: done. No database change.
   Azonto, Afro Drill, Afro Piano Groove, Afro House Crossover.
 - Written here, each with a suggested tempo and swing; 278 built-in patterns in all.
 - **Checks:** unit test (278 unique, 16-step rows); Stage 31 — R&B 27, Afrobeats 26, all 278 load and play.
+
+## Stage 64 — MIDI octave −/+ and what the keyboard sends
+
+Status: done. No database change.
+
+- Reported: a Keystation Mini 32's keys work but its octave button doesn't change the pitch. Measured: the app plays
+  whatever note arrives (the same key an octave up sounds exactly double), so the keyboard wasn't sending shifted notes.
+- **MIDI octave −/+** in the 🎹 pill (shown while a MIDI keyboard is connected): shifts every note from the keyboard by
+  up to 4 octaves on melodic tracks; drum pads stay on their keys. Remembered on this device. A key held while the
+  octave changes still stops the note it started.
+- **What the keyboard sends:** the pill shows the last message in words — “Note C4 (60) → C5 · velocity 114”,
+  “Control 102 = 127”, “Program change 3”, “Pitch bend” — so you can see what any button or knob does.
+- **Checks:** Stage 46 (MIDI simulated through the app's handler) — +1 doubles the pitch, −1 halves it, the label and
+  readout; a held key stops after an octave change; remembered after a reload; drums unaffected; other messages shown.

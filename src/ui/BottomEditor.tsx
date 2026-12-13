@@ -1,3 +1,4 @@
+import * as C from '../app/controller';
 import React from 'react';
 import { useStore } from '../lib/createStore';
 import { projectStore } from '../store/projectStore';
@@ -68,5 +69,17 @@ export function BottomEditor() {
 function MidiStatus() {
   const m = useStore(ui, (x) => x.midiStatus);
   const connected = /^MIDI: (?!not supported|no controller|unavailable|checking)/.test(m);
-  return connected ? <span className="pill small" title={m} data-testid="midi-status">🎹 {m.slice(6)}</span> : null;
+  const oct = useStore(ui, (x) => x.midiOctave), last = useStore(ui, (x) => x.midiLast);
+  if (!connected) return null;
+  return (
+    <span className="pill small row midipill" data-testid="midi-status" title={`${m}${last ? ` · last: ${last}` : ''}`}>
+      🎹 {m.slice(6)}
+      <span className="row midioct" title="MIDI octave: shifts every note from your keyboard on melodic tracks (drum pads stay on their keys). Use this if the keyboard's own octave buttons don't change the pitch.">
+        <button className="ghost" data-testid="midi-oct-down" disabled={oct <= -4} onClick={() => C.setMidiOctave(oct - 1)}>−</button>
+        <span className="mono" data-testid="midi-oct">Oct {oct > 0 ? `+${oct}` : oct}</span>
+        <button className="ghost" data-testid="midi-oct-up" disabled={oct >= 4} onClick={() => C.setMidiOctave(oct + 1)}>+</button>
+      </span>
+      {last && <span className="faint midilast" data-testid="midi-last">{last}</span>}
+    </span>
+  );
 }

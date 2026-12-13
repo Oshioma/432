@@ -720,3 +720,7 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .offline-h { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
 .offline-songs .row { gap: 10px; align-items: center; }
 .songs-keep { padding: 2px 7px; font-size: 13px; }
+.midipill { gap: 6px; }
+.midipill .midioct { gap: 2px; }
+.midipill .midioct button { padding: 0 5px; line-height: 16px; }
+.midipill .midilast { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
