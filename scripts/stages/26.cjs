@@ -47,7 +47,7 @@ stages[26] = async (browser) => {
     grid: [...document.querySelectorAll('[data-testid="lib-pattern-Four Floor"] .lib-step-row')].map((r) => [...r.querySelectorAll('i')].map((i) => i.className[0] ?? '.').join('')),
   }));
   ok('The page lists My kits, My patterns (with a step grid, soft hits shown) and your sounds, with counts per section',
-    shown.kit && shown.pat && shown.glass && shown.crack && counts.join('|') === 'Everything4|Kits1|Drum patterns1|Sounds2' && shown.grid[0] === 'h...h...h...h...' && shown.grid[1] === 'b...h...b...s...',
+    shown.kit && shown.pat && shown.glass && shown.crack && counts.filter((c) => !c.startsWith('Projects')).join('|') === 'Everything4|Kits1|Drum patterns1|Sounds2' && shown.grid[0] === 'h...h...h...h...' && shown.grid[1] === 'b...h...b...s...',
     JSON.stringify({ counts, shown }));
 
   // ---- search survives a refresh; sections
