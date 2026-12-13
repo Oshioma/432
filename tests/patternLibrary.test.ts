@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { BUILTIN_PATTERNS, BUILTIN_GENRES, builtinPattern } from '../src/core/patternLibrary';
 
 describe('built-in drum patterns', () => {
-  it('has 238 patterns with unique ids, 16-step rows and a sensible tempo', () => {
-    expect(BUILTIN_PATTERNS.length).toBe(238);
-    expect(new Set(BUILTIN_PATTERNS.map((p) => p.id)).size).toBe(238);
+  it('has 278 patterns with unique ids, 16-step rows and a sensible tempo', () => {
+    expect(BUILTIN_PATTERNS.length).toBe(278);
+    expect(new Set(BUILTIN_PATTERNS.map((p) => p.id)).size).toBe(278);
     for (const p of BUILTIN_PATTERNS) {
       expect(p.pattern.rows.length).toBeGreaterThan(1);
       for (const r of p.pattern.rows) expect(r.steps.length).toBe(16);

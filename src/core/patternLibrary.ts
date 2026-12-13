@@ -288,6 +288,46 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.......x.......', snare: '....x.......x...', shaker: 'gxgxgxgxgxgxgxgx', open: '..............g.' }),
   pat('R&B', 'Alt R&B', 'moody half-time with gaps in the hats and a broken kick', 76, 0.25, {
     kick: 'X..X.....X..X...', clap: '........X.......', snare: '...g.......g...g', hat: 'X.Xx..X.X.Xx..X.', sub: 'X..X.....X......' }),
+  pat('R&B', 'New Jack Swing Party', 'swung and punchy: double kicks, snare on 2 and 4, busy 16th hats', 106, 0.65, {
+    kick: 'X..X..X...X..X..', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', clap: '....X.......X...' }),
+  pat('R&B', 'New Jack Swing Bounce', 'late-80s bounce with a clap pickup and an open hat', 110, 0.6, {
+    kick: 'X.X...X...X.....', snare: '....X.......X..x', hat: 'X.xxX.xxX.xxX.xx', open: '......x.........' }),
+  pat('R&B', 'Neo-Soul Pocket', 'behind the beat: ghost snares all round, soft kick pushes', 82, 0.7, {
+    kick: 'X......X..X.....', snare: '..g.X.g...g.X.gg', hat: 'x.xgx.xgx.xgx.xg' }),
+  pat('R&B', 'Neo-Soul Sunday', 'lazy groove with a rim-like ghost and a swung shaker', 86, 0.7, {
+    kick: 'X.........X..x..', snare: '....X..g....X...', shaker: 'gxgxgxgxgxgxgxgx', open: '..............x.' }),
+  pat('R&B', 'Slow Jam Candlelight', 'slow and roomy: one kick push, soft snare, open hat to breathe', 64, 0.4, {
+    kick: 'X.......X.x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', open: '.......x........' }),
+  pat('R&B', 'Slow Jam Ballad', 'ballad feel: sparse kick, gentle snare and a shaker', 68, 0.35, {
+    kick: 'X.........X.....', snare: '....x.......x...', shaker: 'g.x.g.x.g.x.g.x.' }),
+  pat('R&B', 'Modern R&B Glide', 'half-time clap, trap hats with rolls and a gliding 808', 72, 0.3, {
+    kick: 'X......X..X.....', clap: '........X.......', hat: 'x.x.x.xxx.x.x.xx', sub: 'X......X..X.....' }),
+  pat('R&B', 'Modern R&B Late Night', 'spacious half-time: clap on 3, sparse hats, deep 808', 68, 0.25, {
+    kick: 'X.........X..X..', clap: '........x.......', hat: 'x...x.x.x...x...', sub: 'X.........X..X..' }),
+  pat('R&B', '90s R&B Smooth', 'smooth swung groove with a pushing kick and open-hat lift', 90, 0.45, {
+    kick: 'X......X.X......', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', open: '..............x.' }),
+  pat('R&B', '90s R&B Bump', 'head-nod groove: kick doubles, clap and snare together', 94, 0.4, {
+    kick: 'X.X.......X.X...', snare: '....X.......X...', clap: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('R&B', 'Quiet Storm Velvet', 'late-night soft groove: gentle snare, brushed shaker, light kick', 70, 0.35, {
+    kick: 'X.......X.......', snare: '....x.......x..g', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('R&B', 'Alt R&B Haze', 'moody half-time with a broken kick and hat gaps', 74, 0.25, {
+    kick: 'X..X......X.....', snare: '........X.......', hat: 'x.x...x.x.x...x.', sub: 'X..X......X.....' }),
+  pat('R&B', 'Alt R&B Glitch', 'off-grid feel: skipping kick, late clap, chopped hats', 78, 0.2, {
+    kick: 'X.....X..X......', clap: '........X.....x.', hat: 'xx..x.xx..x.x...' }),
+  pat('R&B', 'Contemporary R&B', 'punchy pop-R&B: snare and clap together, 16th hats', 96, 0.2, {
+    kick: 'X......X..X.....', snare: '....X.......X...', clap: '....X.......X...', hat: 'xgxgxgxgxgxgxgxg' }),
+  pat('R&B', 'R&B Two-Step', 'swung UK-style two-step under an R&B groove', 130, 0.55, {
+    kick: 'X.....X...X.....', snare: '....X.......X...', hat: '..X...X...X...X.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('R&B', 'Gospel R&B', 'church-rooted groove: claps on 2 and 4, busy kick, open hats', 92, 0.45, {
+    kick: 'X..X..X...X..X..', clap: '....X.......X...', open: '..x...x...x...x.', hat: 'x.x.x.x.x.x.x.x.' }),
+  pat('R&B', 'Funky R&B', 'funk-leaning: syncopated kick, ghost snares, 16th hats', 100, 0.3, {
+    kick: 'X..X...X..X.....', snare: '....X..g.g..X...', hat: 'XxXxXxXxXxXxXxXx' }),
+  pat('R&B', 'Trap Soul R&B', 'slow trap-soul: soft clap on 3, triplet-ish hats, warm 808', 66, 0.2, {
+    kick: 'X......X...X....', clap: '........x.......', hat: 'x..x..x.x..x..xx', sub: 'X......X...X....' }),
+  pat('R&B', 'Bedroom R&B', 'intimate and lo-fi: soft kick, rim ghosts, gentle shaker', 80, 0.55, {
+    kick: 'X.......X..x....', snare: '....x..g....x...', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('R&B', 'R&B Ballad Build', 'slow build: kick and snare with a tom fill at the end of the bar', 70, 0.3, {
+    kick: 'X.........X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', tom: '............xxx.' }),
   // ---- Jazz: the open hat stands in for the ride
   pat('Jazz', 'Swing Ride', '“ding, ding-a ding”: ride, hat foot on 2 and 4, feathered kick', 130, 0, {
     open: 'X...X..xX...X..x', hat: '....X.......X...', kick: 'g...g...g...g...', snare: '......g.......g.' }),
@@ -316,6 +356,46 @@ export const BUILTIN_PATTERNS: BuiltinPattern[] = [
     kick: 'X.......X.......', snare: '..x..x....x..x..', hat: 'x.x.x.x.x.x.x.x.', tom: '......x.......xx', shaker: 'XgXgXgXgXgXgXgXg' }),
   pat('Afrobeats', 'Gqom', 'Durban gqom: a broken, tribal kick (no four on the floor) and dark toms', 126, 0, {
     kick: 'X..X..X.X..X..X.', snare: '...x......x.....', tom: '..X....X..X....X', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Afrobeats', 'Afrobeats Lagos Night', 'Lagos bounce: syncopated rim over a steady shaker and kick', 104, 0.2, {
+    kick: 'X..X...X..X.....', snare: '...x..x....x..x.', shaker: 'xgxgxgxgxgxgxgxg', clap: '....X.......X...' }),
+  pat('Afrobeats', 'Afrobeats Bounce', 'bouncy afrobeats: kick on the 3+3+2, rim answers, shaker', 102, 0.25, {
+    kick: 'X..X..X.X..X..X.', snare: '......x.......x.', shaker: 'xxxxxxxxxxxxxxxx' }),
+  pat('Afrobeats', 'Afrobeats Pop', 'radio afrobeats: clap on 2 and 4, rim syncopation, open hat', 106, 0.2, {
+    kick: 'X......X..X.....', clap: '....X.......X...', snare: '..x..x....x..x..', open: '..............x.' }),
+  pat('Afrobeats', 'Afrobeat Fela Era', '70s Afrobeat: busy kick, ghosted snare, open-hat lift, shaker', 114, 0.1, {
+    kick: 'X.X...X.X.X...X.', snare: '..g.X.g...g.X.g.', open: '......x.......x.', shaker: 'xgxgxgxgxgxgxgxg' }),
+  pat('Afrobeats', 'Afrobeat Groove', 'long driving Afrobeat: steady hats, tom answers, snare on 2 and 4', 118, 0.1, {
+    kick: 'X.....X...X.....', snare: '....X.......X...', hat: 'XxXxXxXxXxXxXxXx', tom: '.......x......x.' }),
+  pat('Afrobeats', 'Amapiano Log Drum', 'soft four with a log-drum sub figure, shaker and rim', 112, 0.3, {
+    kick: 'X...X...X...X...', sub: '..X..X....X..X..', shaker: 'gxgxgxgxgxgxgxgx', snare: '......x.......x.' }),
+  pat('Afrobeats', 'Amapiano Private School', 'smooth amapiano: sparse kick, rim shuffle, soft open hats', 110, 0.35, {
+    kick: 'X.......X.......', snare: '..x..x.x..x..x..', open: '..x...x...x...x.', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Afrobeats', 'Amapiano Deep', 'deep log-drum line under a soft four and a clap on 3', 113, 0.3, {
+    kick: 'X...X...X...X...', clap: '........x.......', sub: 'X..X..X...X..X..', shaker: 'xgxgxgxgxgxgxgxg' }),
+  pat('Afrobeats', 'Afroswing Wave', 'UK afroswing: clap on the 3+3+2, swung hats and a sub', 100, 0.35, {
+    kick: 'X......X..X.....', clap: '...X..X...X.....', hat: 'x.xgx.xgx.xgx.xg', sub: 'X......X..X.....' }),
+  pat('Afrobeats', 'Afroswing Roadman', 'sparse afroswing bounce with rim ticks', 98, 0.35, {
+    kick: 'X.....X...X.....', clap: '....X.......X...', snare: '..x....x..x....x', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Afrobeats', 'Highlife Palmwine', 'bright shaker, rim pattern and a talking-drum tom', 118, 0.1, {
+    kick: 'X.......X.......', snare: '..x..x....x..x..', shaker: 'xgxgxgxgxgxgxgxg', tom: '.x...x.x.x...x..' }),
+  pat('Afrobeats', 'Highlife Dance', 'danceable highlife: four on the floor, rim clave and open hat', 122, 0.1, {
+    kick: 'X...X...X...X...', snare: 'X..X..X...X.X...', open: '..x...x...x...x.' }),
+  pat('Afrobeats', 'Gqom Dark', 'Durban gqom: broken tribal kick and dark toms', 126, 0, {
+    kick: 'X..X..X...X..X..', tom: '..x....x..x....x', hat: '..g...g...g...g.', clap: '........X.......' }),
+  pat('Afrobeats', 'Gqom Tribal', 'heavy gqom: kick and tom call and response, a sparse clap', 124, 0, {
+    kick: 'X.....X...X.X...', tom: '...x.x...x....x.', shaker: 'g.g.g.g.g.g.g.g.' }),
+  pat('Afrobeats', 'Afro Fusion', 'afrobeats meets R&B: soft clap, rim and swung shaker', 98, 0.3, {
+    kick: 'X......X..X.....', clap: '....x.......x...', snare: '...x..x.......x.', shaker: 'gxgxgxgxgxgxgxgx' }),
+  pat('Afrobeats', 'Azonto', 'Ghanaian dance groove: punchy kick, rim on the off-beats, shaker', 120, 0.15, {
+    kick: 'X..X..X...X.....', snare: '..x...x...x...x.', shaker: 'xxxxxxxxxxxxxxxx', clap: '....X.......X...' }),
+  pat('Afrobeats', 'Afro Drill', 'drill hats and slides over an afrobeats rim pattern', 142, 0, {
+    kick: 'X.........X..X..', snare: '........X......X', hat: 'X..X..X.X..X..X.', sub: 'X.....X....X....' }),
+  pat('Afrobeats', 'Afro Piano Groove', 'rim-led groove over a gentle four and log-drum hints', 112, 0.3, {
+    kick: 'X...X...X...X...', snare: '.x..x..x..x..x..', sub: '.....X........X.', open: '..x...x...x...x.' }),
+  pat('Afrobeats', 'Afrobeats Street', 'street-pop afrobeats: kick pushes, clap, tom flick', 103, 0.25, {
+    kick: 'X..X......X..X..', clap: '....X.......X...', shaker: 'xgxgxgxgxgxgxgxg', tom: '.............xx.' }),
+  pat('Afrobeats', 'Afro House Crossover', 'four on the floor with afrobeats rim and shaker', 120, 0.2, {
+    kick: 'X...X...X...X...', snare: '...x..x....x..x.', shaker: 'gxgxgxgxgxgxgxgx', open: '..x...x...x...x.' }),
   // ---- Funk
   pat('Funk', 'Ghost Note Funk', 'tight 16th hats and ghost notes around 2 and 4', 100, 0.15, {
     kick: 'X.X....X..X.....', snare: '....X..g.g..X..g', hat: 'XxXxXxXxXxXxXxXx' }),

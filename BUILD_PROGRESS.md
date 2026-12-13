@@ -1454,3 +1454,16 @@ Status: done. No database change.
   Techstep, Drumfunk, Footwork D&B, Atmospheric D&B, Rollers.
 - Written here, each with a suggested tempo; 238 built-in patterns in all.
 - **Checks:** unit test (238 unique, 16-step rows); Stage 31 — Techno 32, Drum & Bass 26, all 238 load and play.
+
+## Stage 63 — 40 more patterns: R&B and Afrobeats
+
+Status: done. No database change.
+
+- **R&B +20 (now 27):** New Jack Swing Party / Bounce, Neo-Soul Pocket / Sunday, Slow Jam Candlelight / Ballad, Modern
+  R&B Glide / Late Night, 90s R&B Smooth / Bump, Quiet Storm Velvet, Alt R&B Haze / Glitch, Contemporary R&B, R&B
+  Two-Step, Gospel R&B, Funky R&B, Trap Soul R&B, Bedroom R&B, R&B Ballad Build.
+- **Afrobeats +20 (now 26):** Afrobeats Lagos Night / Bounce / Pop / Street, Afrobeat Fela Era / Groove, Amapiano Log
+  Drum / Private School / Deep, Afroswing Wave / Roadman, Highlife Palmwine / Dance, Gqom Dark / Tribal, Afro Fusion,
+  Azonto, Afro Drill, Afro Piano Groove, Afro House Crossover.
+- Written here, each with a suggested tempo and swing; 278 built-in patterns in all.
+- **Checks:** unit test (278 unique, 16-step rows); Stage 31 — R&B 27, Afrobeats 26, all 278 load and play.
