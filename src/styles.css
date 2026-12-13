@@ -700,3 +700,15 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .soundpad .sfav ~ .sremove { right: 24px; }
 @media (hover: none) { .soundpad .sfav { opacity: .7; } }
 .soundpad:hover .snote, .soundpad:has(.sfav.on) .snote { visibility: hidden; }
+/* offline */
+.soundpad.unavailable { opacity: .45; border-style: dashed; }
+.soundpad.unavailable:hover { opacity: .7; }
+.soundpad .sdl { position: absolute; bottom: 4px; right: 6px; font-size: 11px; color: var(--faint); }
+.offline p { margin: 0 0 10px; line-height: 1.45; }
+.offline-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+.offline-table td { padding: 6px 8px; border-bottom: 1px solid var(--line2, #2a2f3a); }
+.offline-table td:last-child { text-align: right; width: 1%; white-space: nowrap; }
+.offline-progress { display: flex; align-items: center; gap: 10px; }
+.offline-progress .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--bg4); overflow: hidden; }
+.offline-progress .bar > div { height: 100%; background: var(--gold); transition: width .2s; }
+.ok-text { color: #9ff0d4; }

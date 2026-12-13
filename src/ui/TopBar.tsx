@@ -171,6 +171,7 @@ function MoreMenu() {
           <button disabled={s.exporting} onClick={exportNow} data-testid="more-export">{s.exporting ? 'Rendering…' : 'Export WAV'}</button>
           <button disabled={s.exporting} onClick={() => ui.set({ dialog: 'export' })}>Export options…</button>
           <button onClick={() => ui.set({ dialog: 'record' })}>Recording setup…</button>
+          <button onClick={() => ui.set({ dialog: 'offline' })} data-testid="more-offline">Work offline…</button>
           <button onClick={() => ui.set({ dialog: 'help' })}>Keyboard shortcuts…<span className="menu-state">?</span></button>
           <hr />
           <button onClick={() => ui.set({ dialog: 'tuning' })} data-testid="more-tuning">{song.state === 'ok' ? '✓ Whole song at A4 = 432 Hz' : song.state === 'check' ? `A4 = 432 Hz · ${song.issues.length} to check` : 'A4 = 432 Hz tuning'}</button>

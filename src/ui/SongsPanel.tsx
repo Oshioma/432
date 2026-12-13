@@ -271,6 +271,7 @@ export function SongsPanel({ anchor, onClose }: { anchor: DOMRect; onClose: () =
         {item('Manage songs & backups…', run(() => ui.set({ dialog: 'projects' })), 'songs-manage')}
         {item('Download project backup (.zip)', run(() => void C.downloadBackup()), 'songs-download')}
         {item('Restore backup…', run(() => ui.set({ dialog: 'projects' })), 'songs-restore')}
+        {item('Work offline & download sounds…', run(() => ui.set({ dialog: 'offline' })), 'songs-offline', undefined, 'Keep the studio and its recorded sounds on this device, to use with no connection')}
         {item('Keyboard shortcuts & help', run(() => ui.set({ dialog: 'help' })), 'songs-help')}
         {!user && item('Sign in to back up every song', run(() => ui.set({ dialog: 'account' })), 'songs-signin', undefined, 'Sign in to back up every song, sound and folder')}
       </div>

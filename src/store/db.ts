@@ -44,6 +44,7 @@ export const idb = {
   async listProjects(): Promise<Project[]> { return (await db()).getAll('projects'); },
 
   async getAsset(id: string): Promise<StoredAsset | undefined> { return (await db()).get('assets', id); },
+  async assetIds(): Promise<string[]> { return (await (await db()).getAllKeys('assets')) as string[]; },
   async hasAsset(id: string) { return (await (await db()).getKey('assets', id)) !== undefined; },
   async putAsset(a: StoredAsset) { await (await db()).put('assets', a); },
   async assetMeta(id: string): Promise<AssetMeta | undefined> {

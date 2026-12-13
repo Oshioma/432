@@ -10,14 +10,19 @@ const loading = new Map<string, Promise<void>>();
  * needed it is fetched once and stored like any sample — same content-hash id — so it plays offline, exports, and
  * syncs with the project.
  */
-function ensureAsset(id: string, file: string, name: string): Promise<void> {
+export function ensureAsset(id: string, file: string, name: string, opts: { keep?: boolean; signal?: AbortSignal } = {}): Promise<void> {
   let p = loading.get(id);
   if (!p) {
     p = (async () => {
       if (await idb.assetMeta(id)) return;
-      const r = await fetch(file);
+      let r: Response;
+      try { r = await fetch(file, { signal: opts.signal }); }
+      catch (e) {
+        if ((e as Error).name === 'AbortError') throw e;
+        throw new Error(navigator.onLine ? `Couldn't load “${name}” — check your connection` : `“${name}” isn't downloaded yet — it needs the internet once (or use Work offline… to download every sound while you're online)`);
+      }
       if (!r.ok) throw new Error(`Couldn't load “${name}” (${r.status})`);
-      const meta = await addAsset(await r.blob(), `${name}.flac`);
+      const meta = await addAsset(await r.blob(), `${name}.flac`, { keep: opts.keep });
       if (meta.id !== id) throw new Error(`“${name}” didn't match its checksum`);
     })();
     loading.set(id, p);

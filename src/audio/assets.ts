@@ -113,7 +113,8 @@ export async function estimateBufferPitch(buf: AudioBuffer, startSec = 0, durSec
 }
 
 /** Store original bytes (content-addressed). Returns metadata; decoding validates the file. */
-export async function addAsset(blob: Blob, name: string): Promise<AssetMeta> {
+/** Store a sample (content-addressed). `keep: false` (bulk downloads) checks and stores it without holding its decoded audio in memory. */
+export async function addAsset(blob: Blob, name: string, opts: { keep?: boolean } = {}): Promise<AssetMeta> {
   const bytes = await blob.arrayBuffer();
   const id = await sha256Hex(bytes);
   const existing = await idb.assetMeta(id);
@@ -128,9 +129,11 @@ export async function addAsset(blob: Blob, name: string): Promise<AssetMeta> {
     sampleRate: buf.sampleRate, channels: buf.numberOfChannels, createdAt: Date.now(),
   };
   await idb.putAsset({ ...meta, blob: new Blob([bytes], { type: meta.mime }) });
-  decoded.set(id, Promise.resolve(buf));
-  resolved.set(id, buf);
-  emit();
+  if (opts.keep !== false) {
+    decoded.set(id, Promise.resolve(buf));
+    resolved.set(id, buf);
+    emit();
+  }
   return meta;
 }
 

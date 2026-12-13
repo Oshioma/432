@@ -1,3 +1,4 @@
+import { OfflineDialog } from './OfflineDialog';
 import { RecordDialog } from './RecordDialog';
 import { ExportDialog, MidiTuningDialog } from './ExportDialog';
 import React, { useEffect, useState } from 'react';
@@ -190,6 +191,7 @@ export function App() {
       {dialog === 'sections' && <SectionsDialog />}
       {dialog === 'export' && <ExportDialog />}
       {dialog === 'midi-tuning' && <MidiTuningDialog />}
+      {dialog === 'offline' && <OfflineDialog />}
       <Toasts />
     </div>
   );

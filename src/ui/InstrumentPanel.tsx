@@ -20,6 +20,8 @@ import { TrackFxPanel } from './PadFxPanel';
 import { activeFx } from '../core/padFx';
 import { ui } from '../store/ui';
 import { library, favourites, toggleFavourite } from '../store/library';
+import { downloads, refreshDownloads } from '../app/soundDownload';
+import { synthSoundAssets } from '../core/soundCatalog';
 
 function SynthPanel({ t }: { t: Track }) {
   const s = t.synth!;
@@ -97,6 +99,11 @@ function SynthSounds({ t }: { t: Track }) {
   const [chosenCat, setChosenCat] = useState<string | null>(null);
   const customState = useStore(customSounds, (x) => x);
   const libItems = useStore(library, (x) => x.items);
+  const online = useStore(syncStore, (x) => x.online);
+  useStore(downloads, (x) => x.have.size); // re-render when downloads finish (a Set compares equal by shape)
+  const have = downloads.get().have;
+  useEffect(() => { if (!online) void refreshDownloads(); }, [online]);
+  const missing = (snd: SynthSound) => !online && synthSoundAssets(snd.params).some((id) => !have.has(id));
   const signedIn = useStore(syncStore, (x) => !!x.user);
   const timer = useRef<number | null>(null);
   useEffect(() => { void loadCustomSounds(); }, []);
@@ -252,8 +259,8 @@ function SynthSounds({ t }: { t: Track }) {
     await clearCustomSound(family, slot);
   };
   const btn = (snd: SynthSound, onRemove?: () => void) => (
-    <button key={snd.key} title={snd.desc} data-testid={`sound-${snd.name}`}
-      className={`soundpad ${previewing === snd.key ? 'previewing' : ''} ${kept === snd.key ? 'kept' : ''}`}
+    <button key={snd.key} title={missing(snd) ? `${snd.desc} · not downloaded yet: needs the internet once (Work offline… downloads every sound)` : snd.desc} data-testid={`sound-${snd.name}`}
+      className={`soundpad ${previewing === snd.key ? 'previewing' : ''} ${kept === snd.key ? 'kept' : ''} ${missing(snd) ? 'unavailable' : ''}`}
       onClick={() => void preview(snd)} onDoubleClick={() => void keep(snd)}>
       {kept === snd.key && <span className="keptmark">✓ in use</span>}
       {hasEdits(snd.key) && <span className="editmark" data-testid={`edited-${snd.name}`} title="You've changed this sound on this track: picking it brings your settings back">edited</span>}
@@ -262,6 +269,7 @@ function SynthSounds({ t }: { t: Track }) {
         onClick={(e) => { e.stopPropagation(); void toggleFavourite(family, snd.key, snd.name); }} onDoubleClick={(e) => e.stopPropagation()}>{starred(snd.key) ? '★' : '☆'}</span>
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
+      {missing(snd) && <span className="sdl" aria-label="not downloaded">⤓</span>}
       <span className="sname">{snd.name}</span>
       <span className="sdesc">{snd.desc}</span>
     </button>

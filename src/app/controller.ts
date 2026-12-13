@@ -23,6 +23,7 @@ import {
 import { importMidiFile } from '../core/midiFile';
 import { uid, uuid } from '../core/ids';
 import { migrateProject } from '../core/migrate';
+import { downloads } from './soundDownload';
 import type { AudioClip, Clip, AutomationLane, AutomationParam, AutomationPoint, DrumClip, DrumPad, MidiNote, Project, Section, Slicer, Track, TrackFx, TrackKind } from '../core/types';
 import { defaultFx } from '../core/migrate';
 import { AUTOMATION_PARAMS } from '../core/automation';
@@ -982,7 +983,7 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 
 function exposeTestHooks() {
   (window as any).__432 = {
-    engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, beatsToSec, projectEndBeat,
+    engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, sounds: { SYNTH_LIBRARIES }, downloads, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
     recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds,
   };

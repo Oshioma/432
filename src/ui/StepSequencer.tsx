@@ -13,6 +13,8 @@ import { FilePick, Knob, ResetButton, StatusChip } from './common';
 import { trackStatus } from '../core/tuningStatus';
 import { decodedNow } from '../audio/assets';
 import { favourites, toggleFavourite } from '../store/library';
+import { downloads, refreshDownloads } from '../app/soundDownload';
+import { syncStore as onlineStore } from '../cloud/sync';
 const FAV_CATEGORY = '★ Favourites';
 import { categoryOf, currentSound, customSound, CUSTOM_CATEGORY, familyOf, LIBRARIES, withSound, type PadSound } from '../core/padSounds';
 import { clearCustomSound, customSounds, loadCustomSounds, saveCustomSound } from '../store/customSounds';
@@ -44,6 +46,10 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const adjustPref = useStore(ui, (u) => u.drumAdjust);
   const fxOpen = useStore(ui, (u) => u.drumFx);
   const libItems = useStore(library, (x) => x.items);
+  const online = useStore(onlineStore, (x) => x.online);
+  useStore(downloads, (x) => x.have.size); // re-render when downloads finish (a Set compares equal by shape)
+  const have = downloads.get().have;
+  useEffect(() => { if (!online) void refreshDownloads(); }, [online]);
   const pad = track.drums!.pads[index];
   if (!pad) return null;
   const family = familyOf(pad);
@@ -59,7 +65,7 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   const favFamily = `drum:${family}`;
   const favKeys = favourites(libItems).filter((f) => f.data.family === favFamily).map((f) => f.data.key);
   const favs = favKeys.map((k) => allSounds.find((x) => x.key === k)).filter((x): x is PadSound => !!x).sort((a, b) => a.name.localeCompare(b.name));
-  const star = (snd: PadSound) => ({ starred: favKeys.includes(snd.key), onStar: () => void toggleFavourite(favFamily, snd.key, snd.name) });
+  const star = (snd: PadSound) => ({ starred: favKeys.includes(snd.key), onStar: () => void toggleFavourite(favFamily, snd.key, snd.name), missing: !online && !!snd.file && !!snd.pad?.assetId && !have.has(snd.pad.assetId) });
   const validCat = (c: string | null) => c && (c === CUSTOM_CATEGORY || (c === FAV_CATEGORY && favs.length > 0) || lib?.categories.some((x) => x.name === c)) ? c : null;
   const cat = validCat(chosenCat) ?? categoryOf(kept, family ?? 'kick');
   const preview = async (snd: PadSound) => {
@@ -270,15 +276,15 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
   );
 }
 
-function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove, starred, onStar }: {
+function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove, starred, onStar, missing }: {
   snd: PadSound; kept: boolean; previewing: boolean; onPreview: (s: PadSound) => unknown; onKeep: (s: PadSound) => unknown; onRemove?: () => void;
-  starred?: boolean; onStar?: () => void;
+  starred?: boolean; onStar?: () => void; missing?: boolean;
 }) {
   // claps and hats are noise: no note to show (they need no tuning to be at 432)
   const note = snd.voice === 'sample' ? (snd.pad?.pitched ? noteName(snd.rootNote) : snd.file ? '' : 'sample') : canPitch(snd.voice) ? noteName(snd.rootNote) : '';
   return (
-    <button title={note ? `${snd.desc} · ${note}` : snd.desc} data-testid={`sound-${snd.name}`}
-      className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''}`}
+    <button title={`${note ? `${snd.desc} · ${note}` : snd.desc}${missing ? ' · not downloaded yet: needs the internet once (Work offline… downloads every sound)' : ''}`} data-testid={`sound-${snd.name}`}
+      className={`soundpad ${previewing ? 'previewing' : ''} ${kept ? 'kept' : ''} ${missing ? 'unavailable' : ''}`}
       onClick={() => onPreview(snd)} onDoubleClick={() => onKeep(snd)}>
       {kept && <span className="keptmark">✓ in use</span>}
       {onStar && <span className={`sfav ${starred ? 'on' : ''}`} role="button" aria-pressed={!!starred} data-testid={`fav-${snd.name}`}
@@ -286,6 +292,7 @@ function SoundPadButton({ snd, kept, previewing, onPreview, onKeep, onRemove, st
         onClick={(e) => { e.stopPropagation(); onStar(); }} onDoubleClick={(e) => e.stopPropagation()}>{starred ? '★' : '☆'}</span>}
       {onRemove && <span className="sremove" role="button" title="Remove from Custom" data-testid={`remove-${snd.name}`}
         onClick={(e) => { e.stopPropagation(); onRemove(); }} onDoubleClick={(e) => e.stopPropagation()}>×</span>}
+      {missing && <span className="sdl" aria-label="not downloaded">⤓</span>}
       <span className="sname">{snd.name}</span>
       <span className="sdesc">{snd.desc}</span>
       {!onRemove && <span className="snote">{note}</span>}

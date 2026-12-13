@@ -1325,3 +1325,28 @@ Status: done.
   files per item, and 4 MB for a template (other items keep the 128 KB cap). Owner-only RLS unchanged.
 - **Checks:** Stage 41 — template save / list / new song (copy, plays) / reload / rename / replace / delete;
   favourites on an instrument and a drum, the tab, picking from it, reload, unstar and tombstone.
+
+## Stage 56 — Work offline: the installable app and sound downloads
+
+Status: done. No database change, no project-format change, no new dependency.
+
+- **The app on the device.** A service worker (`src/sw/sw.template.js`, made into `dist/sw.js` at build time with
+  that build's file list, ~1.5 MB) keeps the studio's files, so it opens with no connection. Pages: network first
+  (4 s), then the stored copy; hashed `/assets/*`: stored copy first. Supabase and other sites, and `/samples/*`, are
+  never touched by it. A new version takes over at once; the previous version's files stay one release so a page that
+  was already open can still load its parts offline. `vercel.json`: `sw.js` and the manifest are `no-cache`.
+- **Installable:** `manifest.webmanifest` (standalone, 192/512 PNG icons from the logo), Apple home-screen tags.
+- **Work offline… dialog** (song menu, ⋯ menu): each library (Bass 31 MB, Keys 43 MB, Pad 60 MB, Bells 9 MB,
+  Drums 7 MB — 1265 recordings, 148 MB) with what is left, Download per library or **Download all**, a progress bar,
+  Stop, a storage-space check first, and a request that the browser keep the studio's storage. Never automatic.
+  Downloads store each file exactly as when a sound is first picked (same checked content id), so nothing is kept twice;
+  a bulk download does not hold decoded audio in memory (`addAsset(…, { keep: false })`). Sizes come from
+  `sound-sizes.json`, written at build time.
+- **Offline behaviour:** recorded sounds not on the device are dimmed with ⤓ (only while offline), and picking one says
+  it needs the internet once. Downloads switch off with a reason. Songs and edits save as always; backup waits.
+- **Tests:** unit — the sound catalogue covers every shipped recording. Stage 42 — service worker installs and
+  controls the page; manifest; the dialog's sizes; download a library; offline reload opens with the song; offline
+  edits survive a reload; a downloaded recorded sound renders offline; undownloaded ones are marked and explain;
+  back online they are not; Download all (local build) — 148 MB in ~7 s with ~60 MB of JS memory.
+  Automated browsers skip the service worker unless `localStorage 432.sw = on`, so the other stages are unaffected.
+- **Bug fixed on the way:** sound panels did not re-draw when the set of downloaded sounds changed.

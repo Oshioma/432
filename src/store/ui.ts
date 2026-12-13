@@ -15,7 +15,7 @@ export interface UIState {
   octave: number;
   typingVelocity: number;
   metronome: boolean;
-  dialog: null | 'projects' | 'tuning' | 'account' | 'conflict' | 'help' | 'record' | 'export' | 'midi-tuning' | 'sections';
+  dialog: null | 'projects' | 'tuning' | 'account' | 'conflict' | 'help' | 'record' | 'export' | 'midi-tuning' | 'sections' | 'offline';
   exporting: boolean;
   busy: string | null;
   editorHeight: number;
