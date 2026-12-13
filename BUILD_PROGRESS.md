@@ -1409,3 +1409,6 @@ Status: done. No database change.
 - **Checks:** Stage 45 — every kit has exactly that mix; choosing it sets the glue and isn't counted as an edited kit;
   undo; your own compressor is kept; the recorded version loads; in the export the snare has a reverb tail, the kick's
   peaks are flatter (driven) with no tail, and the hats' low end drops to about a quarter.
+- **Bug fixed:** choosing a recorded kit (or any new recording) while the song was playing left those drums silent
+  until stop + play — the engine only loaded audio when playback started. It now loads anything new in the background
+  while playing (`missingAudio` in src/audio/render.ts) and the drums come in a moment later.

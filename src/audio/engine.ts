@@ -9,7 +9,7 @@ import { referencedAssets } from '../store/db';
 import { setDecodeContext } from './assets';
 import { click, drumHit, samplerVoice, synthVoice, zoneFor, type Voice } from './instruments';
 import { ensureSynthAudio } from './recordedLoader';
-import { bufferFor, prepareAudio, scheduleEvent } from './render';
+import { bufferFor, missingAudio, prepareAudio, scheduleEvent } from './render';
 import { applyMixer, cancelAutomation, createMixGraph, peak, scheduleAutomation, type MixGraph, type Mixer } from './mixer';
 import { padSpec } from '../core/audioSpec';
 import { SYNTH_PRESETS } from '../core/project';
@@ -114,6 +114,9 @@ export class AudioEngine {
     this.project = p;
     // a Reverse added or changed while playing: render its reversed hit in the background (forward until ready)
     if (this.playing) void prepareReverse(p, this.buffers, this.ctx.sampleRate).catch(() => {});
+    // new audio while playing (a recorded kit or sound chosen, a sample dropped on a pad, a pitch change that needs
+    // a new render): load it in the background so it joins in within a moment, without stopping playback
+    if (this.playing && missingAudio(p, this.buffers, this.auditionOriginal)) this.prepareSoon();
     if (prev && this.playing && prev.bpm !== p.bpm) {
       // re-anchor the transport at the current position with the new tempo
       const now = this.ctx.currentTime;
@@ -146,6 +149,18 @@ export class AudioEngine {
     if (this.playing) { void this.play(this.startBeat); return; }
     if (this.project) applyMixer(this.graph, this.project, true, this.startBeat);
     this.emit();
+  }
+
+  private prepQueue: Promise<void> = Promise.resolve();
+  private prepPending = false;
+  /** One background prepare at a time, always for the newest project (several changes in a row → one more pass). */
+  private prepareSoon() {
+    if (this.prepPending) return;
+    this.prepPending = true;
+    this.prepQueue = this.prepQueue.then(async () => {
+      this.prepPending = false;
+      try { await this.prepare(); } catch { /* the hit stays silent; the next play reports a missing file */ }
+    });
   }
 
   /** Make sure every original and processed buffer the project needs is decoded/rendered. */

@@ -32,6 +32,12 @@ export function neededRenders(p: Project, withOriginals = false): { assetId: str
   return [...out.values()];
 }
 
+/** Some audio the project now refers to isn't in `buffers` yet (e.g. a recorded kit chosen while playing). */
+export function missingAudio(p: Project, buffers: Map<string, AudioBuffer>, withOriginals = false): boolean {
+  return referencedAssets(p).some((id) => !buffers.has(id))
+    || neededRenders(p, withOriginals).some(({ assetId, spec }) => !buffers.has(bufKey(assetId, spec)));
+}
+
 /** Decode every referenced original and render every needed derivative (pitch / tempo / regions). */
 export async function prepareAudio(p: Project, withOriginals = false, sampleRate?: number): Promise<{ buffers: Map<string, AudioBuffer>; durations: Record<string, number> }> {
   const buffers = new Map<string, AudioBuffer>();

@@ -83,6 +83,25 @@ stages[45] = async (browser) => {
     tailS > 3 && crest(kG) < crest(kE) && rms(kG, 1.0, 1.4) <= rms(kE, 1.0, 1.4) * 1.5 + 1e-6 && hatLow < 0.5,
     `snare tail ×${tailS.toFixed(1)} · kick crest ${crest(kE).toFixed(2)} → ${crest(kG).toFixed(2)} · hat low share ×${hatLow.toFixed(2)}`);
 
+  // ---- switching to a recorded kit while the song plays: its recordings load in the background and are heard
+  // without stopping (they used to stay silent until stop + play)
+  const { page: p2, errors: e2 } = await open(browser);
+  await H(p2, () => { const H = window.__432; const p = H.getProject(); const t = p.tracks.find((x) => x.kind === 'drums'); const c = p.clips.find((x) => x.trackId === t.id);
+    H.ui.set({ selectedTrackId: t.id, selectedClipIds: c ? [c.id] : [], editorTab: 'clip' }); H.commit((d) => { d.tracks.forEach((x) => { x.mute = x.kind !== 'drums'; }); d.loop.enabled = true; }); });
+  await p2.waitForSelector('[data-testid=kit-select]');
+  const meter = (ms) => H(p2, async (ms) => { const e = window.__432.engine; let m = 0; for (let i = 0; i < ms / 50; i++) { const a = new Float32Array(e.analyser.fftSize); e.analyser.getFloatTimeDomainData(a); for (const v of a) m = Math.max(m, Math.abs(v)); await new Promise((r) => setTimeout(r, 50)); } return m; }, ms);
+  await p2.click('[data-testid=padsel-0]');
+  await p2.keyboard.press('Space'); await p2.waitForTimeout(300);
+  const lvl1 = await meter(1200);
+  await p2.selectOption('[data-testid=kit-select]', 'Glued Mix Studio');
+  await p2.waitForFunction(() => window.__432.getProject().tracks.find((x) => x.kind === 'drums').drums.kit?.name === 'Glued Mix Studio', null, { timeout: 60000 });
+  await p2.waitForTimeout(800);
+  const lvl2 = await meter(2500), still = await H(p2, () => window.__432.ui.get().playing);
+  await p2.keyboard.press('Space');
+  ok('Choosing Glued Mix Studio while the song plays: its recordings are heard straight away, without stopping',
+    lvl1 > 0.1 && lvl2 > 0.1 && still && e2.length === 0, `level ${lvl1.toFixed(2)} → ${lvl2.toFixed(2)} · playing ${still} ${e2.join(' | ')}`);
+  await p2.context().close();
+
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };
