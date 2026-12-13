@@ -299,10 +299,15 @@ export function drumHit(
 ): Voice {
   const out = ctx.createGain();
   out.gain.value = pad.gain * (0.3 + 0.7 * velocity);
+  // the end of this drum's chain: its pan, then (in a choke group) a gate the next hit of the group closes
+  let tail: AudioNode = dest;
+  if (pad.pan && Math.abs(pad.pan) > 0.001) { const pn = ctx.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, pad.pan)); pn.connect(tail); tail = pn; }
+  const gate = pad.choke ? ctx.createGain() : null;
+  if (gate) { gate.connect(tail); tail = gate; }
   // per-drum effects sit between the voice and the channel; `post` lets a kill silence their tails too
   const fxList = activeFx(pad.fx);
   const post = fxList.length ? ctx.createGain() : null;
-  if (post) post.connect(dest); else out.connect(dest);
+  if (post) post.connect(tail); else out.connect(tail);
   const sources: AudioScheduledSourceNode[] = [];
   const dec = Math.max(0.02, pad.decay);
   let end = when + dec + 0.05;
@@ -587,7 +592,40 @@ export function drumHit(
       v.end = now + 0.08;
     },
   };
+  if (gate) chokeGroup(dest, pad, when, gate);
   return track(set, v, sources);
+}
+
+/**
+ * Choke groups: within one drum track, a hit of a drum in group N cuts off any other drum of group N that is still
+ * ringing (a closed hi-hat stopping an open one). Hits are scheduled ahead of time, and not always in time order (an
+ * export schedules clip by clip), so each hit both cuts the earlier hits of the other drums and is cut by any later
+ * one already scheduled. The cut is a 12 ms fade on that hit's gate, so it never clicks. Keyed by the channel input,
+ * so tracks (and playback vs export) never choke each other.
+ */
+const CHOKE_FADE = 0.012;
+type ChokeHit = { pad: string; start: number; gate: GainNode; cutAt: number };
+const chokes = new WeakMap<AudioNode, Map<number, ChokeHit[]>>();
+/** Cut a hit at t — only ever earlier than a cut it already has, so two cuts never re-open it. */
+function cutHit(h: ChokeHit, t: number) {
+  if (t >= h.cutAt) return;
+  h.cutAt = t;
+  h.gate.gain.cancelScheduledValues(t);
+  h.gate.gain.setValueAtTime(1, t);
+  h.gate.gain.linearRampToValueAtTime(0, t + CHOKE_FADE);
+}
+function chokeGroup(dest: AudioNode, pad: DrumPad, when: number, gate: GainNode) {
+  let groups = chokes.get(dest);
+  if (!groups) { groups = new Map(); chokes.set(dest, groups); }
+  const list = (groups.get(pad.choke!) ?? []).filter((e) => Math.abs(e.start - when) < 60); // forget old hits
+  const me: ChokeHit = { pad: pad.id, start: when, gate, cutAt: Infinity };
+  for (const e of list) {
+    if (e.pad === pad.id) continue; // the same drum again does not choke itself
+    if (e.start < when) cutHit(e, when);
+    else if (e.start > when) cutHit(me, e.start);
+  }
+  list.push(me);
+  groups.set(pad.choke!, list.slice(-64));
 }
 
 /** Metronome click (live playback only, never exported). */

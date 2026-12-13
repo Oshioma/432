@@ -55,7 +55,8 @@ function FxChain({ list, padNote, edit, hit, id, what, foot }: {
   const play = () => hit?.();
   const isOn = (type: PadFxType) => { const f = (list ?? []).find((x) => x.type === type); return !!f && f.on !== false; };
   const onCount = FX_TYPES.filter(isOn).length;
-  const shown = FX_TYPES.filter((t) => tab === 'all' || FX_DEFS[t].cat === tab);
+  const groups = FX_CATEGORIES.filter((c) => tab === 'all' || c.key === tab)
+    .map((c) => ({ ...c, types: FX_TYPES.filter((t) => FX_DEFS[t].cat === c.key) }));
   const count = (cat: string) => FX_TYPES.filter((t) => FX_DEFS[t].cat === cat && isOn(t)).length;
   return (
     <div className="col padfx" data-testid="pad-fx-panel">
@@ -69,10 +70,13 @@ function FxChain({ list, padNote, edit, hit, id, what, foot }: {
       </div>
       <span className="small faint">
         <span className="fxtag drum">🥁 drum</span> made for hits · <span className="fxtag notes">♪ notes</span> made for notes and held sounds — every effect works on anything.
-        {' '}Switch one on to hear it; the ones on run top to bottom on every {what}. ↺ puts a dial back to its default.
+        {' '}Switch one on to hear it on every {what}; the ones on always run Shape → Grit → Pitch → Movement → Reverb & Echo. ↺ puts a dial back to its default.
       </span>
       <div className="fxlist">
-        {shown.map((type) => {
+        {groups.map((g) => (
+          <div key={g.key} className="fxgroup" data-testid={`fxgroup-${g.key}`}>
+            {tab === 'all' && <div className="fxgrouphead">{g.label}{count(g.key) ? <span className="faint"> · {count(g.key)} on</span> : ''}</div>}
+        {g.types.map((type) => {
           const def = FX_DEFS[type];
           const fx = (list ?? []).find((f) => f.type === type);
           const on = !!fx && fx.on !== false;
@@ -88,6 +92,7 @@ function FxChain({ list, padNote, edit, hit, id, what, foot }: {
                 <span className={`fxtag ${def.drum ? 'drum' : 'notes'}`} data-testid={`fx-tag-${type}`} title={def.drum ? 'From the drum effects: made for hits, works on anything' : 'Made for notes and held sounds, works on drums too'}>
                   {def.drum ? '🥁 drum' : '♪ notes'}
                 </span>
+                {!on && <span className="small faint fxdesc">{def.desc}</span>}
                 {on && (
                   <>
                     <select data-testid={`fx-preset-${type}`} value={basePreset(fx!).name} title="Preset: sets every dial (the dials' defaults)"
@@ -100,7 +105,7 @@ function FxChain({ list, padNote, edit, hit, id, what, foot }: {
                   </>
                 )}
               </div>
-              <span className="small faint">{def.desc}</span>
+              {on && <span className="small faint">{def.desc}</span>}
               {on && (
                 <>
                   <Knob label="Intensity" min={0} max={1} step={0.01} value={intensity(fx!)} def={1} testid={`fx-${type}-amount`} fmt={(v) => `${Math.round(v * 100)}%`}
@@ -129,6 +134,8 @@ function FxChain({ list, padNote, edit, hit, id, what, foot }: {
             </div>
           );
         })}
+          </div>
+        ))}
       </div>
       <span className="small faint">{foot}</span>
     </div>

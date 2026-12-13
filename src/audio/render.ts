@@ -57,7 +57,7 @@ export async function prepareReverse(p: Project, buffers: Map<string, AudioBuffe
       const len = Math.min(8, (sample ? sample.duration : Math.max(0.05, pad.decay)) + 0.15 + padFxTail(before, p.bpm));
       const oc = new OfflineAudioContext(2, Math.ceil(len * sr), sr);
       await ensurePadFxWorklet(oc);
-      drumHit(oc, oc.destination, { ...pad, gain: 1, fx: before, mute: false, solo: false }, 1, 0, null, sample, spec.stretch, p.bpm);
+      drumHit(oc, oc.destination, { ...pad, gain: 1, fx: before, mute: false, solo: false, pan: 0, choke: undefined }, 1, 0, null, sample, spec.stretch, p.bpm);
       const b = await oc.startRendering();
       // drop the silent end, then reverse: the tail comes first, the attack last
       let last = 0;

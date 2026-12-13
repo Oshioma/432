@@ -200,7 +200,12 @@ a { color: var(--gold2); }
 .padfx .fxtag { font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line); white-space: nowrap; }
 .padfx .fxtag.drum { background: #3a2a1a; border-color: #8a5a2a; color: #f0b070; }
 .padfx .fxtag.notes { background: #1a2a3a; border-color: #2a5a8a; color: #80c0f0; }
-.padfx .fxlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; align-items: start; }
+.padfx .fxlist { display: flex; flex-direction: column; gap: 12px; }
+.padfx .fxgroup { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; align-items: start; }
+.padfx .fxgrouphead { grid-column: 1 / -1; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent, #c9a86a); border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.padfx .fxslot.off { padding: 5px 10px; }
+.padfx .fxhead .fxdesc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drumspage .padname .fxbadge { margin-left: 6px; padding: 0 5px; font-size: 10px; line-height: 16px; border-radius: 8px; border: 1px solid var(--accent, #c9a86a); color: var(--accent, #c9a86a); background: transparent; cursor: pointer; vertical-align: middle; }
 .padfx .fxslot { max-width: none; }
 .drumside button.ghost.on { color: var(--gold2); }
 .slicerwrap { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
@@ -505,7 +510,7 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
   .drumside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 10px; width: 100%; }
   .padpanel { border-left: 0; padding-left: 0; min-width: 0; }
   .steps .cell { width: 26px; height: 32px; }
-  .padfx .fxlist { grid-template-columns: 1fr; }
+  .padfx .fxgroup { grid-template-columns: 1fr; }
   .inst { padding: 8px; }
   .knob { grid-template-columns: 64px minmax(80px, 1fr) 52px 26px; }
   .mixer { padding: 6px; }

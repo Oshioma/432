@@ -25,6 +25,7 @@ import { library, loadLibrary, kits, patterns } from '../store/library';
 import { BUILTIN_GENRES, BUILTIN_PATTERNS } from '../core/patternLibrary';
 import { SlicerPanel } from './SlicerPanel';
 import { PadFxPanel } from './PadFxPanel';
+import { activeFx, FX_DEFS } from '../core/padFx';
 import { ensureSoundAudio } from '../audio/recordedLoader';
 
 export function PadSettings({ track, index }: { track: Track; index: number }) {
@@ -246,6 +247,16 @@ export function PadSettings({ track, index }: { track: Track; index: number }) {
       )}
       <Knob label="Level" min={0} max={1.5} value={pad.gain} def={defGain} testid="pad-level" onChange={(v) => upd((p) => { p.gain = v; }, `g-${pad.id}`)} />
       {pad.voice !== 'sample' && <Knob label="Decay" min={0.02} max={2} value={pad.decay} def={defDecay} testid="pad-decay" fmt={(v) => `${v.toFixed(2)} s`} onChange={(v) => upd((p) => { p.decay = v; }, `d-${pad.id}`)} />}
+      <Knob label="Pan" min={-1} max={1} step={0.01} value={pad.pan ?? 0} def={0} testid="pad-pan"
+        fmt={(v) => Math.abs(v) < 0.005 ? 'C' : v < 0 ? `L${Math.round(-v * 100)}` : `R${Math.round(v * 100)}`}
+        onChange={(v) => upd((p) => { if (Math.abs(v) < 0.005) delete p.pan; else p.pan = v; }, `pan-${pad.id}`)} />
+      <label className="row small" title="Drums in the same choke group cut each other off — e.g. put Closed Hat and Open Hat in group 1 so the closed hat stops the open one ringing">Choke group
+        <select data-testid="pad-choke" value={pad.choke ?? 0} onChange={(e) => { const n = parseInt(e.target.value); upd((p) => { if (n) p.choke = n; else delete p.choke; }); }}>
+          <option value={0}>None</option>
+          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>Group {n}</option>)}
+        </select>
+        <span className="faint">{pad.choke ? `cuts and is cut by: ${track.drums!.pads.filter((q) => q.id !== pad.id && q.choke === pad.choke).map((q) => q.name).join(', ') || 'no other drum yet'}` : 'e.g. Closed + Open Hat in one group'}</span>
+      </label>
       {pad.voice === 'sample' && (
         <>
           {!pad.pitched && <Knob label="Pitch" min={-1200} max={1200} step={1} value={pad.tuneCents} def={0} testid="pad-pitch" fmt={(v) => `${v > 0 ? '+' : ''}${v} ¢`} onChange={(v) => upd((p) => { p.tuneCents = v; }, `tune-${pad.id}`)} />}
@@ -424,6 +435,10 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
                       <span className={`padsel ${padSel === i ? 'on' : ''}`} data-testid={`padsel-${i}`} role="button" tabIndex={0} onClick={() => choose(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(i); } }}>
                         {pad.name}{pad.pitched ? <span className="faint small"> · {noteName(pad.rootNote)}</span> : ''}
                       </span>
+                      {activeFx(pad.fx).length > 0 && (
+                        <button className="fxbadge" data-testid={`fxbadge-${i}`} onClick={() => ui.set({ drumPad: i, drumFx: true })}
+                          title={`Effects on ${pad.name}: ${activeFx(pad.fx).map((f) => FX_DEFS[f.type].label).join(', ')} — click to edit`}>FX {activeFx(pad.fx).length}</button>
+                      )}
                     </td>
                     <td className="padms">
                       <button className={`tbtn m ${pad.mute ? 'on' : ''}`} title={`Mute ${pad.name}`} aria-pressed={!!pad.mute} data-testid={`pad-mute-${i}`} onClick={() => toggle(i, 'mute')}>M</button>

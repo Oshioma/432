@@ -1367,3 +1367,24 @@ Status: done. No database change.
 - **Checks:** Stage 43 — with a simulated account (Supabase answered inside the test, no real account touched):
   ⤓ copies one song without opening it; the dialog copies the rest; offline both open and their audio plays; a song
   changed elsewhere while offline is updated when the connection returns.
+
+## Stage 58 — Per-drum pan, choke groups, FX badge, grouped effects
+
+Status: done. No database change.
+
+- **Pan per drum:** a Pan knob in each drum's Adjust section (L100 … C … R100, double-click for centre). Saved with
+  the kit and kept when you pick another sound for that drum. Applied in playback, live pad taps and the export.
+- **Choke groups:** Adjust → Choke group (None, Group 1–4). A hit of any other drum in the same group cuts the ringing
+  one off with a 12 ms fade — put Closed Hat and Open Hat in one group so the closed hat stops the open one. The hint
+  names the other drums in the group. Works the same in playback and export.
+- **FX badge:** a step-grid row whose drum has effects switched on shows “FX n” (hover lists them); clicking it picks
+  that drum and opens its effects.
+- **Effects grouped:** the All view of the drum and instrument effects is in sections with headings — **Reverb & Echo**
+  first, then Shape, Grit, Pitch, Movement. Effects that are off take one line. The sound still always runs Shape →
+  Grit → Pitch → Movement → Reverb & Echo.
+- **Reverb easy to find:** the reverb effect (was “Space”, listed last of 20) is now called **Reverb**, in the first
+  group and the first tab.
+- **Checks:** Stage 44 — pan measured as left / right energy in the export; the closed hat cuts the open hat's tail only
+  when they share a group; Pan and Choke controls set the drum and undo; the badge counts only effects that are on and
+  opens them; groups and headings in order; the Reverb & Echo tab shows Echo and Reverb. Stage 21's list-order check
+  updated for the grouping.

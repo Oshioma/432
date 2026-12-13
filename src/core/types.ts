@@ -127,7 +127,10 @@ export interface DrumPad {
   solo?: boolean;
   /** per-drum effects, applied in order to every hit (Drums page › FX) */
   fx?: PadFx[];
-  /** v2: optional per-pad mixer send / choke group are reserved */
+  /** stereo position of this drum, -1 (left) … 1 (right); absent = centre */
+  pan?: number;
+  /** choke group 1–4: a hit of any other drum in the same group cuts this one off (closed hat → open hat); absent = none */
+  choke?: number;
 }
 
 /** Loop slicer for pad sampling. The original audio is never modified; slices are start/end points. */

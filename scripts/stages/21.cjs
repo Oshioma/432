@@ -94,7 +94,7 @@ stages[21] = async (browser) => {
   await page.click('[data-testid=pad-fx]');
   await page.click('[data-testid=fxtab-all]');
   const listed = await page.$$eval('[data-testid^=fx-on-]', (els) => els.map((e) => e.getAttribute('data-testid').slice(6) + (e.checked ? '+' : '')));
-  ok('FX lists all 20 effects in chain order (Reverse first, Space last), every one off', listed.length === 20 && listed[0] === 'reverse' && listed[19] === 'space' && listed.every((x) => !x.endsWith('+')) && !(await page.isVisible('[data-testid=fx-preset-space]')), listed.join(','));
+  ok('FX lists all 20 effects grouped (Reverb & Echo first, then Shape … Movement), every one off', listed.length === 20 && listed[0] === 'echo' && listed[1] === 'space' && listed[2] === 'reverse' && listed.every((x) => !x.endsWith('+')) && !(await page.isVisible('[data-testid=fx-preset-space]')), listed.join(','));
   await page.click('[data-testid=fx-on-space]');
   await page.click('[data-testid=fx-on-crush]');
   await page.click('[data-testid=fx-on-resonator]');

@@ -803,6 +803,10 @@ export function withSound(pad: DrumPad, s: PadSound): DrumPad {
     if (!s.pad.fx?.length) { if (pad.fx?.length) next.fx = structuredClone(pad.fx); else delete next.fx; } // a sound with its own effects brings them; otherwise the pad keeps its effects
     if (pad.mute) next.mute = true;
     if (pad.solo) next.solo = true;
+    // where the drum sits (pan) and its choke group belong to the slot, not the sound
+    delete next.pan; delete next.choke;
+    if (pad.pan) next.pan = pad.pan;
+    if (pad.choke) next.choke = pad.choke;
     return next;
   }
   const next: DrumPad = { ...pad, voice: s.voice, pitched: canPitch(s.voice), rootNote: canPitch(s.voice) ? s.rootNote : pad.rootNote, tuneCents: 0, decay: s.decay, gain: s.gain, assetId: null, sourceTuning: '432', preset: s.key, role };

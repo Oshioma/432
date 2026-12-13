@@ -20,7 +20,8 @@ export interface FxDef {
   drum?: boolean;
 }
 export const FX_CATEGORIES: { key: FxCategory; label: string }[] = [
-  { key: 'shape', label: 'Shape' }, { key: 'grit', label: 'Grit' }, { key: 'pitch', label: 'Pitch' }, { key: 'movement', label: 'Movement' }, { key: 'space', label: 'Space' },
+  // shown in this order (Reverb & Echo first, so it's easy to find); the sound always runs in FX_TYPES order, reverb and echo last
+  { key: 'space', label: 'Reverb & Echo' }, { key: 'shape', label: 'Shape' }, { key: 'grit', label: 'Grit' }, { key: 'pitch', label: 'Pitch' }, { key: 'movement', label: 'Movement' },
 ];
 
 export const ECHO_TIMES = ['1/16', '1/8 triplet', '1/8', 'dotted 1/8', '1/4'];
@@ -108,7 +109,7 @@ export const FX_DEFS: Record<PadFxType, FxDef> = {
     ],
   },
   space: {
-    label: 'Space', cat: 'space', drum: true, desc: 'a room, plate or hall around this drum only',
+    label: 'Reverb', cat: 'space', drum: true, desc: 'a room, plate or hall reverb around this sound only',
     params: [pct('size', 'Size'), pct('damp', 'Damping'), { key: 'predelay', label: 'Pre-delay', min: 0, max: 100, step: 1, kind: 'ms' }, pct('mix', 'Mix')],
     presets: [
       { name: 'Small Room', params: { size: 0.15, damp: 0.6, predelay: 5, mix: 0.25 } },
