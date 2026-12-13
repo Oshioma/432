@@ -35,6 +35,7 @@ import { commit, getProject, onProjectChange, projectStore, recoverJournal, redo
 import { describeError, unsupportedFileMessage } from '../lib/errors';
 import { createBackup, download, readBackup, safeName } from '../store/backup';
 import { toast, ui } from '../store/ui';
+import { createStore } from '../lib/createStore';
 import { backupProject, markNewProjectForCloud, openFromCloud, pull, refreshStatus, startSync } from '../cloud/sync';
 import { yin } from '../dsp/pitchDetect';
 import { syncCustomSounds, customSounds, saveCustomSynth, saveCustomSound, loadCustomSounds } from '../store/customSounds';
@@ -639,7 +640,10 @@ export function liveNoteOn(note: number, velocity = ui.get().typingVelocity, sou
   held.set(key, { trackId, note, playNote });
   void engine().noteOn(trackId, playNote, velocity);
   if (recState && recState.midi.has(trackId)) {
-    recState.midi.get(trackId)!.open.set(playNote, { start: engine().currentBeat(), velocity });
+    // a note played in the moment between pressing R and playback starting counts from the start of the take
+    const at = engine().playing ? engine().currentBeat() : recState.startBeat;
+    recState.midi.get(trackId)!.open.set(playNote, { start: at, velocity });
+    updateLiveTakes(at);
   }
 }
 export function liveNoteOff(note: number, source: 'midi' | 'keys' = 'keys') {
@@ -653,7 +657,9 @@ export function liveNoteOff(note: number, source: 'midi' | 'keys' = 'keys') {
   const o = cap?.open.get(playNote);
   if (cap && o) {
     cap.open.delete(playNote);
-    cap.notes.push({ id: uid('n'), pitch: playNote, start: o.start, length: Math.max(0.05, engine().currentBeat() - o.start), velocity: Math.round(o.velocity * 127) });
+    const at = engine().playing ? engine().currentBeat() : o.start + 0.05;
+    cap.notes.push({ id: uid('n'), pitch: playNote, start: o.start, length: Math.max(0.05, at - o.start), velocity: Math.round(o.velocity * 127) });
+    updateLiveTakes(at);
   }
 }
 export const heldNoteCount = () => held.size;
@@ -686,6 +692,25 @@ interface RecState {
 }
 let recState: RecState | null = null;
 
+/** The take being recorded, drawn on the timeline as you play (notes in song beats; `pitch` is a pad index on drums). */
+export interface LiveTake { trackId: string; start: number; end: number; drums: boolean; rows: number; notes: { pitch: number; start: number; length: number }[] }
+export const liveRec = createStore<{ takes: LiveTake[] }>({ takes: [] });
+function updateLiveTakes(now: number) {
+  const st = recState;
+  if (!st) { if (liveRec.get().takes.length) liveRec.set({ takes: [] }); return; }
+  const p = getProject(), bar = p.beatsPerBar;
+  const takes: LiveTake[] = [];
+  for (const [trackId, cap] of st.midi) {
+    const t = p.tracks.find((x) => x.id === trackId);
+    if (!t) continue;
+    const notes = cap.notes.filter((n) => n.start >= st.startBeat - 0.125).map((n) => ({ pitch: n.pitch, start: n.start, length: n.length }));
+    for (const [pitch, o] of cap.open) if (o.start >= st.startBeat - 0.125) notes.push({ pitch, start: o.start, length: Math.max(0.05, now - o.start) });
+    const start = Math.floor(st.startBeat / bar) * bar;
+    takes.push({ trackId, start, end: Math.max(start + 0.25, now), drums: t.kind === 'drums', rows: t.drums?.pads.length ?? 0, notes });
+  }
+  liveRec.set({ takes });
+}
+
 export function recordingSettings() {
   return getProject().recording ?? { countInBars: 0, monitor: false, manualOffsetMs: 0, inputDeviceId: null, loopTakes: true, measuredLatencyMs: null };
 }
@@ -717,13 +742,21 @@ let finishing: Promise<void> | null = null;
 /** Resolves when the last take has been saved (asset stored and clip committed). */
 export const recordingSettled = () => finishing ?? Promise.resolve();
 
+let liveTick = 0;
 export async function toggleRecord() {
   if (recState) { await stopRecording(); return; }
   if (finishing) await finishing; // never start a take while the previous one is still being saved
   const p = getProject();
   const rs = recordingSettings();
-  const armed = p.tracks.filter((t) => t.armed);
-  if (!armed.length) { toast('Arm a track (●) in the track list before recording', 'error'); return; }
+  let armed = p.tracks.filter((t) => t.armed);
+  if (!armed.length) {
+    // nothing armed: record on the selected track (R straight away, no need to press ● first)
+    const sel = p.tracks.find((t) => t.id === ui.get().selectedTrackId);
+    if (!sel) { toast('Select a track (or arm one with ●) to record on it', 'error'); return; }
+    commit((d) => { const t = d.tracks.find((x) => x.id === sel.id); if (t) t.armed = true; }, { history: false });
+    armed = getProject().tracks.filter((t) => t.armed);
+    toast(`Recording on “${sel.name}” — press R again to stop`, 'ok', 3000);
+  }
   const e = engine();
   await e.resume();
   const audioTrack = armed.find((t) => t.kind === 'audio');
@@ -765,6 +798,8 @@ export async function toggleRecord() {
     const raw = e.rawBeat();
     const ci = raw < recState.startBeat - 1e-6 ? Math.ceil(recState.startBeat - raw) : null;
     ui.set({ inputLevel: an && buf ? level(an, buf) : 0, countIn: ci });
+    const nowMs = performance.now();
+    if (nowMs - liveTick > 66) { liveTick = nowMs; updateLiveTakes(Math.max(recState.startBeat, raw)); }
     recState.meterRaf = requestAnimationFrame(tick);
   };
   recState.meterRaf = requestAnimationFrame(tick);
@@ -784,6 +819,7 @@ export function stopRecording(): Promise<void> {
   const st = recState;
   if (!st) return finishing ?? Promise.resolve();
   recState = null;
+  liveRec.set({ takes: [] });
   const job = finishRecording(st).finally(() => { if (finishing === job) finishing = null; });
   finishing = job;
   return job;

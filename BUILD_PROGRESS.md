@@ -1481,3 +1481,17 @@ Status: done. No database change.
   “Control 102 = 127”, “Program change 3”, “Pitch bend” — so you can see what any button or knob does.
 - **Checks:** Stage 46 (MIDI simulated through the app's handler) — +1 doubles the pitch, −1 halves it, the label and
   readout; a held key stops after an octave change; remembered after a reload; drums unaffected; other messages shown.
+
+## Stage 65 — R to record, notes appear as you play
+
+Status: done. No database change.
+
+- **R records straight away:** with no track armed, R arms the selected track and starts recording (a message says
+  which); R again stops. Arming with ● still works as before (several tracks at once, audio).
+- **Live take on the timeline:** while recording, a red “● Recording… n notes” clip grows with the playhead on each
+  recording track, and every note from the MIDI keyboard (or computer keys) is drawn the moment it's played — notes on
+  melodic tracks, hits on their pad rows on drum tracks. On stop it's replaced by the recorded clip.
+- **Bug fixed:** a note played in the instant between pressing R and playback starting was dropped; it now counts from
+  the start of the take.
+- **Checks:** Stage 47 — R with nothing armed arms and records; three MIDI notes show 1, 2, 3 as played and are drawn;
+  the take widens; R stops and the clip has the same notes; drum hits show too. Stages 3 and 6 (recording) still pass.

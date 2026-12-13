@@ -67,6 +67,40 @@ function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted,
   );
 }
 
+/** The take being recorded on this track, growing as the song plays, with each note drawn the moment it's played. */
+function LiveTakeView({ trackId, ppb, name }: { trackId: string; ppb: number; name: string }) {
+  const take = useStore(C.liveRec, (x) => x.takes.find((k) => k.trackId === trackId) ?? null);
+  const ref = useRef<HTMLCanvasElement>(null);
+  const width = take ? Math.max(4, (take.end - take.start) * ppb) : 0;
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv || !take) return;
+    const h = TRACK_H - 6 - 15, dpr = window.devicePixelRatio || 1, w = Math.max(1, Math.min(8000, Math.round(width)));
+    cv.width = w * dpr; cv.height = h * dpr;
+    const g = cv.getContext('2d')!;
+    g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    if (take.drums) {
+      const rows = Math.max(1, take.rows), rh = (h - 4) / rows;
+      for (const n of take.notes) g.fillRect((n.start - take.start) * ppb, 2 + n.pitch * rh, Math.max(3, 0.25 * ppb - 2), Math.max(2, rh - 1));
+    } else if (take.notes.length) {
+      const lo = Math.min(...take.notes.map((n) => n.pitch)), hi = Math.max(...take.notes.map((n) => n.pitch));
+      const range = Math.max(12, hi - lo + 1), nh = Math.max(2, Math.min(5, h / range));
+      for (const n of take.notes) {
+        const y = h - 3 - ((n.pitch - lo + (range - (hi - lo + 1)) / 2) / range) * (h - 6) - nh;
+        g.fillRect((n.start - take.start) * ppb, y, Math.max(3, n.length * ppb - 1), nh);
+      }
+    }
+  }, [take, width, ppb]);
+  if (!take) return null;
+  return (
+    <div className="clip livetake" data-testid={`live-take-${name}`} data-notes={take.notes.length} style={{ left: take.start * ppb, width }}>
+      <div className="label"><span className="clip-name">● Recording…{take.notes.length ? ` ${take.notes.length} note${take.notes.length === 1 ? '' : 's'}` : ''}</span></div>
+      <canvas ref={ref} style={{ width, height: TRACK_H - 6 - 15 }} />
+    </div>
+  );
+}
+
 function ClipCanvas({ clip, track, width, bpm }: { clip: Clip; track: Track; width: number; bpm: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useAssetsTick();
@@ -505,6 +539,7 @@ export function Arrangement() {
                   setCtx({ kind: 'lane', x: e.clientX, y: e.clientY, id: t.id, beat });
                 }
               }}>
+              <LiveTakeView trackId={t.id} ppb={ppb} name={t.name} />
               {(clipsByTrack.get(t.id) ?? []).map(({ clip: c, ghost }) => {
                 const isSel = sel.ids.includes(c.id);
                 const w = Math.max(4, c.length * ppb);

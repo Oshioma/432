@@ -724,3 +724,6 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .midipill .midioct { gap: 2px; }
 .midipill .midioct button { padding: 0 5px; line-height: 16px; }
 .midipill .midilast { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the take being recorded: grows with the playhead, notes appear as they're played */
+.clip.livetake { background: rgba(214, 64, 64, 0.55); border: 1px solid #ff6b6b; pointer-events: none; z-index: 5; }
+.clip.livetake .label { color: #fff; }
