@@ -77,6 +77,13 @@ export async function boot() {
     else await newProject('demo');
   }
   engine().setListening(ui.get().listenVolume, ui.get().listenMuted);
+  engine().onHeal((why, auto) => {
+    // the rebuilt mix has new track channels: keep monitoring the microphone if a take is running
+    const mic = recState?.mic;
+    if (mic && recordingSettings().monitor) mic.recorder.monitorTo(engine().mixer.get(mic.trackId)?.input ?? null);
+    if (auto) toast('The sound cut out inside the mix — fixed it and carried on playing', 'ok', 5000);
+    else toast('Audio restarted', 'ok', 2500);
+  });
   void connectMidi(handleMidi, (s) => {
     ui.set({ midiStatus: !s.supported ? 'MIDI: not supported in this browser' : s.enabled ? (s.inputs.length ? `MIDI: ${s.inputs.join(', ')}` : 'MIDI: no controller connected') : `MIDI: unavailable${s.error ? ' (' + s.error + ')' : ''}` });
     if (s.lost) toast(`MIDI controller “${s.lost}” disconnected — its held notes were released`, 'error', 6000);
@@ -608,6 +615,9 @@ export function handleMidi(m: MidiMsg) {
   else { midiShifted.clear(); releaseHeld('midi'); }
 }
 /** Top-bar speaker: listening volume (kept on this device) and mute (this visit only). Never touches the mix. */
+/** Rebuild the mix and reopen the speakers — what a refresh fixes, without losing your place (top-bar speaker / ⋯). */
+export async function restartAudio() { await engine().restartAudio('manual'); }
+
 export function setListening(patch: { volume?: number; muted?: boolean }) {
   const s = ui.get();
   const volume = patch.volume != null ? Math.max(0, Math.min(1, patch.volume)) : s.listenVolume;
@@ -1186,7 +1196,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, restartAudio, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

@@ -84,6 +84,73 @@ export class AudioEngine {
     this.graph = createMixGraph(this.ctx, this.analyser, null, true);
     this.master = this.graph.master;
     this.mixer = this.graph.channels;
+    // the system can suspend the context (another app taking the device): carry on playing when it lets go
+    this.ctx.addEventListener('statechange', () => {
+      if (this.playing && !this.healing && this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {});
+    });
+    window.setInterval(() => this.watch(), 400);
+  }
+
+  // ---- self-repair: a node in the mix that gets stuck (bad value in a filter, compressor or limiter) silences
+  // everything after it until the page reloads. While playing, compare what goes into the master with what comes out.
+  private stuck = 0;
+  private healing = false;
+  private healTimes: number[] = [];
+  private healListeners = new Set<(why: 'stuck' | 'manual', auto: boolean) => void>();
+  private bufPre: Float32Array<ArrayBuffer> | null = null;
+  private bufPost: Float32Array<ArrayBuffer> | null = null;
+  /** times the mix was rebuilt (automatically or by Restart audio) this visit */
+  heals = 0;
+  onHeal(fn: (why: 'stuck' | 'manual', auto: boolean) => void) { this.healListeners.add(fn); return () => this.healListeners.delete(fn); }
+  private watch() {
+    const pre = this.graph.preMeter;
+    if (!this.playing || this.healing || this.ctx.state !== 'running' || !pre) { this.stuck = 0; return; }
+    const a = (this.bufPre ??= new Float32Array(pre.fftSize)); pre.getFloatTimeDomainData(a);
+    const b = (this.bufPost ??= new Float32Array(this.analyser.fftSize)); this.analyser.getFloatTimeDomainData(b);
+    let preMax = 0, postMax = 0, bad = false;
+    for (let i = 0; i < a.length; i++) { const v = a[i]; if (!Number.isFinite(v)) { bad = true; break; } const x = v < 0 ? -v : v; if (x > preMax) preMax = x; }
+    for (let i = 0; i < b.length && !bad; i++) { const v = b[i]; if (!Number.isFinite(v)) { bad = true; break; } const x = v < 0 ? -v : v; if (x > postMax) postMax = x; }
+    // sound going into the master but nothing coming out of it (or a broken value anywhere) = a stuck node
+    if (bad || (preMax > 0.02 && postMax < 1e-5)) this.stuck++; else this.stuck = 0;
+    if (this.stuck >= 2) {
+      this.stuck = 0;
+      const now = performance.now();
+      this.healTimes = this.healTimes.filter((t) => now - t < 30000);
+      if (this.healTimes.length >= 3) return; // something keeps breaking it: don't loop; Restart audio still works
+      this.healTimes.push(now);
+      void this.restartAudio('stuck');
+    }
+  }
+
+  /**
+   * Rebuild the mix (master, effects, every track channel) and, when asked by the user, reopen the output device —
+   * what a page refresh would do, without losing the place: playback carries on from the same beat.
+   */
+  async restartAudio(why: 'stuck' | 'manual' = 'manual') {
+    if (this.healing) return;
+    this.healing = true;
+    try {
+      const wasPlaying = this.playing, beat = this.currentBeat();
+      if (wasPlaying) this.halt();
+      this.allNotesOff();
+      const old = this.graph;
+      try { old.out.disconnect(); } catch { /* already gone */ }
+      try { old.master.disconnect(); } catch { /* already gone */ }
+      this.graph = createMixGraph(this.ctx, this.analyser, null, true);
+      this.master = this.graph.master;
+      this.mixer = this.graph.channels;
+      if (why === 'manual') {
+        // reopen the speakers / interface (Chrome: switch the output off and back on), then wake the context
+        const c = this.ctx as AudioContext & { setSinkId?: (id: string | { type: 'none' }) => Promise<void>; sinkId?: unknown };
+        try { if (c.setSinkId) { const prev = typeof c.sinkId === 'string' ? c.sinkId : ''; await c.setSinkId({ type: 'none' }); await c.setSinkId(prev); } } catch { /* not supported */ }
+        try { await this.ctx.suspend(); await this.ctx.resume(); } catch { /* resume() below */ }
+      }
+      if (this.project) applyMixer(this.graph, this.project, false, wasPlaying ? null : this.startBeat);
+      this.heals++;
+      this.healing = false;
+      if (wasPlaying) await this.play(beat); else this.emit();
+      this.healListeners.forEach((f) => f(why, why === 'stuck'));
+    } finally { this.healing = false; }
   }
 
   /** Listening level (0…1) and mute: how loud the app plays here; the mix, meters and exports are unchanged. */

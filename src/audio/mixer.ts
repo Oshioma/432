@@ -107,6 +107,8 @@ export interface MixGraph {
   master: GainNode;
   masterVol: GainNode;
   limiter: DynamicsCompressorNode;
+  /** the last node (after the limiter's ceiling): what connects to the destination */
+  out: AudioNode;
   preMeter: AnalyserNode | null;
   reverbIn: GainNode; convolver: ConvolverNode; delayIn: GainNode; delay: DelayNode; feedback: GainNode;
   channels: Map<string, Channel>;
@@ -167,7 +169,7 @@ export function createMixGraph(ctx: BaseAudioContext, dest: AudioNode, p: Projec
   const damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 5000;
   delayIn.connect(delay).connect(damp).connect(feedback).connect(delay);
   damp.connect(master);
-  const g: MixGraph = { ctx, master, masterVol, limiter, preMeter, reverbIn, convolver, delayIn, delay, feedback, channels: new Map(), meters, irKey: `${decay}` };
+  const g: MixGraph = { ctx, master, masterVol, limiter, out: ceiling, preMeter, reverbIn, convolver, delayIn, delay, feedback, channels: new Map(), meters, irKey: `${decay}` };
   if (p) setBusParams(g, p, false);
   return g;
 }

@@ -116,7 +116,7 @@ export function TopBar() {
       <BackupPill />
       <button className={`tb-ph ${s.libraryOpen ? 'on' : ''}`} onClick={() => ui.set({ libraryOpen: !s.libraryOpen })} data-testid="library-open" aria-pressed={s.libraryOpen}
         title="Library: your projects, saved kits, drum patterns and sounds" aria-label="Library"><FolderIcon /><span className="tb-label"> Library</span></button>
-      <button className="ghost tb-t1" onClick={() => ui.set({ dialog: 'help' })} data-testid="help-open" title="Shortcuts & help (?)" aria-label="Shortcuts and help">?</button>
+      <button className="ghost tb-t1" onClick={() => ui.set({ dialog: 'help' })} data-testid="help-open" title="Shortcuts & help (?)" aria-label="Shortcuts and help"><HelpIcon /></button>
       <button className="ghost tb-ph" onClick={() => ui.set({ dialog: 'account' })} data-testid="account">{user ? user.email.split('@')[0] : 'Sign in'}</button>
       <span className={`badge432 tb-ph ${song.state}`} onClick={() => ui.set({ dialog: 'tuning' })} data-testid="badge432" data-state={song.state}
         title={song.state === 'ok'
@@ -152,6 +152,17 @@ export function SpeakerIcon({ level }: { level: 'muted' | 'low' | 'mid' | 'high'
         {level !== 'low' && <path d="M17.6 7.3a6.6 6.6 0 0 1 0 9.4" />}
         {level === 'high' && <path d="M20 5a9.9 9.9 0 0 1 0 14" />}
       </>}
+    </svg>
+  );
+}
+
+/** Help: a question mark in a circle. */
+export function HelpIcon() {
+  return (
+    <svg className="helpicon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.7" />
+      <circle cx="12" cy="17" r=".6" fill="currentColor" />
     </svg>
   );
 }
@@ -205,6 +216,8 @@ function SpeakerControl() {
             onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
           <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
           <span className="faint small speaker-note">Only how loud it plays here — the mix and exports don't change.</span>
+          <button className="ghost speaker-restart" onClick={() => void C.restartAudio()} data-testid="restart-audio"
+            title="Gone quiet while playing? This restarts the sound like a refresh would, without losing your place">↻ Restart audio</button>
         </span>,
         document.body,
       )}
@@ -251,6 +264,7 @@ function MoreMenu() {
                 onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
             </label>
           </div>
+          <button onClick={() => void C.restartAudio()} data-testid="more-restart-audio">↻ Restart audio<span className="menu-state">if it goes quiet</span></button>
           <button onClick={() => C.setMetronome(!s.metronome)}>♩ Metronome<span className="menu-state">{s.metronome ? 'on' : 'off'}</span></button>
           <button className="tb-desk-only" onClick={() => ui.set({ typing: !s.typing })}>⌨ Computer keyboard<span className="menu-state">{s.typing ? `C${s.octave}` : 'off'}</span></button>
           <hr />

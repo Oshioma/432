@@ -737,8 +737,10 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .speaker-pop input[type=range] { width: 130px; }
 .speaker-pop .speaker-note { grid-column: 1 / -1; white-space: normal; max-width: 260px; }
 .speaker-pop button.on { color: #ff8a80; }
+.speaker-pop .speaker-restart { grid-column: 1 / -1; justify-self: start; }
 .topbar .bp-quiet { display: none; }
-.foldericon { display: block; }
+.foldericon, .helpicon { display: block; }
+.topbar [data-testid=help-open] { display: inline-flex; align-items: center; padding: 4px 7px; }
 .topbar [data-testid=library-open] { display: inline-flex; align-items: center; gap: 4px; }
 /* the take being recorded: grows with the playhead, notes appear as they're played */
 .clip.livetake { background: rgba(214, 64, 64, 0.55); border: 1px solid #ff6b6b; pointer-events: none; z-index: 5; }

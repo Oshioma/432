@@ -1528,3 +1528,23 @@ Status: done. No database change.
 - **Checks:** Stage 48 — the slider is on screen and under the pointer when hovering, with no native tooltip; the
   Library has the folder icon and the Projects section with the open song; the backup dot is hidden while all is well;
   “Manage songs & backups…” opens Library → Projects.
+
+## Stage 68 — Sound that cuts out mid-song repairs itself; Restart audio; help icon
+
+Status: done. No database change.
+
+- **The problem:** in Chrome, playback sometimes went silent mid-song while the playhead kept moving; stop/play
+  didn't help, only a refresh did — the sign of a node in the mix getting stuck (a filter, compressor or the master
+  limiter fed a broken value stays silent for good) or the output device being lost.
+- **Self-repair:** while playing, the engine compares what goes into the master with what comes out (every 0.4 s).
+  Sound in but nothing out, or a broken value anywhere, for two checks in a row → the whole mix (master, effects, every
+  track channel) is rebuilt and playback carries on from the same beat, with a message. At most 3 times in 30 s, so a
+  fault that keeps coming back can't loop. A microphone being monitored while recording is reconnected.
+- **Restart audio** (speaker pop-up and ⋯ menu): the same rebuild plus reopening the speakers/interface — what a
+  refresh did, without losing your place. For the case the app can't see (the device itself going quiet).
+- The context is resumed if the system suspends it while playing. The Crush / Octave drum effects can no longer pass
+  a broken value on.
+- **? help** is a line icon like the speaker, folder and download icons.
+- **Checks:** Stage 49 — normal playing (master at 0, speaker muted) never triggers it; unplugging the limiter
+  mid-song is noticed and repaired with playback continuing; Restart audio keeps playing from the same place; the mixer
+  drives the rebuilt channels; help icon.

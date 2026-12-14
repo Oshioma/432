@@ -17,7 +17,7 @@ class PadCrush extends AudioWorkletProcessor {
       if (!x) { y.fill(0); continue; }
       let n = this.n;
       for (let i = 0; i < y.length; i++, n++) {
-        if (n % this.hold === 0) this.held[c] = Math.round(x[i] * this.q) / this.q;
+        if (n % this.hold === 0) { const h = Math.round(x[i] * this.q) / this.q; this.held[c] = Number.isFinite(h) ? h : 0; }
         y[i] = this.held[c];
       }
       if (c === output.length - 1) this.n = n % this.hold;
@@ -66,6 +66,8 @@ class PadShift extends AudioWorkletProcessor {
         p -= Math.floor(p);
         this.phase[k] = p;
       }
+      // a broken value must never leave this node (it would silence the whole mix): clear the line and carry on
+      if (!Number.isFinite(l) || !Number.isFinite(r)) { this.buf[0].fill(0); this.buf[1].fill(0); l = 0; r = 0; }
       output[0][i] = l;
       if (output[1]) output[1][i] = r;
       this.w = w + 1;
