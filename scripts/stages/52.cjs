@@ -14,8 +14,8 @@ stages[52] = async (browser) => {
   const kickLooks = await H(page, () => [...document.querySelectorAll('[data-testid=looks-0] button')].map((b) => b.textContent));
   const glued = await H(page, () => ({ snare: document.querySelector('[data-testid=looks-1] .look.on')?.textContent, hat: document.querySelector('[data-testid=looks-3] .look.on')?.textContent }));
   const fits = await H(page, () => { const g = document.querySelector('.gridwrap'); return g.scrollWidth <= g.clientWidth + 1; });
-  ok('Every drum row ends with its own looks (7 for the kick); Glued Mix shows Plate on the snare and Thin on the hats; they fit at 1440 px',
-    rows.length >= 8 && rows.every((n) => n >= 5) && kickLooks.length === 7 && glued.snare === 'Plate' && glued.hat === 'Thin' && fits, JSON.stringify({ rows, kickLooks, glued, fits }));
+  ok('Every drum row ends with its own looks (3 each); Glued Mix shows Plate on the snare and Thin on the hats; they fit at 1440 px',
+    rows.length >= 8 && rows.every((n) => n === 3) && kickLooks.length === 3 && glued.snare === 'Plate' && glued.hat === 'Thin' && fits, JSON.stringify({ rows, kickLooks, glued, fits }));
 
   const fx = () => H(page, (id) => (window.__432.getProject().tracks.find((x) => x.id === id).drums.pads[0].fx || []).map((f) => `${f.type}:${f.preset}`).join('+'), tid);
   const kickPeak = () => H(page, async (id) => { const A = window.__432, pr = JSON.parse(JSON.stringify(A.getProject())); const t = pr.tracks.find((x) => x.id === id); pr.tracks = [t]; pr.clips = pr.clips.filter((c) => c.trackId === id).slice(0, 1); pr.clips[0].start = 0; pr.clips[0].steps = pr.clips[0].steps.map((r, i) => r.map((_, s) => (i === 0 && s === 0 ? 1 : 0))); const b = await A.renderProject(pr, { from: 0, to: 4, tail: 0 }); let e = 0; for (const v of b.getChannelData(0)) e += v * v; return Math.sqrt(e / b.length); }, tid);
@@ -33,7 +33,7 @@ stages[52] = async (browser) => {
   await page.click('[data-testid="look-0-Boom"]');
   await page.keyboard.press('Control+z');
   const fu = await fx();
-  await page.click('[data-testid="look-0-Sub"]');
+  await page.click('[data-testid="look-0-Punch"]');
   const badge = await page.textContent('[data-testid=fxbadge-0]');
   const edited = await H(page, (id) => { const A = window.__432; A.commit((d) => { d.tracks.find((x) => x.id === id).drums.pads[0].fx[0].params.mix = 0.3; }); return new Promise((r) => setTimeout(() => r(document.querySelectorAll('[data-testid=looks-0] .look.on').length), 100)); }, tid);
   ok('Ctrl+Z undoes a look; the FX badge counts its effects; tweaking them in the FX panel makes them yours (no look lit)',
@@ -41,11 +41,11 @@ stages[52] = async (browser) => {
   // narrower screens: one compact Look menu per row (same looks)
   await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(200);
   const chipsHidden = !(await page.isVisible('[data-testid="look-0-Punch"]'));
-  await page.selectOption('[data-testid=look-select-0]', 'Tight');
+  await page.selectOption('[data-testid=look-select-0]', 'Boom');
   const ft = await fx();
   const fitsNarrow = await H(page, () => { const g = document.querySelector('.gridwrap'); return g.scrollWidth <= g.clientWidth + 1; });
   ok('Below 1350 px each row has one compact Look menu instead (it swaps the same way) and the grid still fits',
-    chipsHidden && ft === 'punch:Tight+tone:Dull' && fitsNarrow, JSON.stringify({ chipsHidden, ft, fitsNarrow }));
+    chipsHidden && ft === 'punch:Boom+drive:Warm Tape' && fitsNarrow, JSON.stringify({ chipsHidden, ft, fitsNarrow }));
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };

@@ -15,46 +15,31 @@ const KICK: DrumLook[] = [
   L('Punch', 'snappier attack, held together', ['punch', 'Snap'], ['compress', 'Keep the Attack']),
   L('Boom', 'longer, rounder low end', ['punch', 'Boom'], ['drive', 'Warm Tape']),
   L('Grit', 'driven hard and squashed', ['drive', 'Fuzz'], ['compress', 'Squash']),
-  L('Tight', 'short and dry, the click tucked in', ['punch', 'Tight'], ['tone', 'Dull']),
-  L('Sub', 'an octave of sub underneath, on its 432 note', ['octave', 'Sub'], ['punch', 'Fat']),
-  L('Lo-fi', 'dusty sampler kick', ['crush', 'Dusty'], ['vinyl', 'Dusty Record']),
-  L('Room', 'a small room around it', ['punch', 'Fat'], ['space', 'Small Room']),
 ];
 const SNARE: DrumLook[] = [
   L('Crack', 'sharper hit with a little tape drive', ['punch', 'Snap'], ['drive', 'Warm Tape']),
   L('Plate', 'the classic plate reverb', ['space', 'Plate']),
-  L('Big Room', 'squashed into a big hall', ['compress', 'Squash'], ['space', 'Hall']),
   L('Gated', '80s gated reverb', ['space', 'Huge'], ['chop', 'Gate']),
-  L('Lo-fi', 'crunchy and dull', ['crush', 'Dusty'], ['tone', 'Dull']),
-  L('Dub', 'echoes off into a room', ['space', 'Small Room'], ['echo', 'Dub']),
 ];
 const CLAP: DrumLook[] = [
   L('Wide', 'spread out with chorus and a room', ['motion', 'Chorus'], ['space', 'Small Room']),
   L('Plate', 'plate reverb', ['space', 'Plate']),
   L('Slap', 'a quick slapback echo', ['echo', 'Slap']),
-  L('Big Room', 'squashed into a big hall', ['compress', 'Squash'], ['space', 'Hall']),
-  L('Lo-fi', 'crunchy and dull', ['crush', 'Crunchy'], ['tone', 'Dull']),
 ];
 const HAT: DrumLook[] = [
   L('Thin', 'high-passed: no low thud or mud', ['tone', 'Thin']),
   L('Crisp', 'tighter and brighter', ['punch', 'Tight'], ['tone', 'Thin']),
   L('Wide', 'swings left and right', ['chop', 'Auto-Pan']),
-  L('Lo-fi', 'crunchy, old-record hats', ['crush', 'Crunchy'], ['vinyl', 'Clean Vinyl']),
-  L('Dub', 'tape echo', ['echo', 'Tape']),
 ];
 const OTHER: DrumLook[] = [
   L('Room', 'a small room around it', ['space', 'Small Room']),
   L('Punch', 'snappier attack', ['punch', 'Snap']),
   L('Lo-fi', 'dusty sampler sound', ['crush', 'Dusty'], ['vinyl', 'Dusty Record']),
-  L('Dub', 'echoes off into a room', ['space', 'Small Room'], ['echo', 'Dub']),
-  L('Wide', 'swings left and right', ['chop', 'Auto-Pan']),
 ];
 const BASS808: DrumLook[] = [
   L('Boom', 'longer, rounder low end', ['punch', 'Boom'], ['drive', 'Warm Tape']),
   L('Grit', 'driven hard and squashed', ['drive', 'Fuzz'], ['compress', 'Squash']),
-  L('Sub', 'an octave of sub underneath, on its 432 note', ['octave', 'Sub']),
   L('Slide', 'drops in pitch as it rings', ['drop', 'Slow Sag']),
-  L('Lo-fi', 'dusty sampler sound', ['crush', 'Dusty'], ['vinyl', 'Dusty Record']),
 ];
 const BY_FAMILY: Partial<Record<SoundFamily, DrumLook[]>> = {
   kick: KICK, snare: SNARE, clap: CLAP, hat: HAT, openhat: HAT, bass808: BASS808, tom: OTHER, shaker: OTHER,

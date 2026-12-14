@@ -1622,9 +1622,9 @@ Status: done. No database change.
 
 - **Looks:** after each drum's 16 steps, a row of one-click looks — each a ready-made chain of the existing effect
   presets, chosen for that drum (core/drumLooks.ts):
-  - Kick (7): Punch, Boom, Grit, Tight, Sub (an octave under, on its 432 note), Lo-fi, Room
-  - Snare (6): Crack, Plate, Big Room, Gated, Lo-fi, Dub · Clap (5): Wide, Plate, Slap, Big Room, Lo-fi
-  - Hats (5): Thin, Crisp, Wide, Lo-fi, Dub · 808 (5): Boom, Grit, Sub, Slide, Lo-fi · others: Room, Punch, Lo-fi, Dub, Wide
+  - Kick: Punch, Boom, Grit · Snare: Crack, Plate, Gated · Clap: Wide, Plate, Slap
+  - Hats: Thin, Crisp, Wide · 808: Boom, Grit, Slide · others: Room, Punch, Lo-fi
+  - (First built with 5–7 per drum; trimmed to the three most useful each at the user's request.)
 - **Swap, not stack:** clicking a look replaces that drum's effects (one lit at a time); clicking the lit one puts
   back what it had before (e.g. Glued Mix's Drive on the kick). A kit whose effects are exactly a look shows it lit
   (Glued Mix: Plate on the snare, Thin hats). Ctrl+Z undoes; the effects open in the FX panel like any others, and
