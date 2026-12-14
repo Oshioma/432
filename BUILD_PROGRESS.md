@@ -1600,3 +1600,14 @@ Status: done. No database change.
 - Cost on the test passage: 13.5 s → 3.3 s; Carillon now costs about the same as a plain synth (0.78×).
 - **Checks:** Stage 50 — a run of Carillon notes costs under 2.5× a plain synth (was ~5×) and rings; a brand-new
   live note still sounds straight away and is then cached. Stages 30, 34, 37 and 42 (bells) still pass.
+
+## Stage 72 — Sign-in remembers your email
+
+Status: done. No database change.
+
+- The sign-in box is filled in with the email you last used on this device (saved when you ask for a sign-in link
+  or are signed in). It stays after signing out — signing back in is one click — and “Forget” next to it removes it.
+- Only the email is kept (sign-in is by emailed link: there is no password to save). The typed-but-not-sent draft
+  still behaves like every form: restored after a refresh, cleared on submit and on sign-out.
+- **Checks:** Stage 51 — the box is filled from the remembered email after a reload and after drafts are cleared;
+  Forget empties the box and removes it from the device.

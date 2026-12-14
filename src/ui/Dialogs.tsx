@@ -102,9 +102,19 @@ export function TuningDialog() {
   );
 }
 
+const EMAIL_KEY = '432.rememberedEmail';
+function rememberedEmail(): string { try { return localStorage.getItem(EMAIL_KEY) ?? ''; } catch { return ''; } }
+function rememberEmail(e: string) { try { if (e) localStorage.setItem(EMAIL_KEY, e); } catch { /* private mode */ } }
+function forgetEmail() { try { localStorage.removeItem(EMAIL_KEY); } catch { /* */ } }
+
 export function AccountDialog() {
   const user = useStore(syncStore, (s) => s.user);
   const [email, setEmail, clearEmail] = useDraft('signin-email');
+  // the sign-in email is remembered on this device (never a password: sign-in is by emailed link) — kept after
+  // signing out so signing back in is one click; “Forget” removes it
+  const [remembered, setRemembered] = useState(rememberedEmail);
+  useEffect(() => { if (!email && remembered) setEmail(remembered); }, []);
+  useEffect(() => { if (user?.email) { rememberEmail(user.email); setRemembered(user.email); } }, [user?.email]);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [locals, setLocals] = useState<Project[]>([]);
@@ -118,13 +128,16 @@ export function AccountDialog() {
           <form className="row" onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
-            try { await signInWithEmail(email.trim()); clearEmail(); setSent(true); }
+            try { await signInWithEmail(email.trim()); rememberEmail(email.trim()); setRemembered(email.trim()); clearEmail(); setEmail(email.trim()); setSent(true); }
             catch (err) { toast((err as Error).message, 'error', 8000); }
             finally { setBusy(false); }
           }}>
             <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ flex: 1 }} autoComplete="email" data-testid="email" />
             <button className="primary" disabled={busy || !cloudConfigured}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
           </form>
+          {remembered && email.trim() === remembered && (
+            <span className="small faint" data-testid="email-remembered">Remembered on this device · <a href="#" onClick={(e) => { e.preventDefault(); forgetEmail(); setRemembered(''); setEmail(''); }} data-testid="email-forget">Forget</a></span>
+          )}
           {sent && <div className="toast ok">Check your inbox and open the link in this browser. You can keep working meanwhile.</div>}
         </>
       ) : (
