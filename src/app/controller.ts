@@ -605,7 +605,10 @@ export function handleMidi(m: MidiMsg) {
     const drums = !!tid && getProject().tracks.find((x) => x.id === tid)?.kind === 'drums';
     const note = drums ? m.note : Math.max(0, Math.min(127, m.note + 12 * ui.get().midiOctave));
     midiShifted.set(m.note, note);
-    ui.set({ midiLast: `Note ${noteName(m.note)} (${m.note})${note !== m.note ? ` → ${noteName(note)}` : ''} · velocity ${Math.round(m.velocity * 127)}` });
+    const dt = drums ? getProject().tracks.find((x) => x.id === tid) : null;
+    const padI = dt ? drumPadForNote(m.note, dt.drums!.pads.length, 'midi') : -1;
+    const drumName = dt ? (padI >= 0 ? dt.drums!.pads[padI].name : 'no drum on this key') : '';
+    ui.set({ midiLast: `Note ${noteName(m.note)} (${m.note})${note !== m.note ? ` → ${noteName(note)}` : ''}${dt ? ` → ${drumName}` : ''} · velocity ${Math.round(m.velocity * 127)}` });
     liveNoteOn(note, m.velocity, 'midi');
   } else if (m.type === 'off') {
     const note = midiShifted.get(m.note) ?? m.note;
@@ -692,8 +695,12 @@ export const heldNoteCount = () => held.size;
  */
 function drumPadForNote(note: number, pads: number, source: 'midi' | 'keys' = 'keys') {
   if (source === 'midi') {
-    const k = note >= 36 ? note - 36 : -1;
-    return k >= 0 && k < pads ? k : -1;
+    // C2 (36) is the first drum, C#2 the second … (the usual pad layout); every octave repeats the kit, so a small
+    // keyboard plays the drums wherever its keys are (C = first drum, usually the kick)
+    if (pads <= 0) return -1;
+    const span = 12 * Math.ceil(pads / 12);
+    const k = (((note - 36) % span) + span) % span;
+    return k < pads ? k : -1;
   }
   const oct = ui.get().octave;
   const rel = note - (oct + 1) * 12;

@@ -1551,3 +1551,14 @@ Status: done. No database change.
 - **Selected track is obvious (added after):** the selected row is framed and tinted in the track's own colour, with
   a white name and coloured sound label; its lane on the timeline is tinted and outlined in the same colour.
   Checked in Stage 49 (only one row looks selected).
+
+## Stage 69 — Drums from any octave of a MIDI keyboard
+
+Status: done. No database change.
+
+- **The problem:** on a drum track only keys from C2 (MIDI 36) up reached the drums, one drum per key — a small
+  keyboard like a 32-key one sits higher, so its keys played nothing (and the MIDI octave −/+ doesn't move drums).
+- **Now every octave plays the kit:** C = the first drum (usually the kick), C# the second, D the third … wherever
+  the keys are; C2 upwards is unchanged. Kits with more than 12 drums repeat every two octaves.
+- The MIDI pill says which drum a key played (“Note C4 (60) → Kick”), or “no drum on this key”.
+- **Checks:** Stage 46 — C3, C4 and C5 play the kick, C#4 the snare, and the pill names them; C2 still plays the kick.
