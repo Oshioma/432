@@ -94,8 +94,48 @@ function shaper(kind: 'warm' | 'hard' | 'fuzz' | 'bits', amt: number): Float32Ar
  * Connect `input` through the pad's effects to `dest`. `dur` is how long the dry hit lasts; sources created here
  * (LFOs, noise) are pushed to `sources` so a voice kill stops them. Returns the extra seconds of tail.
  */
+// ---- shared reverb / echo: a Space or Echo at the end of a chain is linear, so every hit of a drum (or note of a track)
+// can feed ONE shared reverb/echo instead of building its own — the same sound for a fraction of the CPU (a convolver
+// per snare hit was the main cause of crackles with busy patterns). The dry part stays per hit (stops and chokes as
+// before); the shared tails are cleared when playback stops.
+interface SharedBus { input: GainNode; out: GainNode }
+const sharedBuses = new WeakMap<BaseAudioContext, Map<string, SharedBus>>();
+const nodeIds = new WeakMap<AudioNode, number>();
+let nextNodeId = 1;
+function sharedBus(ctx: BaseAudioContext, to: AudioNode, pan: number, key: string, build: (input: GainNode, out: GainNode) => void): SharedBus {
+  let m = sharedBuses.get(ctx);
+  if (!m) { m = new Map(); sharedBuses.set(ctx, m); }
+  let id = nodeIds.get(to);
+  if (!id) { id = nextNodeId++; nodeIds.set(to, id); }
+  const k = `${id}|${pan.toFixed(3)}|${key}`;
+  let bus = m.get(k);
+  if (bus) { m.delete(k); m.set(k, bus); return bus; } // most recently used last
+  const input = ctx.createGain(), out = ctx.createGain();
+  build(input, out);
+  if (Math.abs(pan) > 0.001) { const pn = ctx.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, pan)); out.connect(pn).connect(to); }
+  else out.connect(to);
+  bus = { input, out };
+  m.set(k, bus);
+  if (m.size > 48) { const [oldK, old] = m.entries().next().value!; m.delete(oldK); try { old.out.disconnect(); } catch { /* */ } }
+  return bus;
+}
+/** Playback stopped (or the mix was rebuilt): fade out and drop every shared reverb/echo, so no tail rings on. */
+export function resetSharedFx(ctx: BaseAudioContext) {
+  const m = sharedBuses.get(ctx);
+  if (!m || !m.size) return;
+  const now = ctx.currentTime;
+  for (const b of m.values()) {
+    b.out.gain.cancelScheduledValues(now); b.out.gain.setTargetAtTime(0, now, 0.01);
+    setTimeout(() => { try { b.out.disconnect(); b.input.disconnect(); } catch { /* */ } }, 200);
+  }
+  m.clear();
+}
+/** How many shared reverb/echo buses exist (tests). */
+export function sharedFxCount(ctx: BaseAudioContext) { return sharedBuses.get(ctx)?.size ?? 0; }
+
 export function applyPadFx(
   ctx: BaseAudioContext, input: AudioNode, dest: AudioNode, list: PadFx[], when: number, dur: number, bpm: number, sources: AudioScheduledSourceNode[],
+  share?: { to: AudioNode; pan?: number },
 ): number {
   const active = list.filter((f) => f.on !== false); // callers pass activeFx (chain order)
   const tail = active.reduce((t, f) => t + fxTail(f, bpm), 0);
@@ -114,9 +154,35 @@ export function applyPadFx(
   };
 
   let node: AudioNode = input;
-  for (const fx of active) {
+  for (let fi = 0; fi < active.length; fi++) {
+    const fx = active[fi];
     const P = (k: string) => param(fx, k);
     const dry = node;
+    // the last effect a Space or Echo: send the wet part to a shared one, keep the dry part per hit
+    if (share && fi === active.length - 1 && (fx.type === 'space' || fx.type === 'echo')) {
+      const mix = P('mix');
+      const key = fx.type === 'space' ? `space|${P('size')}|${P('damp')}|${P('predelay')}`
+        : `echo|${(ECHO_BEATS[Math.round(P('time'))] ?? 0.5) * 60 / bpm}|${P('tone')}|${P('feedback')}`;
+      const bus = sharedBus(ctx, share.to, share.pan ?? 0, key, (inp, out) => {
+        if (fx.type === 'space') {
+          const pre = ctx.createDelay(0.2); pre.delayTime.value = P('predelay') / 1000;
+          const conv = ctx.createConvolver(); conv.buffer = impulse(ctx, P('size'), P('damp'));
+          const makeup = gain(4);
+          inp.connect(pre).connect(conv).connect(makeup).connect(out);
+        } else {
+          const dt = (ECHO_BEATS[Math.round(P('time'))] ?? 0.5) * 60 / bpm;
+          const d = ctx.createDelay(4); d.delayTime.value = Math.min(4, dt);
+          const lp = biquad('lowpass', 800 + P('tone') * 14000);
+          const fb = gain(Math.min(0.95, P('feedback')));
+          inp.connect(d); d.connect(lp).connect(fb).connect(d);
+          lp.connect(out);
+        }
+      });
+      if (mix > 0) node.connect(gain(mix)).connect(bus.input);
+      const dryLevel = fx.type === 'space' ? 1 - mix * 0.4 : 1;
+      const sum = gain(dryLevel); node.connect(sum); node = sum;
+      continue;
+    }
     switch (fx.type) {
       case 'reverse': break; // drumHit plays the reversed hit (see splitAtReverse); a second Reverse does nothing
       case 'tone': {

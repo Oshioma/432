@@ -561,7 +561,7 @@ export function drumHit(
   if (post) {
     const [before, rev, after] = splitAtReverse(fxList);
     const revBuf = rev ? REVERSED.get(reverseKey(pad, before, bpm, ctx.sampleRate, stretch)) : undefined;
-    if (!rev || !revBuf) end += applyPadFx(ctx, out, post, rev ? [...before, ...after] : fxList, when, end - when, bpm, sources);
+    if (!rev || !revBuf) end += applyPadFx(ctx, out, post, rev ? [...before, ...after] : fxList, when, end - when, bpm, sources, { to: dest, pan: pad.pan ?? 0 });
     else {
       // Reverse: the hit (through the effects above it) was rendered ahead and reversed; play its last `length`
       // seconds so it swells into the attack, blended with the forward hit by the intensity dial
@@ -578,7 +578,7 @@ export function drumHit(
       src.start(when, revBuf.duration - L, L); src.stop(when + L + 0.01);
       sources.push(src);
       const dryEnd = Math.max(fwdEnd, when + L);
-      end = dryEnd + applyPadFx(ctx, mid, post, after, when, dryEnd - when, bpm, sources);
+      end = dryEnd + applyPadFx(ctx, mid, post, after, when, dryEnd - when, bpm, sources, { to: dest, pan: pad.pan ?? 0 });
     }
   }
   const v: Voice = {

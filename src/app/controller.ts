@@ -1,7 +1,8 @@
 import { FX_DEFS } from '../core/padFx';
 import { dropKitEdits, isKitEdited, kitPads, kitRefOf, stashKitEdits } from '../core/kitEdits';
 import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, saveTemplate, myTemplates, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
-import { getEngine } from '../audio/engine';
+import { getEngine, SMOOTH_KEY } from '../audio/engine';
+import { sharedFxCount } from '../audio/padFx';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
 import { clipStretch } from '../core/audioSpec';
@@ -618,6 +619,16 @@ export function handleMidi(m: MidiMsg) {
   else { midiShifted.clear(); releaseHeld('midi'); }
 }
 /** Top-bar speaker: listening volume (kept on this device) and mute (this visit only). Never touches the mix. */
+/** “Smoother playback”: a bigger output buffer. The browser fixes it when the audio starts, so it applies after a reload. */
+export async function setSmoothPlayback(on: boolean) {
+  try { localStorage.setItem(SMOOTH_KEY, on ? '1' : '0'); } catch { /* private mode */ }
+  ui.set({ smoothPlayback: on });
+  if (window.confirm(`${on ? 'Smoother playback on' : 'Low-latency playback'} — reload now to apply it? Your song is saved first.`)) {
+    try { await saveNow(); } catch { /* it autosaved already */ }
+    location.reload();
+  } else toast('Applies the next time the page loads', 'ok', 3000);
+}
+
 /** Rebuild the mix and reopen the speakers — what a refresh fixes, without losing your place (top-bar speaker / ⋯). */
 export async function restartAudio() { await engine().restartAudio('manual'); }
 
@@ -1069,7 +1080,7 @@ export async function verifyReference(): Promise<{ exportHz: number; playbackHz:
 function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, sounds: { SYNTH_LIBRARIES }, downloads, beatsToSec, projectEndBeat,
-    getDecoded, idb, clipAcceptsTrack, saveNow, seekForTest: seek, C: controllerApi(), audioSegments,
+    getDecoded, idb, clipAcceptsTrack, saveNow, sharedFxCount, SYNTH_LIBRARIES, withSynthSound, seekForTest: seek, C: controllerApi(), audioSegments,
     recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds, DRUM_KITS, isKitEdited,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
@@ -1203,7 +1214,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, restartAudio, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, restartAudio, setSmoothPlayback, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

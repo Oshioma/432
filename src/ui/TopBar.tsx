@@ -182,7 +182,7 @@ export function FolderIcon() {
  * The slider floats over the page (the top bar clips anything that hangs below it).
  */
 function SpeakerControl() {
-  const { vol, muted } = useStore(ui, (x) => ({ vol: x.listenVolume, muted: x.listenMuted }));
+  const { vol, muted, smooth } = useStore(ui, (x) => ({ vol: x.listenVolume, muted: x.listenMuted, smooth: x.smoothPlayback }));
   const [pos, setPos] = React.useState<{ top: number; right: number } | null>(null);
   const ref = React.useRef<HTMLSpanElement>(null);
   const pop = React.useRef<HTMLSpanElement>(null);
@@ -216,6 +216,9 @@ function SpeakerControl() {
             onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
           <span className="mono small" data-testid="listen-pct">{muted ? 'muted' : `${Math.round(vol * 100)}%`}</span>
           <span className="faint small speaker-note">Only how loud it plays here — the mix and exports don't change.</span>
+          <label className="speaker-smooth small" title="Crackles or gaps when the computer is busy (lots of tabs or tracks)? A bigger sound buffer fixes it; live keys play about 20 ms later. Applies after a reload.">
+            <input type="checkbox" checked={smooth} onChange={(e) => void C.setSmoothPlayback(e.target.checked)} data-testid="smooth-playback" /> Smoother playback <span className="faint">(if it crackles)</span>
+          </label>
           <button className="ghost speaker-restart" onClick={() => void C.restartAudio()} data-testid="restart-audio"
             title="Gone quiet while playing? This restarts the sound like a refresh would, without losing your place">↻ Restart audio</button>
         </span>,
@@ -264,6 +267,7 @@ function MoreMenu() {
                 onChange={(e) => C.setListening({ volume: parseFloat(e.target.value) })} />
             </label>
           </div>
+          <button onClick={() => void C.setSmoothPlayback(!ui.get().smoothPlayback)} data-testid="more-smooth">Smoother playback<span className="menu-state">{ui.get().smoothPlayback ? 'on' : 'off'}</span></button>
           <button onClick={() => void C.restartAudio()} data-testid="more-restart-audio">↻ Restart audio<span className="menu-state">if it goes quiet</span></button>
           <button onClick={() => C.setMetronome(!s.metronome)}>♩ Metronome<span className="menu-state">{s.metronome ? 'on' : 'off'}</span></button>
           <button className="tb-desk-only" onClick={() => ui.set({ typing: !s.typing })}>⌨ Computer keyboard<span className="menu-state">{s.typing ? `C${s.octave}` : 'off'}</span></button>

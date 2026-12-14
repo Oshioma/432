@@ -27,6 +27,8 @@ export interface UIState {
   /** listening volume 0…1 (remembered on this device) and mute (this visit only): the top-bar speaker */
   listenVolume: number;
   listenMuted: boolean;
+  /** “Smoother playback” (bigger output buffer; applies after a reload) */
+  smoothPlayback: boolean;
   /** the last message the MIDI keyboard sent, in words (for checking what a button does) */
   midiLast: string;
   /** beats left in a recording count-in (null when not counting in) */
@@ -80,7 +82,7 @@ const layout = savedLayout();
 export const ui = createStore<UIState>({
   selectedTrackId: null, selectedClipIds: [], selectedNoteIds: [], editorTab: 'clip', playing: false, recording: false, playhead: 0,
   pxPerBeat: 30, snap: 0.25, typing: true, octave: 4, typingVelocity: 0.8, metronome: false, dialog: null,
-  exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', midiOctave: savedMidiOctave(), listenVolume: savedListen(), listenMuted: false, midiLast: '', countIn: null, showAutomation: {},
+  exporting: false, busy: null, editorHeight: typeof layout.editorHeight === 'number' && layout.editorHeight >= 140 ? layout.editorHeight : defaultEditorHeight(), auditionOriginal: false, inputLevel: 0, midiStatus: 'MIDI: checking…', midiOctave: savedMidiOctave(), listenVolume: savedListen(), listenMuted: false, smoothPlayback: (() => { try { return localStorage.getItem('432.smoothPlayback') === '1'; } catch { return false; } })(), midiLast: '', countIn: null, showAutomation: {},
   drumPad: 0, drumAdjust: false, drumFx: false, drumSlicer: null, trackFx: false, fxTab: 'all', libraryOpen: false, librarySection: null, mobileView: 'song',
   follow: savedFollow(), editorCollapsed: layout.editorCollapsed === true, focus: false,
 });

@@ -1,4 +1,4 @@
-import { ensurePadFxWorklet } from './padFx';
+import { ensurePadFxWorklet, resetSharedFx } from './padFx';
 import { REVERSED, activeFx, reverseKey, splitAtReverse } from '../core/padFx';
 import { prepareReverse, trackNoteVoice } from './render';
 import { noteReverseKey, noteReverseLen, renderNoteReverse, soundFxVoice } from './soundFx';
@@ -15,8 +15,32 @@ import { padSpec } from '../core/audioSpec';
 import { SYNTH_PRESETS } from '../core/project';
 const REFERENCE_SINE = { ...SYNTH_PRESETS['Pure Sine'], attack: 0.02, release: 0.3, gain: 0.35 };
 
-const LOOKAHEAD = 0.12; // seconds scheduled ahead
+/** seconds scheduled ahead: enough to ride out a busy page; grows (up to MAX) after a stall, then eases back */
+const LOOKAHEAD = 0.2;
+const MAX_LOOKAHEAD = 0.6;
 const TICK_MS = 25;
+/** “Smoother playback”: a bigger output buffer (fewer crackles when the computer is busy, live keys ~20 ms later) */
+export const SMOOTH_KEY = '432.smoothPlayback';
+export function smoothPlayback() { try { return localStorage.getItem(SMOOTH_KEY) === '1'; } catch { return false; } }
+
+/**
+ * The scheduler's clock: a timer in a worker, which the browser doesn't slow down when the tab is in the
+ * background (a page timer can drop to once a second there). Falls back to a page timer.
+ */
+function startTicker(fn: () => void): () => void {
+  try {
+    const src = `let t=null;onmessage=(e)=>{if(e.data==='start'){clearInterval(t);t=setInterval(()=>postMessage(0),${TICK_MS});}else{clearInterval(t);t=null;}};`;
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    const w = new Worker(url);
+    URL.revokeObjectURL(url);
+    w.onmessage = fn;
+    w.postMessage('start');
+    return () => { w.postMessage('stop'); w.terminate(); };
+  } catch {
+    const id = window.setInterval(fn, TICK_MS);
+    return () => clearInterval(id);
+  }
+}
 
 export type EngineListener = (e: { playing: boolean; beat: number }) => void;
 
@@ -57,7 +81,12 @@ export class AudioEngine {
   clock = new TransportClock(120);
   playing = false;
   private nextBeat = 0;
-  private timer: number | null = null;
+  private stopTicker: (() => void) | null = null;
+  /** current lookahead (s) and when the last tick ran (ms): a late tick means the page stalled */
+  lookahead = LOOKAHEAD;
+  private lastTick = 0;
+  /** ticks that came late this visit (for the diagnostics readout) */
+  stalls = 0;
   private startBeat = 0;
   metronome = false;
   /** while recording with a count-in: clicks play before this beat even with the metronome off */
@@ -74,7 +103,7 @@ export class AudioEngine {
   private stopAt: number | null = null;
 
   constructor() {
-    this.ctx = new AudioContext({ latencyHint: 'interactive' });
+    this.ctx = new AudioContext({ latencyHint: smoothPlayback() ? 'balanced' : 'interactive' });
     setDecodeContext(this.ctx);
     void ensurePadFxWorklet(this.ctx);
     this.analyser = this.ctx.createAnalyser();
@@ -133,6 +162,7 @@ export class AudioEngine {
       const wasPlaying = this.playing, beat = this.currentBeat();
       if (wasPlaying) this.halt();
       this.allNotesOff();
+      resetSharedFx(this.ctx);
       const old = this.graph;
       try { old.out.disconnect(); } catch { /* already gone */ }
       try { old.master.disconnect(); } catch { /* already gone */ }
@@ -268,7 +298,8 @@ export class AudioEngine {
     applyMixer(this.graph, this.project, false, null);
     this.automate(fromBeat);
     this.scheduleRange(fromBeat, fromBeat, true);
-    this.timer = window.setInterval(() => this.tick(), TICK_MS);
+    this.lastTick = performance.now();
+    this.stopTicker = startTicker(() => this.tick());
     const loop = () => { this.emit(); if (this.playing) this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
     this.tick();
@@ -277,7 +308,12 @@ export class AudioEngine {
   private tick() {
     if (!this.playing) return;
     const p = this.project;
-    const horizonTime = this.ctx.currentTime + LOOKAHEAD;
+    // the page stalled (busy tab, garbage collection, other tabs): schedule further ahead for a while
+    const nowMs = performance.now(), gap = nowMs - this.lastTick;
+    this.lastTick = nowMs;
+    if (gap > 90) { this.stalls++; this.lookahead = Math.min(MAX_LOOKAHEAD, Math.max(this.lookahead, gap / 1000 * 1.5 + 0.1)); }
+    else if (this.lookahead > LOOKAHEAD) this.lookahead = Math.max(LOOKAHEAD, this.lookahead - 0.0005);
+    const horizonTime = this.ctx.currentTime + this.lookahead;
     let guard = 0;
     while (guard++ < 8) {
       const horizonBeat = this.clock.beatAt(horizonTime);
@@ -333,14 +369,15 @@ export class AudioEngine {
   }
 
   private halt() {
-    if (this.timer != null) clearInterval(this.timer);
-    this.timer = null;
+    this.stopTicker?.();
+    this.stopTicker = null;
     cancelAnimationFrame(this.raf);
     const now = this.ctx.currentTime;
     this.voices.forEach((v) => v.kill(now));
     this.voices.clear();
     this.playing = false;
     cancelAutomation(this.graph, 0);
+    resetSharedFx(this.ctx); // shared reverb/echo tails stop with everything else
   }
 
   /** Stop transport, cancel everything scheduled and release voices. */

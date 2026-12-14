@@ -44,7 +44,7 @@ export function soundFxVoice(
   let inner: Voice | null = null, tail = 0, revEnd = when;
   if (!r) {
     const inp = ctx.createGain();
-    tail = applyPadFx(ctx, inp, post, fx.filter((f) => f.type !== 'reverse'), when, D, bpm, sources);
+    tail = applyPadFx(ctx, inp, post, fx.filter((f) => f.type !== 'reverse'), when, D, bpm, sources, { to: dest });
     inner = play(inp, null);
   } else {
     const amt = intensity(rev!), mid = ctx.createGain();
@@ -59,7 +59,7 @@ export function soundFxVoice(
     src.start(when, r.offset, r.len);
     sources.push(src);
     revEnd = when + r.len;
-    tail = applyPadFx(ctx, mid, post, after, when, Math.max(D, r.len), bpm, sources);
+    tail = applyPadFx(ctx, mid, post, after, when, Math.max(D, r.len), bpm, sources, { to: dest });
   }
   if (!inner && !r) return null;
   const life = ctx.createConstantSource(); // silent: tells the voice set when everything has died away

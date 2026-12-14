@@ -118,7 +118,8 @@ stages[2] = async (browser) => {
     H.ui.set({ selectedTrackId: id, typing: true, octave: 5 });
     const before = H.engine.liveVoiceCount();
     H.C.liveNoteOn(72, 0.9, 'keys'); // white key A at octave 5 → pad 9 (first slice)
-    await new Promise((r) => setTimeout(r, 400));
+    // the first note of a sample pad loads its audio first: wait for it (up to 3 s) rather than a fixed time
+    for (let i = 0; i < 30 && H.engine.liveVoiceCount() === 0; i++) await new Promise((r) => setTimeout(r, 100));
     const live = H.engine.liveVoiceCount();
     H.C.liveNoteOff(72, 'keys');
     H.C.handleMidi({ type: 'on', note: 36 + 9, velocity: 1 }); // slice 2 by MIDI

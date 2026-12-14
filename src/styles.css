@@ -746,6 +746,7 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .speaker-pop .speaker-note { grid-column: 1 / -1; white-space: normal; max-width: 260px; }
 .speaker-pop button.on { color: #ff8a80; }
 .speaker-pop .speaker-restart { grid-column: 1 / -1; justify-self: start; }
+.speaker-pop .speaker-smooth { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .topbar .bp-quiet { display: none; }
 .foldericon, .helpicon { display: block; }
 .topbar [data-testid=help-open] { display: inline-flex; align-items: center; padding: 4px 7px; }

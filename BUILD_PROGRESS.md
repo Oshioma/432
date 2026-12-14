@@ -1562,3 +1562,24 @@ Status: done. No database change.
   the keys are; C2 upwards is unchanged. Kits with more than 12 drums repeat every two octaves.
 - The MIDI pill says which drum a key played (“Note C4 (60) → Kick”), or “no drum on this key”.
 - **Checks:** Stage 46 — C3, C4 and C5 play the kick, C#4 the snare, and the pill names them; C2 still plays the kick.
+
+## Stage 70 — Playback keeps up when the computer is busy
+
+Status: done. No database change.
+
+- **The problem:** short gaps and crackles while playing (no message, not stuck) — the computer not keeping up,
+  made worse by many browser tabs. Measured: the Glued Mix kit with a busy pattern needed 233% of real time, because
+  **every drum hit built its own copy of its effects — a whole reverb per snare hit**.
+- **Shared reverb / echo:** a Space (Reverb) or Echo at the end of a drum's (or a track's) effects is now one shared
+  reverb/echo that every hit feeds; the dry hit stays per hit (stops and chokes as before). Same sound (reverb is
+  linear: the same level to 5 digits), 233% → ~90% on the same test; the shared tails are cleared on stop.
+- **More slack in the scheduler:** notes are planned 0.2 s ahead (was 0.12), and up to 0.6 s for a while after the
+  page stalls (busy tabs, garbage collection), so a hiccup no longer leaves a gap. The scheduler's clock runs in a
+  worker, which the browser doesn't slow down when you switch tabs.
+- **Smoother playback** (speaker pop-up and ⋯ menu): a bigger sound buffer so Chrome doesn't crackle when the
+  computer is busy; live keys play ~15–20 ms later. Remembered; applies after a reload (offered straight away).
+- Measured for reference (this test machine): FM Tine Piano 8%, Soul EP 11%, Carillon bells 45% of real time;
+  live notes start in under 4 ms.
+- **Checks:** Stage 50 — Glued Mix with effects costs under 2× the kit without (was ~4×) and the reverb is still heard;
+  all snare hits share one reverb, cleared on stop; after a 300 ms stall the lookahead grows past 0.4 s and playback
+  carries on; Smoother playback is remembered after a reload.
