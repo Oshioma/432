@@ -127,6 +127,9 @@ export interface DrumPad {
   solo?: boolean;
   /** per-drum effects, applied in order to every hit (Drums page › FX) */
   fx?: PadFx[];
+  /** the one-click look on this drum (core/drumLooks) and the effects it had before, to put back when it's clicked off */
+  look?: string;
+  fxBefore?: PadFx[];
   /** stereo position of this drum, -1 (left) … 1 (right); absent = centre */
   pan?: number;
   /** choke group 1–4: a hit of any other drum in the same group cuts this one off (closed hat → open hat); 0 = none (chosen), absent = none (saved before choke groups) */

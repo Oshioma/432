@@ -1615,3 +1615,21 @@ Status: done. No database change.
   100% played at full strength. Intensity now scales the shared send and the dry level exactly as before
   (Stage 21: 0% leaves the hit untouched, 50% halves the echo). Full suite on the shared-effects build: 507/509, the
   other being a timing-sensitive pad check now waiting for the sample to load.
+
+## Stage 73 — One-click drum looks at the end of every step row
+
+Status: done. No database change.
+
+- **Looks:** after each drum's 16 steps, a row of one-click looks — each a ready-made chain of the existing effect
+  presets, chosen for that drum (core/drumLooks.ts):
+  - Kick (7): Punch, Boom, Grit, Tight, Sub (an octave under, on its 432 note), Lo-fi, Room
+  - Snare (6): Crack, Plate, Big Room, Gated, Lo-fi, Dub · Clap (5): Wide, Plate, Slap, Big Room, Lo-fi
+  - Hats (5): Thin, Crisp, Wide, Lo-fi, Dub · 808 (5): Boom, Grit, Sub, Slide, Lo-fi · others: Room, Punch, Lo-fi, Dub, Wide
+- **Swap, not stack:** clicking a look replaces that drum's effects (one lit at a time); clicking the lit one puts
+  back what it had before (e.g. Glued Mix's Drive on the kick). A kit whose effects are exactly a look shows it lit
+  (Glued Mix: Plate on the snare, Thin hats). Ctrl+Z undoes; the effects open in the FX panel like any others, and
+  tweaking them there makes them yours (no look lit).
+- Fits at 1440 px; below 1350 px each row has one compact Look menu instead; hidden on phones (the grid keeps the width).
+- **Checks:** Stage 52 — looks on every row (7 for the kick), Glued Mix shows Plate/Thin lit; Punch swaps the kick's
+  effects and changes its sound, Grit swaps again, clicking Grit again restores Drive Hot; Ctrl+Z; FX badge; an edit
+  unlights it; the Look menu at 1280 px. Stages 7, 26, 27, 40, 44, 45 still pass.

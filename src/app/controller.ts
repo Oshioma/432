@@ -3,6 +3,7 @@ import { dropKitEdits, isKitEdited, kitPads, kitRefOf, stashKitEdits } from '../
 import { deleteItem, folders, libItem, library, loadLibrary, patterns, moveSong, renameItem, saveKit, savePattern, saveTemplate, myTemplates, type PatternRow, type SavedKit, type SavedPattern } from '../store/library';
 import { getEngine, SMOOTH_KEY } from '../audio/engine';
 import { sharedFxCount } from '../audio/padFx';
+import { toggleLook } from '../core/drumLooks';
 import { bellCacheSize } from '../audio/instruments';
 import { addAsset, assetDurations, getDecoded, getProcessed, getRendered } from '../audio/assets';
 import { detectTransients, equalSlices, estimateLoopBpm, slicePads, slicePatterns, sliceRange } from '../core/slicer';
@@ -620,6 +621,14 @@ export function handleMidi(m: MidiMsg) {
   else { midiShifted.clear(); releaseHeld('midi'); }
 }
 /** Top-bar speaker: listening volume (kept on this device) and mute (this visit only). Never touches the mix. */
+/** One-click drum look (end of each step row): swap that drum's effects for it, or click again to go back. */
+export function setDrumLook(trackId: string, padIndex: number, name: string) {
+  commit((d) => {
+    const pad = d.tracks.find((x) => x.id === trackId)?.drums?.pads[padIndex];
+    if (pad) toggleLook(pad as DrumPad, name);
+  });
+}
+
 /** “Smoother playback”: a bigger output buffer. The browser fixes it when the audio starts, so it applies after a reload. */
 export async function setSmoothPlayback(on: boolean) {
   try { localStorage.setItem(SMOOTH_KEY, on ? '1' : '0'); } catch { /* private mode */ }
@@ -1215,7 +1224,7 @@ export async function setClipWarp(clipId: string, on: boolean, sourceBpm?: numbe
 }
 
 function controllerApi() {
-  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, restartAudio, setSmoothPlayback, heldNoteCount, seek, togglePlay, stopTransport };
+  return { runLatencyTest, setCompRegion, setActiveTake, auditionTake, toggleRecord, stopRecording, setRecordingSettings, recordingSettings, loadSlicerLoop, sliceClipToPads, autoSlice, mapSlicesToPads, buildSlicePattern, setClipWarp, importFiles, setTrackFx, setTrackMix, setMaster, meterLevels, resetClip, addAutomationLane, setAutomationPoints, removeAutomationLane, createSection, sectionAction, reorderSectionsTo, updateSection, setClipSwing, quantizeNotes, nudgeNotes, setNoteVelocity, humanizeNotes, setDrumKit, saveKitAs, saveKitOver, renameLibraryItem, deleteLibraryItem, savePatternAs, loadPattern, loadSamplePack, newProject, exportStems, exportMidi, exportSong, openCloudProject, addTrack, moveTrack, loopClips, liveNoteOn, liveNoteOff, handleMidi, setMidiOctave, setListening, restartAudio, setSmoothPlayback, setDrumLook, heldNoteCount, seek, togglePlay, stopTransport };
 }
 
 // ------------------------------------------------------------------ Stage 5: mixer, automation, sections, groove, kits

@@ -763,3 +763,14 @@ button, .cell, .clip, .lane { touch-action: manipulation; }
 .projects-panel th { text-align: left; font-weight: 600; color: var(--dim, #9aa); padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .projects-panel td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .projects-panel tbody tr:hover { background: var(--bg2); }
+/* one-click drum looks at the end of each step row */
+.padlooks { padding-left: 10px !important; white-space: nowrap; }
+.padlooks .look { font-size: 11px; line-height: 18px; padding: 1px 8px; margin-right: 4px; border-radius: 10px; border: 1px solid var(--line2, #3a4050); background: transparent; color: var(--dim); cursor: pointer; }
+.padlooks .look:hover { color: var(--fg, #e6e6e6); border-color: var(--gold); }
+.padlooks .look.on { background: var(--gold); border-color: var(--gold); color: #1a1406; font-weight: 600; }
+.padlooks .look-select { display: none; font-size: 12px; padding: 1px 4px; max-width: 92px; }
+@media (max-width: 1350px) {
+  .padlooks .look { display: none; }
+  .padlooks .look-select { display: inline-block; }
+}
+.app.phone .padlooks { display: none; }

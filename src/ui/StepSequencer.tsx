@@ -6,6 +6,7 @@ import { getEngine } from '../audio/engine';
 import { syncStore } from '../cloud/sync';
 const userIdNow = () => syncStore.get().user?.id ?? null;
 import * as C from '../app/controller';
+import { activeLook, looksFor } from '../core/drumLooks';
 import { noteName, midiToFreq, centsToRatio } from '../core/tuning';
 import { ALWAYS_PITCHED, DESIGNED_HZ, canPitch, describeNote, NOTE_NAMES, kitTuning, snapPadTo432, keyNoteNear, nearestNote, padBodyHz, songTonic } from '../core/drumPitch';
 import type { DrumClip, DrumPad, Track } from '../core/types';
@@ -465,6 +466,20 @@ export function DrumsPage({ track, clip }: { track: Track; clip?: DrumClip }) {
                         </td>
                       );
                     })}
+                    <td className="padlooks" data-testid={`looks-${i}`}>
+                      {(() => { const on = activeLook(pad); return looksFor(pad).map((l) => (
+                        <button key={l.name} className={`look ${on === l.name ? 'on' : ''}`} aria-pressed={on === l.name} data-testid={`look-${i}-${l.name}`}
+                          title={on === l.name ? `${l.name} on ${pad.name}: ${l.desc} — click to go back to what it had` : `${l.name}: ${l.desc} (swaps ${pad.name}’s effects; click again to undo)`}
+                          onClick={() => C.setDrumLook(track.id, i, l.name)}>{l.name}</button>
+                      )).concat(
+                        <select key="sel" className="look-select" value={on ?? ''} data-testid={`look-select-${i}`} aria-label={`Look for ${pad.name}`}
+                          title={`One-click looks for ${pad.name}: swaps its effects (choose — again to go back)`}
+                          onChange={(e) => { const v = e.target.value; if (v) C.setDrumLook(track.id, i, v); else if (on) C.setDrumLook(track.id, i, on); e.target.blur(); }}>
+                          <option value="">{on ? '— (back)' : 'Look'}</option>
+                          {looksFor(pad).map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
+                        </select>,
+                      ); })()}
+                    </td>
                   </tr>
                 ))}
               </tbody>
