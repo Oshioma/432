@@ -178,9 +178,11 @@ export function applyPadFx(
           lp.connect(out);
         }
       });
-      if (mix > 0) node.connect(gain(mix)).connect(bus.input);
+      // the intensity dial blends (1 − amt)·in + amt·effect, the effect being dryLevel·in + mix·wet
+      const amt = intensity(fx);
+      if (amt * mix > 0) node.connect(gain(amt * mix)).connect(bus.input);
       const dryLevel = fx.type === 'space' ? 1 - mix * 0.4 : 1;
-      const sum = gain(dryLevel); node.connect(sum); node = sum;
+      const sum = gain(1 - amt + amt * dryLevel); node.connect(sum); node = sum;
       continue;
     }
     switch (fx.type) {

@@ -1611,3 +1611,7 @@ Status: done. No database change.
   still behaves like every form: restored after a refresh, cleared on submit and on sign-out.
 - **Checks:** Stage 51 — the box is filled from the remembered email after a reload and after drafts are cleared;
   Forget empties the box and removes it from the device.
+- **Fix (after the full suite):** the shared reverb/echo skipped the Intensity dial — an Echo or Reverb at less than
+  100% played at full strength. Intensity now scales the shared send and the dry level exactly as before
+  (Stage 21: 0% leaves the hit untouched, 50% halves the echo). Full suite on the shared-effects build: 507/509, the
+  other being a timing-sensitive pad check now waiting for the sample to load.
