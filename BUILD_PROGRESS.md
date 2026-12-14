@@ -1548,3 +1548,6 @@ Status: done. No database change.
 - **Checks:** Stage 49 — normal playing (master at 0, speaker muted) never triggers it; unplugging the limiter
   mid-song is noticed and repaired with playback continuing; Restart audio keeps playing from the same place; the mixer
   drives the rebuilt channels; help icon.
+- **Selected track is obvious (added after):** the selected row is framed and tinted in the track's own colour, with
+  a white name and coloured sound label; its lane on the timeline is tinted and outlined in the same colour.
+  Checked in Stage 49 (only one row looks selected).

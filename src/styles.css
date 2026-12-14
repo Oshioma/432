@@ -117,7 +117,15 @@ a { color: var(--gold2); }
   position: sticky; left: 0; z-index: 4; width: var(--header-w); flex: none; background: var(--bg2); border-right: 1px solid var(--line);
   display: grid; grid-template-columns: 5px 11px 1fr; cursor: default; user-select: none;
 }
-.trackhead.sel { background: #1d2230; }
+.trackhead.sel { background: color-mix(in srgb, var(--tc, #e8b04a) 20%, var(--bg2)); box-shadow: inset 0 0 0 2px var(--tc, #e8b04a); }
+.trackhead.sel .color { box-shadow: 3px 0 0 var(--tc, #e8b04a); }
+.trackhead.sel .name { color: #fff; }
+.trackhead.sel .kind { color: color-mix(in srgb, var(--tc, #e8b04a) 70%, #fff); }
+/* the selected track's lane: tinted, with its colour along the top and bottom */
+.lane.sel { position: relative; }
+.lane.sel::before { content: ''; position: absolute; inset: 0; background: var(--tc, #e8b04a); opacity: .09; pointer-events: none; z-index: 0; }
+.lane.sel::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; z-index: 0;
+  border-top: 2px solid color-mix(in srgb, var(--tc, #e8b04a) 60%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--tc, #e8b04a) 60%, transparent); }
 .trackhead .color { height: 100%; }
 .trackhead .grip { display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: -2px; color: var(--faint, #7a8090); cursor: grab; touch-action: none; user-select: none; }
 .trackhead .grip:hover { color: var(--fg, #e6e6e6); }

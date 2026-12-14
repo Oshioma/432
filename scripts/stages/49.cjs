@@ -64,3 +64,22 @@ stages[49] = async (browser) => {
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };
+
+// Stage 49b: the selected track is obvious — framed and tinted in its own colour, its lane outlined
+const prev49 = stages[49];
+stages[49] = async (browser) => {
+  await prev49(browser);
+  const { page, errors } = await open(browser);
+  const r = await page.evaluate(async () => {
+    const A = window.__432, t = A.getProject().tracks[1];
+    A.ui.set({ selectedTrackId: t.id }); await new Promise((r) => setTimeout(r, 150));
+    const h = document.querySelector(`[data-testid="track-${t.name}"]`), o = document.querySelector('.trackhead:not(.sel)');
+    const lane = document.querySelector(`[data-testid="lane-${t.name}"]`);
+    const hs = getComputedStyle(h), os = getComputedStyle(o);
+    return { sel: h.classList.contains('sel'), shadow: hs.boxShadow, bgDiff: hs.backgroundColor !== os.backgroundColor, lane: lane.classList.contains('sel'), others: document.querySelectorAll('.trackhead.sel').length };
+  });
+  ok('The selected track row is framed and tinted in its colour, its lane outlined, and only one row looks selected',
+    r.sel && /2px/.test(r.shadow) && r.bgDiff && r.lane && r.others === 1, JSON.stringify(r));
+  ok('No page errors (selection)', errors.length === 0, errors.join(' | '));
+  await page.context().close();
+};

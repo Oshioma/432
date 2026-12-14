@@ -35,7 +35,7 @@ function TrackHeader({ t, selected, clipCount, autoShown, onReorderDown, lifted,
   const upd = (fn: (x: Track) => void, coalesce?: string) => commit((d) => { const x = d.tracks.find((y) => y.id === t.id); if (x) fn(x as Track); }, { coalesce });
   const kindLabel = { synth: t.synth?.preset ?? 'Synth', sampler: 'Sampler', drums: 'Drums · 16-step', audio: 'Audio' }[t.kind];
   return (
-    <div className={`trackhead ${selected ? 'sel' : ''} ${lifted ? 'lifted' : ''}`} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}
+    <div className={`trackhead ${selected ? 'sel' : ''} ${lifted ? 'lifted' : ''}`} style={{ '--tc': t.color } as React.CSSProperties} aria-selected={selected} onMouseDown={() => ui.set({ selectedTrackId: t.id })} data-testid={`track-${t.name}`}
       onContextMenu={(e) => { e.preventDefault(); ui.set({ selectedTrackId: t.id }); onMenu(e.clientX, e.clientY, () => setEditing(true)); }}
       onPointerDown={(e) => onReorderDown(e, false)}>
       <div className="color" style={{ background: t.color }} />
@@ -522,7 +522,7 @@ export function Arrangement() {
             <TrackHeader t={t} selected={sel.track === t.id} clipCount={project.clips.filter((c) => c.trackId === t.id).length} autoShown={!!sel.auto[t.id]}
               onReorderDown={(e, grip) => startTrackMove(e, t, grip)} lifted={reorder?.id === t.id}
               onMenu={(x, y, rename) => setCtx({ kind: 'track', x, y, id: t.id, rename })} />
-            <div className={`lane ${dropTrack === t.id ? 'drop' : ''}`} style={{ width, ...gridBg }} data-testid={`lane-${t.name}`}
+            <div className={`lane ${dropTrack === t.id ? 'drop' : ''} ${sel.track === t.id ? 'sel' : ''}`} style={{ width, ...gridBg, '--tc': t.color } as React.CSSProperties} data-testid={`lane-${t.name}`}
               onDragOver={(e) => onDragOver(e, t.id)} onDrop={(e) => onDrop(e, t.id)}
               onPointerDown={(e) => startLaneDown(e, t)}
               onDoubleClick={(e) => C.createClipAt(t.id, beatFromClientX(e.clientX))}
