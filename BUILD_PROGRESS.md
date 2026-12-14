@@ -1583,3 +1583,20 @@ Status: done. No database change.
 - **Checks:** Stage 50 — Glued Mix with effects costs under 2× the kit without (was ~4×) and the reverb is still heard;
   all snare hits share one reverb, cleared on stop; after a 300 ms stall the lookahead grows past 0.4 s and playback
   carries on; Smoother playback is remembered after a reload.
+
+## Stage 71 — Lighter bells
+
+Status: done. No database change.
+
+- **The problem:** the modal bells (Carillon and the rest of the Bells library) build each note from ~10 sine
+  partials with their own decays plus a strike — a run of notes kept ~20 bells × 11 sources running (Carillon: ~5× the
+  cost of a plain synth).
+- **Calculated once, played back:** each bell note (per loudness step) is rendered once in the background and then
+  played like a recorded instrument — one source per note. Notes in the song are prepared before playback and export;
+  a note played live for the first time rings straight away from the live partials and is ready from then on.
+  Cached notes: up to 64 (≈ 1 MB each at most), oldest dropped first.
+- Same sound: level within 0.1 dB of the live partials on the same passage; all bell checks (pitch on the 432 grid,
+  partials, beating, bends) pass unchanged. Partials that have rung out also stop by themselves now.
+- Cost on the test passage: 13.5 s → 3.3 s; Carillon now costs about the same as a plain synth (0.78×).
+- **Checks:** Stage 50 — a run of Carillon notes costs under 2.5× a plain synth (was ~5×) and rings; a brand-new
+  live note still sounds straight away and is then cached. Stages 30, 34, 37 and 42 (bells) still pass.

@@ -57,6 +57,32 @@ stages[50] = async (browser) => {
   await H(page, () => localStorage.setItem('432.smoothPlayback', '0'));
   ok('“Smoother playback” (speaker pop-up) is remembered and on after a reload', saved === '1' && checked, JSON.stringify({ saved, checked }));
 
+  // Carillon bells: notes calculated once then played back — a run of notes costs about what a simple synth does
+  const bell = await H(page, async () => {
+    const A = window.__432, t = A.getProject().tracks.find((x) => x.kind === 'synth');
+    const snd = A.SYNTH_LIBRARIES.bells.sounds.find((x) => x.key === 'Carillon');
+    const notes = Array.from({ length: 64 }, (_, i) => ({ id: 'n' + i, pitch: 60 + (i % 8), start: i * 0.5, length: 0.45, velocity: 100 }));
+    const run = async (bellOn) => {
+      const pr = JSON.parse(JSON.stringify(A.getProject())); const tt = pr.tracks.find((x) => x.id === t.id);
+      tt.synth = A.withSynthSound(snd.params, 'bells', snd.key); if (!bellOn) delete tt.synth.modes;
+      const c = pr.clips.find((x) => x.trackId === t.id && x.type === 'midi'); c.start = 0; c.length = 32; c.notes = notes;
+      pr.clips = pr.clips.filter((x) => x.trackId === t.id); pr.tracks = [tt];
+      await A.renderProject(pr, { from: 0, to: 1, tail: 0 }); // first pass calculates the bell notes
+      const t0 = performance.now(); const b = await A.renderProject(pr, { from: 0, to: 32, tail: 0 }); const ms = performance.now() - t0;
+      let pk = 0; for (const v of b.getChannelData(0)) pk = Math.max(pk, Math.abs(v)); return { ms, pk };
+    };
+    const sine = await run(false), carillon = await run(true);
+    // live: a note nobody has played yet still sounds straight away (calculated live that once)
+    A.ui.set({ selectedTrackId: t.id }); A.commit((d) => { d.tracks.find((x) => x.id === t.id).synth = A.withSynthSound(snd.params, 'bells', snd.key); });
+    const e = A.engine, peak = async () => { let m = 0; for (let i = 0; i < 6; i++) { const a = new Float32Array(e.analyser.fftSize); e.analyser.getFloatTimeDomainData(a); for (const v of a) m = Math.max(m, Math.abs(v)); await new Promise((r) => setTimeout(r, 30)); } return m; };
+    const before = A.bellCacheSize();
+    A.C.handleMidi({ type: 'on', note: 50, velocity: 0.7 }); const livePk = await peak(); A.C.handleMidi({ type: 'off', note: 50, velocity: 0 });
+    await new Promise((r) => setTimeout(r, 800));
+    return { ratio: +(carillon.ms / sine.ms).toFixed(2), sineMs: Math.round(sine.ms), bellMs: Math.round(carillon.ms), bellPk: +carillon.pk.toFixed(3), livePk: +livePk.toFixed(3), cached: A.bellCacheSize() > before };
+  });
+  ok('Carillon bells are calculated once per note and played back: a run of notes costs under 2.5× a plain synth (was ~5×), and a brand-new note still rings straight away',
+    bell.ratio < 2.5 && bell.bellPk > 0.05 && bell.livePk > 0.02 && bell.cached, JSON.stringify(bell));
+
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };

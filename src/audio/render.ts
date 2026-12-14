@@ -7,7 +7,7 @@ import { bufKey, clipSpec, isIdentity, padSpec, type RenderSpec } from '../core/
 import type { Project, Track } from '../core/types';
 import { referencedAssets } from '../store/db';
 import { assetDurations, getDecoded, getRendered } from './assets';
-import { drumHit, samplerVoice, synthVoice, type Voice, type VoiceSet } from './instruments';
+import { drumHit, samplerVoice, synthVoice, warmProjectBells, type Voice, type VoiceSet } from './instruments';
 import { noteReverseKey, noteReverseLen, renderNoteReverse, reversedBuffer, soundFxVoice, trackRelease } from './soundFx';
 import { encodeWav } from '../dsp/wav';
 
@@ -45,6 +45,7 @@ export async function prepareAudio(p: Project, withOriginals = false, sampleRate
   await Promise.all(ids.map(async (id) => buffers.set(id, await getDecoded(id))));
   await Promise.all(neededRenders(p, withOriginals).map(async ({ assetId, spec }) => buffers.set(bufKey(assetId, spec), await getRendered(assetId, spec))));
   if (sampleRate) await prepareReverse(p, buffers, sampleRate);
+  await warmProjectBells(p); // bell notes calculated once, then played back (see instruments.ts)
   return { buffers, durations: await assetDurations(ids) };
 }
 

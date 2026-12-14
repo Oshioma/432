@@ -69,6 +69,69 @@ function strikeNoise(ctx: BaseAudioContext) {
  * A struck bell / gong / bowl from its partials (see BellModes). Smaller bells ring shorter: ring times scale with
  * the note (longer below middle C, shorter above). Playing softer takes the upper partials down (`bright`).
  */
+/** When a source can stop by itself (a bell partial that has rung out): a later release never keeps it running. */
+const naturalEnd = new WeakMap<AudioScheduledSourceNode, number>();
+function stopBy(o: AudioScheduledSourceNode, at: number) { try { o.stop(Math.min(at, naturalEnd.get(o) ?? Infinity)); } catch { /* already stopped */ } }
+
+// ---- bell notes, calculated once: a modal bell is ~10 sine partials with their own decays plus a strike, which is
+// heavy to run live for every note (a run of notes kept ~20 bells × 11 sources going). Each note (and loudness step)
+// is rendered once in the background and then played back like a recorded instrument; until it's ready (the first
+// time a note is ever played live) the partials run live as before — the same sound.
+const BELL_SR = 32000, BELL_MAX_LEN = 8, BELL_VEL_STEPS = 8, BELL_CACHE_MAX = 64;
+const bellCache = new Map<string, AudioBuffer>();
+const bellPending = new Map<string, Promise<void>>();
+const modesKeys = new WeakMap<BellModes, string>();
+const bellVel = (v: number) => Math.max(1, Math.min(BELL_VEL_STEPS, Math.round(v * BELL_VEL_STEPS))) / BELL_VEL_STEPS;
+function bellKey(m: BellModes, note: number, velocity: number) {
+  let mk = modesKeys.get(m);
+  if (!mk) { mk = JSON.stringify(m); modesKeys.set(m, mk); }
+  return `${mk}|${note}|${bellVel(velocity)}`;
+}
+/** seconds until every partial has rung out (−60 dB), capped */
+function bellLength(m: BellModes, freq: number) {
+  const size = Math.min(2.2, Math.max(0.35, Math.pow(261.6 / freq, 0.35)));
+  return Math.min(BELL_MAX_LEN, Math.max(0.5, ...m.partials.map(([, , ring, , bloom = 0]) => bloom + ring * size)) + 0.05);
+}
+export function bellBuffer(m: BellModes, note: number, velocity: number): AudioBuffer | undefined {
+  const k = bellKey(m, note, velocity), b = bellCache.get(k);
+  if (b) { bellCache.delete(k); bellCache.set(k, b); } // most recently used last
+  return b;
+}
+export function warmBell(m: BellModes, note: number, velocity: number): Promise<void> {
+  const k = bellKey(m, note, velocity);
+  if (bellCache.has(k)) return Promise.resolve();
+  let pr = bellPending.get(k);
+  if (pr) return pr;
+  if (typeof OfflineAudioContext === 'undefined') return Promise.resolve();
+  const freq = midiToFreq(note, PROJECT_A4), len = bellLength(m, freq);
+  const octx = new OfflineAudioContext(1, Math.ceil(len * BELL_SR), BELL_SR);
+  bellPartials(octx, octx.destination, m, freq, bellVel(velocity), 0, []);
+  pr = octx.startRendering().then((buf) => {
+    const d = buf.getChannelData(0), fade = Math.min(d.length, Math.round(0.25 * BELL_SR)); // no click at the cut
+    for (let i = 0; i < fade; i++) d[d.length - 1 - i] *= i / fade;
+    bellCache.set(k, buf);
+    while (bellCache.size > BELL_CACHE_MAX) bellCache.delete(bellCache.keys().next().value!);
+  }).catch(() => { /* live partials keep working */ }).finally(() => bellPending.delete(k));
+  bellPending.set(k, pr);
+  return pr;
+}
+/** Render every bell note a project plays (before playback / export), a few at a time. */
+export async function warmProjectBells(p: { tracks: { id: string; kind: string; synth?: SynthParams }[]; clips: { trackId: string; type: string; notes?: { pitch: number; velocity: number }[] }[] }) {
+  const jobs: [BellModes, number, number][] = [];
+  const seen = new Set<string>();
+  for (const t of p.tracks) {
+    const m = t.kind === 'synth' && t.synth?.modes && !t.synth.sample ? t.synth.modes : null;
+    if (!m) continue;
+    for (const c of p.clips) {
+      if (c.trackId !== t.id || c.type !== 'midi' || !c.notes) continue;
+      for (const n of c.notes) { const k = bellKey(m, n.pitch, n.velocity / 127); if (!seen.has(k) && !bellCache.has(k)) { seen.add(k); jobs.push([m, n.pitch, n.velocity / 127]); } }
+    }
+  }
+  for (let i = 0; i < Math.min(jobs.length, BELL_CACHE_MAX); i += 6) await Promise.all(jobs.slice(i, i + 6).map(([m, n, v]) => warmBell(m, n, v)));
+}
+/** cached bell notes (tests) */
+export function bellCacheSize() { return bellCache.size; }
+
 function bellPartials(ctx: BaseAudioContext, out: AudioNode, m: BellModes, freq: number, velocity: number, when: number, sources: AudioScheduledSourceNode[]) {
   const nyquist = ctx.sampleRate * 0.45;
   const size = Math.min(2.2, Math.max(0.35, Math.pow(261.6 / freq, 0.35)));
@@ -99,6 +162,11 @@ function bellPartials(ctx: BaseAudioContext, out: AudioNode, m: BellModes, freq:
       if (m.bend) o.frequency.exponentialRampToValueAtTime(Math.min(nyquist, f0 * bendTo), when + Math.max(0.01, m.bend.time));
       if (beat > 0) { const h = ctx.createGain(); h.gain.value = 0.5; o.connect(h).connect(g); } else o.connect(g);
       o.start(when);
+      // a partial is inaudible once it has fallen ~70 dB: stop it there (the high ones ring for a second or two,
+      // the note for many more) — most of a bell's cost was partials still running in silence
+      const ringOut = when + bloom + tau * 8;
+      o.stop(ringOut);
+      naturalEnd.set(o, ringOut);
       sources.push(o);
     }
   }
@@ -207,7 +275,21 @@ export function synthVoice(
     o.start(when);
     sources.push(o);
   };
-  if (p.modes && !p.sample) bellPartials(ctx, filter, p.modes, freq, velocity, when, sources);
+  if (p.modes && !p.sample) {
+    const buf = lfo?.target === 'pitch' ? undefined : bellBuffer(p.modes, note, velocity);
+    if (buf) {
+      const b = ctx.createBufferSource();
+      b.buffer = buf;
+      b.connect(filter);
+      b.start(when);
+      const e = when + buf.duration;
+      b.stop(e); naturalEnd.set(b, e);
+      sources.push(b);
+    } else {
+      bellPartials(ctx, filter, p.modes, freq, velocity, when, sources);
+      void warmBell(p.modes, note, velocity); // ready for the next time
+    }
+  }
   else if (!p.sample) {
     add(p.wave, freq, 0, 1 - (p.wave2 !== 'none' ? p.mix2 * 0.5 : 0));
     if (p.wave2 !== 'none') add(p.wave2, freq * Math.pow(2, p.octave2), p.detune2, p.mix2);
@@ -228,13 +310,13 @@ export function synthVoice(
       const rel = Math.max(0.01, p.release);
       releaseParam(amp.gain, when, at, a, d, p.sustain, peak, rel);
       if (fenv > 0) releaseParam(filter.frequency, when, at, a, d, p.sustain, fenv, rel, cutoff);
-      sources.forEach((o) => { try { o.stop(at + rel + 0.05); } catch { /* already stopped */ } });
+      sources.forEach((o) => stopBy(o, at + rel + 0.05));
       v.end = Math.min(sampleEnd, at + rel + 0.05);
     },
     kill(now) {
       amp.gain.cancelScheduledValues(now);
       amp.gain.setTargetAtTime(0, now, 0.01);
-      sources.forEach((o) => { try { o.stop(now + 0.08); } catch { /* already stopped */ } });
+      sources.forEach((o) => stopBy(o, now + 0.08));
       v.end = now + 0.08;
     },
   };
