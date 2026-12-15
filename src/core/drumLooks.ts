@@ -14,7 +14,6 @@ const L = (name: string, desc: string, ...chain: [PadFxType, string][]): DrumLoo
 const KICK: DrumLook[] = [
   L('Punch', 'snappier attack, held together', ['punch', 'Snap'], ['compress', 'Keep the Attack']),
   L('Boom', 'longer, rounder low end', ['punch', 'Boom'], ['drive', 'Warm Tape']),
-  L('Grit', 'driven hard and squashed', ['drive', 'Fuzz'], ['compress', 'Squash']),
 ];
 const SNARE: DrumLook[] = [
   L('Crack', 'sharper hit with a little tape drive', ['punch', 'Snap'], ['drive', 'Warm Tape']),
