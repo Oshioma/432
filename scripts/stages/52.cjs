@@ -14,8 +14,8 @@ stages[52] = async (browser) => {
   const kickLooks = await H(page, () => [...document.querySelectorAll('[data-testid=looks-0] button')].map((b) => b.textContent));
   const glued = await H(page, () => ({ snare: document.querySelector('[data-testid=looks-1] .look.on')?.textContent, hat: document.querySelector('[data-testid=looks-3] .look.on')?.textContent }));
   const fits = await H(page, () => { const g = document.querySelector('.gridwrap'); return g.scrollWidth <= g.clientWidth + 1; });
-  ok('Every drum row ends with its own looks (2 for the kick, 3 for the rest); Glued Mix shows Plate on the snare and Thin on the hats; they fit at 1440 px',
-    rows.length >= 8 && rows[0] === 2 && rows.slice(1).every((n) => n === 3) && kickLooks.join() === 'Punch,Boom' && glued.snare === 'Plate' && glued.hat === 'Thin' && fits, JSON.stringify({ rows, kickLooks, glued, fits }));
+  ok('Every drum row ends with its own looks (3 each; the kick has Punch, Boom, Sub); Glued Mix shows Plate on the snare and Thin on the hats; they fit at 1440 px',
+    rows.length >= 8 && rows.every((n) => n === 3) && kickLooks.join() === 'Punch,Boom,Sub' && glued.snare === 'Plate' && glued.hat === 'Thin' && fits, JSON.stringify({ rows, kickLooks, glued, fits }));
 
   const fx = () => H(page, (id) => (window.__432.getProject().tracks.find((x) => x.id === id).drums.pads[0].fx || []).map((f) => `${f.type}:${f.preset}`).join('+'), tid);
   const kickPeak = () => H(page, async (id) => { const A = window.__432, pr = JSON.parse(JSON.stringify(A.getProject())); const t = pr.tracks.find((x) => x.id === id); pr.tracks = [t]; pr.clips = pr.clips.filter((c) => c.trackId === id).slice(0, 1); pr.clips[0].start = 0; pr.clips[0].steps = pr.clips[0].steps.map((r, i) => r.map((_, s) => (i === 0 && s === 0 ? 1 : 0))); const b = await A.renderProject(pr, { from: 0, to: 4, tail: 0 }); let e = 0; for (const v of b.getChannelData(0)) e += v * v; return Math.sqrt(e / b.length); }, tid);
