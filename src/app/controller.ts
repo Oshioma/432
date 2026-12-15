@@ -739,11 +739,17 @@ interface RecState {
   mic: { recorder: Recorder; trackId: string } | null;
   midi: Map<string, { open: Map<number, { start: number; velocity: number }>; notes: MidiNote[] }>;
   meterRaf: number;
+  /** live waveform of the mic take in song beats (rebuilt from the recorder's peaks as they arrive) */
+  wave: { beats: number[]; peaks: number[]; read: number; latency: number };
 }
 let recState: RecState | null = null;
 
 /** The take being recorded, drawn on the timeline as you play (notes in song beats; `pitch` is a pad index on drums). */
-export interface LiveTake { trackId: string; start: number; end: number; drums: boolean; rows: number; notes: { pitch: number; start: number; length: number }[] }
+export interface LiveTake {
+  trackId: string; start: number; end: number; drums: boolean; rows: number; notes: { pitch: number; start: number; length: number }[];
+  /** audio takes: the input's waveform so far — a peak (0–1) at each song beat */
+  wave?: { beats: number[]; peaks: number[] };
+}
 export const liveRec = createStore<{ takes: LiveTake[] }>({ takes: [] });
 function updateLiveTakes(now: number) {
   const st = recState;
@@ -757,6 +763,18 @@ function updateLiveTakes(now: number) {
     for (const [pitch, o] of cap.open) if (o.start >= st.startBeat - 0.125) notes.push({ pitch, start: o.start, length: Math.max(0.05, now - o.start) });
     const start = Math.floor(st.startBeat / bar) * bar;
     takes.push({ trackId, start, end: Math.max(start + 0.25, now), drums: t.kind === 'drums', rows: t.drums?.pads.length ?? 0, notes });
+  }
+  if (st.mic && p.tracks.some((x) => x.id === st.mic!.trackId)) {
+    const rec = st.mic.recorder, w = st.wave, e = engine(), sr = e.ctx.sampleRate;
+    for (; w.read < rec.livePeaks.length; w.read++) {
+      const beat = e.clock.beatAt(rec.liveFrames[w.read] / sr - w.latency);
+      if (beat < st.startBeat - 1e-6) continue; // count-in
+      // loop recording: a new pass starts the picture again (the take lanes keep every pass)
+      if (w.beats.length && beat < w.beats[w.beats.length - 1] - 0.25) { w.beats = []; w.peaks = []; }
+      w.beats.push(beat); w.peaks.push(rec.livePeaks[w.read]);
+    }
+    const start = st.loopRec ? st.loopRec.start : st.startBeat;
+    takes.push({ trackId: st.mic.trackId, start, end: Math.max(start + 0.25, now), drums: false, rows: 0, notes: [], wave: { beats: w.beats, peaks: w.peaks } });
   }
   liveRec.set({ takes });
 }
@@ -836,7 +854,7 @@ export async function toggleRecord() {
   if (loopOn && (startBeat < p.loop.start || startBeat >= p.loop.end)) startBeat = p.loop.start;
   const countIn = Math.max(0, rs.countInBars) * p.beatsPerBar;
   const playFrom = startBeat - countIn;
-  recState = { startBeat, playFrom, loopRec: loopOn ? { start: p.loop.start, end: p.loop.end } : null, mic, midi, meterRaf: 0 };
+  recState = { startBeat, playFrom, loopRec: loopOn ? { start: p.loop.start, end: p.loop.end } : null, mic, midi, meterRaf: 0, wave: { beats: [], peaks: [], read: 0, latency: mic ? recordLatency(mic.recorder) : 0 } };
   ui.set({ recording: true });
   e.ignoreLoop = !loopOn;
   e.countInUntil = countIn > 0 ? startBeat : null;

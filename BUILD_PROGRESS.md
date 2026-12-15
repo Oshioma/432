@@ -1633,3 +1633,15 @@ Status: done. No database change.
 - **Checks:** Stage 52 — looks on every row (7 for the kick), Glued Mix shows Plate/Thin lit; Punch swaps the kick's
   effects and changes its sound, Grit swaps again, clicking Grit again restores Drive Hot; Ctrl+Z; FX badge; an edit
   unlights it; the Look menu at 1280 px. Stages 7, 26, 27, 40, 44, 45 still pass.
+
+## Stage 74 — Live waveform while recording audio
+
+Status: done. No database change.
+
+- While recording on an audio track, the red “Recording…” take on the timeline draws the input's waveform as it
+  comes in (about 94 points a second, one column per pixel, mirrored about the middle), growing with the playhead.
+- Placed where the audio will land: each point is put at its song beat after the recording latency, and the count-in
+  is left out. With loop recording the picture starts again on each pass (every pass is still kept as a take lane).
+- Recorder (audio/recorder.ts) keeps the running peaks; the controller turns them into the live take; stopping swaps
+  the picture for the recorded clip, as before.
+- Test: scripts/stages/53.cjs (Chrome's fake microphone): the picture fills in and grows; stopping leaves the clip.

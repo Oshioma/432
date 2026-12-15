@@ -31,6 +31,8 @@ export async function listInputs(): Promise<MediaDeviceInfo[]> {
 }
 
 const loaded = new WeakSet<BaseAudioContext>();
+/** frames per live-waveform point (about 94 a second at 48 kHz) */
+const PEAK_FRAMES = 512;
 
 export interface Take { wav: Blob; startTime: number; sampleRate: number; duration: number; channels: number; pcm: Float32Array[] }
 
@@ -43,6 +45,12 @@ export class Recorder {
   private sink: GainNode | null = null;
   private monitor: GainNode | null = null;
   analyser: AnalyserNode | null = null;
+  /** live waveform while recording: the peak of every PEAK_FRAMES frames and the context frame it starts at */
+  livePeaks: number[] = [];
+  liveFrames: number[] = [];
+  private bucketPeak = 0;
+  private bucketLen = 0;
+  private bucketStart = 0;
   /** called once if the input device disappears mid-recording (unplugged / revoked) */
   onInputLost: (() => void) | null = null;
 
@@ -55,7 +63,9 @@ export class Recorder {
     this.node = new AudioWorkletNode(this.ctx, 'recorder-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: chCount, channelCountMode: 'explicit' });
     this.node.port.onmessage = (e) => {
       if (this.firstFrame < 0) this.firstFrame = e.data.frame;
-      this.chunks.push(e.data.channels);
+      const chans: Float32Array[] = e.data.channels;
+      this.chunks.push(chans);
+      this.addPeaks(chans, e.data.frame);
     };
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 2048;
@@ -75,6 +85,20 @@ export class Recorder {
     this.monitor = this.ctx.createGain();
     this.monitor.gain.value = 1;
     this.src.connect(this.monitor).connect(dest);
+  }
+
+  private addPeaks(chans: Float32Array[], frame: number) {
+    const n = chans[0]?.length ?? 0;
+    for (let i = 0; i < n; i++) {
+      if (this.bucketLen === 0) this.bucketStart = frame + i;
+      let v = 0;
+      for (const c of chans) { const a = Math.abs(c[i]); if (a > v) v = a; }
+      if (v > this.bucketPeak) this.bucketPeak = v;
+      if (++this.bucketLen >= PEAK_FRAMES) {
+        this.livePeaks.push(this.bucketPeak); this.liveFrames.push(this.bucketStart);
+        this.bucketPeak = 0; this.bucketLen = 0;
+      }
+    }
   }
 
   inputTrack() { return this.stream.getAudioTracks()[0] ?? null; }
