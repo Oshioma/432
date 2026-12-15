@@ -34,6 +34,24 @@ stages[53] = async (browser) => {
   const gone = (await page.locator(sel).count()) === 0;
   const clip = await H(page, (id) => window.__432.getProject().clips.some((c) => c.trackId === id && c.type === 'audio' && c.start >= 39), a.id);
   ok('Stopping swaps the live picture for the recorded clip', gone && clip, JSON.stringify({ gone, clip }));
+  // the recorded file: auto-level puts its loudest moment at −3 dBFS (or leaves it, if already louder); the toast says by how much
+  const saved = await H(page, async (id) => {
+    const A = window.__432, c = A.getProject().clips.filter((x) => x.trackId === id && x.type === 'audio' && x.start >= 39).pop();
+    const b = await A.getDecoded(c.assetId); let pk = 0; for (let ch = 0; ch < b.numberOfChannels; ch++) for (const v of b.getChannelData(ch)) pk = Math.max(pk, Math.abs(v));
+    return { peakDb: +(20 * Math.log10(pk)).toFixed(2), toast: [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | ') };
+  }, a.id);
+  // the rule itself: a quiet take (peak −30 dBFS) comes up 27 dB → capped at +24; −20 → +17; silence-level noise and loud takes are left alone
+  const rule = await H(page, () => {
+    const A = window.__432, mk = (amp) => { const pcm = [new Float32Array(48000)]; for (let i = 0; i < pcm[0].length; i++) pcm[0][i] = amp * Math.sin(i / 10); return { wav: new Blob([]), startTime: 0, sampleRate: 48000, duration: 1, channels: 1, pcm }; };
+    const r = (amp) => { const o = A.levelTake(mk(amp)); let pk = 0; for (const v of o.take.pcm[0]) pk = Math.max(pk, Math.abs(v)); return [+o.boostDb.toFixed(1), +(20 * Math.log10(pk)).toFixed(1)]; };
+    return { db30: r(Math.pow(10, -30 / 20)), db20: r(0.1), noise: r(0.002), loud: r(0.9) };
+  });
+  ok('Auto-level: a quiet take is raised so its loudest moment is at −3 dBFS (at most +24 dB); background noise and loud takes are left alone; the toast says how much',
+    saved.peakDb > -3.2 && saved.peakDb <= 0.01 && rule.db20[0] === 17 && rule.db20[1] === -3 && rule.db30[0] === 24 && rule.noise[0] === 0 && rule.loud[0] === 0 && (saved.peakDb > -2.5 || /levelled up/.test(saved.toast)),
+    JSON.stringify({ saved, rule }));
+  // switching it off in Recording setup keeps the take as it came in
+  const off = await H(page, () => { const A = window.__432; A.C.setRecordingSettings((r) => { r.autoLevel = false; }); return A.C.recordingSettings().autoLevel; });
+  ok('Auto-level can be switched off (Recording setup)', off === false, String(off));
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };

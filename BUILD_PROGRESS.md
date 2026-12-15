@@ -1645,3 +1645,16 @@ Status: done. No database change.
 - Recorder (audio/recorder.ts) keeps the running peaks; the controller turns them into the live take; stopping swaps
   the picture for the recorded clip, as before.
 - Test: scripts/stages/53.cjs (Chrome's fake microphone): the picture fills in and grows; stopping leaves the clip.
+
+## Stage 75 — Auto-level recorded takes
+
+Status: done. No database change (a new `autoLevel` flag in the project's recording settings; missing = on).
+
+- The mic is opened without the browser's automatic gain (so recordings are faithful), which left quiet inputs
+  recording very low. Now each new take is raised so its loudest moment sits at −3 dBFS: never turned down, at most
+  +24 dB, and a take that is only background noise (peak under −50 dBFS) is left alone. The boost is applied to the
+  recorded file before it is saved (24-bit, so nothing is lost), so loop passes, overdub lanes and comps all match;
+  the clip's Gain knob still works on top. The toast says how much it was raised ("levelled up 18.0 dB").
+- The live waveform while recording is drawn at the level it will be saved at.
+- Recording setup has an “Auto-level takes” switch (on by default).
+- Test: stage 53 (the rule on quiet / very quiet / noise / loud takes, the saved file's peak, the switch).

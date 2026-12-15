@@ -36,6 +36,24 @@ const PEAK_FRAMES = 512;
 
 export interface Take { wav: Blob; startTime: number; sampleRate: number; duration: number; channels: number; pcm: Float32Array[] }
 
+/** Auto-level: raise a quiet take so its loudest moment sits at −3 dBFS (never turned down; at most +24 dB; a take
+ * that is only background noise — peak under −50 dBFS — is left alone). Returns the take and the boost in dB. */
+export const LEVEL_TARGET = Math.pow(10, -3 / 20);
+export const LEVEL_MAX = Math.pow(10, 24 / 20);
+export const LEVEL_FLOOR = Math.pow(10, -50 / 20);
+export function levelGain(peak: number) {
+  return peak < LEVEL_FLOOR ? 1 : Math.max(1, Math.min(LEVEL_MAX, LEVEL_TARGET / peak));
+}
+export function levelTake(take: Take): { take: Take; boostDb: number } {
+  let peak = 0;
+  for (const c of take.pcm) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+  const g = levelGain(peak);
+  if (g <= 1.0001) return { take, boostDb: 0 };
+  const pcm = take.pcm.map((c) => { const o = new Float32Array(c.length); for (let i = 0; i < c.length; i++) o[i] = c[i] * g; return o; });
+  const wav = new Blob([encodeWav(pcm, take.sampleRate, 24)], { type: 'audio/wav' });
+  return { take: { ...take, pcm, wav }, boostDb: 20 * Math.log10(g) };
+}
+
 /** Sample-accurate capture through an AudioWorklet in the engine's own AudioContext. */
 export class Recorder {
   private node: AudioWorkletNode | null = null;

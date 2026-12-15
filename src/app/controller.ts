@@ -19,7 +19,7 @@ import { exportMidiFile } from '../core/midiExport';
 import { zip as zipAsync } from 'fflate';
 import { connectMidi, type MidiMsg } from '../audio/midiInput';
 import { noteName } from '../core/tuning';
-import { getMicStream, level, measureLatency, MicError, Recorder } from '../audio/recorder';
+import { getMicStream, level, levelTake, measureLatency, MicError, Recorder } from '../audio/recorder';
 import {
   beatsToSec, clipAcceptsTrack, duplicateClip, emptyPattern, makeAudioClip, makeDrumClip, makeMidiClip, makeTrack,
   newEmptyProject, projectEndBeat, secPerBeat, splitClip, SYNTH_PRESETS, DRUM_KITS, RECORDED_KIT_INFO, KIT_GLUE, compUntouched,
@@ -748,7 +748,7 @@ let recState: RecState | null = null;
 export interface LiveTake {
   trackId: string; start: number; end: number; drums: boolean; rows: number; notes: { pitch: number; start: number; length: number }[];
   /** audio takes: the input's waveform so far — a peak (0–1) at each song beat */
-  wave?: { beats: number[]; peaks: number[] };
+  wave?: { beats: number[]; peaks: number[]; level?: boolean };
 }
 export const liveRec = createStore<{ takes: LiveTake[] }>({ takes: [] });
 function updateLiveTakes(now: number) {
@@ -774,7 +774,7 @@ function updateLiveTakes(now: number) {
       w.beats.push(beat); w.peaks.push(rec.livePeaks[w.read]);
     }
     const start = st.loopRec ? st.loopRec.start : st.startBeat;
-    takes.push({ trackId: st.mic.trackId, start, end: Math.max(start + 0.25, now), drums: false, rows: 0, notes: [], wave: { beats: w.beats, peaks: w.peaks } });
+    takes.push({ trackId: st.mic.trackId, start, end: Math.max(start + 0.25, now), drums: false, rows: 0, notes: [], wave: { beats: w.beats, peaks: w.peaks, level: recordingSettings().autoLevel !== false } });
   }
   liveRec.set({ takes });
 }
@@ -902,7 +902,11 @@ async function finishRecording(st: RecState) {
   const anchors = e.clock.anchors();
   const bpmNow = e.clock.bpm;
   const beatAt = (t: number) => e.clock.beatAt(t);
-  const take = st.mic ? await st.mic.recorder.stop() : null;
+  const raw = st.mic ? await st.mic.recorder.stop() : null;
+  // auto-level (Recording setup, on by default): a quiet take comes in at a usable level
+  const lv = raw && recordingSettings().autoLevel !== false ? levelTake(raw) : { take: raw, boostDb: 0 };
+  const take = lv.take;
+  const lvNote = lv.boostDb >= 0.5 ? ` · levelled up ${lv.boostDb.toFixed(1)} dB` : '';
   const latency = st.mic ? recordLatency(st.mic.recorder) : 0;
   e.stop(st.loopRec ? st.loopRec.start : Math.max(st.startBeat, endBeat));
   e.ignoreLoop = false;
@@ -985,8 +989,8 @@ async function finishRecording(st: RecState) {
         clipId = c.id;
       });
       newClipIds.push(clipId);
-      if (partial) toast(`Recorded ${(take.duration).toFixed(1)} s — shorter than the loop, kept as a take where you played it`, 'ok', 6000);
-      else toast(`Recorded ${keep.length} take${keep.length > 1 ? 's' : ''} over the loop — comp them in the clip editor`, 'ok', 6000);
+      if (partial) toast(`Recorded ${(take.duration).toFixed(1)} s — shorter than the loop, kept as a take where you played it${lvNote}`, 'ok', 6000);
+      else toast(`Recorded ${keep.length} take${keep.length > 1 ? 's' : ''} over the loop — comp them in the clip editor${lvNote}`, 'ok', 6000);
     } else {
       const takeBeat = beatAt(take.startTime - latency);
       let start = takeBeat, offset = 0;
@@ -1009,12 +1013,12 @@ async function finishRecording(st: RecState) {
           c.length = newEnd - c.start;
         });
         newClipIds.push(target.id);
-        toast(`Overdub added as take lane ${(getProject().clips.find((c) => c.id === target.id) as AudioClip).takes!.length} on “${target.name}”`, 'ok');
+        toast(`Overdub added as take lane ${(getProject().clips.find((c) => c.id === target.id) as AudioClip).takes!.length} on “${target.name}”${lvNote}`, 'ok');
       } else {
         const clip: AudioClip = { ...makeAudioClip(trackId, meta.id, start, lenBeats, `Take ${n0}`), offset, recorded: true, sourceTuning: 'unknown', pitchClass: 'pitched' };
         commit((d) => { d.clips.push(clip); });
         newClipIds.push(clip.id);
-        toast(`Recorded ${take.duration.toFixed(1)} s on “${p.tracks.find((t) => t.id === trackId)?.name}” at bar ${Math.floor(start / bar) + 1}`, 'ok');
+        toast(`Recorded ${take.duration.toFixed(1)} s on “${p.tracks.find((t) => t.id === trackId)?.name}” at bar ${Math.floor(start / bar) + 1}${lvNote}`, 'ok');
       }
     }
   }
@@ -1109,7 +1113,7 @@ function exposeTestHooks() {
   (window as any).__432 = {
     engine: engine(), getProject, commit, verifyReference, renderProject, ui, library, sounds: { SYNTH_LIBRARIES }, downloads, beatsToSec, projectEndBeat,
     getDecoded, idb, clipAcceptsTrack, saveNow, sharedFxCount, SYNTH_LIBRARIES, withSynthSound, bellCacheSize, seekForTest: seek, C: controllerApi(), audioSegments,
-    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds, DRUM_KITS, isKitEdited,
+    recInputTrack: () => recState?.mic?.recorder.inputTrack() ?? null, recordingSettled, levelTake, renderStems, exportMidiFile, SYNTH_PRESETS, padFx: { FX_DEFS }, bellSounds: () => SYNTH_LIBRARIES.bells.sounds, DRUM_KITS, isKitEdited,
   };
   (window as any).__432assets = { getDecoded, getProcessed, getRendered };
   (window as any).__432dsp = { yin };

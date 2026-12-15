@@ -304,7 +304,7 @@ export interface Project {
   key?: { tonic: number; mode: 'major' | 'minor' };
   sections?: Section[];
   master?: { volume: number; reverbDecay: number; delayBeats: number; delayFeedback: number };
-  recording?: { countInBars: number; monitor: boolean; manualOffsetMs: number; inputDeviceId: string | null; loopTakes: boolean; measuredLatencyMs?: number | null };
+  recording?: { countInBars: number; monitor: boolean; manualOffsetMs: number; inputDeviceId: string | null; loopTakes: boolean; measuredLatencyMs?: number | null; /** raise quiet takes to a usable level (default on) */ autoLevel?: boolean };
 }
 
 export interface AssetMeta {

@@ -7,6 +7,7 @@ import { clipStretch } from '../core/audioSpec';
 import { clipAcceptsTrack, projectEndBeat, secPerBeat, snap, trimClipEnd, trimClipStart, duplicateClip } from '../core/project';
 import type { Clip, Project, Track } from '../core/types';
 import { decodedNow, getPeaks, onAssetsChanged } from '../audio/assets';
+import { levelGain } from '../audio/recorder';
 import { idb } from '../store/db';
 import { useIsPhone, useMedia } from '../lib/useMedia';
 import { AUTO_H, AutomationRow, AutomationToggle, SECTION_H, SectionStrip, visibleLanes } from './ArrangeExtras';
@@ -83,13 +84,16 @@ function LiveTakeView({ trackId, ppb, name }: { trackId: string; ppb: number; na
     if (take.wave) {
       // audio: a column per pixel, as tall as the loudest moment in it, mirrored about the middle
       const { beats, peaks } = take.wave, mid = h / 2, cols = new Float32Array(w);
+      // with auto-level on, draw it as loud as it will be saved (the loudest moment so far near the top)
+      let mx = 0; for (const v of peaks) if (v > mx) mx = v;
+      const boost = take.wave.level ? levelGain(mx) : 1;
       for (let i = 0; i < beats.length; i++) {
         const x = Math.floor((beats[i] - take.start) * ppb);
         if (x >= 0 && x < w && peaks[i] > cols[x]) cols[x] = peaks[i];
       }
       for (let x = 0; x < w; x++) {
         if (!cols[x]) continue;
-        const a = Math.max(0.5, Math.min(1, cols[x]) * (mid - 2));
+        const a = Math.max(0.5, Math.min(1, cols[x] * boost) * (mid - 2));
         g.fillRect(x, mid - a, 1, a * 2);
       }
       g.fillRect(0, mid, w, 1);

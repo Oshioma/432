@@ -73,6 +73,7 @@ export function RecordDialog() {
           <label className="row"><input type="checkbox" checked={metronome} onChange={(ev) => C.setMetronome(ev.target.checked)} />Metronome</label>
           <label className="row" title="Hear the input through the armed track (use headphones to avoid feedback)"><input type="checkbox" data-testid="rec-monitor" checked={rs.monitor} onChange={(ev) => C.setRecordingSettings((r) => { r.monitor = ev.target.checked; })} />Input monitoring</label>
           <label className="row" title="With the loop on, each pass becomes a separate take lane"><input type="checkbox" checked={rs.loopTakes} onChange={(ev) => C.setRecordingSettings((r) => { r.loopTakes = ev.target.checked; })} />Loop recording → takes</label>
+          <label className="row" title="Quiet recordings are raised so their loudest moment sits just under full level (up to +24 dB). Never turned down."><input type="checkbox" data-testid="rec-autolevel" checked={rs.autoLevel !== false} onChange={(ev) => C.setRecordingSettings((r) => { r.autoLevel = ev.target.checked; })} />Auto-level takes</label>
         </div>
         {rs.monitor && <span className="small" style={{ color: 'var(--amber, #e8b04a)' }}>Monitoring is on — use headphones, or the speakers will feed back into the microphone.</span>}
         <div className="box">
