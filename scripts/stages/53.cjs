@@ -52,6 +52,19 @@ stages[53] = async (browser) => {
   // switching it off in Recording setup keeps the take as it came in
   const off = await H(page, () => { const A = window.__432; A.C.setRecordingSettings((r) => { r.autoLevel = false; }); return A.C.recordingSettings().autoLevel; });
   ok('Auto-level can be switched off (Recording setup)', off === false, String(off));
+  // takes start on a bar: from 2 beats into bar 11 it goes back to bar 11's start; half a beat before bar 12 it waits for bar 12
+  const startAt = async (beat) => {
+    await H(page, (b) => { const A = window.__432; A.C.setRecordingSettings((r) => { r.autoLevel = true; }); A.ui.set({ playhead: b }); document.activeElement?.blur(); }, beat);
+    await page.keyboard.press('r');
+    await page.waitForFunction(() => window.__432.ui.get().recording);
+    await page.waitForTimeout(1500);
+    await page.keyboard.press('r');
+    await page.waitForFunction(() => !window.__432.ui.get().recording);
+    await H(page, () => window.__432.recordingSettled());
+    return H(page, () => { const c = window.__432.getProject().clips.find((x) => window.__432.ui.get().selectedClipIds.includes(x.id)); return c ? +c.start.toFixed(3) : null; });
+  };
+  const back = await startAt(82), on = await startAt(99.5);
+  ok('Recording starts on a bar: back to the start of the bar, or on to the next if it is under a beat away', back === 80 && on === 100, JSON.stringify({ from82: back, from99_5: on }));
   ok('No page errors', errors.length === 0, errors.join(' | '));
   await page.context().close();
 };

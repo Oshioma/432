@@ -1658,3 +1658,12 @@ Status: done. No database change (a new `autoLevel` flag in the project's record
 - The live waveform while recording is drawn at the level it will be saved at.
 - Recording setup has an “Auto-level takes” switch (on by default).
 - Test: stage 53 (the rule on quiet / very quiet / noise / loud takes, the saved file's peak, the switch).
+
+## Stage 76 — Recording starts on a bar
+
+Status: done. No database change.
+
+- Pressing record with the playhead partway through a bar now starts the take at the start of that bar. If the next
+  bar is less than a beat away it waits for that one instead: the song plays from the playhead up to it, so you hear
+  it coming. Count-in, when on, counts in before that bar. Loop recording still starts inside the loop.
+- Test: stage 53 (from 2 beats into a bar → back to its start; half a beat before the next bar → that bar).

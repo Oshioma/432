@@ -850,10 +850,14 @@ export async function toggleRecord() {
   const midi: RecState['midi'] = new Map();
   armed.filter((t) => t.kind !== 'audio').forEach((t) => midi.set(t.id, { open: new Map(), notes: [] }));
   const loopOn = p.loop.enabled && p.loop.end > p.loop.start && rs.loopTakes && !!mic;
-  let startBeat = ui.get().playhead;
-  if (loopOn && (startBeat < p.loop.start || startBeat >= p.loop.end)) startBeat = p.loop.start;
+  const here = ui.get().playhead;
+  // takes start on a bar: back to the start of this bar, or on to the next one if it is less than a beat away
+  // (the song then plays from here up to it, so you hear it coming)
+  const bpb = p.beatsPerBar, barStart = Math.floor(here / bpb + 1e-9) * bpb, into = here - barStart;
+  let startBeat = into < 1e-6 ? barStart : bpb - into <= 1 + 1e-6 ? barStart + bpb : barStart;
+  if (loopOn) { if (startBeat < p.loop.start || startBeat >= p.loop.end) startBeat = p.loop.start; }
   const countIn = Math.max(0, rs.countInBars) * p.beatsPerBar;
-  const playFrom = startBeat - countIn;
+  const playFrom = Math.min(startBeat - countIn, startBeat > here ? here : Infinity);
   recState = { startBeat, playFrom, loopRec: loopOn ? { start: p.loop.start, end: p.loop.end } : null, mic, midi, meterRaf: 0, wave: { beats: [], peaks: [], read: 0, latency: mic ? recordLatency(mic.recorder) : 0 } };
   ui.set({ recording: true });
   e.ignoreLoop = !loopOn;
